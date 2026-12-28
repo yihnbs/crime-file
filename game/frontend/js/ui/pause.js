@@ -3,6 +3,7 @@ import { sfx, stopBgm } from '../audio.js';
 import { closeEyes } from './fx.js';
 import { menu } from './kit.js';
 import { keep } from '../save.js';
+import { logOpen, openLog } from './log.js';
 import { openOptions, optionsOpen } from './options.js';
 import { slotsOpen } from './slots.js';
 
@@ -12,14 +13,14 @@ let act = {};
 let leaving = false;                              // 나가는 중에 또 눌리지 않게
 
 const m = document.createElement('div'); m.id = 'pause'; m.className = 'modal hidden';
-m.innerHTML = '<div class="list"><b class="ticket">잠시 멈춤</b><button class="btn" data-do="back">계속하기</button><button class="btn" data-do="save">저장하기</button><button class="btn" data-do="options">환경설정</button><button class="btn" data-do="home">메인 화면으로</button><button class="btn" data-do="quit">끝내기</button><p>여기까지 한 것은 저절로 저장된다</p></div>';
+m.innerHTML = '<div class="list"><b class="ticket">잠시 멈춤</b><button class="btn" data-do="back">계속하기</button><button class="btn" data-do="save">저장하기</button><button class="btn" data-do="log">지난 대화</button><button class="btn" data-do="options">환경설정</button><button class="btn" data-do="home">메인 화면으로</button><button class="btn" data-do="quit">끝내기</button><p>여기까지 한 것은 저절로 저장된다</p></div>';
 stage.append(m);
 m.addEventListener('click', (e) => { const id = e.target.closest('[data-do]')?.dataset.do; if (id && !leaving) act[id](); });
-menu({ on: () => !!el && !leaving && !slotsOpen() && !optionsOpen(), items: () => [...m.querySelectorAll('.btn')], esc: () => { pause.close(); return true; } });
+menu({ on: () => !!el && !leaving && !slotsOpen() && !optionsOpen() && !logOpen(), items: () => [...m.querySelectorAll('.btn')], esc: () => { pause.close(); return true; } });
 
 export const pause = {
-  isOpen: () => !!el || slotsOpen() || optionsOpen(),
-  open(save) { act = { back: pause.close, save, options: openOptions, home: goHome, quit }; el = m; m.classList.remove('hidden'); sfx.click(); },
+  isOpen: () => !!el || slotsOpen() || optionsOpen() || logOpen(),
+  open(save) { act = { back: pause.close, save, log: openLog, options: openOptions, home: goHome, quit }; el = m; m.classList.remove('hidden'); sfx.click(); },
   close() { el = null; m.classList.add('hidden'); },
 };
 

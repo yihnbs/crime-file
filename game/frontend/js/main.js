@@ -18,6 +18,7 @@ import * as mood from './mood.js';
 import { about, clock, loadFrom, resume, saveTo, slots, CASE } from './save.js';
 import { pickSlot, slotsOpen } from './ui/slots.js';
 import { openOptions, optionsOpen } from './ui/options.js';
+import { logOpen } from './ui/log.js';
 import * as witness from './witness/main.js';
 import { witnessTitle, closeWitnessTitle } from './witness/title.js';
 
@@ -42,7 +43,7 @@ const calm = () => (guest ? witness.calm() : ['play', 'night'].includes(phase)) 
 let saving = false;
 /** 저장 칸을 골라 저장한다. 게임 중 메뉴에서 불렀으면 끝나고 메뉴로 돌아간다 */
 async function saveNow() {
-  if (!store.state || saving || slotsOpen() || optionsOpen()) return;
+  if (!store.state || saving || slotsOpen() || optionsOpen() || logOpen()) return;
   if (!pause.isOpen() && !calm()) { sfx.deny(); toast('지금은 저장 칸을 열 수 없다.', 'warn'); return; }
   saving = true;
   try { const n = await pickSlot({ saving: true }); if (n) { await saveTo(n); sfx.clue(); toast(`${n}번 칸에 저장했다. 첫 화면의 「이어하기」에서 꺼낸다.`, 'save'); } }

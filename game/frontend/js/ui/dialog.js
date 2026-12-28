@@ -11,6 +11,7 @@ import { notebook } from './notebook.js';
 import { laptop } from './laptop.js';
 import { view } from '../stage.js';
 import { ico, menu, pick as aim } from './kit.js';
+import { note } from './log.js';
 
 export const NPCS = {
   // again: 방금 하던 대화를 다시 이어 갈 때 하는 말
@@ -60,7 +61,7 @@ function setPortrait(key) {
 
 /** 한 글자씩 찍는다. who 의 목소리와 face(표정)의 박자로 (js/voice.js). who 가 없으면 지문 */
 function type(text, who = null, face = 'normal') {
-  const say = voice(who, face);
+  const say = voice(who, face); note(nameEl.textContent, text);          // 지난 대화에 남긴다 (js/ui/log.js)
   if (settings.get('textSpeed') >= 50) { textEl.textContent = text; say.speak(text, 0); return Promise.resolve(); }   // 글자 속도 '한 번에'
   return new Promise((resolve) => {
     let i = 0; let t = 0;
