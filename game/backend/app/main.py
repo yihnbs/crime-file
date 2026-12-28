@@ -14,7 +14,7 @@ from .content import Content, load_content
 from .llm import get_llm
 from .memory import FastEmbedder, Memory
 from .npc_agent import NpcAgent
-from .search import is_free, is_open, related, search
+from .search import Said, is_free, is_open, related, search
 from .slots import slot_routes
 from .state import GameState, Store, new_state
 from .witness import WORD_MODEL, Witness
@@ -97,6 +97,7 @@ def create_app(content: Content | None = None, store: Store | None = None, memor
     app = FastAPI(title="크라임 파일")
     witness = Witness(store, memory, llm, words)
     app.include_router(witness.router)      # 「기억을 잃은 목격자」
+    said = Said(content, memory, witness.memory.embedder)       # 짧은 낱말에 강한 모델을 같이 쓴다
     app.include_router(slot_routes(store, {"ipo": (lambda s: public_state(content, s), memory), "witness": (witness.public, witness.memory)}))
 
     def load(sid: str) -> GameState:
@@ -223,7 +224,7 @@ def create_app(content: Content | None = None, store: Store | None = None, memor
                 raise HTTPException(409, {"error": "no_search", "message": "오늘 검색 횟수를 다 썼다."})
             s.searches_left -= 1
         store.save(s)
-        return {"results": search(content, memory, s, q), "free": free, "state": public_state(content, s)}
+        return {"results": search(content, memory, s, q), "said": said.find(s, q), "free": free, "state": public_state(content, s)}
 
     @app.post("/api/open_doc")
     def open_doc(req: DocReq):

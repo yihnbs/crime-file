@@ -1,4 +1,5 @@
-// 게임 속 노트북: 사내 문서를 의미 검색(VectorDB)하고, 문서 속 링크를 따라 파고든다.
+// 게임 속 노트북: 사내 문서와 지금까지 들은 말을 의미 검색(VectorDB)하고, 문서 속 링크를 따라 파고든다.
+// - 들은 말은 친 말과 뜻이 가까운 것만 그대로 보여 준다. 어긋나는지는 알려 주지 않는다
 // - 문서 속 밑줄 낱말: 누르면 검색창에 자동으로 타자가 쳐지고 검색된다 (무료)
 // - 관련 문서: 바로 연다. 어떤 문서는 검색에 안 뜨고 여기서만 이어진다
 // - 지나온 길(빵부스러기)로 되돌아간다. 본 문서는 보라색, 안 본 문서는 NEW
@@ -87,6 +88,7 @@ function showResults(crumb) {
   docEl.classList.add('hidden');
   results.classList.remove('hidden');
   results.innerHTML = crumb.free ? `<p class="free">${ico('link')}링크를 따라온 검색 · 검색 횟수를 쓰지 않았다</p>` : '';
+  if (crumb.said.length) results.innerHTML += `<h4>들은 말</h4>${crumb.said.map((t) => `<p class="said"><b>${esc(t.name)}</b><span>${esc(t.text)}</span></p>`).join('')}<h4>문서</h4>`;
   if (!crumb.results.length) results.innerHTML += '<p class="muted">검색 결과가 없다.</p>';
   for (const r of crumb.results) results.appendChild(resultRow(r));
   results.scrollTop = 0; if (crumb.results.length) pick(results.querySelector('.result'), true);   // 이어서 Enter 로 열 수 있게
@@ -98,7 +100,7 @@ async function runSearch(q) {
   results.innerHTML = '<p class="muted">검색 중...</p>';
   try {
     const r = await api.search(q);
-    const crumb = { kind: 'search', q, results: r.results, free: r.free };
+    const crumb = { kind: 'search', q, results: r.results, said: r.said, free: r.free };
     push(crumb);
     showResults(crumb);
   } catch (err) {

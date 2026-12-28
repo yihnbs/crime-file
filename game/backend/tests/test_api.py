@@ -261,3 +261,18 @@ def test_every_doc_opens_with_its_related_docs(client, sid):
         r = client.post("/api/open_doc", json={"sid": sid, "doc": d["id"]})
         assert r.status_code == 200, d["id"]
         assert r.json()["doc"]["locked"] or [x["id"] for x in r.json()["related"]] == d["links"]
+
+
+def test_search_finds_what_was_said(client, sid):
+    """들은 증언도 뜻으로 찾는다. 안 들은 말은 안 나오고, 어긋난다는 귀띔도 없다."""
+    def said(q, who=sid):
+        return client.post("/api/search", json={"sid": who, "query": q}).json()["said"]
+    assert said("집에서 쉬었습니다") == []
+    client.post("/api/talk", json={"sid": sid, "npc": "boss", "choice": "last_night"})
+    got = said("집에서 쉬었습니다")
+    assert got[0]["id"] == "boss_home" and got[0]["name"] == "강태오" and set(got[0]) == {"id", "npc", "name", "text"}
+    assert said("강아지 사료") == []
+    other = client.post("/api/new").json()["sid"]
+    assert said("집에서 쉬었습니다", other) == []                                    # 다른 판에서 들은 말
+    client.put("/api/slots/1", json={"sid": sid})
+    assert said("집에서 쉬었습니다", client.post("/api/slots/1/load").json()["sid"]) == got      # 저장 칸을 불러와도 찾는다

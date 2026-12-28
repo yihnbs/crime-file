@@ -68,7 +68,7 @@ game/
       memory.py      ChromaDB: 인물 기억(신념 가중 검색) + 사내 문서(하이브리드 검색)
       witness.py     「기억을 잃은 목격자」: /api/w/* (떠올리기 검색, 장, 최후의 진술, 결말)
       rules.py       행동력, 단서, 들이밀기 판정, 공개 기준, 하루 끝 — 사람이 정한 규칙
-      search.py      게임 속 노트북 검색 (잠긴 문서는 제목만)
+      search.py      게임 속 노트북 검색: 문서(잠긴 것은 제목만) + 지금까지 들은 증언
       state.py       게임 상태 + SQLite 저장
       slots.py       저장 칸: /api/slots (0 자동 저장, 1~5 직접 저장한 순간의 복사본)
     content/         사건의 진실·인물·단서·문서 (사람이 쓰고 LLM은 못 바꿈). 목격자 사건은 content/witness/
