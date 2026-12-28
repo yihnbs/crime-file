@@ -55,6 +55,9 @@ function openMenu() { if (calm()) pause.open(saveNow); }
 $('[data-menu]').addEventListener('click', openMenu);
 if (!/Mac/.test(navigator.platform)) $('[data-save] kbd').textContent = 'Ctrl+S';
 
+// 꼭 되어야 하는 부름이 서버를 기다리는 동안 (js/api.js 의 insist)
+bus.addEventListener('offline', () => toast('서버와 연결이 끊겼다. 다시 이어지면 계속된다.', 'warn'));
+
 // ------------------------------------------------------------------ 입력
 let guest = null;                 // 다른 사건을 하는 중이면 그 사건의 자판 처리
 document.addEventListener('keydown', (e) => {

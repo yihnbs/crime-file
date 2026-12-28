@@ -16,8 +16,18 @@ export class ApiError extends Error {
   }
 }
 
+const LOST = '서버와 연결이 끊겼다. 서버를 다시 켜고 한 번 더 해 본다.';
+/** fetch 와 같다. 서버에 닿지 못하면 브라우저의 영어 오류 대신 우리말 ApiError(status 0)를 던진다 */
+export async function reach(path, init) { try { return await fetch(path, init); } catch { throw new ApiError(0, LOST); } }
+/** 꼭 되어야 하는 부름 (새 판, 대본, 심문의 시작과 끝): 서버가 끊겨 있으면 알리고 돌아올 때까지 다시 해 본다. 서버가 안 된다고 답한 것은 그대로 던진다 */
+export async function insist(call) {
+  for (;;) {
+    try { return await call(); } catch (e) { if (e.status !== 0) throw e; bus.dispatchEvent(new CustomEvent('offline')); await new Promise((r) => { setTimeout(r, 2500); }); }
+  }
+}
+
 async function post(path, body = {}) {
-  const r = await fetch(path, {
+  const r = await reach(path, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ sid: store.sid, ...body }),
@@ -30,7 +40,7 @@ async function post(path, body = {}) {
 
 export const api = {
   async newGame() {
-    const j = await post('/api/new');
+    const j = await insist(() => post('/api/new'));
     store.sid = j.sid;
     return j;
   },
@@ -41,14 +51,13 @@ export const api = {
   openDoc: (doc) => post('/api/open_doc', { doc }),
   warrant: (doc) => post('/api/warrant', { doc }),
   extra: (npc, opts = {}) => post('/api/extra', { npc, ...opts }),
-  interrogate: (npc) => post('/api/interrogate', { npc }),
-  interrogateEnd: () => post('/api/interrogate/end'),
+  interrogate: (npc) => insist(() => post('/api/interrogate', { npc })),
+  interrogateEnd: () => insist(() => post('/api/interrogate/end')),
   async glossary() {
-    const r = await fetch('/api/glossary');
+    const r = await reach('/api/glossary');
     return (await r.json()).terms;
   },
   async scene(name) {
-    const r = await fetch(`/api/scene/${name}`);
-    return (await r.json()).lines;
+    return insist(async () => (await (await reach(`/api/scene/${name}`)).json()).lines);
   },
 };

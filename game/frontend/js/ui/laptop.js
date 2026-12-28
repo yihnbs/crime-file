@@ -24,7 +24,8 @@ let busy = false;
 const visited = new Set();
 let terms = [];
 let termRe = null;
-api.glossary().then((t) => {
+api.glossary().catch(() => null).then((t) => {
+  if (!t) return;                // 못 불러왔으면 낱말 풀이 없이 간다
   terms = t;
   const words = t.map((x) => x.term).sort((a, b) => b.length - a.length).map((w) => w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'));
   termRe = new RegExp(`(${words.join('|')})`, 'g');
