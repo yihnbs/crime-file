@@ -35,7 +35,7 @@ uvicorn app.main:app --port 8731
 
 ## 조작
 
-방향키/WASD 이동 · Space 조사·대화·넘기기 · N 수첩 · L 노트북 · P AI 패널 · ⌘S(Ctrl+S) 저장 · Esc 메뉴·닫기
+방향키/WASD 이동 · Space 조사·대화·넘기기 · N 수첩 · L 노트북 · P AI 패널 · ⌘S(Ctrl+S) 저장 · Esc 메뉴·닫기 (도입부에서는 건너뛰기)
 
 기억을 잃은 목격자: 방향키 이동 · Space 조사·대화 · R 떠올리기 · N 수첩 · P AI 패널
 

@@ -109,16 +109,30 @@ function close() {
   view()?.release?.(); calm();             // 다가갔던 카메라와 조명은 대화창이 닫히면 늘 제자리로
 }
 
+// ------------------------------------------------------------------ 도입부 건너뛰기
+let skip = null;        // 도입부가 아니면 null, 도입부면 false, 건너뛰기를 눌렀으면 true
+export const skipped = () => skip === true;
+/** 도입부를 튼다. 도는 동안 오른쪽 위에 '건너뛰기'가 뜨고, 누르면 남은 대사는 안 보여 주고 지난 대화에만 적는다 */
+export async function intro(work) {
+  const b = document.createElement('button'); b.id = 'skip'; b.type = 'button'; b.className = 'btn'; b.innerHTML = '건너뛰기<kbd>Esc</kbd>';
+  const go = () => { if (skip) return; skip = true; b.remove(); typing?.(); advance?.(); };
+  const key = (e) => { if (e.key !== 'Escape') return; e.preventDefault(); e.stopImmediatePropagation(); if (!e.repeat && !skip) { sfx.click(); go(); } };
+  skip = false; b.onclick = go; document.getElementById('stage').append(b); addEventListener('keydown', key, true);
+  try { await work(); } finally { skip = null; b.remove(); removeEventListener('keydown', key, true); }
+}
+
 /** 대본 대사 여러 줄. lines: [{who, text, portrait?}] */
 export async function say(lines, { keepOpen = false } = {}) {
   open();
   talkEl.classList.add('hidden');
   for (const l of lines) {
+    if (skip) { note(l.who || '', l.text); continue; }
     nameEl.textContent = l.who || '';
     const face = l.portrait !== undefined ? l.portrait : l.who === '나' ? `${ME}_normal` : null; const id = l.id ?? (l.who && idOf(l.who));
     setPortrait(face); if (id) look(id);
     if (l.sfx) sfx[l.sfx]?.();
     await type(l.text, id, face?.split('_')[1]);
+    if (skip) continue;
     if (l.auto) await new Promise((r) => {   // 저절로 넘어가는 줄도 클릭/스페이스로 바로 넘길 수 있다
       const go = () => { clearTimeout(t); advance = null; r(); };
       const t = setTimeout(go, l.auto);

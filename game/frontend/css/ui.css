@@ -147,6 +147,9 @@
 #log .line b { font-weight: normal; color: var(--sky); white-space: nowrap; overflow: hidden; } #log .line.me, #log .line.me b { color: var(--slate); } #log .line.cur, #log .line.cur b { color: var(--lamp); }
 #log .none { margin: calc(12 * var(--u)) calc(9 * var(--u)); color: var(--slate); } #log .back { margin-top: calc(10 * var(--u)); font: var(--b) / 1.2 var(--font); padding-left: calc(9 * var(--u)); }
 
+/* 도입부 건너뛰기 (js/ui/dialog.js 의 intro) */
+#skip { position: absolute; right: calc(8 * var(--u)); top: calc(6 * var(--u)); z-index: 21; padding: calc(4 * var(--u)) calc(8 * var(--u)) calc(3 * var(--u)); background: var(--haze); } #skip:hover { color: var(--light); } #stage:has(#skip) :is(#hud, #whud) { visibility: hidden; }
+
 /* ---------- 층 순서 (위로 갈수록 앞) ---------- */
 #game { z-index: 0; transition: opacity .26s linear; }
 #game.dark, #game.dark ~ #prompt, #game.dawn ~ #prompt { opacity: 0; }   /* 장소를 옮길 때 까매졌다 밝아진다 (js/stage.js) */

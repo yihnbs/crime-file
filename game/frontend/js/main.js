@@ -2,7 +2,7 @@
 import { api, bus, store } from './api.js';
 import { unlock, sfx, bgm, stopBgm } from './audio.js';
 import { view, prepare, start, rest, enterInterro, leaveInterro } from './stage.js';
-import { say, press, talk, chatExtra, isOpen as dialogOpen, inTalk, deferEvent, NPCS } from './ui/dialog.js';
+import { say, press, intro, skipped, talk, chatExtra, isOpen as dialogOpen, inTalk, deferEvent, NPCS } from './ui/dialog.js';
 import { PLACES } from './places.js';
 import { notebook } from './ui/notebook.js';
 import { laptop } from './ui/laptop.js';
@@ -208,6 +208,7 @@ async function phoneCall(lines) {
   (async () => { while (ringing) { sfx.ring(); await wait(1500); } })();
   await say([{ ...ringLine, portrait: null, auto: 3200 }], { keepOpen: true });   // 클릭하면 바로 받는다
   ringing = false;
+  if (skipped()) { await say(rest); return; }        // 도입부를 건너뛰는 중이면 받는 소리도 없이 지난 대화에만 남긴다
   sfx.pickup();
   await wait(500);
   sfx.lineOn();
@@ -275,9 +276,11 @@ async function main() {
   const { which, old } = await pick;
   if (which === 'witness') { guest = witness.key; await witness.play(old, saveNow); return; }
   if (old) { await goOn(old); return; }
-  await opening();
-  await api.newGame(); store.seen.clear(); tellClues(store.state.clues, true);
-  await arrival();
+  await intro(async () => {
+    await opening();
+    await api.newGame(); store.seen.clear(); tellClues(store.state.clues, true);
+    await arrival();
+  });
   // 사무실 시작
   await start();
   await wake();

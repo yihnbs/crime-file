@@ -4,7 +4,7 @@ import './places.js';
 import { bus, store } from '../api.js';
 import { bgm, sfx, stopBgm } from '../audio.js';
 import { PLACES } from '../places.js';
-import { answer, closeDialog, converse, isOpen as talking, playAs, press, say } from '../ui/dialog.js';
+import { answer, closeDialog, converse, intro, isOpen as talking, playAs, press, say } from '../ui/dialog.js';
 import { closeEyes, keysBar, openEyes, shake, toast } from '../ui/fx.js';
 import { dayEnd } from '../ui/night.js';
 import { goHome, pause, quit } from '../ui/pause.js';
@@ -139,6 +139,11 @@ hud.addEventListener('click', (e) => {
 
 /** 사건을 시작한다. old = 이어하기 (js/save.js 의 loadFrom()), 없으면 새 판. 부르는 동안 화면은 까맣다 */
 export async function play(old, save) {
+  if (old) await begin(old, save); else await intro(() => begin(null, save));                                  // 새 판이면 1장의 첫 대화까지 건너뛸 수 있다
+  if (store.state.ending) return;
+  playing = true; keysBar([['방향키', '이동'], ['Space', '조사 · 대화'], ['R', '떠올리기'], ['N', '수첩']]);
+}
+async function begin(old, save) {
   saveNow = save; playAs('yeoreum', { KeyN: book, KeyP: panel }); preload();
   document.querySelector('#panel .flow').classList.add('hidden');
   if (old) { witness.resume(old.state); store.seen = new Set(old.seen); }
@@ -148,7 +153,6 @@ export async function play(old, save) {
   const spot = old?.spot && PLACES[old.spot.place] ? old.spot : { place: 'ward', ...BED };
   await start(spot); await closeEyes(250); $('#black').classList.add('hidden'); hud.classList.remove('hidden'); tune(); await openEyes();
   if (!old) { store.busy = true; view().face('det'); await tell('ch1'); }
-  playing = true; keysBar([['방향키', '이동'], ['Space', '조사 · 대화'], ['R', '떠올리기'], ['N', '수첩']]);
 }
 /** 걸어 다닐 수 있는 때인가 */
 export { free };
