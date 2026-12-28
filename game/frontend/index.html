@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>크라임 파일</title>
+  <link rel="icon" href="assets/icon.png">
+  <link rel="stylesheet" href="css/kit.css">
+  <link rel="stylesheet" href="css/ui.css">
+  <link rel="stylesheet" href="css/board.css">
+  <link rel="stylesheet" href="css/cases.css">
+  <link rel="stylesheet" href="css/witness.css">
+</head>
+<body>
+  <div id="stage">
+    <div id="game"></div>
+
+    <!-- HUD -->
+    <div id="hud" class="hidden">
+      <div class="hud-left">
+        <span class="date ticket">D-3</span>
+        <span class="ap" title="행동력"></span>
+        <span class="search" title="오늘 남은 검색"></span>
+      </div>
+      <div class="hud-right">
+        <button class="btn" data-open="notebook">수첩 <kbd>N</kbd></button>
+        <button class="btn" data-open="laptop">노트북 <kbd>L</kbd></button>
+        <button class="btn" data-open="panel">AI <kbd>P</kbd></button>
+        <button class="btn" data-save>저장 <kbd>⌘S</kbd></button>
+        <button class="btn" data-menu>메뉴 <kbd>Esc</kbd></button>
+      </div>
+    </div>
+    <div id="prompt" class="strip hidden"></div>
+
+    <!-- AI 패널 -->
+    <aside id="panel" class="slab hidden">
+      <div class="panel-head">NPC AGENT 모니터</div>
+      <div class="flow"><span>심리</span><span>기억</span><span>규칙</span><span>생성</span><span>검증</span><span>반영</span></div>
+      <div class="panel-body"><p class="muted">인물과 대화하면 Agent의 판단이 여기 보여.</p></div>
+    </aside>
+
+    <!-- 대화창 -->
+    <div id="dialog" class="hidden">
+      <div class="portrait hidden"></div>
+      <div class="box slab">
+        <div class="name"></div>
+        <div class="left"></div>
+        <div class="text"></div>
+        <i class="next ico"></i>
+        <div class="talk hidden">
+          <div class="choices"></div>
+          <form class="free">
+            <button type="button" class="btn ask-open"><i class="ico pen"></i>직접 물어보기</button>
+            <input class="field" maxlength="80" placeholder="하고 싶은 말을 치면 돼" autocomplete="off" aria-label="직접 물어보기">
+            <button class="btn">묻기<kbd>Enter</kbd></button>
+          </form>
+          <div class="row">
+            <button class="btn present"><i class="ico show"></i><span>증거 들이밀기</span></button>
+            <button class="btn share"><i class="ico tell"></i>정보 주기</button>
+            <button class="btn open-nb"><i class="ico book"></i>수첩</button>
+            <button class="btn open-lt"><i class="ico screen"></i>노트북</button>
+            <button class="btn bye"><span>대화 끝내기</span><kbd>Esc</kbd></button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 수첩 = 추리 보드 (js/ui/notebook.js) -->
+    <div id="notebook" class="modal hidden" role="dialog" aria-label="수사 수첩">
+      <div class="view"><div class="board">
+        <canvas class="cork"></canvas><canvas class="under"></canvas>
+        <ul class="people"></ul><ul class="testimonies"></ul><ul class="clues"></ul>
+        <canvas class="over"></canvas>
+      </div></div>
+      <canvas class="rim"></canvas>
+      <div class="head"><b class="ticket">수사 수첩</b><span class="count"></span><span class="hint strip hidden"></span><i class="gap"></i><button class="btn far">전체 보기<kbd>Z</kbd></button><button class="btn close">닫기<kbd>Esc</kbd></button></div>
+      <div class="read hidden"></div>
+      <div class="foot"></div>
+      <div class="reader hidden"><div class="page"><div class="in"></div></div><div class="acts"><button class="btn tie">실 잇기<kbd>T</kbd></button><button class="btn back">놓기<kbd>Esc</kbd></button></div></div>
+    </div>
+
+    <!-- 노트북 -->
+    <div id="laptop" class="modal hidden">
+      <div class="win">
+        <div class="win-bar"><b class="ticket win-title">경찰 통합조회 · 브릿지페이 사내망</b><span class="left"></span><button class="btn close">닫기<kbd>Esc</kbd></button></div>
+        <div class="screen">
+          <form class="searchbar"><input class="field" placeholder="검색어 (예: 주차, 출입, 난방)" autocomplete="off" aria-label="검색어"><button class="btn"><i class="ico lens"></i>검색<kbd>Enter</kbd></button></form>
+          <div class="trail"></div>
+          <div class="results scroll"><p class="muted">사람, 장소, 시간, 물건으로 검색해 봐. 직접 치는 검색은 하루 10번까지야.<br>문서 속 <u>밑줄 낱말</u>과 관련 문서는 눌러서 계속 따라갈 수 있어 (무료).</p></div>
+          <div class="doc scroll hidden"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 연출 -->
+    <div id="black" class="hidden"></div>
+    <div id="home" class="hidden">
+      <canvas width="640" height="360" role="img" aria-label="크라임 파일"></canvas>
+      <div class="menu"></div>
+    </div>
+    <div id="title" class="hidden">
+      <canvas width="640" height="360" role="img" aria-label="상장 전야"></canvas>
+      <div class="en">THE NIGHT BEFORE THE IPO</div>
+      <div class="sub">D-3 · 핀테크 상장 72시간 전, 재무이사가 죽었다</div>
+      <div class="menu"></div>
+      <div class="ticker"><span>BRIDGEPAY 브릿지페이 <b>▲312%</b> · 공모 청약 경쟁률 <b>1,200:1</b> · 코스닥 상장 <b>D-3</b> · 가입자 800만 · 재무이사 사망 <i>▼속보</i> · 회사 측 "상장 일정 변동 없다" · 서울 오늘 밤 영하 9도 · BRIDGEPAY 브릿지페이 <b>▲312%</b> · 공모 청약 경쟁률 <b>1,200:1</b> · 코스닥 상장 <b>D-3</b> · 가입자 800만 · 재무이사 사망 <i>▼속보</i> · 회사 측 "상장 일정 변동 없다" · 서울 오늘 밤 영하 9도 · </span></div>
+      <div class="engine"></div>
+    </div>
+    <!-- 기억을 잃은 목격자 (js/witness/) -->
+    <div id="whud" class="hidden">
+      <div class="lead"></div>
+      <div class="tools">
+        <button class="btn" data-w="recall">떠올리기 <kbd>R</kbd></button>
+        <button class="btn" data-w="book">수첩 <kbd>N</kbd></button>
+        <button class="btn" data-w="panel">AI <kbd>P</kbd></button>
+        <button class="btn" data-w="save">저장</button>
+        <button class="btn" data-w="menu">메뉴 <kbd>Esc</kbd></button>
+      </div>
+    </div>
+    <div id="recall" class="modal hidden" role="dialog" aria-label="떠올리기">
+      <canvas width="640" height="360"></canvas>
+      <p class="lead"></p>
+      <p class="say" aria-live="polite"></p>
+      <form><input class="field" maxlength="30" placeholder="떠오르는 말 하나" autocomplete="off" aria-label="떠오르는 말"><button class="btn">떠올린다<kbd>Enter</kbd></button><button type="button" class="btn bye">눈을 뜬다<kbd>Esc</kbd></button></form>
+    </div>
+    <div id="wbook" class="modal hidden" role="dialog" aria-label="기억 수첩">
+      <div class="top"><b class="ticket">기억 수첩</b><span class="count"></span><span class="ask"></span><button class="btn close">덮기<kbd>Esc</kbd></button></div>
+      <div class="strip8"></div>
+      <div class="low"><div class="side"><div class="tabs"><button class="btn" data-tab="clue">모은 것</button><button class="btn" data-tab="said">들은 말</button></div><div class="things scroll"></div></div><div class="read"></div></div>
+    </div>
+    <div id="film" class="hidden"><canvas width="640" height="360"></canvas><b></b><p></p></div>
+    <div id="wtitle" class="hidden"><canvas width="640" height="360"></canvas><p class="sub">어젯밤의 나를, 내가 의심한다.</p><div class="menu"></div></div>
+
+    <div id="cases" class="hidden">
+      <canvas width="640" height="360" aria-hidden="true"></canvas>
+      <h2>어떤 사건을 맡을까</h2>
+      <button class="back" type="button">뒤로 Esc</button>
+      <div class="cards"></div>
+      <div class="about">
+        <p class="plot"></p>
+        <dl><dt>내 역할</dt><dd class="role"></dd><dt>노는 법</dt><dd class="play"></dd></dl>
+      </div>
+      <button class="go" type="button"></button>
+      <p class="keys">← → 고르기 · Space 시작</p>
+    </div>
+    <div id="bang" class="hidden" role="alert"></div>
+    <div id="toast"></div>
+    <div id="lids"></div>
+  </div>
+
+  <script src="vendor/phaser.min.js"></script>
+  <script type="importmap">{ "imports": { "three": "./vendor/three/three.module.js" } }</script>
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>

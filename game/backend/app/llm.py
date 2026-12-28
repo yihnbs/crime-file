@@ -1,0 +1,102 @@
+"""NPC 대사 생성기. 키가 있으면 Claude, 없으면 대본(mock)."""
+import os
+from dataclasses import dataclass, field
+from typing import Literal
+
+import anthropic
+from pydantic import BaseModel
+
+DEFAULT_MODEL = "claude-opus-5-5"
+
+
+class NpcReply(BaseModel):
+    action: Literal["answer", "deflect", "lie", "admit", "silent"]
+    line: str
+    emotion: str
+    trust_delta: int
+    suspicion_delta: int
+    reveals: list[str]
+    thought: str
+
+
+class LLMError(Exception):
+    pass
+
+
+@dataclass
+class TurnSpec:
+    """LLM에 넘기는 한 턴. Claude는 system/prompt를, mock은 구조화된 필드를 쓴다."""
+    system: str
+    prompt: str
+    scripted: dict
+    must_claim: str | None = None
+    must_admit: dict | None = None      # {"id", "text"}
+    topic_facts: list[dict] = field(default_factory=list)
+    is_greeting: bool = False
+
+
+class ClaudeLLM:
+    name = "claude"
+
+    def __init__(self, model: str | None = None):
+        self.model = model or os.getenv("WHITEOUT_MODEL") or DEFAULT_MODEL
+        self.client = anthropic.Anthropic()
+
+    def reply(self, spec: TurnSpec) -> NpcReply:
+        # 서버 쪽 거절 대체(fallbacks)는 Opus/Sonnet/Fable만 된다. Haiku는 빼고 보낸다.
+        extra = {}
+        if not self.model.startswith("claude-haiku"):
+            extra = {"betas": ["server-side-fallback-2026-07-01"], "fallbacks": "default"}
+        try:
+            resp = self.client.beta.messages.parse(
+                model=self.model,
+                max_tokens=4000,
+                **extra,
+                output_config={"effort": "low"},
+                system=[{"type": "text", "text": spec.system, "cache_control": {"type": "ephemeral"}}],
+                messages=[{"role": "user", "content": spec.prompt}],
+                output_format=NpcReply,
+            )
+        except anthropic.APIConnectionError as e:
+            raise LLMError(f"network: {e}") from e
+        except anthropic.RateLimitError as e:
+            raise LLMError("rate limited") from e
+        except anthropic.APIStatusError as e:
+            raise LLMError(f"api {e.status_code}: {e.message}") from e
+        if resp.stop_reason == "refusal":
+            raise LLMError("refusal")
+        if resp.parsed_output is None:
+            raise LLMError(f"no parsed output (stop_reason={resp.stop_reason})")
+        return resp.parsed_output
+
+
+class MockLLM:
+    """API 없이 돌아가는 결정적 응답. 화면 개발과 테스트용."""
+    name = "mock"
+
+    def reply(self, spec: TurnSpec) -> NpcReply:
+        s = spec.scripted
+        if spec.must_admit:
+            return NpcReply(action="admit", line=spec.must_admit["text"], emotion="sweat", trust_delta=-2,
+                            suspicion_delta=8, reveals=[spec.must_admit["id"]], thought="(mock) 인정")
+        if spec.must_claim:
+            return NpcReply(action="lie", line=spec.must_claim, emotion="normal", trust_delta=0,
+                            suspicion_delta=0, reveals=[], thought="(mock) 준비한 주장")
+        if spec.is_greeting:
+            return NpcReply(action="answer", line=s["greeting"], emotion="normal", trust_delta=0,
+                            suspicion_delta=0, reveals=[], thought="(mock) 인사")
+        if spec.topic_facts:
+            f = spec.topic_facts[0]
+            return NpcReply(action="answer", line=f["text"], emotion="normal", trust_delta=2,
+                            suspicion_delta=0, reveals=[f["id"]], thought="(mock) 사실 전달")
+        return NpcReply(action="deflect", line=s["deflect"], emotion="normal", trust_delta=0,
+                        suspicion_delta=1, reveals=[], thought="(mock) 회피")
+
+
+def get_llm():
+    mode = (os.getenv("LLM_MODE") or "auto").lower()
+    if mode == "mock":
+        return MockLLM()
+    if mode == "claude" or os.getenv("ANTHROPIC_API_KEY"):
+        return ClaudeLLM()
+    return MockLLM()

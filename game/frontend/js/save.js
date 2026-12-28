@@ -1,0 +1,57 @@
+// 저장과 이어하기. 전부 서버 DB에 남는다 (backend/app/slots.py): 0번 칸은 자동 저장, 1~5번은 직접 저장한 순간의 판.
+// 증거·증언·행동력은 서버가 행동마다 저장하고, 여기서는 화면 쪽 일(장소, 서 있던 자리, 이미 본 물건)을 같이 보낸다.
+// 저절로도 저장되므로 저장 버튼을 안 누르고 창을 닫아도 하던 데서 이어진다.
+import { api, bus, store } from './api.js';
+import { view } from './stage.js';
+
+const OLD = 'whiteout.save';     // 예전에는 브라우저에 한 칸만 남겼다. 있으면 한 번 옮겨 온다
+let spot = null;                 // 낮에 마지막으로 서 있던 곳. 심문실에 있는 동안에도 기억한다
+let sent = '';
+
+async function call(path, method = 'GET', body = null) {
+  const r = await fetch(`/api/slots${path}`, { method, keepalive: !!body, headers: { 'Content-Type': 'application/json' }, body });
+  if (!r.ok) throw new Error('저장 칸을 못 불러왔다'); return r.json();
+}
+/** 지금 판에서 남길 것 */
+function shot() {
+  const s = store.state; const w = view()?.world;
+  if (w && !w.leaving) spot = { sid: s.sid, place: w.id, x: w.me.x, y: w.me.y, row: w.me.row, flip: w.me.flip };
+  return JSON.stringify({ sid: s.sid, spot: spot?.sid === s.sid ? spot : null, seen: [...store.seen] });
+}
+/** 자동 저장. always 가 아니면 달라진 게 있을 때만 보낸다 */
+export async function keep(always = false) {
+  if (!store.state) return; const body = shot(); if (!always && body === sent) return;
+  sent = body; try { await call('/0', 'PUT', body); } catch { sent = ''; }
+}
+/** n번 칸에 저장한다. 못 하면 오류 */
+export const saveTo = (n) => call(`/${n}`, 'PUT', shot());
+
+/** 차 있는 칸들 {count, slots: [{n, case, spot, seen, time, state}]}. 0번이 자동 저장이다 */
+export async function slots() {
+  try {
+    let got = await call(''); const old = localStorage.getItem(OLD);
+    if (old && !got.slots.some((s) => s.n === 0)) { const { sid, spot, seen } = JSON.parse(old); await call('/0', 'PUT', JSON.stringify({ sid, spot, seen })).catch(() => {}); got = await call(''); }
+    if (old) localStorage.removeItem(OLD);
+    return got;
+  } catch (e) { console.warn(e); return { count: 5, slots: [] }; }
+}
+/** n번 칸을 비운다 */
+export const erase = (n) => call(`/${n}`, 'DELETE', '{}');
+/** n번 칸의 판을 꺼내 온다. 칸은 그대로 남는다 */
+export const loadFrom = (n) => call(`/${n}/load`, 'POST', '{}');
+
+/** 저장된 판으로 돌아간다 */
+export function resume(d) { spot = d.spot && { ...d.spot, sid: d.sid }; store.seen = new Set(d.seen); api.resume(d.sid, d.state); }
+
+export const CASE = { ipo: '상장 전야', witness: '기억을 잃은 목격자' };
+/** 어디까지 했나: 1일차 낮 · 증거 5 */
+export function about({ state: s }) {
+  if (s.case === 'witness') return `기억 ${s.clues.filter((c) => c.kind === 'memory').length}/8`;
+  const part = s.phase === 'day' ? '낮' : s.can_interrogate || s.interro ? '밤' : '끝';
+  return `${s.day}일차 ${part} · 증거 ${s.clues.length}`;
+}
+export function clock(time) { const t = new Date(time); return `${t.getMonth() + 1}월 ${t.getDate()}일 ${String(t.getHours()).padStart(2, '0')}:${String(t.getMinutes()).padStart(2, '0')}`; }
+
+['state', 'witness'].forEach((n) => bus.addEventListener(n, () => keep(true)));
+setInterval(keep, 5000);
+addEventListener('pagehide', () => keep(true));

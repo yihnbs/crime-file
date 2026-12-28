@@ -1,0 +1,382 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>화이트아웃 1일차 로비</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+@font-face{font-family:G;src:url(/_blob/2eb66d6cdd1f62496eae870772f01d9b) format('woff2')}
+@font-face{font-family:G;font-weight:700;src:url(/_blob/2bf4065d288d645e2e751eae12141c8e) format('woff2')}
+body{margin:0}
+button{font-family:G,sans-serif;cursor:pointer}
+.pp{background:#2a2136;border:4px solid #f0d9a8;box-shadow:0 0 0 4px #1e1621,inset 0 0 0 4px #3d3150}
+.mb{transition:transform .12s}.mb:hover{transform:translateY(-6px)}
+.npc .tag{opacity:0;transition:opacity .15s}.npc:hover .tag,.npc:focus-visible .tag{opacity:1}
+.ch{animation:chIn .34s both}.ch:hover{filter:brightness(1.25)}
+@keyframes chIn{from{transform:translateX(48px);opacity:0}to{transform:none;opacity:1}}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+@keyframes idle{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
+@keyframes snow{from{background-position:0 0,14px 0}to{background-position:0 96px,14px 64px}}
+@keyframes flick{0%,100%{opacity:.7}40%{opacity:1}70%{opacity:.55}}
+@keyframes blink{50%{opacity:0}}
+@keyframes shake{0%,100%{transform:none}20%{transform:translate(-12px,4px)}40%{transform:translate(10px,-4px)}60%{transform:translate(-6px,2px)}80%{transform:translate(4px,0)}}
+@keyframes stamp{0%{transform:rotate(-8deg) scale(2.6);opacity:0}35%{transform:rotate(-8deg) scale(.94);opacity:1}100%{transform:rotate(-8deg) scale(1);opacity:1}}
+@keyframes flash{from{opacity:.9}to{opacity:0}}
+@keyframes hop{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+@keyframes sway{0%,18%{transform:translateX(0)}42%,62%{transform:translateX(-72px)}86%,100%{transform:translateX(0)}}
+.dp{width:56px;height:56px;padding:0;background:#2a2136;border:4px solid #f0d9a8;box-shadow:0 0 0 4px #1e1621;color:#f0d9a8;font-size:20px;touch-action:none;user-select:none}.dp:active{background:#4a3a62}
+</style>
+</helmet>
+<div tabIndex="0" role="application" aria-label="화이트아웃 게임 화면. WASD로 이동, E로 말걸기" onKeyDown="{{keyDown}}" onKeyUp="{{keyUp}}" onFocus="{{onFocus}}" onBlur="{{onBlur}}" style="position: relative; width: 1280px; height: 720px; overflow: hidden; background: #1e1621; font-family: G, sans-serif; color: #fbf3df; outline: none">
+
+<div style="position: absolute; inset: 0; animation: {{shake}}">
+  <img src="/_blob/ebc0db1b24a44652c6615db97da5e38d" alt="눈 내리는 창문과 벽난로가 있는 설령 리조트 로비" style="position: absolute; left: 0; top: 0; width: 1280px; height: 720px; image-rendering: pixelated">
+  <div aria-hidden="true" style="position: absolute; left: 56px; top: 32px; width: 148px; height: 84px; background: radial-gradient(#ffffff 1.6px, transparent 2.2px) 0 0/24px 24px, radial-gradient(#ffffff 1.2px, transparent 1.8px) 0 0/16px 16px; animation: snow 3.2s steps(12) infinite"></div>
+  <div aria-hidden="true" style="position: absolute; left: 256px; top: 32px; width: 148px; height: 84px; background: radial-gradient(#ffffff 1.6px, transparent 2.2px) 0 0/24px 24px, radial-gradient(#ffffff 1.2px, transparent 1.8px) 0 0/16px 16px; animation: snow 3.6s steps(12) infinite"></div>
+  <div aria-hidden="true" style="position: absolute; left: 940px; top: 60px; width: 264px; height: 260px; background: radial-gradient(ellipse at 50% 40%, rgba(255,190,90,0.38), transparent 65%); animation: flick 1.1s steps(3) infinite; mix-blend-mode: screen"></div>
+  <div style="position: absolute; left: 568px; top: 34px; width: 240px; height: 68px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px">
+    <div style="font-weight: 700; font-size: 26px; color: #f0d9a8; letter-spacing: 2px; text-shadow: 0 3px 0 #2a1810">설령 리조트</div>
+    <div style="font-size: 11px; color: #c9a66b; letter-spacing: 3px">SEOLRYEONG LODGE</div>
+  </div>
+
+  <button class="npc" onClick="{{talkBoss}}" aria-label="권태식에게 말 걸기" style="position: absolute; left: 240px; top: 92px; width: 112px; height: 160px; padding: 0; background: transparent; border: none">
+    <div style="position: absolute; left: 40px; top: 0; width: 32px; height: 36px; box-sizing: border-box; background: {{near.bossBg}}; border: 4px solid #1e1621; font-weight: 700; font-size: 18px; line-height: 26px; color: #c8453a; text-align: center; animation: bob 1s steps(2) infinite">!</div>
+    <sc-if value="{{near.boss}}" hint-placeholder-val="{{ false }}"><div style="position: absolute; left: 76px; top: 4px; white-space: nowrap; padding: 2px 8px; background: #1e1621; border: 3px solid #f0c674; color: #f0c674; font-size: 13px">E 말걸기</div></sc-if>
+    <img src="/_blob/e166d57167c0990a558a2427227362f1" alt="" style="position: absolute; left: 24px; top: 60px; width: 64px; height: 96px; image-rendering: pixelated; animation: hop .9s steps(2) infinite">
+    <div class="tag" style="position: absolute; left: -14px; top: 40px; width: 140px; text-align: center"><span style="padding: 2px 8px; background: #1e1621; color: #f0d9a8; font-size: 13px">권태식 · 사장</span></div>
+  </button>
+  <button class="npc" onClick="{{talkSeoha}}" aria-label="한서하에게 말 걸기" style="position: absolute; left: 984px; top: 262px; width: 112px; height: 160px; padding: 0; background: transparent; border: none; animation: sway 7s steps(18) infinite">
+    <div style="position: absolute; left: 40px; top: 0; width: 32px; height: 36px; box-sizing: border-box; background: {{near.seohaBg}}; border: 4px solid #1e1621; font-weight: 700; font-size: 18px; line-height: 26px; color: #c8453a; text-align: center; animation: bob 1s steps(2) infinite .5s">!</div>
+    <sc-if value="{{near.seoha}}" hint-placeholder-val="{{ false }}"><div style="position: absolute; left: -64px; top: 4px; white-space: nowrap; padding: 2px 8px; background: #1e1621; border: 3px solid #f0c674; color: #f0c674; font-size: 13px">E 말걸기</div></sc-if>
+    <img src="/_blob/64e6320256cc7c279ae47cf2240248d1" alt="" style="position: absolute; left: 24px; top: 62px; width: 64px; height: 96px; image-rendering: pixelated; animation: idle 1.6s steps(2) infinite">
+    <div class="tag" style="position: absolute; left: -14px; top: 40px; width: 140px; text-align: center"><span style="padding: 2px 8px; background: #1e1621; color: #f0d9a8; font-size: 13px">한서하 · 매점</span></div>
+  </button>
+  <img src="/_blob/942c929d837056e7538140165f63a68a" alt="" style="position: absolute; left: 0; top: 0; width: 1280px; height: 720px; image-rendering: pixelated; pointer-events: none">
+  <div aria-hidden="true" style="position: absolute; left: {{me.sx}}px; top: {{me.sy}}px; width: 52px; height: 12px; background: rgba(30,22,33,0.38); border-radius: 50%"></div>
+  <img src="{{me.src}}" alt="플레이어" style="position: absolute; left: {{me.x}}px; top: {{me.y}}px; width: 64px; height: 96px; image-rendering: pixelated; transform: {{me.flip}}">
+</div>
+
+<div class="pp" style="position: absolute; left: 20px; top: 20px; padding: 10px 16px; display: flex; flex-direction: column; gap: 6px">
+  <div style="display: flex; align-items: baseline; gap: 10px"><span style="font-weight: 700; font-size: 20px; color: #f0d9a8">1일차 · 오전</span><span style="font-size: 14px; color: #cbbfe0">로비</span></div>
+  <div style="display: flex; align-items: center; gap: 6px"><span style="font-size: 12px; color: #cbbfe0; margin-right: 2px">행동력</span>
+    <sc-for list="{{pips}}" as="p" hint-placeholder-count="6"><img src="/_blob/814c545e509637493b5fbb92b396f46f" alt="" style="width: 20px; height: 20px; image-rendering: pixelated; opacity: {{p.op}}"></sc-for>
+  </div>
+</div>
+<div class="pp" style="position: absolute; right: 20px; top: 20px; padding: 10px 16px; display: flex; align-items: center; gap: 10px">
+  <img src="/_blob/814c545e509637493b5fbb92b396f46f" alt="" style="width: 24px; height: 24px; image-rendering: pixelated">
+  <div><div style="font-size: 15px; color: #fbf3df">눈보라 · 영하 14도</div><div style="font-size: 12px; color: #a9c6ec">진입로 통제 중 · 남은 시간 3일</div></div>
+</div>
+
+<sc-if value="{{ui.menu}}" hint-placeholder-val="{{ true }}">
+  <div style="position: absolute; right: 20px; bottom: 20px; display: flex; gap: 12px">
+    <sc-for list="{{menu}}" as="m" hint-placeholder-count="4">
+      <button class="mb pp" onClick="{{m.pick}}" aria-label="{{m.label}}" style="width: 84px; height: 88px; padding: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; background: {{m.bg}}">
+        <img src="{{m.icon}}" alt="" style="width: 40px; height: 40px; image-rendering: pixelated">
+        <span style="font-size: 13px; color: #fbf3df">{{m.label}}</span>
+      </button>
+    </sc-for>
+  </div>
+  <div style="position: absolute; left: 20px; bottom: 20px; display: grid; grid-template-columns: repeat(3, 56px); grid-template-rows: repeat(2, 56px); gap: 8px">
+    <span></span>
+    <button class="dp" aria-label="위로 이동" onPointerDown="{{pad.up.down}}" onPointerUp="{{pad.up.up}}" onPointerLeave="{{pad.up.up}}">▲</button>
+    <span></span>
+    <button class="dp" aria-label="왼쪽으로 이동" onPointerDown="{{pad.left.down}}" onPointerUp="{{pad.left.up}}" onPointerLeave="{{pad.left.up}}">◀</button>
+    <button class="dp" aria-label="아래로 이동" onPointerDown="{{pad.down.down}}" onPointerUp="{{pad.down.up}}" onPointerLeave="{{pad.down.up}}">▼</button>
+    <button class="dp" aria-label="오른쪽으로 이동" onPointerDown="{{pad.right.down}}" onPointerUp="{{pad.right.up}}" onPointerLeave="{{pad.right.up}}">▶</button>
+  </div>
+  <button class="dp" onClick="{{interact}}" aria-label="말걸기" style="position: absolute; left: 228px; bottom: 36px; width: 84px; height: 84px; border-radius: 50%; font-size: 16px; font-weight: 700; background: {{near.btnBg}}; color: {{near.btnColor}}">말걸기</button>
+  <div style="position: absolute; left: 330px; bottom: 50px"><span class="pp" style="padding: 6px 14px; font-size: 14px; color: #fbf3df">WASD · 방향키로 이동 &nbsp; E · 스페이스로 말걸기</span></div>
+</sc-if>
+
+<sc-if value="{{dlg.open}}" hint-placeholder-val="{{ false }}">
+  <div style="position: absolute; right: 28px; bottom: 262px; display: flex; flex-direction: column; align-items: flex-end; gap: 10px">
+    <sc-for list="{{dlg.choices}}" as="c" hint-placeholder-count="2">
+      <button class="ch pp" onClick="{{c.pick}}" style="min-width: 320px; text-align: left; padding: 10px 18px; font-size: 18px; color: #fbf3df; background: {{c.bg}}; border-color: {{c.bd}}; animation-delay: {{c.delay}}; display: flex; align-items: center; gap: 10px">
+        <span style="color: #f0c674">▶</span><span>{{c.label}}</span>
+      </button>
+    </sc-for>
+  </div>
+  <div class="pp" style="position: absolute; left: 20px; right: 20px; bottom: 20px; height: 200px; box-sizing: border-box">
+    <div style="position: absolute; left: 20px; top: -48px; width: 204px; height: 204px; box-sizing: border-box; background: #c9b28a; border: 6px solid #f0d9a8; box-shadow: 0 0 0 4px #1e1621, inset 0 0 0 4px #a8916a">
+      <img src="{{dlg.face}}" alt="{{dlg.name}}의 표정" style="position: absolute; left: 0; top: 0; width: 192px; height: 192px; image-rendering: pixelated">
+    </div>
+    <div style="position: absolute; left: 244px; top: -26px; padding: 6px 16px; background: #c8453a; border: 4px solid #1e1621; font-weight: 700; font-size: 18px; color: #fbf3df">{{dlg.name}} <span style="font-weight: 400; font-size: 13px; color: #f6d2c8">{{dlg.role}}</span></div>
+    <div style="position: absolute; left: 248px; top: 34px; right: 32px; font-size: 22px; line-height: 1.7; color: #fbf3df">{{dlg.shown}}</div>
+    <sc-if value="{{dlg.typing}}" hint-placeholder-val="{{ false }}">
+      <button onClick="{{skip}}" aria-label="대사 넘기기" style="position: absolute; inset: 0; background: transparent; border: none; padding: 0"></button>
+      <div style="position: absolute; right: 24px; bottom: 14px; pointer-events: none; font-size: 12px; color: #a99fc0; animation: blink 1s steps(1) infinite">클릭해서 넘기기 ▼</div>
+    </sc-if>
+  </div>
+</sc-if>
+
+<div class="pp" style="position: absolute; top: 16px; bottom: 16px; right: 16px; width: 480px; box-sizing: border-box; display: flex; flex-direction: column; transform: {{ui.panelTf}}; transition: transform .38s cubic-bezier(.2,.9,.25,1.08); z-index: 20">
+  <div style="display: flex; align-items: center; gap: 8px; padding: 12px 12px 10px; border-bottom: 4px solid #3d3150">
+    <sc-for list="{{menu}}" as="m" hint-placeholder-count="4">
+      <button onClick="{{m.pick}}" aria-label="{{m.label}}" style="display: flex; align-items: center; gap: 6px; padding: 6px 10px; background: {{m.tabBg}}; border: 3px solid #1e1621; color: #fbf3df; font-size: 14px">
+        <img src="{{m.icon}}" alt="" style="width: 24px; height: 24px; image-rendering: pixelated">{{m.label}}
+      </button>
+    </sc-for>
+    <button onClick="{{closePanel}}" aria-label="닫기" style="margin-left: auto; width: 36px; height: 36px; background: #c8453a; border: 3px solid #1e1621; color: #fbf3df; font-size: 18px; font-weight: 700">X</button>
+  </div>
+  <div style="flex: 1; min-height: 0; overflow: auto; padding: 16px">
+
+    <sc-if value="{{tab.note}}" hint-placeholder-val="{{ false }}">
+      <div style="font-weight: 700; font-size: 18px; color: #f0d9a8; margin-bottom: 10px">증거</div>
+      <div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px">
+        <sc-for list="{{items}}" as="it" hint-placeholder-count="4">
+          <button onClick="{{it.pick}}" aria-label="{{it.name}}" style="height: 92px; background: #3a2f48; border: 4px solid {{it.bd}}; display: flex; align-items: center; justify-content: center"><img src="{{it.icon}}" alt="" style="width: 48px; height: 48px; image-rendering: pixelated; opacity: {{it.op}}"></button>
+        </sc-for>
+      </div>
+      <div style="margin-top: 12px; padding: 12px 14px; background: #1e1621; border: 3px solid #3d3150">
+        <div style="font-weight: 700; font-size: 16px; color: #fbf3df">{{sel.name}}</div>
+        <div style="font-size: 14px; line-height: 1.6; color: #cbbfe0; margin-top: 4px">{{sel.desc}}</div>
+        <div style="font-size: 12px; color: #8f84a8; margin-top: 6px">{{sel.where}}</div>
+      </div>
+      <div style="font-weight: 700; font-size: 18px; color: #f0d9a8; margin: 18px 0 10px">증언 기록</div>
+      <sc-for list="{{testimony}}" as="t" hint-placeholder-count="2">
+        <div style="padding: 10px 12px; margin-bottom: 8px; background: #1e1621; border-left: 6px solid {{t.bar}}">
+          <div style="font-size: 13px; color: #a99fc0">{{t.who}} <span style="color: {{t.tagColor}}; font-weight: 700">{{t.tag}}</span></div>
+          <div style="font-size: 15px; color: #fbf3df; margin-top: 2px">"{{t.quote}}"</div>
+        </div>
+      </sc-for>
+      <sc-if value="{{noTestimony}}" hint-placeholder-val="{{ false }}"><div style="font-size: 14px; color: #8f84a8">아직 기록된 증언이 없어요. 인물과 대화하면 자동으로 적혀요.</div></sc-if>
+    </sc-if>
+
+    <sc-if value="{{tab.people}}" hint-placeholder-val="{{ false }}">
+      <sc-for list="{{people}}" as="pe" hint-placeholder-count="4">
+        <div style="display: flex; gap: 14px; padding: 12px; margin-bottom: 10px; background: #1e1621; border: 3px solid #3d3150">
+          <div style="width: 104px; height: 104px; flex-shrink: 0; background: #c9b28a; border: 4px solid #f0d9a8; display: flex; align-items: center; justify-content: center"><img src="{{pe.img}}" alt="" style="width: {{pe.imgW}}; height: {{pe.imgW}}; image-rendering: pixelated"></div>
+          <div style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 6px">
+            <div style="font-weight: 700; font-size: 16px">{{pe.name}} <span style="font-weight: 400; font-size: 13px; color: #a99fc0">{{pe.role}}</span></div>
+            <sc-if value="{{pe.known}}" hint-placeholder-val="{{ true }}">
+              <div style="display: flex; align-items: center; gap: 8px; font-size: 12px; color: #cbbfe0"><span style="width: 28px">신뢰</span><div style="display: flex; gap: 3px"><sc-for list="{{pe.trustSegs}}" as="s" hint-placeholder-count="10"><div style="width: 18px; height: 10px; background: {{s.c}}; border: 2px solid #1e1621"></div></sc-for></div></div>
+              <div style="display: flex; align-items: center; gap: 8px; font-size: 12px; color: #cbbfe0"><span style="width: 28px">의심</span><div style="display: flex; gap: 3px"><sc-for list="{{pe.susSegs}}" as="s" hint-placeholder-count="10"><div style="width: 18px; height: 10px; background: {{s.c}}; border: 2px solid #1e1621"></div></sc-for></div></div>
+            </sc-if>
+            <div style="font-size: 13px; color: #8f84a8">{{pe.memo}}</div>
+          </div>
+        </div>
+      </sc-for>
+    </sc-if>
+
+    <sc-if value="{{tab.map}}" hint-placeholder-val="{{ false }}">
+      <div style="font-size: 14px; color: #a99fc0; margin-bottom: 12px">설령 리조트 · 폭설로 고립됨</div>
+      <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px">
+        <sc-for list="{{places}}" as="pl" hint-placeholder-count="5">
+          <div style="height: 96px; padding: 10px 12px; box-sizing: border-box; background: {{pl.bg}}; border: 4px solid {{pl.bd}}; display: flex; flex-direction: column; justify-content: space-between">
+            <div style="display: flex; justify-content: space-between; align-items: center"><span style="font-weight: 700; font-size: 16px; color: {{pl.color}}">{{pl.name}}</span><img src="{{pl.icon}}" alt="" style="width: 24px; height: 24px; image-rendering: pixelated; opacity: {{pl.iconOp}}"></div>
+            <div style="font-size: 12px; color: #a99fc0">{{pl.state}}</div>
+          </div>
+        </sc-for>
+      </div>
+    </sc-if>
+
+    <sc-if value="{{tab.ai}}" hint-placeholder-val="{{ false }}">
+      <div style="font-size: 13px; line-height: 1.6; color: #a99fc0; margin-bottom: 12px">NPC가 대사를 말하기 전에 머릿속에서 내린 판단이에요. 최근 기록이 위에 있어요.</div>
+      <div style="background: #0c0a12; border: 3px solid #3d3150; padding: 12px 14px; display: flex; flex-direction: column; gap: 10px">
+        <sc-for list="{{logs}}" as="l" hint-placeholder-count="5">
+          <div style="font-size: 13px; line-height: 1.55; color: #ddd6ec"><span style="padding: 1px 6px; margin-right: 6px; background: {{l.color}}; color: #1e1621; font-weight: 700; font-size: 11px">{{l.tag}}</span>{{l.text}}</div>
+        </sc-for>
+      </div>
+    </sc-if>
+  </div>
+</div>
+
+<sc-if value="{{showFocusHint}}" hint-placeholder-val="{{ false }}">
+  <div style="position: absolute; left: 0; right: 0; top: 108px; display: flex; justify-content: center; pointer-events: none"><span class="pp" style="padding: 8px 18px; font-size: 15px; color: #f0c674; animation: blink 1.4s steps(1) infinite">화면을 한 번 클릭하면 키보드로 움직일 수 있어요</span></div>
+</sc-if>
+
+<sc-if value="{{flash}}" hint-placeholder-val="{{ false }}">
+  <div aria-hidden="true" style="position: absolute; inset: 0; background: #ffffff; animation: flash .45s ease-out both; pointer-events: none; z-index: 30"></div>
+  <div style="position: absolute; left: 0; right: 0; top: 200px; display: flex; justify-content: center; z-index: 31; pointer-events: none">
+    <div style="padding: 14px 40px; border: 8px solid #d8352c; color: #d8352c; background: rgba(251,243,223,0.94); font-weight: 700; font-size: 64px; letter-spacing: 8px; box-shadow: 0 0 0 6px #1e1621; animation: stamp .5s cubic-bezier(.3,1.4,.5,1) both">모순 발견!</div>
+  </div>
+</sc-if>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":720}}'>
+const B = '/_blob/';
+const IMG = {
+  face: {boss: {normal: B + '875fc51e31f14edc4f4b802dc1de6785', smile: B + '9a1f029e81ef0b6a62181e4cb2e43989', sweat: B + 'd4e03541309b98d92fc0b29a178e3eee', angry: B + '783e09e181b177fdfe3b60528a0221da'},
+         seoha: {normal: B + 'd08e73ca6d3bb7852e07b8e705526859', worried: B + 'e9a8482d4896bdd107393e7b9713e0ba', sad: B + 'da6e087bfa6bcdd934a00c24eb9f3cd0'}},
+  ic: {note: B + '8d18eb78f0dea2daa7372254705ffe5e', people: B + '1c6cbdfefe2b37e971807d300491b266', map: B + '40204f4289678f60d636e579adbfa0fe', ai: B + '5f565ba109e2e5ece96fc2e0c4593769',
+       ticket: B + '3a1182097357136e47a23d2727678e59', phone: B + 'e6352a20a9e9990852c904dd2a54d5ab', lock: B + '1352ff1ee0524a2cd19b8b54f384690c', snow: B + '814c545e509637493b5fbb92b396f46f'}
+};
+const ME = {
+  down: [B + 'b587f72e708cddb2b82b8fb25e868371', B + '8e12c6c59b1916cc121b70e04ffdd673', B + 'd717e9bcff81cc4ea5da72e328a8d563'],
+  up: [B + 'b3a3ab5cf9696444e4fcee5e0df20648', B + 'e4056a7a3e1719c26dc824ff161f74a3', B + 'c31bb4ba48389f6e7722f8e22d4f94e2'],
+  side: [B + '15cf774604cf1064d41e475407cdf526', B + 'b7dca0db97d4c424e8d5da3548dc06d1', B + '0723ea76829829f9b377efac1e4e107c']
+};
+const BLOCK = [[84, 184, 452, 348], [860, 300, 1200, 516], [1196, 252, 1280, 412], [924, 0, 1220, 224], [468, 596, 820, 676], [8, 120, 60, 212], [1200, 600, 1252, 692]];
+const SPOT = {boss: [296, 372], seoha: [1040, 540]};
+const SPEED = 4;
+const KEYMAP = {w: 'up', arrowup: 'up', s: 'down', arrowdown: 'down', a: 'left', arrowleft: 'left', d: 'right', arrowright: 'right'};
+function feetFree(x, y) {
+  const fx0 = x + 12, fx1 = x + 52, fy0 = y + 80, fy1 = y + 96;
+  if (fx0 < 8 || fx1 > 1272 || fy0 < 196 || fy1 > 716) return false;
+  return !BLOCK.some(b => fx1 > b[0] && fx0 < b[2] && fy1 > b[1] && fy0 < b[3]);
+}
+const NPC = {boss: {name: '권태식', role: '사장'}, seoha: {name: '한서하', role: '매점 직원'}};
+const NODES = {
+  boss1: {who: 'boss', expr: 'smile', text: '어서 오세요, 손님. 폭설 때문에 길이 막혔다죠? 불편한 건 없으시고요?', choices: [
+    {label: '도윤이 어디 있는지 아세요?', next: 'boss2', d: {boss: {sus: 10}}, logs: [['NPC', '권태식 · 기억 검색 → "도윤이 점검표를 들고 사라짐" (관련성 0.91)'], ['NPC', '권태식 · 비밀 확인 → 공개 기준 신뢰 70, 현재 35 → 숨김'], ['NPC', '권태식 · 반응 선택 → 둘러댄다'], ['검증', '진실 DB 대조 → 거짓 진술로 기록, 정답은 바뀌지 않음']]},
+    {label: '그냥 둘러보는 중이에요', next: null, logs: [['GM', '대화 종료']]}]},
+  boss2: {who: 'boss', expr: 'normal', record: {who: '권태식', quote: '도윤은 어제 그만두고 첫 셔틀로 나갔다'}, text: '도윤이요? 어제 그만두고 첫 셔틀로 나갔어요. 갑자기라 저도 아쉽네요.', choices: [
+    {label: '증거 제시 · 셔틀 운행 기록', ev: true, cost: 1, next: 'boss3', d: {boss: {sus: 20, trust: -10}}, logs: [['GM', '입력 분류 → 증거 제시 (셔틀 운행 기록) · 행동력 -1'], ['NPC', '권태식 · 모순 감지 → "첫 셔틀" ↔ "12/13 운행 중지"'], ['NPC', '권태식 · 반응 선택 → 변명 (의심 55, 인정 기준 80 미만)'], ['기억', '권태식 기억 저장 → "손님이 도윤을 캐고 다님" · 밤 소문 후보']]},
+    {label: '…그렇군요', next: null, logs: [['GM', '대화 종료 · 수첩에 증언 기록']]}]},
+  boss3: {who: 'boss', expr: 'sweat', text: '…그날 셔틀이 안 다녔다고요? 아, 그럼 직원 차를 얻어 탔나 보죠. 제가 그걸 일일이 어떻게 압니까.', choices: [
+    {label: '도윤 사물함 좀 봐도 될까요?', next: 'boss4', d: {boss: {sus: 15}}, logs: [['NPC', '권태식 · 기억 검색 → "사물함에 메모가 남아 있을 수 있음"'], ['NPC', '권태식 · 반응 선택 → 경계, 화제 차단'], ['GM', '권태식 의심 70 · 80을 넘으면 오늘은 대화 거부']]},
+    {label: '(일단 물러난다)', next: null, logs: [['GM', '대화 종료']]}]},
+  boss4: {who: 'boss', expr: 'angry', text: '거긴 직원 구역입니다. 눈 그치면 바로 내려가시는 게 손님한테도 좋을 겁니다.', choices: [
+    {label: '(대화를 끝낸다)', next: null, logs: [['GM', '대화 종료 · 권태식 경계 상태 · 오늘 밤 소문 단계에 반영']]}]},
+  seoha1: {who: 'seoha', expr: 'normal', text: '핫초코 드릴까요? 오늘 같은 날은 손님이 거의 없네요.', choices: [
+    {label: '도윤 씨 혹시 봤어요?', next: 'seoha2', d: {seoha: {trust: 5}}, logs: [['NPC', '한서하 · 기억 검색 → "어제 저녁 C슬로프 쪽으로 가는 도윤" (직접 목격)'], ['NPC', '한서하 · 비밀 아님 → 그대로 말한다']]},
+    {label: '핫초코 하나 주세요', next: null, d: {seoha: {trust: 10}}, logs: [['NPC', '한서하 · 신뢰 +10 · 상호성: 다음 대화에서 한 걸음 더 말해줌']]}]},
+  seoha2: {who: 'seoha', expr: 'worried', record: {who: '한서하', quote: '어제 저녁 도윤이 C슬로프 쪽으로 가는 걸 봤다'}, text: '어제 저녁에 C슬로프 쪽으로 가는 걸 봤어요. 거긴 다들 안 가는 데인데….', choices: [
+    {label: 'C슬로프가 왜요?', next: 'seoha3', logs: [['NPC', '한서하 · 기억 점수 → 신념 일치도 가중치 0.8 · "공식 설명" 기억이 1위'], ['NPC', '한서하 · 출처 → 전해 들음 (사고 당시 12살)'], ['검증', '진실 DB와 다름 → 거짓말 아님, 틀린 기억으로 허용']]},
+    {label: '고마워요', next: null, logs: [['GM', '대화 종료']]}]},
+  seoha3: {who: 'seoha', expr: 'sad', record: {who: '한서하', quote: '10년 전 아빠가 금지구역에 들어갔다가 사고가 났다'}, text: '10년 전에 거기서 사고가 있었어요. 우리 아빠가 금지구역에 들어갔다가…. 다들 그렇게 말하더라고요.', choices: [
+    {label: '(대화를 끝낸다)', next: null, logs: [['GM', '대화 종료 · 신뢰 40 이상이면 "아버지의 사진" 해금']]}]}
+};
+const TAG = {GM: '#f0c674', NPC: '#8fd19e', '검증': '#f29a5a', '기억': '#9fb8ff'};
+const ITEMS = [
+  {name: '도윤의 마지막 문자', icon: IMG.ic.phone, desc: '"C슬로프에 뭔가 있어. 만나서 얘기할게." 어제 저녁 7시 12분에 온 뒤로 연락이 끊겼다.', where: '처음부터 가지고 있음'},
+  {name: '셔틀 운행 기록', icon: IMG.ic.ticket, desc: '12월 13일 폭설로 셔틀 전 노선 운행 중지. 첫차도 출발하지 않았다.', where: '로비 안내판에서 확인'},
+  {name: '???', icon: IMG.ic.lock, desc: '아직 찾지 못한 단서.', where: '패트롤 사무실을 조사해보자', locked: true},
+  {name: '???', icon: IMG.ic.lock, desc: '아직 찾지 못한 단서.', where: '누군가의 신뢰를 얻으면 볼 수 있을지도', locked: true}
+];
+const INIT = () => ({mx: 616, my: 464, dir: 'down', step: 0, focused: false, node: null, typed: 0, ap: 6, panel: null, sel: 1, flash: false, test: [], contra: false,
+  st: {boss: {trust: 35, sus: 25}, seoha: {trust: 30, sus: 5}},
+  logs: [['GM', '1일차 오전 시작 · 행동력 6 · 폭설로 진입로 통제'], ['GM', '로비 개방 · 대화 가능: 권태식, 한서하']]});
+const clamp = v => Math.max(0, Math.min(100, v));
+const segs = (v, on) => Array.from({length: 10}, (_, i) => ({c: i < Math.round(v / 10) ? on : '#3a2f48'}));
+
+class Component extends DCLogic {
+  constructor(props) { super(props); this.state = INIT(); this.keys = {}; this.tick = 0; }
+  componentDidMount() { const loop = () => { this.frame(); this.raf = requestAnimationFrame(loop); }; this.raf = requestAnimationFrame(loop); }
+  componentWillUnmount() { clearInterval(this.t); clearTimeout(this.f); cancelAnimationFrame(this.raf); }
+  frame() {
+    const s = this.state;
+    const k = this.keys;
+    let dx = (k.right ? 1 : 0) - (k.left ? 1 : 0), dy = (k.down ? 1 : 0) - (k.up ? 1 : 0);
+    if (s.node || s.panel) { dx = 0; dy = 0; }
+    if (!dx && !dy) { if (s.step) this.setState({step: 0}); return; }
+    this.tick++;
+    const n = dx && dy ? SPEED * 0.72 : SPEED;
+    let x = s.mx, y = s.my;
+    if (dx && feetFree(x + dx * n, y)) x += dx * n;
+    if (dy && feetFree(x, y + dy * n)) y += dy * n;
+    const dir = dx > 0 ? 'right' : dx < 0 ? 'left' : dy > 0 ? 'down' : 'up';
+    this.setState({mx: Math.round(x), my: Math.round(y), dir: dir, step: (Math.floor(this.tick / 9) % 2) + 1});
+  }
+  nearWho() {
+    const cx = this.state.mx + 32, cy = this.state.my + 88;
+    let best = null, bd = 130;
+    Object.keys(SPOT).forEach(w => { const d = Math.hypot(SPOT[w][0] - cx, SPOT[w][1] - cy); if (d < bd) { bd = d; best = w; } });
+    return best;
+  }
+  keyDown(e) {
+    const key = (e.key || '').toLowerCase();
+    const node = this.state.node ? NODES[this.state.node] : null;
+    if (KEYMAP[key]) { this.keys[KEYMAP[key]] = true; e.preventDefault(); return; }
+    if (node) {
+      const done = this.state.typed >= node.text.length;
+      if ((key === ' ' || key === 'enter' || key === 'e') && !done) { this.setState({typed: node.text.length}); e.preventDefault(); return; }
+      const i = parseInt(key, 10) - 1;
+      if (done && i >= 0 && i < node.choices.length) { this.choose(node.choices[i]); e.preventDefault(); }
+      return;
+    }
+    if (key === 'e' || key === ' ' || key === 'enter') { const w = this.nearWho(); if (w) { this.talk(w); e.preventDefault(); } }
+    if (key === 'escape') this.setState({panel: null});
+  }
+  keyUp(e) { const key = (e.key || '').toLowerCase(); if (KEYMAP[key]) this.keys[KEYMAP[key]] = false; }
+  componentDidUpdate(pp, ps) { if (ps.node !== this.state.node) this.type(); }
+  type() {
+    clearInterval(this.t);
+    if (!this.state.node) return;
+    this.t = setInterval(() => {
+      const n = NODES[this.state.node];
+      if (!n || this.state.typed >= n.text.length) { clearInterval(this.t); return; }
+      this.setState({typed: this.state.typed + 1});
+    }, 32);
+  }
+  talk(who) {
+    if (this.state.node) return;
+    this.keys = {};
+    if (this.state.ap <= 0) { this.setState({logs: this.state.logs.concat([['GM', '행동력 소진 → 밤 소문 단계로 넘어감']])}); return; }
+    this.setState({node: who + '1', typed: 0, panel: null, ap: this.state.ap - 1, logs: this.state.logs.concat([['GM', '입력 분류 → 대화 · 대상 ' + NPC[who].name + ' · 행동력 -1']])});
+  }
+  choose(c) {
+    const st = JSON.parse(JSON.stringify(this.state.st));
+    Object.keys(c.d || {}).forEach(w => { const d = c.d[w]; if (d.sus) st[w].sus = clamp(st[w].sus + d.sus); if (d.trust) st[w].trust = clamp(st[w].trust + d.trust); });
+    const nx = c.next ? NODES[c.next] : null;
+    let test = this.state.test.slice();
+    if (nx && nx.record && !test.some(t => t.quote === nx.record.quote)) test.push(nx.record);
+    const patch = {node: c.next, typed: 0, st: st, test: test, ap: Math.max(0, this.state.ap - (c.cost || 0)), logs: this.state.logs.concat(c.logs || [])};
+    if (c.ev) {
+      patch.contra = true; patch.flash = true;
+      clearTimeout(this.f); this.f = setTimeout(() => this.setState({flash: false}), 1500);
+    }
+    this.setState(patch);
+  }
+  renderVals() {
+    const s = this.state;
+    const node = s.node ? NODES[s.node] : null;
+    const done = node ? s.typed >= node.text.length : false;
+    const dlg = node ? {
+      open: true, name: NPC[node.who].name, role: NPC[node.who].role, face: IMG.face[node.who][node.expr],
+      shown: node.text.slice(0, s.typed), typing: !done,
+      choices: done ? node.choices.map((c, i) => ({label: c.label, bg: c.ev ? '#5a3418' : '#2a2136', bd: c.ev ? '#f0c674' : '#f0d9a8', delay: (i * 0.08) + 's', pick: () => this.choose(c)})) : []
+    } : {open: false, name: '', role: '', face: '', shown: '', typing: false, choices: []};
+    const tabs = [['note', '수첩'], ['people', '인물'], ['map', '지도'], ['ai', 'AI 시점']];
+    const menu = tabs.map(([k, label]) => ({label, icon: IMG.ic[k], bg: s.panel === k ? '#4a3a62' : '#2a2136', tabBg: s.panel === k ? '#c8453a' : '#3d3150',
+      pick: () => this.setState({panel: s.panel === k ? null : k})}));
+    const items = ITEMS.map((it, i) => ({name: it.name, icon: it.icon, op: it.locked ? 0.55 : 1, bd: s.sel === i ? '#f0c674' : '#1e1621', pick: () => this.setState({sel: i})}));
+    const selIt = ITEMS[s.sel];
+    const testimony = s.test.map(t => {
+      const c = s.contra && t.who === '권태식';
+      return {who: t.who, quote: t.quote, tag: c ? '· 모순' : '', tagColor: '#f2685c', bar: c ? '#d8352c' : '#5b5178'};
+    });
+    const people = [
+      {name: '권태식', role: '리조트 사장', img: IMG.face.boss.normal, imgW: '96px', known: true, trustSegs: segs(s.st.boss.trust, '#6fa8dc'), susSegs: segs(s.st.boss.sus, '#f29a5a'), memo: s.contra ? '셔틀 이야기가 거짓이었다. 뭔가 숨기고 있다.' : '도윤의 행방을 알고 있는 눈치다.'},
+      {name: '한서하', role: '매점 직원', img: IMG.face.seoha.normal, imgW: '96px', known: true, trustSegs: segs(s.st.seoha.trust, '#6fa8dc'), susSegs: segs(s.st.seoha.sus, '#f29a5a'), memo: '10년 전 사고로 아버지를 잃었다고 한다.'},
+      {name: '???', role: '제설 담당', img: IMG.ic.lock, imgW: '48px', known: false, trustSegs: [], susSegs: [], memo: '아직 만나지 않았다. 정비동에 있다고 한다.'},
+      {name: '도윤', role: '스키 패트롤 · 실종', img: IMG.ic.phone, imgW: '48px', known: false, trustSegs: [], susSegs: [], memo: '어제 저녁 이후로 연락이 없다.'}
+    ];
+    const places = [
+      {name: '로비', state: '지금 여기', icon: IMG.ic.map, iconOp: 1, bg: '#4a3a62', bd: '#f0c674', color: '#f0c674'},
+      {name: '매점', state: '로비 안 · 한서하', icon: IMG.ic.map, iconOp: 1, bg: '#1e1621', bd: '#3d3150', color: '#fbf3df'},
+      {name: '패트롤 사무실', state: '열림 · 도윤의 사물함', icon: IMG.ic.map, iconOp: 1, bg: '#1e1621', bd: '#3d3150', color: '#fbf3df'},
+      {name: '정비동', state: '잠김 · 2일차에 열림', icon: IMG.ic.lock, iconOp: 0.8, bg: '#16121c', bd: '#2a2136', color: '#7d7394'},
+      {name: 'C슬로프', state: '폐쇄 · 3일차에 열림', icon: IMG.ic.lock, iconOp: 0.8, bg: '#16121c', bd: '#2a2136', color: '#7d7394'}
+    ];
+    const logs = s.logs.slice(-14).reverse().map(l => ({tag: l[0], text: l[1], color: TAG[l[0]] || '#cbbfe0'}));
+    return {
+      dlg, menu, items, testimony, people, places, logs,
+      sel: {name: selIt.name, desc: selIt.desc, where: selIt.where},
+      noTestimony: s.test.length === 0,
+      tab: {note: s.panel === 'note', people: s.panel === 'people', map: s.panel === 'map', ai: s.panel === 'ai'},
+      ui: {menu: !node, panelTf: s.panel ? 'translateX(0)' : 'translateX(calc(100% + 40px))'},
+      pips: [0, 1, 2, 3, 4, 5].map(i => ({op: i < s.ap ? 1 : 0.22})),
+      flash: s.flash, shake: s.flash ? 'shake .45s steps(5)' : 'none',
+      me: {x: s.mx, y: s.my, sx: s.mx + 6, sy: s.my + 88, src: ME[s.dir === 'left' || s.dir === 'right' ? 'side' : s.dir][s.step], flip: s.dir === 'left' ? 'scaleX(-1)' : 'none'},
+      near: (() => { const w = node ? null : this.nearWho(); return {boss: w === 'boss', seoha: w === 'seoha', bossBg: w === 'boss' ? '#f0c674' : '#fbf3df', seohaBg: w === 'seoha' ? '#f0c674' : '#fbf3df', btnBg: w ? '#c8453a' : '#2a2136', btnColor: w ? '#fbf3df' : '#8f84a8'}; })(),
+      pad: ['up', 'down', 'left', 'right'].reduce((o, d) => { o[d] = {down: (e) => { this.keys[d] = true; if (e && e.preventDefault) e.preventDefault(); }, up: () => { this.keys[d] = false; }}; return o; }, {}),
+      interact: () => { const w = this.nearWho(); if (w) this.talk(w); },
+      keyDown: (e) => this.keyDown(e), keyUp: (e) => this.keyUp(e),
+      onFocus: () => { if (!this.state.focused) this.setState({focused: true}); },
+      onBlur: (e) => { if (e && e.currentTarget && e.relatedTarget && e.currentTarget.contains(e.relatedTarget)) return; this.keys = {}; this.setState({focused: false}); },
+      showFocusHint: !s.focused && !node && !s.panel,
+      talkBoss: () => this.talk('boss'), talkSeoha: () => this.talk('seoha'),
+      skip: () => { if (node && !done) this.setState({typed: node.text.length}); },
+      closePanel: () => this.setState({panel: null})
+    };
+  }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,10 @@
+// 도트 흉상 시트 (assets/bust_<id>.png): 가로로 표정 4칸 [보통, 불안·딴 데 봄, 식은땀·슬픔, 화남·놀람].
+// 크기 = 한 칸의 [가로, 세로] (assets/bust_meta.json 과 같다). design/art_v2/sprites_ai.py convert_bust 로 만든다.
+export const BUST = { sua: [169, 200], boss: [206, 199], sunja: [168, 194], jiho: [204, 206], det: [214, 201],
+  guard: [212, 195], kim: [213, 197], owner: [211, 196],
+  yeoreum: [212, 197], dain: [213, 199], doyun: [212, 199], sera: [212, 198], mansu: [212, 199] };
+export const FACE = {
+  normal: 0, nervous: 1, worried: 1, cold: 1, annoyed: 1, think: 1,
+  sweat: 2, sad: 2, surprise: 2,
+  angry: 3, shocked: 3, sharp: 3,
+};

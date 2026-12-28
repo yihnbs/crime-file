@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>3D 장소</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="../css/ui.css">
+  <style>
+    nav, #tip { position: fixed; left: 0; right: 0; z-index: 20; text-align: center; padding: 6px; white-space: pre; font-size: 12px; color: #aab4cc; }
+    nav { bottom: 0; opacity: .3; }
+    nav:hover { opacity: 1; }
+    nav a { color: inherit; text-decoration: none; margin: 0 10px; }
+    nav a.on { color: #fff; border-bottom: 2px solid #aab4cc; }
+    #tip { top: 0; opacity: .6; }
+  </style>
+  <script type="importmap">{ "imports": { "three": "../vendor/three/three.module.js" } }</script>
+</head>
+<body>
+  <div id="stage"><div id="game"></div><div id="prompt" class="hidden"></div></div>
+  <div id="tip"></div>
+  <nav><a href="?v=ab" data-v="ab">1 A 카메라 + B 조명 (게임에 들어간 것)</a><a href="?v=a" data-v="a">2 A 정면 무대</a><a href="?v=b" data-v="b">3 B 모서리 디오라마</a><a href="?v=c" data-v="c">4 C 높은 부감</a><br><a href="?room=lobby" data-room="lobby">1층 로비</a><a href="?room=gukbap" data-room="gukbap">국밥집</a><a href="?room=ward" data-room="ward">302호</a><a href="?room=hall" data-room="hall">3층 복도</a></nav>
+  <script type="module" src="js/boot.js"></script>
+</body>
+</html>

@@ -1,0 +1,148 @@
+"""VectorDB(ChromaDB): 인물별 기억 창고 + 사내 문서 창고.
+
+기억 점수 = 0.6 × 관련성 + 0.2 × 감정 중요도 + 0.2 × (신념 일치도 × 신념 가중치)
+신념 가중치가 큰 인물(예: 순자)은 자기가 믿는 쪽 기억이 먼저 떠오른다. (기획서 8장, 이 프로젝트의 설계)
+"""
+import hashlib
+import math
+import uuid
+from pathlib import Path
+
+import chromadb
+
+from .content import Content
+
+MODEL_CACHE = Path(__file__).resolve().parents[1] / "data" / "model_cache"    # 기본 자리(임시 폴더)는 저절로 지워져서 매번 다시 받게 된다
+MULTILINGUAL_MODEL = "sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2"
+
+
+class FakeEmbedder:
+    """테스트용: 글자 2-gram 해시. 같은 글자를 많이 공유할수록 가깝다."""
+
+    dim = 256
+
+    def embed(self, texts: list[str]) -> list[list[float]]:
+        out = []
+        for t in texts:
+            v = [0.0] * self.dim
+            s = t.replace(" ", "")
+            for i in range(len(s) - 1):
+                h = int(hashlib.md5(s[i:i + 2].encode()).hexdigest(), 16) % self.dim
+                v[h] += 1.0
+            n = math.sqrt(sum(x * x for x in v)) or 1.0
+            out.append([x / n for x in v])
+        return out
+
+
+class FastEmbedder:
+    """fastembed 다국어 임베딩 (CPU, 처음 한 번 모델을 내려받는다)."""
+
+    def __init__(self, model: str = MULTILINGUAL_MODEL):
+        from fastembed import TextEmbedding
+        self.model = TextEmbedding(model_name=model, cache_dir=str(MODEL_CACHE))
+
+    def embed(self, texts: list[str]) -> list[list[float]]:
+        return [list(map(float, v)) for v in self.model.embed(texts)]
+
+
+def _bigrams(text: str) -> set[str]:
+    words = [w for w in text.replace("\n", " ").split() if w]
+    out = set()
+    for w in words:
+        out |= {w[i:i + 2] for i in range(len(w) - 1)} or {w}
+    return out
+
+
+def cosine(a: list[float], b: list[float]) -> float:
+    dot = sum(x * y for x, y in zip(a, b))
+    na = math.sqrt(sum(x * x for x in a)) or 1.0
+    nb = math.sqrt(sum(y * y for y in b)) or 1.0
+    return dot / (na * nb)
+
+
+class Memory:
+    def __init__(self, content: Content, embedder, path: str | None = None):
+        self.content = content
+        self.embedder = embedder
+        self.client = chromadb.PersistentClient(path=path) if path else chromadb.EphemeralClient()
+        self._seed()
+
+    def _col(self, name: str):
+        return self.client.get_or_create_collection(name=name, metadata={"hnsw:space": "cosine"},
+                                                    embedding_function=None)
+
+    def _seed(self) -> None:
+        for nid, ch in self.content.characters.items():
+            col = self._col(f"mem_{nid}")
+            texts = [m["text"] for m in ch["memories"]]
+            col.delete(where={"sid": "*"})             # 처음 기억이 바뀌거나 줄어도 옛 기억이 남지 않게
+            col.upsert(ids=[f"seed_{i}" for i in range(len(texts))], documents=texts,
+                    embeddings=self.embedder.embed(texts),
+                    metadatas=[{"importance": m["importance"], "belief_align": m["belief_align"], "sid": "*",
+                                "gate": m.get("gate", "")}
+                               for m in ch["memories"]])
+        if "docs" in [c.name for c in self.client.list_collections()]:
+            self.client.delete_collection("docs")      # 문서 내용이 바뀌어도 늘 최신으로
+        texts = [f'{d["title"]}\n{d["body"]}' for d in self.content.docs]
+        self._col("docs").add(ids=[d["id"] for d in self.content.docs], documents=texts,
+                              embeddings=self.embedder.embed(texts),
+                              metadatas=[{"type": d["type"]} for d in self.content.docs])
+
+    def recall(self, npc_id: str, query: str, sid: str, belief_weight: float, k: int = 4,
+               blocked: set[str] = frozenset()) -> list[dict]:
+        """blocked: 아직 공개 기준이 안 된 사실 id. 그 사실에 묶인 기억은 떠올리지 않는다."""
+        col = self._col(f"mem_{npc_id}")
+        n = min(12, col.count())
+        res = col.query(query_embeddings=self.embedder.embed([query]), n_results=n,
+                        where={"sid": {"$in": ["*", sid]}})
+        scored = []
+        for text, meta, dist in zip(res["documents"][0], res["metadatas"][0], res["distances"][0]):
+            rel = 1.0 - dist
+            score = 0.6 * rel + 0.2 * meta["importance"] / 5 + 0.2 * meta["belief_align"] * belief_weight
+            scored.append({"text": text, "score": round(score, 3), "gate": meta.get("gate", "")})
+        scored = [m for m in scored if m["gate"] not in blocked]
+        scored.sort(key=lambda m: m["score"], reverse=True)
+        return scored[:k]
+
+    def remember(self, npc_id: str, sid: str, text: str, importance: int = 2) -> None:
+        self._col(f"mem_{npc_id}").add(ids=[uuid.uuid4().hex], documents=[text],
+                                       embeddings=self.embedder.embed([text]),
+                                       metadatas=[{"importance": importance, "belief_align": 0, "sid": sid}])
+
+    def copy(self, old: str, new: str) -> None:
+        """한 판에서 인물들이 새로 기억한 것을 다른 판으로 베낀다 (저장 칸)."""
+        for nid in self.content.characters:
+            col = self._col(f"mem_{nid}")
+            got = col.get(where={"sid": old}, include=["documents", "embeddings", "metadatas"])
+            if got["ids"]:
+                col.add(ids=[uuid.uuid4().hex for _ in got["ids"]], documents=got["documents"], embeddings=got["embeddings"],
+                        metadatas=[{**m, "sid": new} for m in got["metadatas"]])
+
+    def forget(self, sid: str) -> None:
+        for nid in self.content.characters:
+            self._col(f"mem_{nid}").delete(where={"sid": sid})
+
+    def search_docs(self, query: str, k: int = 6) -> list[dict]:
+        """하이브리드 검색: 0.6 × 의미(벡터) 유사도 + 0.4 × 글자 겹침. 제목 겹침은 두 배로 친다."""
+        col = self._col("docs")
+        res = col.query(query_embeddings=self.embedder.embed([query]), n_results=col.count())
+        qgrams = _bigrams(query)
+        hits = []
+        for i, doc, dist in zip(res["ids"][0], res["documents"][0], res["distances"][0]):
+            title, _, body = doc.partition("\n")
+            lex = 0.0
+            if qgrams:
+                tg, bg = _bigrams(title), _bigrams(body)
+                lex = min(1.0, sum(2 if g in tg else 1 if g in bg else 0 for g in qgrams) / len(qgrams))
+            hits.append({"id": i, "score": round(0.6 * (1.0 - dist) + 0.4 * lex, 3)})
+        hits.sort(key=lambda h: h["score"], reverse=True)
+        return hits[:k]
+
+    def classify(self, text: str, options: list[tuple[str, str]], threshold: float = 0.3) -> str | None:
+        """자유 입력이 어느 주제에 가까운지 (임베딩 유사도)."""
+        if not options:
+            return None
+        vecs = self.embedder.embed([text] + [o[1] for o in options])
+        sims = [cosine(vecs[0], v) for v in vecs[1:]]
+        best = max(range(len(sims)), key=lambda i: sims[i])
+        return options[best][0] if sims[best] >= threshold else None

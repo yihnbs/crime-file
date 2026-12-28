@@ -1,0 +1,81 @@
+/* 도트 UI 공통 부품. 모든 화면이 이 부품만 가져다 쓴다 (그림과 소리와 커서는 js/ui/kit.js).
+   판은 어두운 바탕에 얇은 선 하나, 단추는 글자뿐이다. 고른 것은 글자색(--lamp)과 앞의 ▶ 로 알려 준다.
+   둥근 모서리·번지는 그림자·부드러운 색 변화는 쓰지 않는다. 빨강(--red)은 실·압정·경고에만 */
+@font-face { font-family: Galmuri11; src: url(../assets/fonts/Galmuri11.woff2) format('woff2'); }
+@font-face { font-family: Galmuri11; font-weight: bold; src: url(../assets/fonts/Galmuri11-Bold.woff2) format('woff2'); }
+@font-face { font-family: Galmuri9; src: url(../assets/fonts/Galmuri9.woff2) format('woff2'); }
+
+@font-face { font-family: Galmuri14; src: url(../assets/fonts/Galmuri14.woff2) format('woff2'); }
+@font-face { font-family: Pretendard; font-weight: 500; src: url(../assets/fonts/Pretendard-Medium.woff2) format('woff2'); }
+@font-face { font-family: Pretendard; font-weight: 700; src: url(../assets/fonts/Pretendard-Bold.woff2) format('woff2'); }
+
+/* 글씨체는 여기만 고치면 게임 전체가 바뀐다. 전부 도트 글씨다: 제목·이름·읽는 글 = 얇은 도트 갈무리14 (--font-title, --font), 작은 글 = 갈무리11 (--font-small).
+   --dot 은 글씨 크기 (화면 640칸 가운데 몇 칸). 도트 글씨는 설계된 칸 수의 정수배나 3/4배로 써야 획이 고르다:
+   갈무리14는 15칸짜리라 15나 11.25, 갈무리11은 12칸짜리라 12나 9. (고딕으로 되돌리려면 --font 를 Pretendard, --dot 10.5 / --dot-small 8.75) */
+:root {
+  --font: Galmuri14, Pretendard, sans-serif; --dot: 11.25;
+  --font-small: Galmuri11, Pretendard, sans-serif; --dot-small: 9;
+  --font-title: Galmuri14, sans-serif; --dot-title: 11.25; --dot-big: 15;
+}
+
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; background: #04060f; overflow: hidden; }
+body { display: grid; place-items: center; font-family: var(--font); color: #141a33; }
+button, input { font: inherit; }
+.hidden { display: none !important; }
+
+/* --u = 도트 한 칸 (화면 640×360). 모든 크기는 도트 칸의 정수배다. --b · --s = 읽는 글 · 작은 글, --t · --T = 제목 · 큰 제목의 크기 */
+#stage {
+  --u: calc(100cqw / 640); --b: calc(var(--dot) * var(--u)); --s: calc(var(--dot-small) * var(--u)); --t: calc(var(--dot-title) * var(--u)); --T: calc(var(--dot-big) * var(--u));
+  --night: #04060f; --navy: #0a0f24; --deep: #111939; --blue: #1b2549; --edge: #2a3a70; --slate: #7d8cb8; --sky: #a3b8ea; --pale: #cfd6e8;
+  --ivory: #f1ede2; --light: #fffdf6; --shade: #cfc7b4; --ink: #141a33; --lamp: #ffdf94; --red: #ff4d55; --haze: rgba(4, 6, 15, .82);
+  position: relative; width: min(100vw, 177.78vh); aspect-ratio: 16 / 9; container-type: size; font-size: 1.25cqw; font-synthesis: none; background: #000; user-select: none;
+}
+:where(#stage > :not(#home, #title, #cases)) { font: var(--b) / 1.5 var(--font); }
+
+/* ---------- 판 ---------- */
+.slab { background: var(--navy); color: var(--pale); box-shadow: inset 0 0 0 calc(1 * var(--u)) var(--blue); }
+/* 장면 위에 잠깐 뜨는 한 줄 */
+.strip { background: var(--haze); color: var(--ivory); font: var(--s) / 1.2 var(--font-small); padding: calc(4 * var(--u)) calc(8 * var(--u)) calc(3 * var(--u)); white-space: nowrap; }
+/* 제목 */
+.ticket { font: var(--t) / 1 var(--font-title); color: var(--light); white-space: nowrap; }
+
+/* ---------- 단추와 키 ---------- */
+.btn {
+  font: var(--s) / 1 var(--font-small); cursor: pointer; background: none; border: 0; border-radius: 0; outline: 0; margin: 0; padding: calc(4 * var(--u)) calc(3 * var(--u)) calc(3 * var(--u)); white-space: nowrap;
+  color: var(--sky); display: inline-flex; align-items: center; gap: calc(4 * var(--u));
+}
+.btn:hover, .btn:focus-visible { color: var(--light); }
+.btn.cur { color: var(--lamp); }
+.btn:active, .btn.down { transform: translateY(calc(1 * var(--u))); color: var(--light); }
+.btn:disabled { color: #3f4c78; cursor: default; transform: none; } .btn:disabled .ico { opacity: .35; }
+kbd { font: var(--s) / 1 var(--font-small); padding: calc(1 * var(--u)) calc(3 * var(--u)) 0; background: var(--blue); color: #93a2d0; }
+.cur > kbd { color: var(--lamp); }
+
+/* ---------- 글 치는 칸: 바닥선 하나 ---------- */
+.field {
+  font: var(--b) / 1.2 var(--font); min-width: 0; border: 0; border-radius: 0; outline: 0; margin: 0; padding: calc(3 * var(--u)) calc(6 * var(--u)) calc(3 * var(--u)) calc(9 * var(--u)); background: var(--deep); color: var(--light); caret-color: var(--lamp);
+  box-shadow: inset 0 calc(-1 * var(--u)) 0 var(--edge);
+}
+.field::placeholder { color: #7887b5; opacity: 1; }
+.field.cur { box-shadow: inset 0 calc(-1 * var(--u)) 0 var(--lamp); }
+.field:disabled { opacity: .5; }
+
+/* ---------- 그림 (js/ui/kit.js 가 찍은 도트) ---------- */
+.ico { flex: none; display: inline-block; width: calc(var(--iw) * var(--u)); height: calc(var(--ih) * var(--u)); background: var(--art) 0 0 / 100% 100% no-repeat; image-rendering: pixelated; vertical-align: calc(-2 * var(--u)); }
+
+/* 눈금. --v = 0~100 */
+.gauge { flex: 1; height: calc(3 * var(--u)); background: var(--blue); overflow: hidden; }
+.gauge i { display: block; height: 100%; background: var(--tone, var(--sky)); width: calc(100% * var(--v) / 100); transition: width .4s steps(8); }
+
+/* ---------- 고른 것 앞의 표시 ---------- */
+#hand { position: absolute; left: 0; top: 0; z-index: 55; pointer-events: none; transition: transform .07s steps(3); }
+#hand .ico { display: block; animation: nudge .9s steps(1) infinite; }
+@keyframes nudge { 50% { transform: translateX(calc(-1 * var(--u))); } }
+
+/* ---------- 덮개와 훑어보기 막대 ---------- */
+.modal { position: absolute; inset: 0; background: rgba(4, 6, 15, .78); display: grid; place-items: center; }
+.scroll { overflow-y: auto; scrollbar-width: auto; }
+.scroll::-webkit-scrollbar { width: calc(3 * var(--u)); }
+.scroll::-webkit-scrollbar-track { background: none; }
+.scroll::-webkit-scrollbar-thumb { background: var(--edge); }

@@ -1,0 +1,89 @@
+"""게임 상태와 SQLite 저장."""
+import json
+import sqlite3
+import uuid
+from pathlib import Path
+
+from pydantic import BaseModel, Field
+
+from .content import Content
+from .psych import init_psych
+
+
+class NpcState(BaseModel):
+    trust: int
+    suspicion: int
+    emotion: str = "normal"
+    contradicted: list[str] = Field(default_factory=list)
+    revealed: list[str] = Field(default_factory=list)
+    history: list[dict] = Field(default_factory=list)  # 최근 대화 [{who, text}]
+    psych: dict = Field(default_factory=dict)          # 체면, 기억 오염도 등 (app/psych.py)
+
+
+class Testimony(BaseModel):
+    id: str
+    npc: str
+    text: str
+    lie_id: str | None = None
+
+
+class GameState(BaseModel):
+    sid: str
+    day: int = 1
+    ap: int = 6
+    searches_left: int = 10
+    phase: str = "opening"  # opening | day | evening | end
+    clues: list[str] = Field(default_factory=list)
+    testimonies: list[Testimony] = Field(default_factory=list)
+    npc: dict[str, NpcState] = Field(default_factory=dict)
+    flags: dict = Field(default_factory=dict)
+    warrants: list[str] = Field(default_factory=list)
+    talk_session: dict | None = None  # {"npc": id, "left": 3}
+    interrogated: dict[str, str] = Field(default_factory=dict)  # {"1": npc} 하루 한 번
+    interro: dict | None = None       # 진행 중인 심문 {"npc": id, "left": 5}
+    log: list[dict] = Field(default_factory=list)
+
+
+def new_state(content: Content) -> GameState:
+    npcs = {
+        nid: NpcState(trust=ch["init"]["trust"], suspicion=ch["init"]["suspicion"], psych=init_psych(ch))
+        for nid, ch in content.characters.items()
+    }
+    return GameState(sid=uuid.uuid4().hex[:12], npc=npcs, clues=["CALL"])
+
+
+class Store:
+    def __init__(self, path: str | Path):
+        self.path = str(path)
+        Path(self.path).parent.mkdir(parents=True, exist_ok=True)
+        with sqlite3.connect(self.path) as db:
+            db.execute("CREATE TABLE IF NOT EXISTS sessions (sid TEXT PRIMARY KEY, json TEXT NOT NULL)")
+            db.execute("CREATE TABLE IF NOT EXISTS slots (n INTEGER PRIMARY KEY, sid TEXT NOT NULL, json TEXT NOT NULL)")
+
+    def save(self, state: GameState) -> None:
+        with sqlite3.connect(self.path) as db:
+            db.execute("INSERT OR REPLACE INTO sessions (sid, json) VALUES (?, ?)",
+                       (state.sid, state.model_dump_json()))
+
+    def load(self, sid: str) -> GameState | None:
+        with sqlite3.connect(self.path) as db:
+            row = db.execute("SELECT json FROM sessions WHERE sid = ?", (sid,)).fetchone()
+        return GameState.model_validate_json(row[0]) if row else None
+
+    def delete(self, sid: str) -> None:
+        with sqlite3.connect(self.path) as db:
+            db.execute("DELETE FROM sessions WHERE sid = ?", (sid,))
+
+    # 저장 칸 (app/slots.py). json 에는 서 있던 자리, 본 물건, 저장한 때가 들어간다
+    def put_slot(self, n: int, sid: str, extra: dict) -> None:
+        with sqlite3.connect(self.path) as db:
+            db.execute("INSERT OR REPLACE INTO slots (n, sid, json) VALUES (?, ?, ?)", (n, sid, json.dumps(extra, ensure_ascii=False)))
+
+    def drop_slot(self, n: int) -> None:
+        with sqlite3.connect(self.path) as db:
+            db.execute("DELETE FROM slots WHERE n = ?", (n,))
+
+    def slots(self) -> dict[int, dict]:
+        with sqlite3.connect(self.path) as db:
+            rows = db.execute("SELECT n, sid, json FROM slots ORDER BY n").fetchall()
+        return {n: {"sid": sid, **json.loads(extra)} for n, sid, extra in rows}

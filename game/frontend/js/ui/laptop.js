@@ -1,0 +1,199 @@
+// 게임 속 노트북: 사내 문서를 의미 검색(VectorDB)하고, 문서 속 링크를 따라 파고든다.
+// - 문서 속 밑줄 낱말: 누르면 검색창에 자동으로 타자가 쳐지고 검색된다 (무료)
+// - 관련 문서: 바로 연다. 어떤 문서는 검색에 안 뜨고 여기서만 이어진다
+// - 지나온 길(빵부스러기)로 되돌아간다. 본 문서는 보라색, 안 본 문서는 NEW
+import { api, store } from '../api.js';
+import { sfx } from '../audio.js';
+import { toast, tellClues } from './fx.js';
+import { ico, menu, pick } from './kit.js';
+
+const el = document.getElementById('laptop');
+const form = el.querySelector('.searchbar');
+const input = form.querySelector('input');
+const leftEl = el.querySelector('.win-bar .left');
+const trailEl = el.querySelector('.trail');
+const results = el.querySelector('.results');
+const docEl = el.querySelector('.doc');
+const TYPE = { log: '기록', record: '조회', mail: '메일', notice: '공지', chat: '메신저', news: '뉴스', hr: '인사', web: '웹', file: '파일' };
+const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+
+let onEvent = () => {};
+let afterClose = () => {};
+let trail = [];            // [{kind:'search', q, results, free} | {kind:'doc', id, title}]
+let busy = false;
+const visited = new Set();
+let terms = [];
+let termRe = null;
+api.glossary().then((t) => {
+  terms = t;
+  const words = t.map((x) => x.term).sort((a, b) => b.length - a.length).map((w) => w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'));
+  termRe = new RegExp(`(${words.join('|')})`, 'g');
+});
+
+const esc = (s) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+
+function linkify(text) {
+  const safe = esc(text);
+  if (!termRe) return safe;
+  return safe.replace(termRe, (w) => {
+    const q = terms.find((t) => t.term === w)?.q ?? w;
+    return `<a class="kw" data-q="${esc(q)}">${w}</a>`;
+  });
+}
+
+function refreshLeft() {
+  leftEl.innerHTML = `${ico('mag')}남은 검색 ${store.state?.searches_left ?? '-'}/10`;
+}
+
+// ---------------------------------------------------------------- 지나온 길
+function renderTrail() {
+  trailEl.innerHTML = trail.map((c, i) => {
+    const label = c.kind === 'search' ? `${ico('mag')}<span>${esc(c.q)}</span>` : `${ico('file')}<span>${esc(c.title)}</span>`;
+    return i === trail.length - 1 ? `<b>${label}</b>` : `<a data-i="${i}">${label}</a>`;
+  }).join('<span>›</span>');
+  trailEl.querySelectorAll('a').forEach((a) => {
+    a.onclick = () => {
+      sfx.click();
+      const i = +a.dataset.i;
+      trail = trail.slice(0, i + 1);
+      const c = trail[i];
+      if (c.kind === 'search') showResults(c);
+      else openDoc(c.id, { push: false });
+    };
+  });
+}
+
+function push(crumb) {
+  trail.push(crumb);
+  if (trail.length > 7) trail = trail.slice(-7);
+}
+
+// ---------------------------------------------------------------- 검색
+/** 제목 앞뒤의 표시: 잠긴 자물쇠, 아직 안 본 문서 */
+const mark = (locked, seen, title) => `${locked ? ico('lock') : ''}<span>${esc(title)}</span>${!seen && !locked ? '<i class="new-tag">NEW</i>' : ''}`;
+function resultRow(r) {
+  const d = document.createElement('div');
+  const seen = visited.has(r.id);
+  d.className = 'result' + (r.locked ? ' locked' : '') + (seen ? ' seen' : '');
+  d.innerHTML = `<div class="t">${mark(r.locked, seen, r.title)}</div>
+    <div class="m">${TYPE[r.type] ?? r.type} · ${r.date ?? ''} · ${esc(r.snippet.replace(/^🔒\s*/u, ''))}</div>`;
+  d.onclick = () => openDoc(r.id);
+  return d;
+}
+
+function showResults(crumb) {
+  renderTrail();
+  docEl.classList.add('hidden');
+  results.classList.remove('hidden');
+  results.innerHTML = crumb.free ? `<p class="free">${ico('link')}링크를 따라온 검색 · 검색 횟수를 쓰지 않았다</p>` : '';
+  if (!crumb.results.length) results.innerHTML += '<p class="muted">검색 결과가 없다.</p>';
+  for (const r of crumb.results) results.appendChild(resultRow(r));
+  results.scrollTop = 0; if (crumb.results.length) pick(results.querySelector('.result'), true);   // 이어서 Enter 로 열 수 있게
+}
+
+async function runSearch(q) {
+  results.classList.remove('hidden');
+  docEl.classList.add('hidden');
+  results.innerHTML = '<p class="muted">검색 중...</p>';
+  try {
+    const r = await api.search(q);
+    const crumb = { kind: 'search', q, results: r.results, free: r.free };
+    push(crumb);
+    showResults(crumb);
+  } catch (err) {
+    sfx.deny();
+    toast(err.message, 'warn');
+    results.innerHTML = '';
+  }
+  refreshLeft();
+}
+
+/** 검색창에 한 글자씩 타닥타닥 쳐 넣고 엔터 */
+async function autoType(q) {
+  if (busy) return;
+  busy = true;
+  input.value = '';
+  input.classList.add('typing');
+  for (const ch of q) {
+    input.value += ch;
+    if (ch !== ' ') sfx.key();
+    await wait(55 + Math.random() * 60);
+  }
+  await wait(180);
+  sfx.enter();
+  input.classList.remove('typing');
+  await runSearch(q);
+  busy = false;
+}
+
+// ---------------------------------------------------------------- 문서
+async function openDoc(id, { push: doPush = true } = {}) {
+  if (busy) return;
+  sfx.click();
+  const r = await api.openDoc(id).catch((e) => { toast(e.message, 'warn'); });
+  if (!r) return;
+  const d = r.doc;
+  if (doPush) push({ kind: 'doc', id: d.id, title: d.title });
+  renderTrail();
+  results.classList.add('hidden');
+  docEl.classList.remove('hidden');
+  docEl.scrollTop = 0;
+  if (d.locked) {
+    const how = d.unlock === 'warrant'
+      ? `<p>개인 정보가 담긴 기록이다. 영장이 있어야 볼 수 있다.</p><button class="btn warrant">영장 신청${ico('bulb')}1</button>`
+      : '<p>회사 서버 안에 있는 자료다. 서버실에 들어가야 볼 수 있다.</p>';
+    docEl.innerHTML = `<h3>${ico('lock')}${esc(d.title)}</h3>${how}`;
+    docEl.querySelector('.warrant')?.addEventListener('click', () => warrant(d.id));
+    return;
+  }
+  visited.add(d.id);
+  const rel = (r.related || []).map((x) => {
+    const seen = visited.has(x.id);
+    return `<li class="${x.locked ? 'locked' : ''} ${seen ? 'seen' : ''}" data-id="${x.id}">
+      <span class="ty">${TYPE[x.type] ?? x.type}</span>${mark(x.locked, seen, x.title)}</li>`;
+  }).join('');
+  docEl.innerHTML = `<h3>${esc(d.title)}</h3><div class="muted">${TYPE[d.type] ?? d.type} · ${d.date ?? ''}</div>
+    <pre>${linkify(d.body)}</pre>
+    ${rel ? `<div class="related"><h4>${ico('link')}관련 문서</h4><ul>${rel}</ul></div>` : ''}`;
+  docEl.querySelectorAll('a.kw').forEach((a) => { a.onclick = () => autoType(a.dataset.q); });
+  docEl.querySelectorAll('.related li').forEach((li) => { li.onclick = () => openDoc(li.dataset.id); });
+  if (r.clue) { sfx.clue(); tellClues([r.clue]); }
+}
+
+async function warrant(id) {
+  try {
+    const r = await api.warrant(id);
+    sfx.clue();
+    toast('영장이 발부됐다.', 'clue');
+    trail.pop();
+    await openDoc(id);
+    if (r.event) { laptop.close(); onEvent(r.event); }
+  } catch (e) {
+    sfx.deny();
+    toast(e.message, 'warn');
+  }
+}
+
+form.addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const q = input.value.trim();
+  if (!q || busy) return;
+  sfx.enter();
+  await runSearch(q);
+});
+
+el.querySelector('.close').addEventListener('click', () => laptop.close());
+
+menu({
+  on: () => laptop.isOpen(), input, view: () => (docEl.classList.contains('hidden') ? results : docEl),
+  items: () => [input, ...el.querySelectorAll('.trail a, .result, .doc .warrant, .doc .kw, .related li')],
+});
+
+export const laptop = {
+  setEventHandler(fn) { onEvent = fn; },
+  onClose(fn) { afterClose = fn; },
+  isOpen: () => !el.classList.contains('hidden'),
+  toggle() { this.isOpen() ? this.close() : this.open(); },
+  open() { sfx.open(); refreshLeft(); renderTrail(); el.classList.remove('hidden'); input.focus(); },
+  close() { sfx.close(); el.classList.add('hidden'); input.blur(); afterClose(); },
+};

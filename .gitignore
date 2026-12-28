@@ -1,0 +1,16 @@
+# 비밀 키
+.env
+.env.*
+!.env.example
+
+# 저장 데이터와 내려받은 모델
+game/backend/data/
+*.db
+
+# 작업 중 백업
+.backup/
+
+.DS_Store
+__pycache__/
+*.pyc
+.pytest_cache/

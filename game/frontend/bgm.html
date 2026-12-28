@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>상장 전야 · 브금 듣기</title>
+<style>@font-face { font-family: Galmuri11; src: url(assets/fonts/Galmuri11.woff2) format("woff2"); }
+@font-face { font-family: Galmuri11; font-weight: bold; src: url(assets/fonts/Galmuri11-Bold.woff2) format("woff2"); }</style>
+<style>
+  body { margin: 0; min-height: 100vh; background: radial-gradient(ellipse at 50% 30%, #241d38, #0b0912 70%); color: #f4ead6;
+    font-family: Galmuri11, sans-serif; display: grid; place-items: center; }
+  main { width: min(720px, 92vw); padding: 40px 0; }
+  h1 { color: #e7b64c; text-shadow: 3px 3px 0 #5a2f2f; letter-spacing: 4px; margin: 0 0 6px; }
+  p.sub { opacity: .7; margin: 0 0 28px; }
+  .track { display: grid; grid-template-columns: 56px 1fr; gap: 16px; align-items: center; padding: 14px 16px; margin-bottom: 12px;
+    background: #15131d; border: 3px solid #3a3448; border-radius: 10px; }
+  .track.on { border-color: #e7b64c; box-shadow: 0 0 24px rgba(231, 182, 76, .2); }
+  .track button { width: 56px; height: 56px; border-radius: 50%; border: 3px solid #f4ead6; background: none; color: #f4ead6;
+    font-size: 20px; cursor: pointer; }
+  .track.on button { background: #e7b64c; color: #1a1622; border-color: #e7b64c; }
+  .track b { font-size: 18px; }
+  .track .where { font-size: 12px; background: #2f3d63; border-radius: 4px; padding: 1px 6px; margin-left: 8px; }
+  .track .mood { font-size: 13px; opacity: .65; margin-top: 4px; }
+  .eq { display: inline-flex; gap: 2px; height: 12px; align-items: end; margin-left: 8px; visibility: hidden; }
+  .track.on .eq { visibility: visible; }
+  .eq i { width: 3px; background: #e7b64c; animation: eq .6s infinite alternate; }
+  .eq i:nth-child(2) { animation-delay: .2s; } .eq i:nth-child(3) { animation-delay: .4s; }
+  @keyframes eq { from { height: 2px; } to { height: 12px; } }
+</style>
+</head>
+<body>
+<main>
+  <h1>상장 전야 · 브금</h1>
+  <p class="sub">전부 브라우저에서 실시간으로 합성되는 곡이야. 눌러서 들어봐.</p>
+  <div id="list"></div>
+</main>
+<script type="module">
+  import { unlock, bgm, stopBgm, TRACKS } from './js/audio.js';
+  const list = document.getElementById('list');
+  let on = null;
+  for (const [id, t] of Object.entries(TRACKS)) {
+    const d = document.createElement('div');
+    d.className = 'track';
+    d.innerHTML = `<button>▶</button><div><b>${t.name}</b><span class="where">${t.where}</span>
+      <span class="eq"><i></i><i></i><i></i></span><div class="mood">${t.mood} · ${t.bpm} BPM</div></div>`;
+    d.querySelector('button').onclick = () => {
+      unlock();
+      document.querySelectorAll('.track').forEach((x) => { x.classList.remove('on'); x.querySelector('button').textContent = '▶'; });
+      if (on === id) { stopBgm(); on = null; return; }
+      bgm(id); on = id;
+      d.classList.add('on'); d.querySelector('button').textContent = '■';
+    };
+    list.appendChild(d);
+  }
+</script>
+</body>
+</html>

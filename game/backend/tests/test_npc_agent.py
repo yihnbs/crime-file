@@ -1,0 +1,231 @@
+from dataclasses import replace
+
+import pytest
+
+from app.content import load_content
+from app.llm import LLMError, MockLLM, NpcReply
+from app.memory import FakeEmbedder, Memory
+from app.npc_agent import NpcAgent
+from app.state import new_state
+
+
+@pytest.fixture(scope="module")
+def c():
+    return load_content()
+
+
+@pytest.fixture(scope="module")
+def mem(c):
+    return Memory(c, FakeEmbedder())
+
+
+@pytest.fixture
+def s(c):
+    st = new_state(c)
+    st.phase = "day"
+    return st
+
+
+class ScriptedLLM:
+    """정해 둔 대사를 순서대로 돌려준다."""
+    name = "test"
+
+    def __init__(self, lines):
+        self.lines, self.calls = list(lines), 0
+
+    def reply(self, spec):
+        self.calls += 1
+        line = self.lines.pop(0) if self.lines else "..."
+        return NpcReply(action="answer", line=line, emotion="normal", trust_delta=0,
+                        suspicion_delta=0, reveals=[], thought="t")
+
+
+class BrokenLLM:
+    name = "broken"
+
+    def reply(self, spec):
+        raise LLMError("network: down")
+
+
+def test_validator_blocks_unrevealed_secret_keyword(c, mem, s):
+    llm = ScriptedLLM(["사실 제가 트로피로 때렸어요.", "또 트로피로 때렸다고요."])
+    out = NpcAgent(c, mem, llm).run(s, "sua", "어젯밤 뭐 했어요?", topic="last_night")
+    assert llm.calls == 2                      # 한 번 재시도
+    assert "트로피로 때" not in out["line"]
+    assert out["line"] == c.characters["sua"]["scripted"]["deflect"]
+
+
+def test_llm_error_falls_back_to_script(c, mem, s):
+    out = NpcAgent(c, mem, BrokenLLM()).run(s, "boss", "회사 얘기 좀 하죠", topic="company")
+    assert out["line"] == c.characters["boss"]["scripted"]["fallback"]
+
+
+def test_lie_is_recorded_as_testimony(c, mem, s):
+    NpcAgent(c, mem, MockLLM()).run(s, "boss", "", topic="last_night")
+    t = next(t for t in s.testimonies if t.id == "boss_home")
+    assert t.lie_id == "boss_home"
+
+
+def test_contradiction_turn_reveals_fact_and_sets_flag(c, mem, s):
+    agent = NpcAgent(c, mem, MockLLM())
+    agent.run(s, "boss", "", topic="last_night")
+    s.clues.append("P1")
+    out = agent.run(s, "boss", "", present={"clue": "P1", "lie_id": "boss_home"})
+    assert out["contradiction"] is True
+    assert s.flags["boss_contradicted"] is True
+    assert "boss_hangang" in s.npc["boss"].revealed
+    assert "boss_home" in s.npc["boss"].contradicted
+
+
+def test_wrong_evidence_is_not_contradiction(c, mem, s):
+    agent = NpcAgent(c, mem, MockLLM())
+    out = agent.run(s, "boss", "", present={"clue": "K6", "lie_id": "boss_home"})
+    assert out["contradiction"] is False
+    assert not s.flags.get("boss_contradicted")
+    assert "boss_hangang" not in s.npc["boss"].revealed
+
+
+def test_recall_ranks_belief_aligned_memory_first_for_sunja(c, mem, s):
+    bw = c.characters["sunja"]["belief_weight"]
+    mems = mem.recall("sunja", "어젯밤 고함 소리 누구 목소리였어요?", s.sid, bw, k=6)
+    texts = [m["text"] for m in mems]
+    boss_i = next(i for i, t in enumerate(texts) if "대표님 목소리였던" in t)
+    doubt_i = next(i for i, t in enumerate(texts) if "누구 것이었는지는" in t)
+    assert boss_i < doubt_i
+
+
+def test_panel_has_no_secret_text(c, mem, s):
+    out = NpcAgent(c, mem, MockLLM()).run(s, "sua", "", topic="victim")
+    panel_text = str(out["panel"])
+    for f in c.characters["sua"]["facts"]:
+        if f.get("secret"):
+            assert f["text"] not in panel_text
+    assert out["panel"]["action"] == "답함"     # 거짓말도 '답함'으로만 보인다
+    assert "thought" not in out["panel"]
+
+
+def test_gated_memory_not_recalled_before_reveal(c, mem, s):
+    hidden = {f["id"] for f in __import__("app.rules", fromlist=["x"]).hidden_facts(c, s, "sunja")}
+    assert "sunja_heard" in hidden                    # 신뢰 30 < 45
+    mems = mem.recall("sunja", "어젯밤 고함 소리 누구 목소리였어요?", s.sid, 0.35, k=6, blocked=hidden)
+    assert not any("누구 것이었는지는" in m["text"] for m in mems)
+    s.npc["sunja"].trust = 50
+    hidden = {f["id"] for f in __import__("app.rules", fromlist=["x"]).hidden_facts(c, s, "sunja")}
+    mems = mem.recall("sunja", "어젯밤 고함 소리 누구 목소리였어요?", s.sid, 0.35, k=6, blocked=hidden)
+    assert any("누구 것이었는지는" in m["text"] for m in mems)
+
+
+def test_free_question_does_not_force_lie(c, mem, s):
+    llm = ScriptedLLM(["재경 이사는 회사의 보물 같은 사람이었습니다."])
+    NpcAgent(c, mem, llm).run(s, "boss", "윤재경 이사랑 무슨 사이예요?")
+    assert not any(t.id == "boss_home" for t in s.testimonies)   # 묻지 않은 거짓말은 기록 안 됨
+
+
+def test_free_question_lie_is_recorded_when_used(c, mem, s):
+    class LieLLM(ScriptedLLM):
+        def reply(self, spec):
+            assert "준비한 거짓말" in spec.prompt
+            return NpcReply(action="lie", line="어젯밤엔 집에 있었습니다.", emotion="normal", trust_delta=0,
+                            suspicion_delta=0, reveals=[], thought="t")
+    NpcAgent(c, mem, LieLLM([])).run(s, "boss", "어젯밤 9시 이후에 뭐 하셨어요?")
+    assert any(t.id == "boss_home" and t.lie_id == "boss_home" for t in s.testimonies)
+
+
+class Recorder(MockLLM):
+    """받은 글(system + prompt)을 모아 둔다."""
+
+    def __init__(self):
+        self.seen = []
+
+    def reply(self, spec):
+        self.seen.append(spec.system + "\n" + spec.prompt)
+        return super().reply(spec)
+
+
+def test_future_lie_is_not_shown_to_ai(c, mem, s):
+    """②는 ①이 깨진 다음에만 AI에게 넘어간다. 미리 보여 주면 먼저 말해 버린다."""
+    llm = Recorder()
+    agent = NpcAgent(c, mem, llm)
+    second = c.lie("boss", "boss_out")["statement"]
+    agent.run(s, "boss", "어젯밤에 뭐 하셨어요?")
+    assert c.lie("boss", "boss_home")["statement"] in llm.seen[-1] and second not in llm.seen[-1]
+    s.npc["boss"].contradicted.append("boss_home")
+    agent.run(s, "boss", "그럼 회사에서는 언제 나오셨어요?")
+    assert second in llm.seen[-1] and c.lie("boss", "boss_home")["statement"] not in llm.seen[-1]
+
+
+def test_topic_button_tells_ai_what_was_asked(c, mem, s):
+    """화제 버튼을 누르면 글이 없다. 무슨 화제인지 AI에게 알려 줘야 엉뚱한 대답을 안 한다."""
+    llm = Recorder()
+    agent = NpcAgent(c, mem, llm)
+    for npc, ch in c.characters.items():
+        for tp in ch["topics"]:
+            agent.run(s, npc, topic=tp["id"])
+            assert tp["prompt"] in llm.seen[-1].split("[형사]")[-1]
+        agent.run(s, npc)
+        assert llm.seen[-1].endswith("(처음 말을 건다)")
+
+
+def test_retry_does_not_name_the_secret(c, mem, s):
+    """다시 말하게 할 때 비밀 id를 알려 주면 AI가 자기가 범인인 걸 알게 된다."""
+    class Slip(ScriptedLLM):
+        seen = []
+
+        def reply(self, spec):
+            self.seen.append(spec.prompt)
+            return super().reply(spec)
+    llm = Slip(["제가 트로피로 때렸어요.", "잘 모르겠어요."])
+    NpcAgent(c, mem, llm).run(s, "sua", "어젯밤 뭐 했어요?")
+    assert len(llm.seen) == 2 and "다시 말해라" in llm.seen[1]
+    for f in c.characters["sua"]["facts"]:
+        if f.get("secret"):
+            assert f["id"] not in llm.seen[1]
+
+
+def test_evade_rule_differs_by_character(c, mem, s):
+    llm = Recorder()
+    agent = NpcAgent(c, mem, llm)
+    agent.run(s, "sua", "어제 뭐 했어요?")
+    assert "피하는 티가 나게" not in llm.seen[-1] and c.characters["sua"]["evade"] in llm.seen[-1]
+    agent.run(s, "boss", "어제 뭐 했어요?")
+    assert "피하는 티가 나게" in llm.seen[-1]
+
+
+def test_reseeding_removes_old_memories(c, tmp_path):
+    """새 기억이 전보다 적어도 옛 기억이 남지 않는다. 플레이하며 쌓인 기억은 그대로 둔다."""
+    old = {**c.characters, "sua": {**c.characters["sua"], "memories": [
+        {"text": f"옛 기억 {i}번. 떠보는 게 안전하다.", "importance": 5, "belief_align": 1} for i in range(20)]}}
+    path = str(tmp_path / "chroma")
+    m = Memory(replace(c, characters=old), FakeEmbedder(), path=path)
+    m.remember("sua", "s1", "형사가 '식사는요'라고 물었다.")
+    m = Memory(c, FakeEmbedder(), path=path)
+    got = [x["text"] for x in m.recall("sua", "떠보는 게 안전하다", "s1", 0.5, k=50)]
+    assert not any("옛 기억" in t for t in got)
+    assert any("식사는요" in t for t in got)
+    assert m._col("mem_sua").count() == len(c.characters["sua"]["memories"]) + 1
+
+
+def test_players_talking_at_once_keep_their_own_testimony(c, mem):
+    """둘이 동시에 물어도 증언은 물어본 사람의 수첩에 남는다."""
+    from threading import Barrier, Thread
+
+    class SlowLLM(MockLLM):                     # 둘 다 대답을 만드는 중에 만나게 한다
+        def __init__(self, n):
+            super().__init__(); self.gate = Barrier(n)
+
+        def reply(self, spec):
+            self.gate.wait(5)
+            return super().reply(spec)
+
+    asks = [(npc, i) for i, npc in enumerate(list(c.characters)[:3])]
+    alone = []
+    for npc, _ in asks:                         # 혼자 물었을 때의 결과
+        st = new_state(c); st.phase = "day"
+        NpcAgent(c, mem, MockLLM()).run(st, npc, topic=c.characters[npc]["topics"][0]["id"])
+        alone.append(([t.npc for t in st.testimonies], len(st.npc[npc].history)))
+    agent, states = NpcAgent(c, mem, SlowLLM(len(asks))), []
+    for _ in asks:
+        st = new_state(c); st.phase = "day"; states.append(st)
+    ts = [Thread(target=agent.run, args=(states[i], npc), kwargs={"topic": c.characters[npc]["topics"][0]["id"]}) for npc, i in asks]
+    [t.start() for t in ts]; [t.join(20) for t in ts]
+    assert [([t.npc for t in st.testimonies], len(st.npc[npc].history)) for st, (npc, _) in zip(states, asks)] == alone
