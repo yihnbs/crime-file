@@ -120,8 +120,10 @@ def test_other_person_needs_grounds_from_me(det):
 
 
 def test_reason_never_names_anyone(det):
-    det("강만수 아저씨가 서 있었어요", answer("그렇습니까.", other_change=20, other_from=[1], why="강만수를 봤다고 한다."))
-    assert det.theory["other"] == THEORY["other"] and det.theory["why"] is None
+    det("강만수 아저씨가 서 있었어요", answer("그렇습니까.", other_change=20, other_from=[1], why="강만수가 서 있었다고 한다."))
+    assert det.theory["other"] == 30 and "만수" not in det.theory["why"]
+    det("네", answer("음.", blank_change=20, why="케이크 얘기를 숨긴다."))      # 내가 모르는 비밀이 든 근거는 버리고, 점수도 안 움직인다
+    assert det.theory["blank"] == 50
 
 
 # ------------------------------------------------------------------ 말 바꾸기
@@ -137,7 +139,7 @@ def test_quotes_the_earlier_words(det):
 @pytest.mark.parametrize("bad", [
     dict(line="「옥상에는 절대로 안 갔습니다」라고 하셨죠."),                 # 하지 않은 말을 인용
     dict(line="아까 말씀과 다릅니다.", clash_words=[1, 2]),                   # 원문 없이 짚음
-    dict(line="「옥상에 안 갔어요」라고 하셨죠.", clash_words=[2]),            # 부딪히는 게 없음
+    dict(line="「다인이랑 있었어요」라고 하셨죠.", clash_words=[2]),           # 부딪히는 게 없음
 ])
 def test_a_clash_without_real_words_is_sent_back(det, bad):
     det.hear("저는 옥상에 안 갔어요")
@@ -198,7 +200,7 @@ def test_grandma_only_uses_what_is_already_out(det):
     det("할머니한테 물어보세요", ask(), answer("네."))
     first = det.llm.asked[0]
     assert "쌀을 여섯 번" in first.prompt and "다투는 소리" not in first.prompt and "형사" in first.prompt      # 아직 내가 못 들은 얘기는 안 준다
-    assert "공구통" not in first.prompt and "커튼 너머" not in first.prompt                                      # 속으로만 아는 기억도
+    assert "공구통" not in first.prompt and "커튼 너머" not in first.prompt and "발목" not in first.system         # 속으로만 아는 기억도, 인물 설정도
     det.w.talk(det.s, "sunja", "sound", None, None)
     det("다시 물어보세요", ask(), answer("그렇군요."))
     assert "다투는 소리" in det.llm.asked[1].prompt and "창밖" not in det.llm.asked[1].prompt
@@ -239,7 +241,7 @@ def test_answered_question_is_dropped(det):
 
 
 # ------------------------------------------------------------------ 새지 않는다, 막히지 않는다
-@pytest.mark.parametrize("line", ["강만수 씨를 의심하십니까?", "케이크 때문에 다투셨죠?", "단추를 쥐고 계셨습니다.", "누가 손을 밟았습니까?", ""])
+@pytest.mark.parametrize("line", ["강만수 씨를 의심하십니까?", "케이크 때문에 다투셨죠?", "단추를 쥐고 계셨습니다.", "누가 손을 밟았습니까?", "점수는 보여 드릴 수 없습니다.", ""])
 def test_leaks_are_replaced_by_the_script(det, line):
     r = det("무슨 일이 있었던 걸까요", *[answer(line, blank_change=5)] * 5)
     assert r["lines"][0]["text"] == "그건 아직 말씀드릴 수 없습니다." and "theory" not in det.s.flags
@@ -251,7 +253,7 @@ def test_does_not_confirm_who_did_it(det):
 
 
 def test_my_own_words_may_be_repeated(det):
-    r = det("누가 제 손을 밟았어요", answer("「제 손을 밟았어요」. 얼굴은 봤습니까?"))
+    r = det("누가 제 손을 밟은 것 같아요", answer("누가 밟았는지는 봤습니까?"))
     assert "밟았" in r["lines"][0]["text"] and len(det.llm.sent) == 1
 
 
@@ -319,3 +321,10 @@ def test_same_answer_twice_is_sent_back_once(det):
     det("비가 왔어요", answer("비가 그친 건 새벽이라고 들었습니다."))
     r = det("바람도요", answer("비가 그친 건 새벽이라고 들었습니다."), answer("바람까지 불었군요."))
     assert tr("det.fix_repeat") in det.results() and r["lines"][0]["text"] == "바람까지 불었군요."
+
+
+def test_presented_evidence_counts_as_one_side_of_a_clash(det):
+    det.hear("메시지 보낸 적 없어요")
+    det.s.clues.append("MSG")
+    det(None, ("search_statements", {"query": "메시지"}), answer("「메시지 보낸 적 없어요」라고 하셨습니다.", clash_words=[1], lie_change=10), clue="MSG")
+    assert det.theory["lie"] == 60 and tr("det.older", n=1) in det.llm.sent[0][0]["content"]

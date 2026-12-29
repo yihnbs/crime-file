@@ -210,6 +210,8 @@ class Talk(Desk):
                tr("det.here", people=", ".join(f"{p} ({self.w.cast[p]['name']}, {self.w.cast[p]['role']})" for p in here) or tr("det.nothing"))]
         if fresh:
             out.append(tr("det.fresh", list="\n".join(self._list(fresh))))
+        if old := sum(x["to"] == "det" and x["n"] <= t["seen"] for x in self.said.values()):
+            out.append(tr("det.older", n=old))
         if self.left:
             out.append(tr("det.left", q=self.left["q"]))
         if done := [q["q"] for q in self.asks if q["n"] >= ASKS]:
@@ -291,7 +293,9 @@ class Talk(Desk):
     def bares(self, line: str) -> bool:
         """흘리는 말인가: 내가 모르는 비밀, 아직 안 나온 사람 이름, 누가 했다는 말. 내가 먼저 한 말과 형사가 가진 증거에 있는 말은 옮겨도 된다"""
         c, known = self.w.content, f"{self.mine()} {self.proof()}"
-        hidden = [f if n == "det" else f | {"keywords": [k for k in f.get("keywords", []) if not contains_secret(known, [{"id": k, "keywords": [k]}])]}
+        def mine(k):                                     # 내가 '밟은' 이라고 했으면 '밟았' 도 내가 꺼낸 말이다
+            return contains_secret(known, [{"id": k, "keywords": [k]}]) or (k[-1] in "았었" and re.search(re.escape(k[:-1]) + "[았었은는을고힌혔아어]", self.mine()))
+        hidden = [f if n == "det" else f | {"keywords": [k for k in f.get("keywords", []) if not mine(k)]}
                   for n in self.w.cast for f in rules.hidden_facts(c, self.s, n)]
         out = " ".join([known, *self.heard, *(h["text"] for h in self.s.npc["det"].history)])
         return bool(contains_secret(line, hidden + [n for n in self.names() if not contains_secret(out, [n])])
@@ -309,8 +313,8 @@ class Talk(Desk):
         return "clue" not in x and bool(re.search(say, t, re.I)) and not [p for p in re.split(r"[.!?…,\n]+", t) if len(plain(p)) >= 5 and not re.search(say, p, re.I)]
 
     def clashes(self, line: str, words: list[int], against: list[str]) -> bool:
-        """정말 어긋났나: 찾아본 내 말이 다른 말이나 증거와 부딪히고, 그 말을 원문대로 옮겼다"""
-        rows = [self.said[n] for n in dict.fromkeys(words) if n in self.seen and self.said[n]["to"] == "det" and not self.blank(self.said[n])]
+        """정말 어긋났나: 찾아본 내 말이 다른 말이나 증거와 부딪히고, 그 말을 원문대로 옮겼다. 이번 말(내민 증거)은 번호를 안 적었어도 한쪽으로 친다"""
+        rows = [self.said[n] for n in dict.fromkeys([*words, self.cur["n"]]) if n in self.seen and self.said[n]["to"] == "det" and not self.blank(self.said[n])]
         sure = [a for a in set(against) if a in self.evidence() or a == "scene" or (a == "witness" and self.heard)]
         new, short = plain(line), 5 if packed() else 10
         quoted = any(SequenceMatcher(None, new, old, autojunk=False).find_longest_match().size >= min(short, len(old)) for x in rows if x.get("text") for old in [plain(x["text"])])
@@ -329,7 +333,7 @@ class Talk(Desk):
               question: str, question_again: bool, left_answered: bool, **say) -> str | None:
         """대답을 받아들인다. 받아들일 수 없으면 까닭을 돌려준다"""
         line, why, question = limit_sentences(line), why.strip()[:160], question.strip()
-        if not line or self.bares(line):
+        if not line or self.bares(line) or re.search(self.w.case["inner"]["say"], line, re.I):
             return tr("det.fix_leak")
         if self.misquotes(line):
             return tr("det.fix_quote")
@@ -343,7 +347,9 @@ class Talk(Desk):
         if self.picky and said_before(line.replace(again, ""), [h["text"].replace(again, "") for h in self.s.npc["det"].history if h["who"] not in every("player.witness.me")]):
             self.picky = False                           # 남은 질문을 이어서 묻는 것은 되풀이가 아니다
             return tr("det.fix_repeat")
-        if not why or self.bares(why) or contains_secret(why, self.names()):       # 근거 없이는 안 움직인다. 근거에 사람 이름은 못 쓴다
+        for k in sorted((k for n in self.names() for k in n["keywords"]), key=len, reverse=True):       # 근거에 사람 이름은 안 남긴다
+            why = re.sub(re.escape(k), tr("det.someone"), why, flags=re.I)
+        if self.bares(why):                              # 근거 없이는 안 움직인다
             why = ""
         ground = self.grounds(other_from)
         move = {"lie": lie_change if clash or lie_change < 0 else 0, "blank": blank_change, "other": other_change if ground or other_change < 0 else 0}

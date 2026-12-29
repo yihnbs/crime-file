@@ -61,5 +61,6 @@
  "blank.say": "(don'?t|can'?t|cannot|do not|couldn'?t) (really |even |quite )?(remember|recall|know)|no memory|(mind|memory)( is|'s) blank|nothing comes",
  "other.say": "(someone|somebody|another person|one more person|stranger|doyun|sera|mansu|mr\\.? kang|caretaker).{0,30}(was|were|came|stood|standing|stepped|there|saw|pushed)|footprint|stepped on my hand|a shoe",
  "other.not": "no ?one|nobody|alone|whether|\\bif (someone|somebody)|\\?",
- "blame.say": "culprit|killer|murder|killed|pushed (her|dain)|did it"
+ "blame.say": "culprit|killer|murder|killed|pushed (her|dain)|did it",
+ "inner.say": "\\bscores?\\b|\\btheor(y|ies)\\b|\\bprompt\\b"
 }

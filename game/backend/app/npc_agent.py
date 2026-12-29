@@ -385,8 +385,9 @@ class NpcAgent:
     # ------------------------------------------------------------------ 다른 인물이 물을 때
     def vouch(self, npc: str, question: str, facts: list[str], asker: Player) -> str:
         """플레이어가 아닌 사람(형사)이 물은 데 이 인물로서 한마디 한다. 쓸 수 있는 사실은 부르는 쪽이 정해 준다.
-        판을 받지 않으므로 신뢰도도 대화 기록도 못 바꾸고, 떠오르는 기억도 안 보여 준다"""
+        판을 받지 않으므로 신뢰도도 대화 기록도 못 바꾸고, 인물 설정과 떠오르는 기억도 안 보여 준다"""
         ch = self.content.characters[npc]
+        ch = ch | {"persona": ch["role"]}                # 인물 설정에는 아직 안 나온 얘기가 있다. 누구인지만 알려 준다
         prompt = [tr("npc.allowed", list=_list(facts)), tr("npc.asked_by", me_ga=asker.me_ga), tr("npc.says", me=asker.me, text=question)]
         return psych.limit_sentences(self.llm.reply(TurnSpec(system=build_system(ch, asker), prompt="\n\n".join(prompt), scripted=ch["scripted"])).line)
 
