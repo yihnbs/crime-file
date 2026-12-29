@@ -5,6 +5,7 @@ ANTHROPIC_API_KEY 를 넣으면 진짜 AI 가 대답하고 돈이 나간다. 안
 """
 import os
 import sys
+import tempfile
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
@@ -20,6 +21,7 @@ MODELS = HERE / "models"                        # 올릴 때 build.py 가 받아
 
 store = CloudStore(os.environ.get("DATABASE_URL") or os.environ["POSTGRES_URL"])
 memory.Memory.diary = store
+memory.MODEL_CACHE = tempfile.gettempdir()       # 여기서는 임시 폴더에만 쓸 수 있다. 모델은 models/ 에서 읽으니 비어 있어도 된다
 words = memory.FastEmbedder(WORD_MODEL, mmap=True, specific_model_path=str(MODELS / "words"))      # 500MB 를 통째로 올리지 않고 쓰는 줄만 읽는다
 sentences = memory.FastEmbedder(specific_model_path=str(MODELS / "sentences"), enable_cpu_mem_arena=False)
 content = load_content()
