@@ -91,7 +91,7 @@ export class World {
     if (this.patrol) this.stepPatrol(dt);
     this.roam.step(dt, store.busy || this.leaving);
     // 숨쉬기: 늘였다 줄이면 도트가 꿀렁거린다 → 걷지 않는 인물은 덩어리째 1칸 들썩
-    for (const n of this.cast) n.up = !n.walking && Math.floor(this.time / n.period + n.phase) % 2 === 1;
+    for (const n of this.cast) n.up = n.walking ? n.id !== 'boss' && !n.col : Math.floor(this.time / n.period + n.phase) % 2 === 1;   // 걸을 때는 다리가 모이는 순간에. 대표는 흔들림 없이 걷는다
     this.pick(); this.shine(dt);
   }
 
