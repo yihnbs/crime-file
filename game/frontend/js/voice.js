@@ -9,7 +9,7 @@ import { settings } from './settings.js';
 const CAST = {
   me: [152, 'sawtooth', 0.62], sua: [326, 'triangle', 1], boss: [112, 'sawtooth', 0.8], sunja: [228, 'triangle', 1.1],
   guard: [138, 'square', 0.5], owner: [268, 'triangle', 1.05], kim: [204, 'square', 0.42],
-  det: [128, 'sawtooth', 0.72], yeoreum: [300, 'triangle', 0.95], doyun: [172, 'sawtooth', 0.55], sera: [282, 'triangle', 0.9], mansu: [118, 'square', 0.5],   // 기억을 잃은 목격자
+  det: [128, 'sawtooth', 0.72], yeoreum: [300, 'triangle', 0.95], doyun: [172, 'sawtooth', 0.55], sera: [282, 'triangle', 0.9], mansu: [118, 'square', 0.5], rookie: [196, 'square', 0.45],   // 기억을 잃은 목격자
   '???': [182, 'square', 0.4], [tr('who.senior')]: [124, 'sawtooth', 0.7],                       // 수화기 너머. 어느 용의자와도 닮지 않게 따로 둔다
 };
 // ms: 한 글자, uneven: 박자가 들쭉날쭉한 정도, pitch: 높이, tune: 억양의 폭 (0 = 한 음으로), gain: 크기,

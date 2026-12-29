@@ -130,7 +130,7 @@ export async function say(lines, { keepOpen = false } = {}) {
     const face = l.portrait !== undefined ? l.portrait : l.who === tr('me') ? `${ME}_normal` : null; const id = l.id ?? (l.who && idOf(l.who));
     setPortrait(face); if (id) look(id);
     if (l.sfx) sfx[l.sfx]?.();
-    await type(l.text, id, face?.split('_')[1]);
+    await type(l.text, id, l.mood ?? face?.split('_')[1]);
     if (skip) continue;
     if (l.auto) await new Promise((r) => {   // 저절로 넘어가는 줄도 클릭/스페이스로 바로 넘길 수 있다
       const go = () => { clearTimeout(t); advance = null; r(); };

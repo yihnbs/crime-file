@@ -2,7 +2,7 @@
 // 크기 = 한 칸의 [가로, 세로] (assets/bust_meta.json 과 같다). design/art_v2/sprites_ai.py convert_bust 로 만든다.
 export const BUST = { sua: [169, 200], boss: [206, 199], sunja: [168, 194], jiho: [204, 206], det: [214, 201],
   guard: [212, 195], kim: [213, 197], owner: [211, 196],
-  yeoreum: [212, 197], dain: [213, 199], doyun: [212, 199], sera: [212, 198], mansu: [212, 199] };
+  yeoreum: [212, 197], dain: [213, 199], doyun: [212, 199], sera: [212, 198], mansu: [212, 199], rookie: [212, 196] };
 export const FACE = {
   normal: 0, nervous: 1, worried: 1, cold: 1, annoyed: 1, think: 1,
   sweat: 2, sad: 2, surprise: 2,

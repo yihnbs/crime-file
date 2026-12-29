@@ -21,6 +21,7 @@ import { pickSlot, slotsOpen } from './ui/slots.js';
 import { openOptions, optionsOpen } from './ui/options.js';
 import { logOpen } from './ui/log.js';
 import * as witness from './witness/main.js';
+import * as duel from './witness/duel.js';
 import { witnessTitle, closeWitnessTitle } from './witness/title.js';
 
 const $ = (s) => document.querySelector(s);
@@ -285,6 +286,8 @@ function firstTouch() {
 
 async function main() {
   firstTouch(); askAi();
+  const alone = new URLSearchParams(location.search).get('duel');     // 대결만 따로 해 보기
+  if (alone === 'mansu') { guest = duel.key; await duel.play(alone); return; }
   laptop.setEventHandler((ev) => (inTalk() ? deferEvent(ev) : handleEvent(ev)));
   const pick = menu();              // 켜자마자 메인 화면
   settled.then(() => prepare());    // 로고 화면이 버벅이지 않게 끝난 다음, 메뉴를 보는 동안 3D 사무실을 만들어 둔다

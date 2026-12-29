@@ -18,6 +18,7 @@ const ROWS = [
   { k: 'full', name: tr('opt.full'), pick: [[false, tr('opt.off')], [true, tr('opt.on')]] },
   { k: 'shake', name: tr('opt.shake'), pick: [[0, tr('opt.off')], [0.5, tr('opt.weak')], [1, tr('opt.normal')]] },
   { k: 'map', name: tr('opt.map'), pick: [['3d', tr('opt.map3d')], ['2d', tr('opt.map2d')]] },
+  { k: 'rookie', name: tr('opt.rookie'), pick: [[false, tr('opt.off')], [true, tr('opt.on')]] },
   tr('opt.text'),
   { k: 'textSize', name: tr('opt.size'), pick: [['small', tr('opt.small')], ['mid', tr('opt.mid')], ['big', tr('opt.big')]] },
   { k: 'textSpeed', name: tr('opt.speed'), pick: [[0.6, tr('opt.slow')], [1, tr('opt.normal')], [2, tr('opt.fast')], [99, tr('opt.at_once')]] },

@@ -11,6 +11,7 @@ const DEFAULTS = {
   textSpeed: 1,    // 글자 속도 배율 (2 = 두 배 빠르게, 50 이상 = 한 번에 다 나온다)
   textSize: 'mid', // 글자 크기 'small' | 'mid' | 'big' (창이 작으면 저절로 한 단계 크게 보인다. js/ui/options.js)
   shake: 1,        // 화면 흔들림 세기 0~1 (0 = 끔)
+  rookie: true,    // 신입 형사의 힌트 단추
   map: '3d',       // 걸어 다니는 장소 '3d' | '2d' (주소에 ?map= 이 있으면 그쪽이 먼저)
 };
 

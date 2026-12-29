@@ -10,6 +10,7 @@
   <link rel="stylesheet" href="css/board.css">
   <link rel="stylesheet" href="css/cases.css">
   <link rel="stylesheet" href="css/witness.css">
+  <link rel="stylesheet" href="css/duel.css">
 </head>
 <body>
   <div id="stage">
@@ -122,6 +123,24 @@
       <form><input class="field bare" maxlength="30" autocomplete="off" data-t="placeholder:recall.ph;aria-label:recall.line"><div class="acts"><button class="btn"><!--t:recall.go--><kbd>Enter</kbd></button><button type="button" class="btn bye"><!--t:title.wake--><kbd>Esc</kbd></button></div></form>
     </div>
     <div id="reel" class="hidden" role="status"><div class="strip8"></div><b></b></div>
+    <!-- 밤 병실의 증언 대결 (js/witness/duel.js) -->
+    <div id="duel" class="hidden">
+      <div class="bg"></div><div class="bust"></div>
+      <div class="round strip"></div>
+      <div class="right"><div class="wary strip" role="status"><span><!--t:duel.wary--></span><span class="pips"></span></div><button class="btn strip" data-d="menu"><!--t:hud.menu--> <kbd>Esc</kbd></button></div>
+      <button class="btn rookie" type="button" data-d="hint"><i class="face"></i><span><!--t:duel.hint--><kbd>H</kbd></span></button>
+      <p class="tip strip hidden"><!--t:duel.tip--></p>
+      <div class="say slab hidden">
+        <div><div class="who"></div><p class="words" aria-live="polite"></p><div class="page"><button class="btn flip" type="button" data-d="prev" data-t="aria-label:duel.prev">◀</button><span class="count"></span><button class="btn flip" type="button" data-d="next" data-t="aria-label:duel.next">▶</button></div></div>
+        <div class="acts"><button class="btn" type="button" data-d="ask"><!--t:duel.ask--><kbd>Q</kbd></button><button class="btn" type="button" data-d="show"><!--t:duel.show--><kbd>E</kbd></button><button class="btn" type="button" data-d="book"><!--t:keys.book--><kbd>N</kbd></button></div>
+      </div>
+      <div class="why slab hidden">
+        <div class="pic"></div>
+        <div><p class="claim"></p><p class="note"></p><div class="cards"></div>
+          <form><input class="field" maxlength="160" autocomplete="off" data-t="placeholder:duel.ph;aria-label:duel.ph"><button class="btn"><!--t:talk.send--><kbd>Enter</kbd></button></form>
+          <div class="acts"><b class="thing"></b><button class="btn" type="button" data-d="book"><!--t:keys.book--></button><button class="btn" type="button" data-d="back"><!--t:duel.back--><kbd>Esc</kbd></button></div></div>
+      </div>
+    </div>
     <div id="wbook" class="modal hidden" role="dialog" data-t="aria-label:book.mine">
       <div class="top"><b class="ticket"><!--t:book.mine--></b><span class="count"></span><span class="ask"></span><button class="btn duo"><!--t:board.beside--><kbd>C</kbd></button><button class="btn close"><!--t:book.shut--><kbd>Esc</kbd></button></div>
       <div class="strip8"></div>

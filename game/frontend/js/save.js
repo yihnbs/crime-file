@@ -21,7 +21,7 @@ function shot() {
 }
 /** 자동 저장. always 가 아니면 달라진 게 있을 때만 보낸다 */
 export async function keep(always = false) {
-  if (!store.state) return; const body = shot(); if (!always && body === sent) return;
+  if (!store.state || store.state.duel) return; const body = shot(); if (!always && body === sent) return;
   sent = body; try { await call('/0', 'PUT', body); } catch { sent = ''; }
 }
 /** n번 칸에 저장한다. 못 하면 오류 */

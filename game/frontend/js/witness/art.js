@@ -27,6 +27,11 @@ const DRAW = {
     sole(10, 32, false); sole(29, 8, false); sole(60, 32, true); sole(80, 8, true);
   },
   SCREW(r) { r('k', 14, 12, 44, 48); r('B', 12, 10, 44, 48); r('b', 12, 10, 44, 10); r('r', 16, 13, 20, 4); r('G', 12, 57, 44); const screw = (x, y) => { r('k', x, y, 8, 3); r('w', x, y, 7, 2); r('k', x + 2, y, 3); r('d', x + 2, y + 3, 4, 13); r('w', x + 2, y + 3, 1, 13); for (let k = 0; k < 6; k++) r('k', x + 3, y + 4 + k * 2, 3); }; for (const x of [16, 26, 36, 46]) screw(x, 30); r('O', 66, 8, 9, 22); r('o', 66, 8, 4, 22); r('G', 69, 30, 3, 26); r('B', 69, 30, 1, 26); r('i', 80, 28, 18, 34); r('w', 80, 28, 18); for (let j = 0; j < 6; j++) r('g', 83, 33 + j * 4, 6 + ((j * 5) % 7)); },
+  CALL(r) { phone(r, 52, 33); r('d', 43, 12, 18, 2); for (let j = 0; j < 5; j++) { r(j === 1 ? 'y' : 'b', 40, 18 + j * 7, 9, 3); r(j === 1 ? 'y' : 'd', 53, 18 + j * 7, j === 1 ? 12 : 5, 3); } },
+  WHERE(r) { phone(r, 52, 33); for (let j = 0; j < 5; j++) r('e', 40, 15 + j * 8, 24, 6); r('V', 43, 47, 17, 6); r('Y', 50, 48, 4, 4); r('Y', 50, 16, 4, 4); for (let j = 0; j < 6; j++) r('G', 51, 22 + j * 4, 2, 2); },
+  LOAN(r) { r('k', 24, 16, 56, 34); r('d', 24, 16, 56); r('N', 28, 20, 48, 18); for (let i = 0; i < 22; i++) { const h = i > 14 && i < 18 ? 14 : 2 + ((i * 7) % 6); r(h === 14 ? 'Y' : 'b', 30 + i * 2, 29 - (h >> 1), 1, h); } r('r', 30, 42, 5, 5); for (const x of [42, 52, 62]) r('G', x, 43, 6, 3); },
+  BAG(r) { r('B', 34, 18, 36, 42); r('s', 34, 54, 36, 6); r('B', 38, 6, 5, 14); r('B', 61, 6, 5, 14); r('r', 39, 27, 26, 9); r('w', 42, 30, 20, 2); r('i', 44, 42, 16, 20); r('w', 44, 42, 16); for (let j = 0; j < 4; j++) r('g', 46, 46 + j * 4, 6 + ((j * 5) % 7)); },
+  TOOLBOX(r) { r('k', 14, 24, 76, 36); r('r', 14, 22, 76, 34); r('k', 18, 26, 68, 14); r('d', 40, 14, 24, 3); r('d', 40, 14, 3, 8); r('d', 61, 14, 3, 8); for (const x of [24, 38, 52, 66]) { r('w', x, 29, 7, 3); r('B', x + 2, 32, 3, 7); } r('G', 48, 44, 8, 5); },
 };
 
 function paint(id, g) {
@@ -45,9 +50,15 @@ export function picture(id) {
   if (m?.kind === 'memory') { g.imageSmoothingEnabled = false; load(`assets/witness/${m.art}.png`).then((im) => { const h = 360; const w = (h * W) / H; g.imageSmoothingEnabled = true; g.drawImage(im, (640 - w) / 2, 0, w, h, 0, 0, W, H); }).catch(() => {}); } else paint(id, g);
   return c;
 }
+/** 들은 말을 내밀 때: 말한 사람의 얼굴 한 장. 얼굴이 없는 사람은 전화기 */
+export function speaker(who) {
+  const c = document.createElement('canvas'); c.width = W; c.height = H; const g = c.getContext('2d'); paint('', g);
+  if (BUST[who]) face(g, who); else phone((k, x, y, w = 1, h = 1) => { g.fillStyle = C[k]; g.fillRect(x * 2, y * 2, w * 2, h * 2); }, 52, 33); return c;
+}
 /** 말한 사람의 얼굴 (작게). 증언 앞에 붙인다 */
 export function head(who) {
   const size = 44;
   const c = document.createElement('canvas'); c.width = c.height = size; const g = c.getContext('2d'); g.imageSmoothingEnabled = false;
+  if (!BUST[who]) { phone((k, x, y, w = 1, h = 1) => { g.fillStyle = C[k]; g.fillRect(x - 30, y - 11, w, h); }, 52, 33); return c; }
   load(`assets/spr_${who}_fine.png`).then((im) => g.drawImage(im, 30 - size / 2, 2, size, size, 0, 0, size, size)).catch(() => {}); return c;
 }
