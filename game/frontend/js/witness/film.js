@@ -12,7 +12,7 @@ const wait = (ms) => new Promise((r) => { setTimeout(r, ms); });
 const cache = {};
 const load = (n) => (cache[n] ||= (async () => { const im = new Image(); im.src = `assets/witness/${n}.png`; await im.decode(); return im; })().catch(() => null));
 /** 자주 볼 그림을 미리 받는다 */
-export const preload = () => ['m1', 'm2', 'm3', 'm4', 'm5', 'm6', 'm7', 'm8', 'm8a', 'end_bruise'].forEach(load);
+export const preload = () => ['m1', 'm2', 'm3', 'm4', 'm5', 'm6', 'm7', 'm8', 'm8a', 'end_bruise', 'end_visitor'].forEach(load);
 
 // 줄마다 무엇이 보이나: [몇 번째 줄부터, 그림, 효과]. 그림 'black' 은 까만 화면
 const CUTS = {
@@ -21,23 +21,12 @@ const CUTS = {
   M6: [[0, 'm6'], [1, 'm6', 'shake']],
   M7: [[0, 'm3'], [1, 'black', 'cut'], [2, 'm7', 'recall']],                         // 3번과 같은 그림에서 시작해 뒤로 물러난다
   M8: [[0, 'm8a'], [2, 'm8a', 'step'], [3, 'm8', 'stomp'], [4, 'black', 'cut']],
-  hold: [[0, 'm7']], visitor: [[0, 'visitor']], bruise: [[0, 'end_bruise']],
+  hold: [[0, 'm7']], visitor: [[0, 'end_visitor']], bruise: [[0, 'end_bruise']],
 };
 const RAIN = { m1: 1, m2: 1, m3: 0.6, m5: 0.6, m6: 0.8, m7: 1, m8: 0.6, m8a: 1 };
 const drops = Array.from({ length: 90 }, () => ({ x: Math.random() * W, y: Math.random() * H, v: 420 + Math.random() * 260 }));
 
 let raf = 0; let now = null; let old = null; let mix = 1; let typed = ''; let next = null; let hurry = null;
-
-/** 병실 문을 등지고 선 그림자 (임시 그림. 진짜 그림 w_end_visitor 가 들어오면 CUTS 의 'visitor' 를 'end_visitor' 로 바꾼다) */
-async function visitor() {
-  const c = document.createElement('canvas'); c.width = W; c.height = H; const p = c.getContext('2d');
-  p.fillStyle = '#0a1620'; p.fillRect(0, 0, W, H); p.fillStyle = '#12303a'; p.fillRect(0, 0, W, 236); p.fillStyle = '#0c2229'; p.fillRect(0, 226, W, 10);
-  p.fillStyle = '#04080c'; p.fillRect(236, 34, 168, 202); p.fillStyle = '#f2fff8'; p.fillRect(244, 42, 152, 194);
-  p.fillStyle = 'rgba(214, 246, 236, .6)'; for (let y = 236; y < H; y += 2) for (let x = 0; x < W; x += 2) { const half = 76 + (y - 236) * 0.9; const k = 1 - (y - 236) / 150 - Math.max(0, Math.abs(x - 320) - half) / 26; if (k > (B4[((y >> 1) & 3) * 4 + ((x >> 1) & 3)] + 0.5) / 16) p.fillRect(x, y, 2, 2); }
-  const s = new Image(); s.src = 'assets/spr_mansu_fine.png'; await s.decode(); const m = document.createElement('canvas'); m.width = 60; m.height = 85; const q = m.getContext('2d'); q.drawImage(s, 0, 0, 60, 85, 0, 0, 60, 85); q.globalCompositeOperation = 'source-in'; q.fillStyle = '#050a10'; q.fillRect(0, 0, 60, 85);
-  p.imageSmoothingEnabled = false; p.drawImage(m, 260, 82, 120, 170); p.fillStyle = '#050a10'; p.fillRect(344, 222, 18, 22); p.fillRect(348, 214, 10, 8);
-  return c;
-}
 
 const layer = document.createElement('canvas'); layer.width = W; layer.height = H; const lg = layer.getContext('2d');
 const HOLES = Array.from({ length: 17 }, (_, k) => { const c = document.createElement('canvas'); c.width = c.height = 8; const p = c.getContext('2d'); for (let y = 0; y < 4; y++) for (let x = 0; x < 4; x++) if (B4[y * 4 + x] < k) p.fillRect(x * 2, y * 2, 2, 2); return c; });
@@ -57,13 +46,13 @@ function frame(t, last) {
 
 /** 휴대폰 화면: 위쪽은 비어 있고 내가 친 말만 있다 */
 function chat() {
-  g.font = '15px Galmuri14'; g.textBaseline = 'top'; g.fillStyle = '#33415e'; g.fillText('다인이', 236, 52);
+  g.font = '15px Galmuri14'; g.textBaseline = 'top'; g.fillStyle = '#33415e'; g.fillText('다인이', 262, 72);
   if (!typed) return;
-  const w = Math.ceil(g.measureText(typed).width) + 16; g.fillStyle = '#ffd95e'; g.fillRect(404 - w, 236, w, 26); g.fillRect(402, 240, 6, 6); g.fillStyle = '#141a33'; g.fillText(typed, 412 - w, 242);
+  const w = Math.ceil(g.measureText(typed).width) + 16; g.fillStyle = '#ffd95e'; g.fillRect(378 - w, 236, w, 26); g.fillRect(376, 240, 6, 6); g.fillStyle = '#141a33'; g.fillText(typed, 386 - w, 242);
 }
 
 async function show(name, fx) {
-  if (name !== now?.name) { old = now; const im = name === 'black' ? null : name === 'visitor' ? await visitor() : await load(name); now = { name, im }; mix = fx === 'cut' || fx === 'stomp' || fx === 'step' ? 1 : 0; }
+  if (name !== now?.name) { old = now; const im = name === 'black' ? null : await load(name); now = { name, im }; mix = fx === 'cut' || fx === 'stomp' || fx === 'step' ? 1 : 0; }
   if (fx === 'shake') { shake(); sfx.heart(); } else if (fx === 'cut') sfx.cut(); else if (fx === 'recall') sfx.recall(); else if (fx === 'step') sfx.steps(); else if (fx === 'stomp') { sfx.bang(); shake(); }
 }
 
