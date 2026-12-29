@@ -3,7 +3,7 @@ import { P, line, glyphs, write } from './art.js';
 import { M, at, blink } from './office.js';
 import { shell, doorway } from './parts.js';
 import { flip } from './alive.js';
-import { RAMP, PALETTE, TOON, GRADE, C, fill, frame, rain, door, legs, fern, tiling, ledge, hospital } from './toon.js';
+import { RAMP, DUSK, DUSK_GRADE, C, fill, frame, storm, door, legs, fern, tiling, ledge, hospital, rail, cart, heater, pillow } from './toon.js';
 
 /** 조사 지점과 나가는 곳의 안내 글씨가 붙는 자리 [x, 높이, z] */
 export const ANCHOR = { w_hand: [101, 47, 58], w_locker: [211.5, 45.5, 58], w_window: [158, 50.4, 58], w_monitor: [83, 31, 70], w_charger: [87, 17, 96], w_food: [158, 19, 118], hall: [298, 43.6, 58] };
@@ -12,7 +12,6 @@ const R = RAMP;
 const SUN = '#708fa0'; const WHITE = '#eeeada'; const WARM = ['#a87c5c', '#d6a272', '#f8d29c'];
 const CAB = 13; const TABLE = 9;
 // ------------------------------------------------------------------ 그림 (점 하나 = 화면 1280×720 의 한 칸)
-const WINDOW = [[131, 72], [187, 72], [196, 97], [140, 97]];            // 창빛이 바닥에 떨어지는 네모 [x, z]
 /** 가구 밑의 그늘 [x0, z0, x1, z1]. 가구 모양을 따라 오른쪽·앞쪽으로 조금만 나온다 */
 const SHADE = [[29, 57, 74, 107], [225, 57, 270, 107], [75, 80, 94, 100], [271, 80, 290, 100], [202, 57, 223.4, 65], [137, 113, 183, 129], [239, 147, 303, 164.4], [24, 147, 40, 156.5], [92.4, 57, 112, 62], [112.6, 58, 119.6, 63]];
 const tiles = P('a_tiles', (g, w, h) => {
@@ -20,9 +19,6 @@ const tiles = P('a_tiles', (g, w, h) => {
   /** 네모꼴 안쪽에만 그린다 (모서리는 계단) */
   const inside = (pts) => { const P2 = pts.map(([x, z]) => [X(x), Z(z)]); return (x, y, ww, hh, c) => { for (let v = y; v < y + hh; v++) { const xs = []; P2.forEach(([ax, ay], i) => { const [bx, by] = P2[(i + 1) % P2.length]; if (ay > v !== by > v) xs.push(ax + ((v - ay) * (bx - ax)) / (by - ay)); }); if (xs.length < 2) continue; const l = Math.max(x, Math.round(Math.min(...xs))); const r = Math.min(x + ww, Math.round(Math.max(...xs))); if (r > l) g.r(l, v, r - l, 1, c); } }; };
   const f = R.floor; draw(g.r, [f[1], f[2], f[3]]);
-  // 창빛: 바닥보다 한 단만 밝은 유리 네 장. 창틀 자리는 바닥 그대로 남긴다
-  const [A, B, C2, D] = WINDOW; const at2 = (u, v) => { const l = [A[0] + (D[0] - A[0]) * v, A[1] + (D[1] - A[1]) * v]; const r = [B[0] + (C2[0] - B[0]) * v, B[1] + (C2[1] - B[1]) * v]; return [l[0] + (r[0] - l[0]) * u, l[1] + (r[1] - l[1]) * u]; };
-  for (const [u0, u1] of [[0, 0.485], [0.515, 1]]) for (const [v0, v1] of [[0, 0.47], [0.53, 1]]) draw(inside([at2(u0, v0), at2(u1, v0), at2(u1, v1), at2(u0, v1)]), [f[2], SUN, SUN]);
   for (const [x0, z0, x1, z1] of SHADE) draw(inside([[x0, z0], [x1 - 1.5, z0], [x1, z0 + 2], [x1, z1], [x0 + 1, z1]]), [f[0], f[1], f[1]]);
 });
 const wall = hospital('ward', [[113, 11, 5, 0.4], [116, 9.4, 7, 0.4], [275, 21.5, 6, -0.4], [12, 9, 5, 0.3]], [[8, 24, 5], [276, 33, 6]]);   // 침대와 휠체어가 부딪친 자국
@@ -31,6 +27,14 @@ const curtain = (side) => P(`a_curtain_${side}`, (g, w, h) => {
   for (let y = 0; y < h; y++) { const pinch = Math.max(0, 1 - Math.abs(y - waist) / (h * 0.3)); for (let i = 0; i < 5; i++) { const x = (i + 0.5) * (w / 5); const u = w / 2 + (x - w / 2) * (1 - pinch * 0.35); g.r(u - 2, y, 2, 1, c); g.r(u, y, 1, 1, d); g.r(u + 1, y, 2, 1, a); } }
   g.r(0, 0, w, 2, d); g.r(0, waist, w, 4, R.wood[3]); g.r(0, waist, w, 1, R.wood[4]); g.r(0, h - 1, w, 1, d);
 });
+/** 침대 둘레 커튼. 묶지 않고 반쯤 쳐 둔 것: 넓은 주름이 고르게 떨어진다 */
+const drape = (key, n) => P(`a_drape_${key}`, (g, w, h) => {
+  const [, , c, b, a] = R.wall; const hi = R.wall[5]; const mesh = Math.round(h * 0.16); g.r(0, 0, w, h, b);
+  for (let i = 0; i < n; i++) { const x = Math.round((i * w) / n); const ww = Math.round(((i + 1) * w) / n) - x; g.r(x, 0, Math.ceil(ww * 0.3), h, a); g.r(x + 1, mesh, 1, h, hi); g.r(x + Math.round(ww * 0.62), 0, Math.ceil(ww * 0.24), h, c); g.r(x + ww - 2, 0, 2, h, R.wall[1]); g.r(x + Math.round(ww * 0.2), h - 3 + (i % 2), ww, 3, R.wall[1]); }
+  for (let y = 2; y < mesh; y += 3) for (let x = (y % 2) * 2; x < w; x += 4) g.r(x, y, 2, 1, R.wall[2]); g.r(0, mesh, w, 1, c);     // 윗단의 그물
+});
+const speaker = P('a_radio', (g, w, h) => { const o = R.wood; frame(g, w, h, o[2], o[4], o[1]); g.r(3, 3, w * 0.5, h - 6, o[0]); for (let y = 4; y < h - 4; y += 2) g.r(4, y, w * 0.5 - 2, 1, o[2]); g.r(w * 0.62, 3, w * 0.3, 4, R.gold[2]); g.r(w * 0.7, 3, 1, 4, R.red[1]); g.r(w * 0.68, h - 7, 4, 4, R.white[4]); });
+const wash = P('a_wash', (g, w, h) => { const s = R.white; frame(g, w, h, s[5], s[5], s[2]); g.r(2, 2, w - 4, 7, R.teal[2]); g.r(5, 5, w - 10, 1, s[5]); fill(g, [[w / 2, 13], [w / 2 + 7, 23], [w / 2 + 4, 29], [w / 2 - 4, 29], [w / 2 - 7, 23]], R.beam[1]); g.r(w / 2 - 3, 21, 2, 4, s[5]); for (let y = 33; y < h - 3; y += 4) g.r(5, y, w - 10 - ((y * 3) % 7), 1, s[1]); });
 // ------------------------------------------------------------------ 침대 윗면
 // 볼록한 이불과 베개를 화면에서 보이는 그대로 한 장에 그리고, 높이가 있는 면(relief)에 똑바로 비춘다. 그래서 점 하나가 화면의 한 칸이다
 const Q = { x0: 0.2, x1: 43.8, z0: 61.7, z1: 103.3 };                       // 침대 왼쪽 끝에서 잰 x, 방의 z
@@ -131,7 +135,7 @@ const cabinet = (k, x, fn) => { k.box(x, 0, 82, 17.4, CAB, 16, { f: drawer(2), t
 function walls(k) {
   const s = R.white;
   shell(k, { slab: ledge, floor: tiles, wall, base: R.wall[4], skirt: R.wall[1], holes: [[122, 194]], sill: [16, 48], under: R.floor[0], edge: `${R.floor[1]}/plain` });
-  for (let i = 0; i < 4; i++) blink(k, 'rain', () => k.box(122, 16, 54.6, 72, 32, 0.05, { f: rain(i), all: null }, { glow: { f: 0.94 } }));
+  for (let i = 0; i < 4; i++) blink(k, 'rain', () => k.box(122, 16, 54.6, 72, 32, 0.05, { f: storm(i), all: null }, { glow: { f: 0.9 } }));
   k.part('spot:w_window', () => {
     k.box(119.6, 14.2, 55, 76.8, 1.8, 5.6, { t: `${s[5]}/plain`, all: `${s[3]}/plain` });
     for (const [x, w] of [[121, 2], [156.8, 2.4], [193, 2]]) k.box(x, 16, 56, w, 31, 1.4, `${s[4]}/plain`); k.box(121, 46.6, 56, 74, 1.8, 1.4, `${s[4]}/plain`); k.box(123, 31, 56.2, 70, 1, 0.8, `${s[3]}/plain`);
@@ -140,9 +144,17 @@ function walls(k) {
   k.part('room', () => {
     k.box(112, 50, 57.4, 92, 1, 1.4, C.steel); for (const x of [113.4, 192.6]) k.box(x, 11, 58, 10, 39, 1.2, { f: curtain(x), all: `${R.wall[3]}/plain` });
     k.box(26, 30, 57, 48, 9, 1.4, { f: headPanel(true), all: C.side }, { glow: { f: 0.02 } }); k.box(38, 34.8, 58.4, 24, 2.6, 0.5, `${R.gold[2]}/flat`, { glow: 0.96 });
-    k.box(222, 30, 57, 48, 9, 1.4, { f: headPanel(false), all: C.side });
-    // 침대 사이를 가리는 커튼: 벽 쪽으로 걷어 두었다
-    for (const [x0, x1, x] of [[22, 77, 22.4], [218, 274, 270.6]]) { k.box(x0, 50, 57.6, x1 - x0, 0.8, 1, C.steel); k.box(x, 6, 58, 5.2, 44, 1.4, { f: curtain(x), all: `${R.wall[3]}/plain` }); }
+    k.box(222, 30, 57, 48, 9, 1.4, { f: headPanel(true), all: C.side }, { glow: { f: 0.02 } }); k.box(234, 34.8, 58.4, 24, 2.6, 0.5, `${R.gold[2]}/flat`, { glow: 0.96 });
+    // 침대를 가리는 커튼: 반쯤 쳐 두었다
+    for (const [x0, x1, x, w, n] of [[2, 77, 2.4, 23, 7], [218, 285, 270.6, 13.4, 4]]) { k.box(x0, 51, 57.6, x1 - x0, 0.8, 1, C.steel); k.box(x, 5, 58, w, 46, 1.4, { f: drape(x, n), all: `${R.wall[3]}/plain` }); }
+    // 손 씻기 안내지, 세면대 위의 비누와 양치 컵
+    k.box(78.4, 34, 57, 10.6, 15, 0.4, { f: wash, all: C.side }, { snap: true });
+    k.cyl(94.4, 16.6, 61.6, 1, 1.2, 2.6, 7, `${R.beam[1]}/plain`, { top: `${R.beam[2]}/flat` }); k.rod([94.2, 18, 61.6], [93, 22.2, 61.2], 0.3, `${R.red[2]}/flat`); k.rod([94.6, 18, 61.6], [95.8, 22, 61.4], 0.3, `${R.teal[3]}/flat`); k.cyl(107.4, 16.6, 61.4, 1.3, 1.1, 3, 8, C.shell, { top: `${R.teal[2]}/flat` });
+    // 창턱: 휴지 상자, 눕혀 둔 책
+    k.box(126, 16, 56.8, 8, 3, 3.2, { f: `${R.rose[2]}/plain`, t: `${R.rose[3]}/plain`, all: `${R.rose[1]}/plain` }); k.box(128.6, 19, 57.6, 2.8, 1.8, 1.2, `${s[5]}/flat`);
+    k.box(137.4, 16, 56.6, 8.6, 1.4, 3.4, { f: `${s[4]}/plain`, t: `${R.navy[1]}/plain`, all: `${R.navy[1]}/plain` }); k.box(138.2, 17.4, 56.8, 7.4, 1.3, 3, { f: `${s[4]}/plain`, t: `${R.gold[1]}/plain`, all: `${R.gold[0]}/plain` });
+    // 사물함 위: 남는 담요 더미와 종이 상자
+    for (const [y, c] of [[0, R.teal[2]], [2.4, s[4]], [4.8, R.teal[3]]]) k.box(203.4, 44.9 + y, 57.2, 9, 2.3, 5, `${c}/plain`); k.box(213, 44.9, 57.2, 7, 5.6, 5, { f: `${R.wood[3]}/plain`, t: `${R.wood[4]}/plain`, all: `${R.wood[2]}/plain` }); k.box(215.8, 44.9, 62.22, 1.4, 5.6, 0.1, `${R.wood[4]}/flat`);
     doorway(k, 286, 24, 42, door, { frame: `${s[3]}/plain`, glow: 0.25 }); k.box(286, 0, 57, 24, 42, 0.95, { f: door, all: null }, { glow: { f: 0.25 } });   // 걸레받이 앞에 한 겹 더 세워서 문짝이 바닥까지 온다
     k.box(290, 44.4, 57, 16, 7.4, 1, { f: exit, all: `${R.leaf[0]}/flat` }, { glow: { f: 0.9 }, snap: true });
     k.box(111, 20, 57, 2.4, 5.4, 1.8, C.shell); k.box(111.4, 19, 57.6, 1.4, 1, 1, `${R.teal[3]}/flat`);
@@ -162,7 +174,13 @@ function left(k) {
       k.box(-5, 34.4, -0.7, 4.8, 9.2, 1.4, { f: bag, all: C.shell }); k.box(1, 21, -1.6, 5.8, 7.6, 3.2, C.shell); k.box(2, 24.6, 1.6, 3.8, 2.6, 0.1, `${R.beam[0]}/flat`, { glow: 0.7 }); k.box(2, 22.2, 1.6, 1, 1, 0.1, `${R.red[1]}/flat`);
     });
     k.rod([15.8, 34.4, 77], [16.6, 25, 77.6], 0.2, `${s[5]}/flat`); k.rod([16.6, 25, 77.6], [32, 15.6, 84], 0.2, `${s[5]}/flat`);
-    cabinet(k, 74.6, () => k.cyl(79, 0, 90.6, 1.4, 1.2, 3.2, 8, C.shell, { top: `${R.beam[1]}/flat` }));       // 내 자리: 물컵 하나뿐
+    cabinet(k, 74.6, () => {                                    // 내 자리: 컵 둘뿐
+      k.cyl(77.6, 0, 87, 1.4, 1.2, 3.2, 8, C.shell, { top: `${R.beam[1]}/flat` });
+      k.cyl(82.6, 0, 88.4, 0.9, 1.1, 1.3, 7, C.shell, { top: `${R.red[2]}/flat` });
+    });
+    // 침대 옆 산소통, 베개로 늘어진 호출 단추
+    k.cyl(12, 0, 66, 2.6, 2.6, 17, 10, `${R.teal[2]}/plain`, { top: `${R.teal[3]}/flat` }); k.cyl(12, 17, 66, 1.2, 0.9, 2.4, 7, C.steel); k.box(11, 19.4, 65.4, 3.4, 1.2, 1.2, C.dsteel); k.cyl(12, 9, 66, 2.68, 2.68, 1, 10, `${s[4]}/flat`, { top: null });
+    k.rod([68, 31, 58.6], [69.4, 20, 64], 0.22, `${s[5]}/flat`); k.rod([69.4, 20, 64], [66.4, 15.6, 73], 0.22, `${s[5]}/flat`); k.box(65.4, 15.2, 73, 1.8, 1, 3, C.shell); k.box(65.9, 16.2, 74, 0.9, 0.4, 0.9, `${R.red[2]}/flat`);
     for (const [x, z, r] of [[76.6, 107.6, 0.2], [80.4, 108.4, -0.1]]) at(k, x, z, r, () => { k.box(-1.2, 0, -2.6, 2.4, 0.6, 5.2, C.shell); k.box(-1.2, 0.6, -2.6, 2.4, 0.9, 2.4, `${R.teal[2]}/plain`); });
   });
   k.part('spot:w_monitor', () => at(k, 83, 69, 0, () => {
@@ -191,27 +209,35 @@ function right(k) {
   k.part('spot:w_locker', () => { k.box(202, 0, 57, 19, 44, 6, { f: locker, t: `${R.floor[4]}/plain`, all: `${R.floor[1]}/plain` }); k.box(201.6, 44, 57, 19.8, 0.9, 6.4, `${R.floor[4]}/plain`); });
   k.part('room', () => {
     bed(k, 224, false);
-    k.at(231, SHEET + 3.8, 95, { ry: -0.18 }, () => k.box(0, 0, -4, 13, 1.6, 8, { t: knit('shawl', R.teal[2], R.teal[3], R.gold[1]), all: `${R.teal[1]}/plain` }));   // 뜨개 숄
+    k.at(231, SHEET + 3.8, 95, { ry: -0.18 }, () => k.box(0, 0, -4, 13, 1.6, 8, { t: knit('shawl', R.teal[2], R.teal[3], R.gold[1]), all: `${R.teal[1]}/plain` }));   // 뜨다 만 목도리. 바늘 둘이 꽂혀 있고 실이 털실 뭉치로 이어진다
+    k.at(0, SHEET + 5.4, 0, () => { k.rod([240.6, 0, 97.8], [250.6, 1.6, 91.4], 0.28, `${w[4]}/flat`); k.rod([241.6, 0.4, 94], [251.4, 1.8, 95.4], 0.28, `${w[4]}/flat`); k.rod([244, 0, 95], [253, 0, 97], 0.2, `${R.teal[3]}/flat`); k.ball(255, 1.2, 96, 2.9, 2.6, 2.6, R.teal[2], { seg: 10, rows: 7 }); k.ball(260, 0.8, 93, 2.4, 2.1, 2.2, R.gold[1], { seg: 10, rows: 7 }); for (const [x, y, c] of [[253.6, 2.6, R.teal[3]], [254.4, 1, R.teal[3]], [259, 1.6, R.gold[2]]]) k.box(x, y, 98.4 - (x > 257 ? 3 : 0), 2.6, 0.3, 0.3, `${c}/flat`); });
     // 할머니 서랍장: 과일 바구니, 포갠 반찬통, 컵. 살림이 넘친다
     cabinet(k, 270.6, () => {
       at(k, 276.4, 91.6, 0, () => {
         k.cyl(0, 0, 0, 3.8, 4.8, 3, 10, `${w[2]}/plain`, { top: `${w[1]}/flat` }); k.cyl(0, 2.6, 0, 5, 5, 0.8, 10, `${w[3]}/plain`, { top: null });
         for (const [x, z, y, c, r] of [[-2, -0.6, 2.6, R.gold[1], 2], [2, -1, 2.6, R.red[2], 2], [0, 1.4, 2.8, R.gold[1], 1.9], [0.2, -0.2, 5, R.gold[1], 1.7]]) k.ball(x, y + 0.8, z, r, r * 0.9, r, c, { seg: 9, rows: 7 });
       });
-      for (const [y, c] of [[0, R.teal[3]], [2.6, R.rose[3]]]) { k.box(281.8, y, 84.6, 5.4, 2, 5, `${s[5]}/plain`); k.box(281.5, y + 2, 84.3, 6, 0.7, 5.6, `${c}/plain`); }
+      for (const [y, c] of [[0, R.teal[3]], [2.6, R.rose[3]], [5.2, R.gold[2]]]) { k.box(281.8, y, 84.6, 5.4, 2, 5, `${s[5]}/plain`); k.box(281.5, y + 2, 84.3, 6, 0.7, 5.6, `${c}/plain`); }
+      at(k, 284.4, 86.8, 0, () => { k.box(-3.8, 0, -1.4, 7.6, 4.8, 2.8, { f: speaker, t: `${w[3]}/plain`, all: `${w[1]}/plain` }); k.rod([2.8, 4.8, -0.6], [5.4, 11, -0.8], 0.22, `${s[4]}/flat`); }, 7.9);   // 반찬통 위에 올려 둔 라디오
       k.cyl(284, 0, 94, 1.5, 1.7, 2.8, 9, `${WARM[2]}/plain`, { top: `${w[1]}/flat` }); k.box(285.5, 0.7, 93.7, 1.2, 1.7, 0.6, `${WARM[2]}/plain`);   // 손잡이 컵
     });
     // 침대 난간에 널어 둔 수건, 침대 밑의 보따리와 털신
     k.box(256.6, FOOT, 103.2, 7, 0.5, 2.3, `${R.rose[3]}/plain`); k.box(256.6, 4.4, 105.02, 7, FOOT - 3.9, 0.5, { f: knit('towel', WHITE, R.rose[3], R.rose[2]), all: `${w[3]}/plain` });
     for (const [x, z, r] of [[272, 104.4, -0.2], [276, 105.2, 0.1]]) at(k, x, z, r, () => { k.box(-1.3, 0, -2.6, 2.6, 1.8, 5.2, `${R.rose[1]}/plain`); k.box(-1.3, 1.8, -0.4, 2.6, 0.6, 3, `${WARM[2]}/plain`); });
     at(k, 279, 70, 0, () => { k.cyl(0, 0, 0, 3.2, 3.2, 0.8, 9, C.dsteel); k.cyl(0, 0.8, 0, 0.9, 0.9, 6.4, 6, C.steel, { top: null }); k.cyl(0, 7.2, 0, 4.4, 4.4, 1.6, 12, `${R.teal[1]}/plain`, { top: `${R.teal[2]}/plain` }); });
+    // 둥근 의자에 올려 둔 보따리, 벽에 기대 둔 목발 (발목을 다쳤다)
+    at(k, 277, 70, 0, () => { k.ball(0, 3.2, 0, 5, 3.6, 4, R.rose[2], { seg: 10, rows: 8 }); k.box(-1, 6.2, -0.6, 2, 1.4, 1.6, `${R.rose[3]}/flat`); for (const q of [-1, 1]) k.at(q * 1.2, 6.8, 0.4, { rz: q * -0.9 }, () => k.box(-0.8, 0, -0.5, 1.6, 3.2, 1, `${R.rose[3]}/plain`)); }, 8.8);
+    for (const q of [0, 4.4]) k.at(272.6 + q, 0, 61, { rz: -0.05 }, () => { k.box(-0.4, 0, 0, 0.8, 9, 0.8, C.ink); for (const e of [-1.5, 0.9]) k.box(e, 8, 0, 0.7, 23, 0.8, `${w[3]}/plain`); k.box(-1.7, 18, 0, 3.6, 0.9, 1, C.ink); k.box(-2.1, 31, -0.2, 4.4, 1.5, 1.3, `${R.navy[1]}/plain`); });
     // 낮은 탁자: 신문과 종이컵
     k.box(136, TABLE - 1.6, 112, 44, 1.6, 14, { t: table, all: `${w[2]}/plain` }); k.box(138.4, TABLE - 3.4, 113.4, 39.2, 1.8, 11.4, `${w[1]}/plain`); for (const x of [137.4, 177]) for (const z of [113, 123.4]) k.box(x, 0, z, 1.6, TABLE - 1.6, 1.6, `${w[1]}/plain`);
-    k.at(0, TABLE, 0, () => { at(k, 144.6, 119, 0, () => k.box(-4, 0, -4, 8, 0.4, 8, { t: paper, all: `${s[2]}/flat` })); k.cyl(174, 0, 117.6, 1.2, 1.5, 3, 8, C.shell, { top: `${w[1]}/flat` }); });
+    k.at(0, TABLE, 0, () => { at(k, 144.6, 119, 0, () => k.box(-4, 0, -4, 8, 0.4, 8, { t: paper, all: `${s[2]}/flat` })); k.cyl(174, 0, 117.6, 1.2, 1.5, 3, 8, C.shell, { top: `${w[1]}/flat` });
+      at(k, 143.4, 114.6, 0.1, () => { k.box(-4, 0, -1.6, 8, 0.7, 3.4, { t: `${R.rose[3]}/plain`, all: `${s[4]}/flat` }); k.box(-3.6, 0.7, -1.4, 7.6, 0.6, 3.2, { t: `${R.beam[1]}/plain`, all: `${s[4]}/flat` }); });                                      // 잡지 두 권
+      for (const [x, z] of [[171, 121.8], [174, 122.4]]) k.ball(x, 1.2, z, 1.4, 1.2, 1.4, R.gold[1], { seg: 8, rows: 6 }); });                                  // 귤 둘
     wheelchair(k);
     // 보호자 간이침대: 베개와 개어 둔 담요
     k.box(238, 1.4, 146, 62, 4.4, 16, { t: seat, f: `${R.teal[1]}/plain`, all: `${R.teal[0]}/plain` }); for (const x of [240, 296]) for (const z of [148, 159]) k.box(x, 0, z, 2, 1.4, 2, C.ink);
-    k.box(241, 5.8, 149, 12, 2.6, 9.6, { t: `${s[4]}/plain`, f: `${s[3]}/plain`, all: C.side }); at(k, 288.6, 154, 0, () => { for (let i = 0; i < 3; i++) k.box(-7 + i * 0.3, i * 1.5, -4.8, 14 - i * 0.6, 1.4, 9.6, { t: knit(`b${i}`, R.rose[2], R.rose[3], w[4]), all: `${R.rose[i === 1 ? 3 : 2]}/plain` }); }, 5.8);
+pillow(k, 240.6, 5.8, 148.6, 13.4, 10);
+    at(k, 288.6, 154, 0, () => { for (let i = 0; i < 3; i++) k.box(-7 + i * 0.3, i * 1.5, -4.8, 14 - i * 0.6, 1.4, 9.6, { t: knit(`b${i}`, R.rose[2], R.rose[3], w[4]), all: `${R.rose[i === 1 ? 3 : 2]}/plain` }); }, 5.8);
   });
   k.part('spot:w_food', () => k.at(0, TABLE, 0, () => {
     k.box(151, 0, 114.4, 16, 0.4, 10, { t: knit('cloth', WARM[2], R.rose[3], R.rose[2]), all: `${R.rose[2]}/flat` });
@@ -222,19 +248,37 @@ function right(k) {
 function wheelchair(k) {
   const n = R.navy; at(k, 31, 151, 0.45, () => {
     for (const q of [-1, 1]) { k.at(q * 6.4, 6, -1, { rz: Math.PI / 2 }, () => { k.cyl(0, -0.6, 0, 6.2, 6.2, 1.2, 16, C.ink, { top: `${R.white[2]}/flat` }); k.cyl(0, 0.62, 0, 4.9, 4.9, 0.1, 14, `${n[0]}/flat`); k.cyl(0, 0.74, 0, 1.4, 1.4, 0.2, 8, `${R.white[3]}/flat`); }); k.box(q * 5 - 0.6, 0, 5.4, 1.2, 2.8, 2.8, C.ink); k.box(q * 5.6 - 0.7, 10.6, -3.6, 1.4, 1, 7.8, `${R.white[1]}/plain`); k.box(q * 5.2 - 0.6, 17.4, -7, 1.2, 1.1, 3, C.ink); k.box(q * 3 - 1.8, 1.8, 6.4, 3.6, 0.7, 2.8, C.steel); }
-    k.box(-5.2, 6.6, -4, 10.4, 1.4, 9.4, { t: `${n[1]}/plain`, all: `${n[0]}/plain` }); k.box(-5.2, 8, -5.2, 10.4, 10.2, 1.4, { t: `${R.floor[2]}/plain`, f: `${n[1]}/plain`, all: `${n[0]}/plain` });
+    k.box(-5.2, 6.6, -4, 10.4, 1.4, 9.4, { t: `${n[1]}/plain`, all: `${n[0]}/plain` }); k.box(-4.4, 8, -2.8, 8.8, 1.4, 7, { t: `${R.teal[3]}/plain`, all: `${R.teal[2]}/plain` }); k.box(-4.2, 9.4, -2.6, 8.2, 1.2, 6.4, { t: `${R.white[4]}/plain`, all: `${R.white[2]}/plain` }); k.box(-5.2, 8, -5.2, 10.4, 10.2, 1.4, { t: `${R.floor[2]}/plain`, f: `${n[1]}/plain`, all: `${n[0]}/plain` });
   });
 }
 
-export function buildWard(k) { walls(k); left(k); right(k); }
+/** 화면 맨 앞: 걷어 낸 앞벽의 밑동에 붙은 것들 */
+function front(k) {
+  k.part('room', () => {
+    rail(k, 0, 56); rail(k, 92, 150); rail(k, 190, 320); cart(k, 59); heater(k, 152, 36, [R.rose[3], R.rose[2], R.white[5]]);
+    // 빨랫감을 담는 바구니
+    k.box(8, 0, 177.4, 15, 5.6, 5.2, { f: knit('hamper', R.wood[3], R.wood[2], R.wood[4]), t: `${R.wood[1]}/flat`, all: `${R.wood[2]}/plain` }); k.cloth(12, 5, (u, v) => [8.4 + u * 14.4, 5.7 + Math.sin(u * 3.1) * 1.4 * Math.sin(v * 3.1) + Math.sin(u * 11) * 0.4, 177.6 + v * 5], (u) => (u < 0.45 ? R.white[4] : R.teal[3]));
+  });
+}
+export function buildWard(k) { walls(k); left(k); right(k); front(k); }
 
 export const LOOK = {
   name: '302호', yaw: 0, pitch: 38, ppu: 1.9, target: [160, 0, 87], walls: ['wallL', 'wallR'],
-  toon: TOON,
-  hemi: ['#bcc6cb', '#4a4e5c', 3.2], front: ['#ffffff', 0], fill: [0.5, 0.56, 0.6],
-  // 등을 달지 않는다. 물건마다 잘린 빛 자국이 남지 않게 창빛은 바닥 그림(WINDOW)에, 머리맡 등빛은 벽 그림에 그려 넣었다
-  lights: [],
-  palette: PALETTE,
-  grade: GRADE,
+  toon: DUSK,
+  hemi: ['#9fb0cc', '#343b56', 2.35], front: ['#a4b4d2', 0.5], fill: [0.46, 0.5, 0.6],
+  lights: [
+    // 비 오는 창에서 드는 푸른 빛. 창틀 모양대로 바닥 앞쪽까지 길게 깔린다
+    { kind: 'sun', color: '#a9c6f2', power: 4.6, from: [-0.2, 0.37, -1], shadow: { size: 2048, soft: 1.2, by: ['window', 'ceiling', 'room', 'cast'] } },
+    // 침대 머리맡 등 둘. 왼쪽(내 자리)이 더 밝다
+    { kind: 'spot', color: '#ffcf8e', power: 520, pos: [50, 35, 61], aim: [50, 4, 88], angle: 0.95, blur: 0.9, decay: 1.45, shadow: { size: 1024, soft: 2 } },
+    { kind: 'spot', color: '#ffc27c', power: 420, pos: [246, 35, 61], aim: [250, 4, 88], angle: 0.95, blur: 0.9, decay: 1.45, shadow: { size: 1024, soft: 2 } },
+    { kind: 'point', color: '#5fe8a4', power: 34, pos: [83, 25, 80], reach: 44, decay: 1.3 },          // 심전도 화면
+    { kind: 'point', color: '#58e8a8', power: 34, pos: [298, 46, 63], reach: 44, decay: 1.3 },         // 비상구 표지
+    // 머리맡 등이 벽과 침대 둘레 바닥에 번진 빛
+    { kind: 'point', color: '#ffc68a', power: 70, pos: [50, 45, 66], reach: 60, decay: 1.2 }, { kind: 'point', color: '#ffbd7c', power: 70, pos: [246, 45, 66], reach: 60, decay: 1.2 },
+    { kind: 'point', color: '#ffc68a', power: 90, pos: [50, 36, 112], reach: 84, decay: 1.2 }, { kind: 'point', color: '#ffbd7c', power: 105, pos: [256, 36, 118], reach: 88, decay: 1.2 },
+  ],
+  palette: null,
+  grade: DUSK_GRADE,
 };
 export const LIFE = { dust: [], rhythm: { rain: flip(4, 8), pulse: flip(4, 4) } };

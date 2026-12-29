@@ -5,6 +5,7 @@ import * as A2 from './art2.js';
 import { WALL, CUT, M, at, blink, sign } from './office.js';
 import { shell, frontWall, entrance, doorway } from './parts.js';
 import { dice } from './alive.js';
+import { shade } from './paint.js';
 
 const TABLE = 11.6;      // 식탁 윗면
 const COUNTER = 14.6;    // 계산대 윗면
@@ -12,6 +13,9 @@ const LAMP_Y = 21;       // 갓등 아랫변. 식탁 바로 위까지 낮게 내
 const W = { top: '#c9a074/wood', edge: '#8a6448/wood', leg: '#3a3038/metal', dark: '#5b3d30/wood', darkTop: '#7a5744/wood', pot: '#2b2326/plain' };
 const SEATS = [[26, 90], [106, 90], [186, 90], [26, 130], [186, 130]];   // 식탁 다섯 벌 (막힌 곳의 왼쪽 위)
 const TV_POWER = 90;
+const riceSack = ART.P('g_rice', (g, w, h) => { g.r(0, 0, w, h, '#ded3b8'); g.r(0, 0, w, 1, '#f1e9d4'); g.r(0, h - 1, w, 1, '#a8987a'); g.r(0, 0, 1, h, '#b8a988'); g.r(w - 1, 0, 1, h, '#b8a988'); g.r(5, 0, 2, h, '#c9bc9c'); g.r(w - 7, 0, 2, h, '#c9bc9c'); g.r(9, 2, w - 18, h - 4, '#4b8064'); g.r(9, 2, w - 18, 1, '#6ea85a'); g.r(12, h >> 1, w - 24, 1, '#f6f1e6'); });
+/** 손님들과 찍은 사진 액자: 어깨동무한 사람 둘셋의 윤곽만 */
+const photo = (c) => ART.P(`g_photo_${c}`, (g, w, h) => { g.r(0, 0, w, h, '#a87c52'); g.r(1, 1, w - 2, h - 2, '#efe6d2'); g.r(3, 3, w - 6, h - 6, c); g.r(3, 3, w - 6, 2, shade(c, 0.25)); const n = w > 20 ? 3 : 2; for (let i = 0; i < n; i++) { const x = 3 + Math.round(((i + 0.5) * (w - 6)) / n) - 1; const y = 5 + (i & 1); g.r(x - 1, y - 1, 3, 1, '#2a2226'); g.r(x - 1, y, 3, 2, '#e8c4a0'); g.r(x - 2, y + 2, 5, h - 5 - y, ['#c9404a', '#e8e6df', '#3a4a6a'][i]); } });
 
 /** 조사 지점과 나가는 곳의 안내 글씨가 붙는 자리 [x, 높이, z] */
 export const ANCHOR = {
@@ -120,6 +124,38 @@ function back(k) {
   });
 }
 
+/** 뒷벽 앞(막힌 줄 z 57~66)에 쌓인 살림과 셀프 반찬대, 벽에 건 것들 */
+function clutter(k) {
+  k.part('room', () => {
+    // 메뉴판 밑: 쌀 포대, 김치통, 양파 망
+    for (const [x, y, r] of [[103, 0, 0], [116.6, 0, 0], [109.4, 4.8, 0.03]]) k.at(x, y, 58.4, { rz: r }, () => { k.box(0, 0, 0, 13, 4.7, 6, { f: riceSack, t: '#e4dac2/cloth', all: '#c9bc9c/cloth' }); });
+    for (const [x, y, c] of [[134.6, 0, '#b8323c'], [141.8, 0, '#d8d2c2'], [138.2, 5.6, '#b8323c']]) { k.cyl(x, y, 61.6, 3, 3.3, 4.8, 10, `${c}/plain`, { top: `${c}/plain` }); k.cyl(x, y + 4.8, 61.6, 3.5, 3.5, 0.8, 10, '#efe6d2/plain', { top: '#d8cdb4/flat' }); }
+    for (const [x, y, c] of [[150, 1.8, '#c98a4a'], [153.4, 1.8, '#d79a58'], [156.6, 1.7, '#c98a4a'], [151.8, 4.6, '#d79a58'], [155, 4.5, '#b87a40'], [153.4, 6.8, '#c98a4a']]) k.ball(x, y, 61.8, 2, 1.8, 2, c, { seg: 8, rows: 6 }); k.rod([153.4, 8, 61.8], [153.8, 10.4, 61.6], 0.4, '#b8323c/flat');
+    // TV 밑: 셀프 반찬대. 스테인리스 통 넷, 포갠 접시와 물컵
+    k.box(170, 0, 57.4, 41, 12.6, 8.2, { f: A2.deskFront('#7a5238'), t: null, all: W.dark }); k.box(169.4, 12.6, 57, 42.2, 1, 9.2, { t: '#aeb6c4/metal', all: '#7f889a/metal' });
+    k.at(0, 13.6, 0, () => {
+      for (const [i, c] of ['#c9404a', '#6ea85a', '#e9c46a', '#f0ead8'].entries()) { k.box(171.4 + i * 6, 0, 58.6, 5.4, 1.6, 6.2, { t: `${c}/cloth`, all: M.steel }); k.rod([173.6 + i * 6, 1.4, 63], [175.4 + i * 6, 3.4, 60.4], 0.3, '#dfe5ee/flat'); }
+      for (let i = 0; i < 4; i++) k.cyl(198.6, i * 0.8, 61.4, 1.8, 2.5, 0.8, 9, '#efe9da/plain', { top: '#f6f1e6/flat' });
+      for (const [x, n] of [[203.6, 3], [207.6, 2]]) for (let i = 0; i < n; i++) k.cyl(x, i * 1.7, 61.6, 1.3, 1.5, 1.8, 8, '#b9c4d4/metal', { top: '#6f788c/flat' });
+    });
+    // 화장실 문 옆에 말려 둔 고추와 마늘
+    for (const [x, y, c, n] of [[76.2, 42, '#a8242e', 7], [99.4, 41, '#e4dac2', 6]]) { k.box(x - 0.2, y - n * 2.6, 57, 0.4, n * 2.6 + 3, 0.3, '#8a6448/flat'); for (let i = 0; i < n; i++) k.ball(x + (i & 1 ? 0.7 : -0.7), y - i * 2.6, 57.8, 1.3, 1.6, 0.8, i % 3 ? c : shade(c, -0.16), { seg: 7, rows: 5 }); }
+    // 선반 위 벽: 손님들과 찍은 사진 액자 셋
+    for (const [x, y, w, h, c] of [[232.6, 41, 13.6, 10.6, '#5d7aa0'], [248.4, 42.4, 10, 10, '#b08a60'], [260.8, 40.6, 13, 10.6, '#5f8a74']]) k.box(x, y, 57, w, h, 0.4, { f: photo(c), all: '#6b4a3a/flat' }, { glow: { f: 0.06 } });
+    // 달력 밑: 접어 둔 앞치마 바구니
+    k.box(215.6, 0, 58.4, 11, 6, 6.4, { f: '#9a7a52/weave', t: '#3a2c22/flat', all: '#7a5f3e/weave' }); k.box(216.8, 5.4, 59.4, 8.8, 1.8, 4.6, '#b8323c/cloth'); k.box(217.6, 7.2, 59.8, 7, 1.4, 4, '#e4dac2/cloth');
+  });
+}
+
+/** 맨 앞 (막힌 줄 z 177 뒤): 창가의 꼬마전구, 양 끝의 빈 병 상자, 문 옆의 붉은 꽃 화분 */
+function front(k) {
+  k.part('room', () => {
+    for (const [x, y, c] of [[3.4, 0, '#4aa07c'], [303.6, 0, '#4aa07c']]) k.box(x, y, 177.2, 13, 6.4, 5.2, { f: A2.crate(c), t: A2.crateTop(c), all: `${c}/plain` });
+    k.at(130, 0, 179.6, { s: 0.68 }, () => { k.cyl(0, 0, 0, 2.8, 3.6, 5.4, 9, '#8f4a38/plain', { top: '#33241f/flat' }); for (const [dx, dy, r, c] of [[-2.6, 8, 2.6, '#2f5a47'], [2.6, 8.2, 2.6, '#3f7359'], [0, 10, 2.8, '#2f5a47'], [-1.2, 10.4, 1.5, '#c9404a'], [2, 10, 1.4, '#c9404a'], [0.4, 8, 1.4, '#d8545c']]) k.ball(dx, dy, 0.2 + (r < 2 ? 1.4 : 0), r, r * 0.8, 1.4, c, { seg: 8, rows: 6 }); });
+  });
+  k.part('lamp', () => { for (const [x0, x1] of [[22, 118], [202, 298]]) { const n = 12; const sag = (i) => 10.6 - Math.abs(Math.sin((i / n) * Math.PI * 3)) * 2.6; for (let i = 0; i < n; i++) { const X = (j) => x0 + ((x1 - x0) * j) / n; k.rod([X(i), sag(i), 179], [X(i + 1), sag(i + 1), 179], 0.18, '#3a3038/flat'); k.box(X(i + 0.5) - 0.5, (sag(i) + sag(i + 1)) / 2 - 1.1, 178.8, 1, 1.1, 0.6, `${i % 3 === 1 ? '#ffb0a0' : '#ffe2b0'}/flat`, { glow: 1.1 }); } } });
+}
+
 function hall(k) {
   k.part('room', () => {
     // 계산대
@@ -130,7 +166,7 @@ function hall(k) {
     });
     // 식탁 다섯 벌
     table(k, ...SEATS[0], () => at(k, -6, 0, 0.3, () => k.box(-2.6, 0, -3.4, 5.2, 0.4, 6.8, { t: A2.memo('#f2e7cc', '#8a6448'), all: '#d8c9a8/flat' })));
-    table(k, ...SEATS[1]);
+    table(k, ...SEATS[1], () => { k.cyl(-7, 0, -0.6, 1.9, 1.6, 5, 9, '#b9c4d4/metal', { top: '#8b94a6/flat' }); for (const [x, z] of [[-2.4, 1.6], [0.8, 0.4]]) k.cyl(x, 0, z, 1.1, 1.3, 2, 8, '#dfe9f4/plain', { top: '#8fa4bc/flat' }); });
     table(k, ...SEATS[2], () => meal(k, -3, 1, true));
     table(k, ...SEATS[3], () => { k.box(-9, 0, -3.6, 13, 0.5, 8, { t: '#7d6656/plain', all: '#5a463c/plain' }); for (const [x, z, n] of [[-5.6, -0.6, 3], [0.2, 0.6, 2]]) for (let i = 0; i < n; i++) k.cyl(x, 0.5 + i * 1.4, z, 2.2, 2.9, 1.5, 9, W.pot, { top: '#1b1618/flat' }); });   // 치우다 만 그릇
     table(k, ...SEATS[4], () => { meal(k, -2, 1.2, false); k.cyl(7.6, 0, -2.4, 1, 1, 3.6, 6, '#4aa07c/plain', { top: null }); k.cyl(7.6, 3.6, -2.4, 0.5, 0.5, 1.5, 5, '#4aa07c/plain', { top: '#c9404a/flat' }); k.cyl(9.8, 0, 1.2, 0.8, 0.6, 1.3, 6, '#dfe9f4/plain', { top: '#f4f8ff/flat' }); });
@@ -164,18 +200,18 @@ function hall(k) {
 }
 
 export function buildGukbap(k) {
-  walls(k); kitchen(k); back(k); hall(k);
+  walls(k); kitchen(k); back(k); clutter(k); hall(k); front(k);
   k.part('lamp', () => { for (const [x, z] of SEATS) pendant(k, x + 19, z + 15.6); });   // 그림자를 만들지 않는 부품: 옆 식탁 불빛에 갓 그림자가 어지럽게 지지 않게
 }
 
 export const LOOK = {
   name: '24시 한우국밥', yaw: 0, pitch: 38, ppu: 1.9, target: [160, 0, 87], walls: ['wallL', 'wallR'],
-  hemi: ['#d2a47c', '#40282a', 1.1], front: ['#e0b894', 0.5], fill: [0.6, 0.5, 0.44],
+  hemi: ['#c79a7c', '#3a262e', 0.92], front: ['#e0b894', 0.5], fill: [0.6, 0.5, 0.44],
   lights: [
     // 문과 창으로 드는 바깥의 밤빛
-    { kind: 'sun', name: 'street', color: '#7398ff', power: 2.6, from: [0.06, 0.5, 1], shadow: { size: 2048, soft: 1.6, by: ['front', 'ceiling', 'room', 'cast'] } },
+    { kind: 'sun', name: 'street', color: '#7398ff', power: 4.2, from: [0.06, 0.5, 1], shadow: { size: 2048, soft: 1.6, by: ['front', 'ceiling', 'room', 'cast'] } },
     // 식탁마다 갓등 하나
-    ...SEATS.map(([x, z]) => ({ kind: 'spot', color: '#ffc98a', power: 42, pos: [x + 19, LAMP_Y - 0.6, z + 15.6], aim: [x + 19, 0, z + 16.2], angle: 1.2, blur: 0.9, decay: 1, reach: 130, shadow: { size: 512, soft: 2.2, near: 3 } })),
+    ...SEATS.map(([x, z]) => ({ kind: 'spot', color: '#ffc98a', power: 50, pos: [x + 19, LAMP_Y - 0.6, z + 15.6], aim: [x + 19, 0, z + 16.2], angle: 1.2, blur: 0.9, decay: 1, reach: 130, shadow: { size: 512, soft: 2.2, near: 3 } })),
     // 주방에서 새는 빛과 주방 안
     { kind: 'spot', color: '#ffb872', power: 700, pos: [42, 36, 49], aim: [42, 0, 86], angle: 0.8, blur: 0.9, decay: 1.4, shadow: { size: 1024, soft: 2 } },
     { kind: 'point', color: '#ffc27a', power: 110, pos: [42, 44, 40], reach: 62, decay: 1.2 },
