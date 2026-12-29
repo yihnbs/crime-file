@@ -39,9 +39,9 @@ class FakeEmbedder:
 class FastEmbedder:
     """fastembed 다국어 임베딩 (CPU, 처음 한 번 모델을 내려받는다)."""
 
-    def __init__(self, model: str = MULTILINGUAL_MODEL):
+    def __init__(self, model: str = MULTILINGUAL_MODEL, **options):
         from fastembed import TextEmbedding
-        self.model = TextEmbedding(model_name=model, cache_dir=str(MODEL_CACHE))
+        self.model = TextEmbedding(model_name=model, cache_dir=str(MODEL_CACHE), **options)
 
     def embed(self, texts: list[str]) -> list[list[float]]:
         return [list(map(float, v)) for v in self.model.embed(texts)]
@@ -82,6 +82,8 @@ def cosine(a: list[float], b: list[float]) -> float:
 
 
 class Memory:
+    diary = None      # 놀면서 생긴 기억을 서버 밖에도 적어 두는 곳 (app/cloud.py). 서버가 여러 대이거나 자주 꺼질 때만 쓴다
+
     def __init__(self, content: Content, embedder, path: str | None = None, client=None):
         self.content = content
         self.embedder = embedder
@@ -122,6 +124,8 @@ class Memory:
                blocked: set[str] = frozenset()) -> list[dict]:
         """blocked: 아직 공개 기준이 안 된 사실 id. 그 사실에 묶인 기억은 떠올리지 않는다."""
         col = self._col(f"mem_{npc_id}")
+        if self.diary:
+            self._catch_up(col, npc_id, sid)
         n = min(12, col.count())
         res = col.query(query_embeddings=self.embedder.embed([query]), n_results=n,
                         where={"sid": {"$in": [self.seed, sid]}})
@@ -135,12 +139,25 @@ class Memory:
         return scored[:k]
 
     def remember(self, npc_id: str, sid: str, text: str, importance: int = 2) -> None:
+        if self.diary:
+            return self.diary.note(uuid.uuid4().hex, npc_id, sid, text, importance)
         self._col(f"mem_{npc_id}").add(ids=[uuid.uuid4().hex], documents=[text],
                                        embeddings=self.embedder.embed([text]),
                                        metadatas=[{"importance": importance, "belief_align": 0, "sid": sid}])
 
+    def _catch_up(self, col, npc_id: str, sid: str) -> None:
+        """다른 서버에서 생긴 기억까지, 이 서버에 아직 없는 것만 넣는다"""
+        rows = {i: (text, importance) for i, text, importance in self.diary.notes(npc_id, sid)}
+        there = set(col.get(ids=list(rows), include=[])["ids"]) if rows else set()
+        new = [i for i in rows if i not in there]
+        if new:
+            col.upsert(ids=new, documents=[rows[i][0] for i in new], embeddings=self.embedder.embed([rows[i][0] for i in new]),
+                       metadatas=[{"importance": rows[i][1], "belief_align": 0, "sid": sid} for i in new])
+
     def copy(self, old: str, new: str) -> None:
         """한 판에서 인물들이 새로 기억한 것을 다른 판으로 베낀다 (저장 칸)."""
+        if self.diary:
+            return self.diary.copy_notes(old, new)
         for nid in self.content.characters:
             col = self._col(f"mem_{nid}")
             got = col.get(where={"sid": old}, include=["documents", "embeddings", "metadatas"])
@@ -149,6 +166,8 @@ class Memory:
                         metadatas=[{**m, "sid": new} for m in got["metadatas"]])
 
     def forget(self, sid: str) -> None:
+        if self.diary:
+            self.diary.drop_notes(sid)
         for nid in self.content.characters:
             self._col(f"mem_{nid}").delete(where={"sid": sid})
 
