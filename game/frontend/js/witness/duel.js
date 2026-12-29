@@ -66,6 +66,7 @@ function helper() {
   ui.rookie.classList.toggle('hidden', !settings.get('rookie') || !['say', 'why'].includes(duel()?.stage));
   ui.rookie.classList.toggle('stuck', on && !busy && (duel().miss >= STUCK.miss || performance.now() - since > STUCK.idle));
 }
+const tall = new ResizeObserver(() => root.style.setProperty('--slab', `${Math.max(ui.box.offsetHeight, ui.why.offsetHeight)}px`)); tall.observe(ui.box); tall.observe(ui.why);     // 맹기우가 창 바로 뒤에 서게
 setInterval(() => { if (on) helper(); }, 1000); settings.on('rookie', () => { if (on) helper(); });
 
 // ------------------------------------------------------------------ 하는 일
