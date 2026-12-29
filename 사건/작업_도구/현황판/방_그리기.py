@@ -1,10 +1,13 @@
-"""현황판의 직원 방 여섯 개를 도트로 그린다 (방마다 일할 때 / 쉴 때 두 장). 쓰는 법: python 방_그리기.py 나올폴더"""
+"""현황판의 사무실을 도트로 그린다. office.png 는 빈 사무실, 나머지는 같은 크기로 겹치는 직원 자리 (1 은 일할 때, 0 은 쉴 때).
+쓰는 법: python 방_그리기.py 나올폴더"""
 import sys
 from pathlib import Path
 from PIL import Image, ImageDraw
-OUT = sys.argv[1]; W, H, CX, CY, S, WALL = 150, 142, 75, 64, 64, 58
+OUT = sys.argv[1]; W, H, S, WALL = 510, 340, 64, 48
+RX, RY, RZ, X0, Y0, GAP, STEP = 296, 202, 74, 208, 82, 22, 94     # 사무실 크기, 맨 뒤 모서리가 찍히는 점, 벽과 자리 사이, 자리 간격
+CX, CY, DOWN = X0, Y0, 0                                        # 지금 그리는 자리의 모서리. DOWN 은 벽 장식을 낮추는 만큼
 INK = '#2b2530'
-def P(x, y, z=0): return (round(CX + x - y), round(CY + (x + y) / 2 - z))
+def P(x, y, z=0): return (round(CX + x - y), round(CY + (x + y) / 2 - z + DOWN))
 def mix(a, b, t):
     a, b = [tuple(int(c[i:i + 2], 16) for i in (1, 3, 5)) for c in (a, b)]
     return '#%02x%02x%02x' % tuple(round(p + (q - p) * t) for p, q in zip(a, b))
@@ -23,16 +26,15 @@ class Room:
     def onR(s, x, z, w, h, fill, line=INK, y=0): s.poly([P(x, y, z), P(x + w, y, z), P(x + w, y, z + h), P(x, y, z + h)], fill, line)
     def shell(s):
         on = s.on; a, b = ('#8f949a', '#a1a5a8') if on else ('#7d7a80', '#89868b')
-        s.poly([P(0, S, -4), P(S, S, -4), P(S, S, 0), P(0, S, 0)], '#4b4452'); s.poly([P(S, 0, -4), P(S, S, -4), P(S, S, 0), P(S, 0, 0)], '#5a5262')
-        s.poly([P(0, 0), P(S, 0), P(S, S), P(0, S)], '#807c84' if on else '#6f6b74')
-        for i in range(16, S, 16): s.d.line([P(i, 0), P(i, S)], fill='#77737c' if on else '#68646d'); s.d.line([P(0, i), P(S, i)], fill='#77737c' if on else '#68646d')
+        s.poly([P(0, 0), P(S, 0), P(S, S), P(0, S)], '#8b8790' if on else '#74707a', '#69656f')
         s.onL(0, 0, S, WALL, a); s.onR(0, 0, S, WALL, b)
         if on:   # 모니터 빛
-            s.onL(4, 0, 52, 44, '#8fc3cf', None); s.onR(0, 0, 40, 40, '#a5dbe4', None); s.onR(0, 0, 24, 30, '#b8f0f7', None)
+            s.onL(4, 0, 52, 40, '#8fc3cf', None); s.onR(0, 0, 40, 36, '#a5dbe4', None); s.onR(0, 0, 24, 28, '#b8f0f7', None)
         s.box(-3, -3, WALL, 3, S + 3, 3, ('#d8d6c6', '#a9a79a', '#c2c0b1')); s.box(0, -3, WALL, S, 3, 3, ('#d8d6c6', '#a9a79a', '#c2c0b1'))
         s.box(-3, S, 0, 3, 3, WALL + 3, ('#d8d6c6', '#4b4452', '#5a5262')); s.box(S, -3, 0, 3, 3, WALL + 3, ('#d8d6c6', '#4b4452', '#5a5262'))
     def desk(s):
-        T = 19
+        global DOWN
+        DOWN = 0; T = 19
         s.box(1, 1, T - 4, S - 3, 19, 4, WOOD); s.box(S - 10, 2, 0, 8, 17, T - 4, WOOD)
         s.box(1, 1, T - 4, 20, S - 3, 4, WOOD); s.box(2, S - 18, 0, 18, 15, T - 4, WOOD)
         s.poly([P(1, 1, T), P(S - 2, 1, T), P(S - 2, 20, T), P(21, 20, T), P(21, S - 2, T), P(1, S - 2, T)], WOOD[0])
@@ -68,18 +70,12 @@ class Room:
 
 CAST = Image.open(Path(__file__).parent / '캐릭터/직원.png')     # 출처는 캐릭터/출처.md
 def person(r, n):
-    ch = ('#ee9a58', '#a34e30', '#c96a3c'); a, b = P(41, 43)
-    s = r.d; s.ellipse([a - 15, b - 5, a + 14, b + 8], fill='#5b5762' if r.on else '#504c57')
-    for x, y in ((34, 36), (34, 50), (48, 36)): r.box(x - 1, y - 1, 0, 2, 2, 9, ch)
-    r.box(33, 35, 9, 16, 16, 2, ch)
-    m = CAST.crop((n * 16, 32 * r.on, n * 16 + 16, 32 * r.on + 32)); m = m.crop(m.getbbox())
-    put = lambda y: r.im.alpha_composite(m, (a - m.width // 2, y - m.height))
-    if r.on:                      # 모니터를 보고 앉은 뒷모습
-        put(b - 6); r.box(48, 35, 10, 2, 16, 9, ch); r.box(48, 49, 0, 2, 2, 10, ch)
-    else:                         # 의자를 돌려 눈 감고 쉬는 앞모습
-        r.box(33, 33, 10, 16, 2, 12, ch); r.box(48, 49, 0, 2, 2, 9, ch); put(b - 3)
-        for i, (zx, zy) in enumerate(((12, -38), (18, -46))):
-            n = 3 + i; q = (a + zx, b + zy); s.line([q, (q[0] + n, q[1]), (q[0], q[1] + n), (q[0] + n, q[1] + n)], fill='#fff6e0')
+    ch = ('#ee9a58', '#a34e30', '#c96a3c'); a, b = P(42, 42)
+    r.d.ellipse([a - 20, b - 6, a + 20, b + 11], fill='#6b6772' if r.on else '#57535e')
+    for x, y in ((31, 31), (31, 51), (51, 31)): r.box(x, y, 0, 2, 2, 7, ch)
+    r.box(31, 31, 7, 22, 22, 2, ch); r.box(51, 51, 0, 2, 2, 7, ch)
+    m = CAST.crop((n * 32, 64 * r.on, n * 32 + 32, 64 * r.on + 64)); m = m.crop(m.getbbox())
+    r.im.alpha_composite(m, (a - m.width // 2, b - m.height + 1))
 
 CODE = [(14, 3, 12, '#1d5f86'), (11, 6, 18, '#f7f3d0'), (8, 6, 15, '#1d5f86'), (5, 3, 20, '#f7f3d0')]
 def plan(r):
@@ -127,7 +123,35 @@ def lead(r):
     r.d.line([P(19, 0, 47), P(32, 0, 44), P(46, 0, 48), P(40, 0, 35), P(23, 0, 36)], fill='#d6352b')
     r.desk(); r.screen(12, 30, 21, 23, 7, [(14, 4, 25, '#f7f3d0'), (10, 4, 11, '#e2622f'), (9, 4, 11, '#e2622f'), (10, 14, 25, '#1d5f86'), (6, 4, 20, '#f7f3d0')]); r.keys(); r.mug(17, 46, '#e2622f'); r.plant(6, 6)
     r.box(32, 7, 19, 9, 10, 2, ('#f7f3e8', '#c9c2b0', '#ddd6c4')); r.lamp(55, 11)
+def office():
+    """빈 사무실: 바닥, 바깥벽, 창문, 통로에 놓인 물건"""
+    r = Room(1); d = r.d
+    r.poly([P(0, RY, -5), P(RX, RY, -5), P(RX, RY), P(0, RY)], '#4b4452'); r.poly([P(RX, 0, -5), P(RX, RY, -5), P(RX, RY), P(RX, 0)], '#5a5262')
+    r.poly([P(0, 0), P(RX, 0), P(RX, RY), P(0, RY)], '#a39d96')
+    for i in range(12, RX, 12): d.line([P(i, 0), P(i, RY)], fill='#9a948e')
+    for i in range(12, RY, 12): d.line([P(0, i), P(RX, i)], fill='#9a948e')
+    r.onL(0, 0, RY, RZ, '#b9b3a6'); r.onR(0, 0, RX, RZ, '#cbc5b7'); r.onL(0, 0, RY, 5, '#7d6a5e'); r.onR(0, 0, RX, 5, '#8c776a')
+    for y in (18, 76, 134):                       # 왼쪽 벽 창문
+        r.onL(y, 32, 40, 32, '#f4efe6'); r.onL(y + 3, 35, 16, 26, '#9fd4e6'); r.onL(y + 21, 35, 16, 26, '#9fd4e6')
+        r.poly([P(0, y + 5, 59), P(0, y + 11, 59), P(0, y + 5, 45)], '#d3eef6', None); r.poly([P(0, y + 23, 59), P(0, y + 29, 59), P(0, y + 23, 45)], '#d3eef6', None)
+    r.onR(24, 31, 62, 34, '#8f949a'); r.onR(27, 34, 56, 28, '#fbfaf5')                          # 화이트보드
+    for k, (x, z, w, c) in enumerate(((31, 56, 20, '#3a72c8'), (31, 51, 30, '#7c8794'), (31, 46, 24, '#7c8794'), (62, 56, 14, '#c9382d'), (62, 51, 16, '#7c8794'), (31, 39, 40, '#3f9150'))): d.line([P(x, 0, z), P(x + w, 0, z)], fill=c)
+    for x, c in ((104, '#f2b05e'), (126, '#8fb8d8'), (148, '#c9a0b8')): r.onR(x, 40, 16, 18, '#a34e30'); r.onR(x + 2, 42, 12, 14, c)
+    a, b = P(184, 0, 52); d.ellipse([a - 8, b - 10, a + 8, b + 9], fill='#f7f3e8', outline=INK); d.line([(a, b - 6), (a, b), (a + 4, b + 3)], fill=INK)
+    r.onR(226, 0, 28, 58, '#8a3f28'); r.onR(229, 0, 22, 55, '#c96a3c'); r.onR(233, 30, 14, 18, '#9fd4e6'); a, b = P(248, 0, 24); d.rectangle([a - 1, b - 1, a + 1, b + 1], fill='#f6d87a', outline=INK)
+    top = ('#e8e4d6', '#a9a79a', '#c2c0b1')
+    r.box(-4, -4, RZ, 4, RY + 4, 3, top); r.box(0, -4, RZ, RX, 4, 3, top); r.box(-4, RY, -5, 4, 4, RZ + 8, ('#e8e4d6', '#4b4452', '#5a5262')); r.box(RX, -4, -5, 4, 4, RZ + 8, ('#e8e4d6', '#4b4452', '#5a5262'))
+    def pot(x, y, c):
+        a, b = P(x, y); d.ellipse([a - 9, b - 4, a + 9, b + 4], fill='#8c8680'); d.polygon([(a - 6, b - 10), (a + 6, b - 10), (a + 4, b + 1), (a - 4, b + 1)], fill=c, outline=INK)
+        for i, j in ((-9, -17), (8, -18), (-6, -25), (5, -27), (-1, -31), (-3, -16), (4, -15)): d.polygon([(a - 1, b - 10), (a + i - 3, b + j + 2), (a + i, b + j - 3), (a + i + 3, b + j + 2), (a + 1, b - 10)], fill='#4f9b3e' if i % 2 else '#74c04f', outline='#22502a')
+    r.box(270, 4, 0, 12, 12, 20, ('#f4f6f8', '#aab4c0', '#cdd5de')); a, b = P(276, 10, 20); d.rectangle([a - 5, b - 13, a + 5, b], fill='#8fd0ea', outline=INK); d.line([(a - 3, b - 11), (a - 3, b - 4)], fill='#d3eef6')   # 정수기
+    r.box(4, 168, 0, 14, 20, 18, ('#dcdfe4', '#8b8f99', '#b4b8c1')); r.box(6, 171, 18, 9, 13, 1, ('#ffffff', '#c9c2b0', '#ddd6c4')); pot(9, 156, '#5f86ad')   # 복사기
+    pot(286, 194, '#e2622f')
+    return r
 ROOMS = dict(plan=plan, dev=dev, design=art, qa=qa, user=user, lead=lead)
+office().im.save(f'{OUT}/office.png')
 for n, (k, f) in enumerate(ROOMS.items()):
+    ox, oy = GAP + n % 3 * STEP, GAP + n // 3 * STEP
     for on in (0, 1):
-        r = Room(on); r.shell(); f(r); person(r, n); r.im.save(f'{OUT}/{k}{on}.png')
+        CX, CY = X0 + ox - oy, Y0 + (ox + oy) // 2
+        r = Room(on); r.shell(); DOWN = 11; f(r); DOWN = 0; person(r, n); r.im.save(f'{OUT}/{k}{on}.png')
