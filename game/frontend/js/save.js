@@ -1,4 +1,4 @@
-// 저장과 이어하기. 전부 서버 DB에 남는다 (backend/app/slots.py): 0번 칸은 자동 저장, 1~5번은 직접 저장한 순간의 판.
+// 저장과 이어하기. 전부 서버 DB에 남는다 (backend/app/slots.py): 자동 저장은 사건마다 하나씩(번호가 0 이하), 1~5번은 직접 저장한 순간의 판.
 // 증거·증언·행동력은 서버가 행동마다 저장하고, 여기서는 화면 쪽 일(장소, 서 있던 자리, 이미 본 물건)을 같이 보낸다.
 // 저절로도 저장되므로 저장 버튼을 안 누르고 창을 닫아도 하던 데서 이어진다.
 import { api, bus, store } from './api.js';
@@ -26,11 +26,11 @@ export async function keep(always = false) {
 /** n번 칸에 저장한다. 못 하면 오류 */
 export const saveTo = (n) => call(`/${n}`, 'PUT', shot());
 
-/** 차 있는 칸들 {count, slots: [{n, case, spot, seen, time, state}]}. 0번이 자동 저장이다 */
+/** 차 있는 칸들 {count, slots: [{n, case, spot, seen, time, state}]}. n 이 0 이하면 그 사건의 자동 저장이고, 가장 최근 것이 먼저다. 저장할 때는 0번으로 보내면 서버가 사건에 맞는 칸에 넣는다 */
 export async function slots() {
   try {
     let got = await call(''); const old = localStorage.getItem(OLD);
-    if (old && !got.slots.some((s) => s.n === 0)) { const { sid, spot, seen } = JSON.parse(old); await call('/0', 'PUT', JSON.stringify({ sid, spot, seen })).catch(() => {}); got = await call(''); }
+    if (old && !got.slots.some((s) => s.n <= 0)) { const { sid, spot, seen } = JSON.parse(old); await call('/0', 'PUT', JSON.stringify({ sid, spot, seen })).catch(() => {}); got = await call(''); }
     if (old) localStorage.removeItem(OLD);
     return got;
   } catch (e) { console.warn(e); return { count: 5, slots: [] }; }

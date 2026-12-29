@@ -96,7 +96,7 @@ class Rooms3D {
   draw() {
     const { actors, walls } = this.set;
     for (const p of this.world.people) if (actors[p.id].pose(p)) this.dirty = true;
-    this.world.prompt((t) => this.where(t));
+    this.world.prompt(this);
     if (this.dirty) { walls(); this.set.render(); } else if (this.moved) this.set.pipe.show();
     this.dirty = this.moved = false;
   }
@@ -120,9 +120,18 @@ class Rooms3D {
     for (const { at, half, h } of [{ at: [me.x, 0, me.y], half: WIDE / 2, h: HEAD }, ...signs]) {
       const [c, d] = rig.project(...at); if (Math.abs(a - c) < half + TAG[0] && b > d - h && b - TAG[1] < d) b = d - h;
     }
-    const [z, x, y] = this.lens.now;   // 인물과 같은 도트 칸에 맞춘다. 안 그러면 걷는 사람 위에서 글씨가 떨린다
-    return [((Math.round(a * 2) / 2 - x) * z) / W + 0.5, ((Math.floor(b * 2 + 1e-4) / 2 - y) * z) / H + 0.5];
+    return this.frac(Math.round(a * 2) / 2, Math.floor(b * 2 + 1e-4) / 2);   // 인물과 같은 도트 칸에 맞춘다. 안 그러면 걷는 사람 위에서 글씨가 떨린다
   }
+  /** 640×360 그림의 한 점 → 지금 화면의 비율 0~1 */
+  frac(a, b) { const [z, x, y] = this.lens.now; return [((a - x) * z) / W + 0.5, ((b - y) * z) / H + 0.5]; }
+  floor = (x, y) => this.frac(...this.set.rig.project(x, 0, y));
+  /** 대상이 화면에서 차지한 네모 [x0, y0, x1, y1] (0~1) */
+  bounds(t) {
+    const { rig, parts } = this.set; const n = this.world.who(t.id); const box = !n && this.boxOf(parts[`spot:${t.id}`]);
+    if (box) { const { min, max } = box; const p = [rig.project(min.x, max.y, min.z), rig.project(max.x, max.y, min.z), rig.project(min.x, min.y, max.z), rig.project(max.x, min.y, max.z)]; const xs = p.map((q) => q[0]); const ys = p.map((q) => q[1]); return [...this.frac(Math.min(...xs), Math.min(...ys)), ...this.frac(Math.max(...xs), Math.max(...ys))]; }
+    const [a, foot] = rig.project((n ?? t).x, 0, (n ?? t).y).map(Math.round); return n ? [...this.frac(a - 11, foot - TALL - 1), ...this.frac(a + 11, foot + 3)] : [...this.frac(a - 22, foot - 46), ...this.frac(a + 22, foot + 8)];
+  }
+  boxOf(m) { const g = m?.geometry; if (!g) return null; if (!g.boundingBox) g.computeBoundingBox(); return g.boundingBox; }
 
   // ---------------------------------------------------------------- 밖에서 부르는 것
   get target() { return this.world.target; }

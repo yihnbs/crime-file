@@ -2,7 +2,7 @@
 #notebook { display: block; background: var(--night); line-height: 1; color: var(--ink); }
 #notebook canvas { position: absolute; left: 0; top: 0; image-rendering: pixelated; pointer-events: none; }
 #notebook .rim { width: 100%; height: 100%; }
-#notebook .view { position: absolute; left: calc(8 * var(--u)); right: calc(8 * var(--u)); top: calc(22 * var(--u)); bottom: calc(18 * var(--u)); overflow: scroll; scrollbar-width: none; cursor: grab; touch-action: none; }
+#notebook .view { position: absolute; left: calc(8 * var(--u)); right: calc(8 * var(--u)); top: calc(22 * var(--u)); bottom: calc(18 * var(--u)); overflow: scroll; isolation: isolate; scrollbar-width: none; cursor: grab; touch-action: none; }
 #notebook .view::-webkit-scrollbar { display: none; }
 #notebook .board { --zoom: 1; --H: 640; --u: calc(100cqw / 640 * var(--zoom)); --b: calc(var(--dot) * var(--u)); --s: calc(var(--dot-small) * var(--u)); position: relative; width: calc(1248 * var(--u)); height: calc(var(--H) * var(--u)); overflow: hidden; }
 #notebook .board > canvas { width: 100%; height: 100%; }
@@ -31,6 +31,12 @@
 /* 전체 보기: 도트가 반으로 줄어도 글씨는 1280 폭에서 12px 아래로 안 내려간다. 줄 수를 줄이고 글자를 키운다 */
 #notebook.wide .card { font: var(--b) / 1.08 var(--font); } #notebook.wide .card.face b { font: bold var(--b) / 1 var(--font); } #notebook.wide .card.face p { font: var(--b) / 1 var(--font); }
 #notebook.wide .card.face { padding: calc(var(--h) * var(--u) - 25 * var(--u)) 0 0; } #notebook.wide .card.say p { -webkit-line-clamp: 3; } #notebook.wide .card.photo { padding: calc(var(--h) * var(--u) - 27 * var(--u)) 0 0; } #notebook.wide .card.print { padding-inline: calc(10 * var(--u)); } #notebook.wide .card.file b { -webkit-line-clamp: 2; }
+/* 조금 멀리: 글자는 가까이서와 같은 크기로 읽힌다 */
+#notebook.mid .board { --b: calc(15 * var(--u)); --s: calc(12 * var(--u)); } #notebook.mid .card { line-height: 1.1; } #notebook.mid .card:is(.say, .file, .memo, .print) :is(p, b) { clip-path: inset(-1em 0 .12em); } #notebook.mid .card.say p { -webkit-line-clamp: 3; } #notebook.mid .card.file b { -webkit-line-clamp: 2; } #notebook.mid .card.face { padding: calc(var(--h) * var(--u) - 21 * var(--u)) 0 0; } #notebook.mid .card.face p { display: none; } #notebook.mid .card.photo { padding-inline: 0; } #notebook.mid .card.print { padding-inline: calc(9 * var(--u)); } #notebook.mid .card.memo { padding-left: calc(13 * var(--u)); }
+/* 아직 안 읽은 카드 · 실에 적어 둔 말 */
+#notebook .card.fresh::before { content: 'NEW'; position: absolute; z-index: 1; right: calc(-9 * var(--u)); top: calc(-7 * var(--u)); padding: calc(2 * var(--u)) calc(3 * var(--u)) calc(1 * var(--u)); background: var(--lamp); color: var(--ink); font: calc(9 * var(--u) / var(--zoom)) / 1 var(--font-small); }
+#notebook .words li { position: absolute; left: calc(var(--x) * var(--u)); top: calc(var(--y) * var(--u)); transform: translate(-50%, -20%); padding: calc(3 * var(--u)) calc(5 * var(--u)) calc(2 * var(--u)); background: #f6e3a4; color: var(--ink); font: calc(9 * var(--u) / var(--zoom)) / 1.1 var(--font-small); white-space: nowrap; cursor: pointer; }
+#notebook .jot { position: absolute; left: calc(8 * var(--u)); right: calc(8 * var(--u)); bottom: 0; padding: calc(3 * var(--u)) calc(6 * var(--u)); display: flex; align-items: center; gap: calc(8 * var(--u)); background: var(--navy); color: var(--ivory); font: var(--s) / 1 var(--font-small); } #notebook .jot .field { flex: 1; }
 /* 고른 카드: 네 귀퉁이 꺾쇠 */
 #notebook .card.sel::after {
   --c: #fffdf6; --t: calc(2 * var(--u)); --l: calc(9 * var(--u)); content: ''; position: absolute; inset: calc(-4 * var(--u)); pointer-events: none;
@@ -38,7 +44,7 @@
     linear-gradient(var(--c) 0 0) 0 100% / var(--l) var(--t), linear-gradient(var(--c) 0 0) 0 100% / var(--t) var(--l), linear-gradient(var(--c) 0 0) 100% 100% / var(--l) var(--t), linear-gradient(var(--c) 0 0) 100% 100% / var(--t) var(--l);
   background-repeat: no-repeat;
 }
-#notebook .gather .card:not(.kin), #notebook.picking .card:not(.pick) { filter: brightness(.42) saturate(.7); }
+#notebook .gather .card:not(.kin), #notebook.picking .card:not(.pick) { filter: brightness(.6) saturate(.7); }
 #notebook.picking .card:not(.pick) { cursor: default; }
 
 /* 나무 틀 위의 글씨와 단추 */
@@ -54,11 +60,12 @@
 
 /* 크게 읽기 */
 #notebook .reader { position: absolute; inset: 0; background: rgba(4, 6, 15, .84); display: grid; place-content: center; justify-items: center; gap: calc(12 * var(--u)); }
-#notebook .page { position: relative; width: calc(340 * var(--u)); min-height: calc(var(--h) * var(--u)); animation: lift .12s steps(3); }
+#notebook .pages { display: flex; align-items: center; gap: calc(14 * var(--u)); }
+#notebook .page { position: relative; width: calc(var(--pw) * var(--u)); min-height: calc(var(--h) * var(--u)); animation: lift .12s steps(3); }
 @keyframes lift { from { transform: translateY(calc(12 * var(--u))) scale(.8); } }
-#notebook .page canvas { width: calc(343 * var(--u)); height: calc((var(--h) + 4) * var(--u)); }
+#notebook .page canvas { width: calc((var(--pw) + 3) * var(--u)); height: calc((var(--h) + 4) * var(--u)); }
 #notebook .in { position: relative; max-height: calc(270 * var(--u)); overflow-y: auto; scrollbar-width: none; padding: calc(22 * var(--u)) calc(24 * var(--u)) calc(24 * var(--u)); line-height: 1.5; }
-#notebook .with-pic .in { padding-left: calc(120 * var(--u)); }
+#notebook .with-pic .in { padding-left: calc(120 * var(--u)); } #notebook .two .in { padding-inline: calc(17 * var(--u)); } #notebook .two .with-pic .in { padding: calc(102 * var(--u)) calc(17 * var(--u)) calc(20 * var(--u)); } #notebook .two .tie { display: none; }
 #notebook .in h4 { margin: 0 0 calc(7 * var(--u)); font-size: inherit; } #notebook .in p { margin: 0 0 calc(6 * var(--u)); word-break: keep-all; white-space: pre-wrap; }
 #notebook .in .sub { color: #5a5f78; font: var(--s) / 1.5 var(--font-small); } #notebook .in .lie { text-decoration: line-through; color: #5a6690; }
-#notebook .acts { display: flex; gap: calc(14 * var(--u)); background: var(--night); padding: 0 calc(8 * var(--u)); }
+#notebook .reader .acts { display: flex; gap: calc(14 * var(--u)); background: var(--night); padding: 0 calc(8 * var(--u)); }

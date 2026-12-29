@@ -1,7 +1,9 @@
-// 사건 고르기: 메인 화면에서 '새로 시작'을 누르면 나온다. 도트 그림 카드가 나란히 서고, 고른 사건만 넓어지며 움직인다.
+// 사건 고르기: 메인 화면에서 '새로 시작'을 누르면 나온다. 도트 그림 카드가 나란히 서고, 고른 사건이 조금 넓어지고 환해지며 움직인다. 나머지도 무슨 사건인지는 읽힌다.
 // 그림은 240×160 도트 (design/art_v2/cases.py 가 만든다). 화면 전체는 640×360 칸이고 여기서는 눈, 눈꺼풀, 깜빡임만 그린다.
 // 사건을 더하려면 CASES 에 한 칸을 넣고 assets/cases/<id>.png 를 두면 된다. open: true 인 것만 시작할 수 있다.
 import { sfx } from '../audio.js';
+import { about, clock } from '../save.js';
+import { ico } from './kit.js';
 
 const CASES = [
   {
@@ -18,15 +20,15 @@ const CASES = [
   },
   {
     id: 'village', name: '수상한 마을', kind: '잠입과 탈출', open: false, art: ['village', 'village_b'],
-    plot: '폭우로 다리가 끊겨 산골 마을에 갇혔다. 모두가 웃으며 밥을 차려 준다. 그런데 누구에게 물어도 토씨까지 똑같은 대답이 돌아온다.',
-    role: '혼자 여행하다 마을에 갇힌 외지인.',
-    play: '내가 한 말이 소문이 되어 돈다. 바깥으로 통하는 전화를 찾아 진짜 경찰을 부른다.',
+    plot: '버스에서 잠들어 종점까지 왔다. 처음 보는 마을 사람들이 웃으며 밥을 차려 준다. 그런데 그날 밤 전화를 걸자, 창밖에서 벨이 울렸다.',
+    role: '유소담, 스물다섯 살. 처음으로 혼자 여행을 떠났다.',
+    play: '내가 한 말이 마을을 돌아다닌다. 누구에게 무엇을 말할지 직접 정한다.',
   },
 ];
 
 const W = 640; const H = 360;
-const TOP = 36; const TALL = 160; const WIDE = 240; const GAP = 12;                      // 카드 자리 (칸)
-const SLIM = (W - 40 - WIDE - GAP * (CASES.length - 1)) / (CASES.length - 1);            // 고르지 않은 카드의 폭
+const TOP = 36; const TALL = 160; const WIDE = 240; const OPEN = 220; const GAP = 12;                      // 카드 자리 (칸). WIDE = 그림의 폭, OPEN = 고른 카드의 폭
+const SLIM = (W - 40 - OPEN - GAP * (CASES.length - 1)) / (CASES.length - 1);            // 고르지 않은 카드의 폭
 const root = document.getElementById('cases');
 const g = root.querySelector('canvas').getContext('2d');
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -83,13 +85,13 @@ const GLOW = { ipo: '#1b2850', witness: '#123f45', village: '#4a2236' };
 let at = 0; let since = 0; let raf = 0; let width = [];
 const cards = CASES.map((c) => {
   const b = document.createElement('button'); b.type = 'button'; b.className = `case${c.open ? '' : ' soon'}`;
-  b.append(Object.assign(document.createElement('b'), { textContent: c.name }), Object.assign(document.createElement('small'), { textContent: c.open ? c.kind : '만드는 중' })); return b;
+  b.append(Object.assign(document.createElement('b'), { textContent: c.name }), Object.assign(document.createElement('small'), { innerHTML: c.open ? c.kind : `${ico('lock')}만드는 중` })); return b;
 });
 root.querySelector('.cards').append(...cards);
 
 function frame(now, last) {
   const ease = 1 - Math.exp(-Math.min(0.05, (now - last) / 1000) * 16);
-  width = width.map((w, i) => { const to = i === at ? WIDE : SLIM; return Math.abs(to - w) < 0.6 ? to : w + (to - w) * ease; });
+  width = width.map((w, i) => { const to = i === at ? OPEN : SLIM; return Math.abs(to - w) < 0.6 ? to : w + (to - w) * ease; });
   g.fillStyle = '#060814'; g.fillRect(0, 0, W, H);
   let x = 20; const xs = width.map((w) => { const v = x; x += w + GAP; return v; });
   // 고른 카드 뒤로 번지는 사건의 색
@@ -98,43 +100,52 @@ function frame(now, last) {
   CASES.forEach((c, i) => {
     const l = Math.round(xs[i]); const w = Math.round(xs[i] + width[i]) - l; const on = i === at;
     g.save(); g.beginPath(); g.rect(l, TOP, w, TALL); g.clip(); g.translate(l + Math.round((w - WIDE) / 2), TOP); LIFE[c.id](on ? (now - since) / 1000 : null); g.restore();
-    if (!on) { g.fillStyle = 'rgba(6, 8, 20, .58)'; g.fillRect(l, TOP, w, TALL); }
+    if (!on) { g.fillStyle = 'rgba(6, 8, 20, .38)'; g.fillRect(l, TOP, w, TALL); }
     Object.assign(cards[i].style, { left: pct(l, W), width: pct(w, W) });
   });
   raf = requestAnimationFrame((n) => frame(n, now));
 }
 
-/** 사건을 고른다. 고른 사건의 id, 뒤로 가면 null. wipe: 하던 판이 있으면 한 번 더 물어본다 */
-export async function chooseCase({ wipe = false } = {}) {
+/** 사건을 고른다. {id: 고른 사건, old: 이어서 할 판 (처음부터면 null)}, 뒤로 가면 null. saves: 사건마다의 자동 저장 {id: 판}.
+ *  하던 판이 있는 사건은 「이어서 하기」가 먼저 골라져 있고, 「처음부터 다시」는 한 번 더 물어본다. 다른 사건의 기록은 건드리지 않는다 */
+export async function chooseCase({ saves = {} } = {}) {
   await ready;
-  const go = root.querySelector('.go'); let sure = false;
+  const go = root.querySelector('.go'); const again = root.querySelector('.again'); let sure = false; let low = 0;      // low: 아래 두 단추 가운데 어느 쪽 (0 이어서 · 1 처음부터)
+  const old = () => (CASES[at].open ? saves[CASES[at].id] : null);
+  const draw = () => {
+    const c = CASES[at]; go.textContent = !c.open ? '아직 만드는 중' : old() ? '이어서 하기' : '이 사건 맡기'; go.className = `go${c.open ? '' : ' soon'}${low ? '' : ' on'}`;
+    again.classList.toggle('hidden', !old()); again.classList.toggle('on', !!low); again.classList.toggle('sure', sure); again.textContent = sure ? '하던 기록이 지워진다. 한 번 더 누르면 처음부터' : '처음부터 다시';
+  };
   const mark = (i) => {
-    at = i; since = performance.now(); sure = false; const c = CASES[i];
+    at = i; since = performance.now(); sure = false; low = 0; const c = CASES[i]; const d = old();
     cards.forEach((b, k) => { b.classList.toggle('on', k === i); b.setAttribute('aria-pressed', k === i); });
     root.querySelector('.plot').textContent = c.plot; root.querySelector('.role').textContent = c.role; root.querySelector('.play').textContent = c.play;
-    go.textContent = c.open ? '이 사건 맡기' : '아직 만드는 중'; go.className = c.open ? 'go' : 'go soon';
+    root.querySelector('.mine').textContent = !c.open ? '아직 할 수 없다' : d ? `${about(d)} · ${clock(d.time)}` : '없음 · 처음이면 25분쯤 걸린다'; draw();
   };
-  width = CASES.map((_, i) => (i === 0 ? WIDE : SLIM)); mark(0);
+  mark(Math.max(0, CASES.findIndex((c) => c.id === Object.values(saves)[0]?.case))); width = CASES.map((_, i) => (i === at ? OPEN : SLIM));
   root.classList.remove('hidden'); cancelAnimationFrame(raf); raf = requestAnimationFrame((n) => frame(n, n));
   await wait(30); root.classList.add('on');
   return new Promise((done) => {
-    const end = (id) => { document.removeEventListener('keydown', key, true); root.onclick = null; sfx[id ? 'click' : 'close'](); done(id); };
+    const end = (got) => { document.removeEventListener('keydown', key, true); root.onclick = root.onpointermove = null; sfx[got ? 'click' : 'close'](); done(got); };
     const start = () => {
-      if (!CASES[at].open) { sfx.deny(); go.classList.remove('no'); void go.offsetWidth; go.classList.add('no'); return; }
-      if (wipe && !sure) { sure = true; go.textContent = '하던 게 지워진다. 한 번 더 누르면 시작'; go.classList.add('sure'); sfx.deny(); return; }
-      end(CASES[at].id);
+      const c = CASES[at]; const d = old(); if (!c.open) { sfx.deny(); go.classList.remove('no'); void go.offsetWidth; go.classList.add('no'); return; }
+      if (d && !low) { end({ id: c.id, old: d }); return; }
+      if (d && !d.kept && !sure) { sure = true; draw(); sfx.deny(); return; }
+      end({ id: c.id, old: null });
     };
-    const move = (i) => { if (i === at) return; mark(i); sfx.type(); };
+    const move = (i) => { if (i === at) return; mark(i); sfx.type(); }; const side = (n) => { if (n === low || !old()) return; low = n; sure = false; draw(); sfx.type(); };
     const key = (e) => {
-      const step = { ArrowLeft: -1, KeyA: -1, ArrowRight: 1, KeyD: 1 }[e.code];
+      const step = { ArrowLeft: -1, KeyA: -1, ArrowRight: 1, KeyD: 1 }[e.code]; const drop = { ArrowUp: 0, KeyW: 0, ArrowDown: 1, KeyS: 1 }[e.code];
       if (step) { e.preventDefault(); move((at + step + CASES.length) % CASES.length); }
+      if (drop !== undefined && !e.metaKey && !e.ctrlKey) { e.preventDefault(); side(drop); } if (e.key === 'Tab') { e.preventDefault(); side(low ? 0 : 1); }
       if ((e.code === 'Space' || e.key === 'Enter') && !e.repeat) { e.preventDefault(); start(); }
       if (e.key === 'Escape') { e.preventDefault(); end(null); }
     };
     root.onclick = (e) => {
       const i = cards.indexOf(e.target.closest('.case'));
-      if (i >= 0) { if (i === at) start(); else move(i); } else if (e.target.closest('.go')) start(); else if (e.target.closest('.back')) end(null);
+      if (i >= 0) { if (i === at) start(); else move(i); } else if (e.target.closest('.go')) { side(0); start(); } else if (e.target.closest('.again')) { side(1); start(); } else if (e.target.closest('.back')) end(null);
     };
+    root.onpointermove = (e) => { if (!(e.movementX || e.movementY)) return; if (e.target.closest('.go')) side(0); else if (e.target.closest('.again')) side(1); };
     document.addEventListener('keydown', key, true);
   });
 }

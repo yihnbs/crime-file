@@ -5,7 +5,7 @@ import pytest
 from fastapi.testclient import TestClient
 
 from app.content import load_content
-from app.llm import MockLLM
+from app.llm import LLMError, MockLLM
 from app.main import create_app
 from app.memory import FakeEmbedder, Memory
 from app.state import Store
@@ -89,10 +89,70 @@ def test_drawer_topic_opens_after_seeing_the_desk(client, sid):
 
 
 def test_search_limit(client, sid):
-    for _ in range(10):
-        assert client.post("/api/search", json={"sid": sid, "query": "출입"}).status_code == 200
-    r = client.post("/api/search", json={"sid": sid, "query": "출입"})
-    assert r.status_code == 409
+    def find(q):
+        return client.post("/api/search", json={"sid": sid, "query": q})
+    words = ["출입", "주차", "난방", "퇴근", "커피", "구두", "통화", "엘리베이터", "국밥"]
+    left = 10
+    for q in words:                              # 문서 속 밑줄 낱말은 공짜, 나머지는 한 번씩
+        r = find(q).json()
+        left -= not r["free"]
+        assert r["results"] and r["state"]["searches_left"] == left, q
+    assert left < 10
+    assert find("커피").json()["free"] and find("커피").json()["state"]["searches_left"] == left     # 찾아본 말은 또 찾아도 된다
+    none = find("ㅋㅋㅋ").json()
+    assert none["results"] == [] and none["state"]["searches_left"] == left                         # 못 찾으면 안 줄어든다
+    assert find("츨입").json()["meant"] == "출입"
+
+
+def test_search_stops_at_the_limit(client, sid, tmp_path):
+    store = Store(tmp_path / "t.db")
+    s = store.load(sid)
+    s.searches_left = 0
+    store.save(s)
+    assert client.post("/api/search", json={"sid": sid, "query": "커피"}).status_code == 409
+
+
+def test_typed_words_reach_the_script_without_ai(client, sid):
+    """AI 가 꺼져 있어도 직접 친 말이 통한다: 가장 가까운 화제로 답하고, 아는 얘기가 아니면 둘러댄다"""
+    assert client.get("/api/ai").json()["state"] == "off"
+    r = client.post("/api/talk", json={"sid": sid, "npc": "boss", "text": "어젯밤에 어디 계셨어요?"}).json()
+    assert r["new_testimonies"] == ["boss_home"] and r["ai"]["state"] == "off"
+    assert next(t for t in r["choices"] if t["id"] == "last_night")["heard"]
+    assert "boss" in r["state"]["met"] and "sua" not in r["state"]["met"]
+    g = client.post("/api/extra", json={"sid": sid, "npc": "guard", "text": "밤새 자리에 있었어요?"}).json()
+    assert g["new_testimonies"] and next(t for t in g["topics"] if t["id"] == "night")["heard"]
+    a, b = (client.post("/api/extra", json={"sid": sid, "npc": "guard", "text": "축구 좋아하세요?"}).json()["lines"] for _ in range(2))
+    assert a != b and a[0] in load_content().extras["guard"]["blank"]
+
+
+class Down(MockLLM):
+    name = "claude"
+    up = False
+
+    def reply(self, spec):
+        if not self.up:
+            raise LLMError("network: secret detail")
+        return super().reply(spec)
+
+
+def test_unanswered_question_costs_nothing(tmp_path, mem):
+    """AI 가 답을 못 하면 직접 친 질문은 없던 일이 된다. 고른 화제는 대본으로 이어지고, 다시 되면 그대로 묻는다"""
+    llm = Down()
+    c = TestClient(create_app(store=Store(tmp_path / "t.db"), memory=mem, llm=llm))
+    assert c.get("/api/ai").json()["state"] == "ready"
+    a = c.post("/api/new").json()
+    r = c.post("/api/talk", json={"sid": a["sid"], "npc": "sua", "text": "잠은 좀 잤어요?"}).json()
+    assert r["failed"] and r["state"] == a["state"] and r["ai"]["state"] == "lost"
+    assert "secret" not in str(r)
+    r = c.post("/api/talk", json={"sid": a["sid"], "npc": "sunja", "choice": "discovery"}).json()
+    assert not r.get("failed") and r["line"] != load_content().characters["sunja"]["scripted"]["fallback"]
+    llm.up = True
+    r = c.post("/api/talk", json={"sid": a["sid"], "npc": "sua", "text": "잠은 좀 잤어요?"}).json()
+    assert not r.get("failed") and r["ai"]["state"] == "on"
+    w = c.post("/api/w/new").json()
+    llm.up = False
+    r = c.post("/api/w/talk", json={"sid": w["sid"], "npc": "sunja", "text": "잠은 좀 주무셨어요?"}).json()
+    assert r["failed"] and r["lines"] == [] and r["state"] == w["state"]
 
 
 def drain_ap(client, sid):
@@ -272,6 +332,7 @@ def test_search_finds_what_was_said(client, sid):
     got = said("집에서 쉬었습니다")
     assert got[0]["id"] == "boss_home" and got[0]["name"] == "강태오" and set(got[0]) == {"id", "npc", "name", "text"}
     assert said("강아지 사료") == []
+    assert said("ㅁㄴㅇㄹ") == [] and said("!!") == []                                # 말이 아닌 것에는 아무것도 안 나온다
     other = client.post("/api/new").json()["sid"]
     assert said("집에서 쉬었습니다", other) == []                                    # 다른 판에서 들은 말
     client.put("/api/slots/1", json={"sid": sid})

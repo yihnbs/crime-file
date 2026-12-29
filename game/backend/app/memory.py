@@ -139,7 +139,7 @@ class Memory:
         return hits[:k]
 
     def classify(self, text: str, options: list[tuple[str, str]], threshold: float = 0.3) -> str | None:
-        """자유 입력이 어느 주제에 가까운지 (임베딩 유사도)."""
+        """직접 친 말이 어느 주제에 가까운지 (임베딩 유사도). options: [(id, 견줄 글)]. 글을 여러 개 견주려면 같은 id 를 여러 번 넣는다."""
         if not options:
             return None
         vecs = self.embedder.embed([text] + [o[1] for o in options])

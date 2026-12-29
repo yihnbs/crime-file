@@ -4,9 +4,14 @@ AI가 아니라 사람이 쓴 대사만 말한다. '~에 대해 묻는다' 화�
 증거·소품·다른 화제를 보면 새 화제가 열린다. 증거를 내밀면 정해진 반응을 보인다.
 상태는 state.flags 에 둔다: heard[npc] = 들은 화제, xbroken[npc] = 깨진 거짓말.
 """
+import re
+
 from .content import Content
 from .state import GameState, Testimony
 from .rules import add_clue
+
+
+SAME = 0.6             # 친 말이 화제와 이만큼 가까우면 그 얘기를 한다 (witness.py 의 SAME_TOPIC 과 같은 모델, 같은 값)
 
 
 def _heard(s: GameState, npc: str) -> list[str]:
@@ -40,6 +45,21 @@ def topics(content: Content, s: GameState, npc: str) -> list[dict]:
             for t in content.extras[npc]["topics"] if _open(t, s, npc)]
 
 
+def nearest(text: str, rows: list[dict], memory) -> str | None:
+    """직접 친 말이 가리키는 화제. 이름이나 정해 둔 말(say)이 들어 있으면 그것, 아니면 뜻이 가장 가까운 것"""
+    flat = text.replace(" ", "")
+    for t in rows:
+        if t["label"].replace(" ", "") in flat or (t.get("say") and re.search(t["say"], text)):
+            return t["id"]
+    return memory.classify(text, [(t["id"], q) for t in rows for q in (t["label"], t.get("prompt")) if q], SAME)
+
+
+def guess(content: Content, s: GameState, npc: str, text: str, memory) -> str | None:
+    """조연에게 직접 친 말이 가리키는 화제. 지금 물을 수 있는 것 가운데서만, 안 들은 얘기부터"""
+    rows = [t for t in content.extras[npc]["topics"] if _open(t, s, npc)]
+    return nearest(text, sorted(rows, key=lambda t: t["id"] in _heard(s, npc)), memory)
+
+
 def _testify(s: GameState, npc: str, key: str, td: dict | None) -> list[str]:
     if not td:
         return []
@@ -51,7 +71,7 @@ def _testify(s: GameState, npc: str, key: str, td: dict | None) -> list[str]:
 
 
 def talk(content: Content, s: GameState, npc: str, topic: str | None = None,
-         present: dict | None = None) -> dict:
+         present: dict | None = None, text: str | None = None) -> dict:
     x = content.extras[npc]
     faces = x.get("faces", {})
     contradiction = False
@@ -82,6 +102,10 @@ def talk(content: Content, s: GameState, npc: str, topic: str | None = None,
             contradiction = True
         if t.get("clue"):
             add_clue(s, t["clue"])
+    elif text:                                   # 아는 화제가 아니다. 물을 때마다 다른 말로 받는다
+        n = s.flags.setdefault("blank", {}).get(npc, 0)
+        s.flags["blank"][npc] = n + 1
+        lines, face = [x["blank"][n % len(x["blank"])]], 0
     else:
         met = s.flags.setdefault("met", [])
         lines = x["again"] if npc in met else x["greet"]

@@ -7,7 +7,7 @@ const root = document.getElementById('home');
 const g = root.querySelector('canvas').getContext('2d');
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 const B4 = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
-const LOGO = [16, 20];
+const LOGO = [16, 10];
 const VILLAGE = [319, 201, 64, 58, 134, 92];                       // 보드에 꽂힌 마을 사진: 자리 x, y, 원본에서 자를 곳 x, y, w, h (home.py 의 PHOTOS)
 
 const A = {}; const sweep = {};

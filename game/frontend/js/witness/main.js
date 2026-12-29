@@ -5,12 +5,14 @@ import { bus, store } from '../api.js';
 import { bgm, sfx, stopBgm } from '../audio.js';
 import { PLACES } from '../places.js';
 import { answer, closeDialog, converse, intro, isOpen as talking, playAs, press, say } from '../ui/dialog.js';
-import { closeEyes, keysBar, openEyes, shake, toast } from '../ui/fx.js';
+import { closeUp } from '../ui/closeup.js';
+import { INTO, closeEyes, keysBar, openEyes, shake, toast } from '../ui/fx.js';
 import { dayEnd } from '../ui/night.js';
 import { goHome, pause, quit } from '../ui/pause.js';
 import { panel } from '../ui/panel.js';
 import { reopen, rest, start, view } from '../stage.js';
 import { witness } from './api.js';
+import { picture } from './art.js';
 import { book } from './book.js';
 import { closeFilm, film, filmOpen, preload } from './film.js';
 import { BED, seat } from './places.js';
@@ -23,9 +25,10 @@ let playing = false; let acting = false; let saveNow = () => {};
 const free = () => playing && !acting && !store.busy && !talking() && !recallOpen() && !book.isOpen() && !pause.isOpen() && !filmOpen();
 const cast = () => store.state.people;
 
+bus.addEventListener('arrive', () => { if (free()) interact(); });   // 눌러서 걸어온 끝 (js/world.js)
 bus.addEventListener('witness', ({ detail: s }) => { hud.querySelector('.lead').textContent = s.lead; });
 /** 새로 얻은 것을 알린다 */
-const got = (r) => { if (r.clue) { sfx.clue(); toast(`수첩에 적었다: ${r.clue.name}`, 'clue'); } };
+const got = (r) => { if (r.clue) { sfx.clue(); closeUp(picture(r.clue.id), r.clue.name, { note: INTO(), ms: 1700 }); } };
 
 const lines = (rows) => rows.map((l) => ({ who: l.who, text: l.text, id: l.who === '나' ? 'me' : l.id, portrait: l.face === undefined ? (l.who === '나' ? undefined : null) : `${l.who === '나' ? 'yeoreum' : l.id}_f${l.face}` }));
 const tell = async (name) => say(lines(await witness.scene(name)));
@@ -56,7 +59,7 @@ function talk(id) {
   return converse({
     id, name: p.name, greeting: p.greeting,
     topics: () => [...cast()[id].topics, ...(last ? [{ id: 'final', label: '할 말이 있어요', new: true }] : [])],
-    pick: () => book.pick({ head: `${p.name}에게 무엇을 보여 줄까?` }),
+    picture, pick: () => book.pick({ head: `${p.name}에게 무엇을 보여 줄까?` }),
     send: async (ask) => (ask.topic === 'final' ? { lines: [], event: { type: 'final' } } : witness.talk(id, ask)),
     after(r) { panel.show(r.panel); got(r); if (r.contradiction) setTimeout(tune, 2500); },
   });
@@ -71,35 +74,40 @@ async function chapter(n) {
   seat(n); await reopen('ward', BED); await wait(500); await openEyes(); view().face('det');
   if (n === 4) { sfx.heart(); shake(); }
   await tell(`ch${n}`);
-  if (n === 3) for (const c of store.state.clues.filter((k) => ['BUTTON', 'MSG', 'GATE'].includes(k.id))) toast(`수첩에 적었다: ${c.name}`, 'clue');
+  if (n === 3) for (const c of store.state.clues.filter((k) => ['BUTTON', 'MSG', 'GATE'].includes(k.id))) toast(`수첩에 넣었다: ${c.name}`, 'clue');
   tune(); playing = true;
 }
 
 // ------------------------------------------------------------------ 최후의 진술
+/** 다섯 가지 설명 → 누구 → 거기 있었다는 증거 → 숨긴 까닭. 차례와 판정은 서버가 정한다 (witness.py finish). 누구를 짚어도 똑같이 묻는다 */
 async function statement() {
-  playing = false; store.busy = true; await tell('final'); store.busy = true; stopBgm(1); bgm('interro');
-  const { ask, suspects } = await witness.questions(); const answers = {}; let body = null; const CONFESS = { id: 'confess', text: '…제가 그랬어요.', dim: true };
+  playing = false; store.busy = true; const told = store.state.stated;                       // 다섯 가지를 이미 맞게 설명했으면 누구인지부터 이어서
+  if (!told) await tell('final'); store.busy = true; stopBgm(1); bgm('interro');
+  const { ask, suspects } = await witness.questions(); const CONFESS = { id: 'confess', text: '…제가 그랬어요.', dim: true };
   const det = (text, options, face = 0) => answer({ id: 'det', name: '민상혁', face, text, options });
+  const hear = (text, opt) => say([{ who: '민상혁', id: 'det', portrait: 'det_f1', text }], opt);
   /** 자백은 되돌릴 수 없으니 한 번 더 묻는다 */
   const sure = async () => (await det('…지금 한 말, 진술로 적습니다. 맞습니까?', [{ id: 'no', text: '잠깐만요.' }, { id: 'yes', text: '네. 제가 그랬어요.', dim: true }], 1)) === 'yes';
-  const later = () => { closeDialog(); toast('조금 더 생각해 보기로 했다.'); tune(); playing = true; };
-  for (const q of ask) {
-    for (;;) { const a = await det(q.q, [...q.options, CONFESS]); if (!a) { later(); return; } if (a !== 'confess') { answers[q.id] = a; break; } if (await sure()) { body = { confess: true }; break; } }
-    if (body) break;
-  }
-  if (!body) {
-    const who = await det('그럼 묻겠습니다. 거기 또 누가 있었습니까?', suspects.map((s) => ({ id: s.id, text: `${s.name} · ${s.role}` })), 1); if (!who) { later(); return; }
-    const first = await witness.finish({ answers, culprit: who });
-    let r = first;
-    if (who === 'mansu' && !first.ending && !/앞뒤|설명/.test(first.say)) {                     // 이름은 맞았다. 물건을 내야 한다
-      await say([{ who: '민상혁', id: 'det', portrait: 'det_f1', text: '그 사람이 거기 있었다는 걸 뭘로 보여 줄 겁니까?' }], { keepOpen: true });
-      const proof = await book.pick({ head: '그 사람이 옥상에 있었다는 증거', label: '이걸 내민다' }); if (!proof) { later(); return; }
-      r = await witness.finish({ answers, culprit: who, proof: proof.id });
+  const back = () => { tune(); playing = true; }; const later = () => { closeDialog(); toast('조금 더 생각해 보기로 했다.'); back(); };
+  if (!told) {
+    const answers = {};
+    for (const q of ask) {
+      for (;;) {
+        const a = await det(q.q, [...q.options, CONFESS]); if (!a) { later(); return; }
+        if (a !== 'confess') { answers[q.id] = a; break; }
+        if (await sure()) { await witness.finish({ confess: true }); await ending('confess'); return; }
+      }
     }
-    if (!r.ending) { await say([{ who: '민상혁', id: 'det', portrait: 'det_f1', text: r.say }]); tune(); playing = true; return; }
-    await ending(r.ending); return;
+    const r = await witness.finish({ answers }); if (r.say) { await hear(r.say); back(); return; }
   }
-  await witness.finish(body); await ending('confess');
+  const who = await det(told ? '아까 하던 얘기, 이어서 하죠. 거기 또 누가 있었습니까?' : '그럼 묻겠습니다. 거기 또 누가 있었습니까?', suspects.map((s) => ({ id: s.id, text: `${s.name} · ${s.role}` })), 1); if (!who) { later(); return; }
+  const HEAD = { proof: '그 사람이 옥상에 있었다는 증거', motive: '입을 다문 까닭을 보여 주는 것' }; const body = { culprit: who };
+  for (;;) {
+    const r = await witness.finish(body); if (r.ending) { await ending(r.ending); return; }
+    await hear(r.say ?? r.ask, { keepOpen: true });
+    const it = await book.pick({ head: HEAD[r.step], label: '이걸 내민다', mixed: true }); if (!it) { later(); return; }   // 약한 근거면 그 자리에서 다시 고른다
+    body[r.step] = it.id;
+  }
 }
 
 const END = { hold: ['「붙잡은 손」', '나는 놓지 않았다.'], visitor: ['「한 명 더 있었다」', '진짜 그 사람은 아직 병실을 드나든다.'], confess: ['「내가 그랬어」', '손등의 멍이 무엇이었는지는 아무도 묻지 않았다.'] };
@@ -116,8 +124,8 @@ async function ending(name) {
   await closeEyes(900); closeFilm(); rest(); sfx.rain(0); if (name !== 'hold') bgm('lullaby'); finale(name); await wait(300); $('#lids').className = '';
 }
 function finale(name) {
-  const s = store.state; const [title, note] = END[name]; const n = (k) => s.clues.filter((c) => c.kind === k).length;
-  dayEnd({ title, note, sum: [['quill', `되찾은 기억 ${n('memory')}/${s.memories_total}`], ['pin', `모은 것 ${n('clue')}개`]], acts: [['메인 화면으로', goHome], ['끝내기', quit]] });
+  const s = store.state; const [title, note] = END[name]; const n = (k) => s.clues.filter((c) => c.kind === k).length; const st = s.stats ?? {};
+  dayEnd({ title, note, sum: [['quill', `되찾은 기억 ${n('memory')}/${s.memories_total}`], ['pin', `모은 것 ${n('clue')}개`], ['quill', `깬 거짓말 ${st.broke ?? 0}/${st.lies ?? 4}`], ['quill', `직접 던진 말 ${st.asked ?? 0}번`]], acts: [['메인 화면으로', goHome], ['끝내기', quit]] });
 }
 
 // ------------------------------------------------------------------ 입력
@@ -134,17 +142,17 @@ export const calm = () => playing && !filmOpen();
 function menuOpen() { if (!calm() || $('.modal:not(.hidden)') || $('#lids').className) return; pause.open(saveNow); }
 hud.addEventListener('click', (e) => {
   const d = e.target.closest('[data-w]')?.dataset.w; if (!d) return; e.target.blur?.();
-  if (d === 'panel') panel.toggle(); else if (d === 'menu') menuOpen(); else if (d === 'save') saveNow(); else if (free()) ({ recall: remember, book: () => book.toggle() })[d]();
+  if (d === 'menu') menuOpen(); else if (free()) ({ recall: remember, book: () => book.toggle() })[d]();
 });
 
 /** 사건을 시작한다. old = 이어하기 (js/save.js 의 loadFrom()), 없으면 새 판. 부르는 동안 화면은 까맣다 */
 export async function play(old, save) {
   if (old) await begin(old, save); else await intro(() => begin(null, save));                                  // 새 판이면 1장의 첫 대화까지 건너뛸 수 있다
   if (store.state.ending) return;
-  playing = true; keysBar([['방향키', '이동'], ['Space', '조사 · 대화'], ['R', '떠올리기'], ['N', '수첩']]);
+  playing = true; keysBar([['방향키 · 클릭', '걷기'], ['Space', '조사 · 대화'], ['R', '떠올리기'], ['N', '수첩']]);
 }
 async function begin(old, save) {
-  saveNow = save; playAs('yeoreum', { KeyN: book, KeyP: panel }); preload();
+  saveNow = save; playAs('yeoreum', ['그날 밤에 나 봤어?', '나한테 숨기는 거 있지?', '왜 그런 눈으로 봐?', '다인이랑은 어떤 사이였어?']); preload();
   document.querySelector('#panel .flow').classList.add('hidden');
   if (old) { witness.resume(old.state); store.seen = new Set(old.seen); }
   else { await say(lines(await witness.scene('opening'))); store.seen.clear(); await witness.newGame(); }

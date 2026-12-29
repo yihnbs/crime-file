@@ -15,7 +15,9 @@ const leftEl = el.querySelector('.win-bar .left');
 const trailEl = el.querySelector('.trail');
 const results = el.querySelector('.results');
 const docEl = el.querySelector('.doc');
-const TYPE = { log: '기록', record: '조회', mail: '메일', notice: '공지', chat: '메신저', news: '뉴스', hr: '인사', web: '웹', file: '파일' };
+const TYPE = { log: '출입 기록', record: '조회 결과', mail: '메일', notice: '공지', chat: '메신저', news: '뉴스', hr: '인사 기록', web: '웹', file: '파일' };
+const LOCK = { warrant: '영장이 있어야 열린다', server: '서버실 안에서만 열린다' };
+const icon = (type) => ico(`t-${TYPE[type] ? type : 'file'}`);
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 
 let onEvent = () => {};
@@ -73,12 +75,13 @@ function push(crumb) {
 // ---------------------------------------------------------------- 검색
 /** 제목 앞뒤의 표시: 잠긴 자물쇠, 아직 안 본 문서 */
 const mark = (locked, seen, title) => `${locked ? ico('lock') : ''}<span>${esc(title)}</span>${!seen && !locked ? '<i class="new-tag">NEW</i>' : ''}`;
+const KEPT = '<i class="kept">수첩에 있음</i>';
 function resultRow(r) {
   const d = document.createElement('div');
   const seen = visited.has(r.id);
   d.className = 'result' + (r.locked ? ' locked' : '') + (seen ? ' seen' : '');
-  d.innerHTML = `<div class="t">${mark(r.locked, seen, r.title)}</div>
-    <div class="m">${TYPE[r.type] ?? r.type} · ${r.date ?? ''} · ${esc(r.snippet.replace(/^🔒\s*/u, ''))}</div>`;
+  d.innerHTML = `${icon(r.type)}<div class="t">${mark(r.locked, seen, r.title)}${r.kept ? KEPT : ''}</div><time>${r.date ?? ''}</time>
+    <div class="m"><b>${TYPE[r.type] ?? r.type}</b>${esc(r.locked ? LOCK[r.unlock] ?? '아직 열 수 없다' : r.snippet)}</div>`;
   d.onclick = () => openDoc(r.id);
   return d;
 }
@@ -87,9 +90,10 @@ function showResults(crumb) {
   renderTrail();
   docEl.classList.add('hidden');
   results.classList.remove('hidden');
-  results.innerHTML = crumb.free ? `<p class="free">${ico('link')}링크를 따라온 검색 · 검색 횟수를 쓰지 않았다</p>` : '';
+  results.innerHTML = crumb.free ? `<p class="free">${ico('link')}문서 속 낱말이거나 이미 찾아본 말 · 검색 횟수를 쓰지 않았다</p>` : '';
   if (crumb.said.length) results.innerHTML += `<h4>들은 말</h4>${crumb.said.map((t) => `<p class="said"><b>${esc(t.name)}</b><span>${esc(t.text)}</span></p>`).join('')}<h4>문서</h4>`;
-  if (!crumb.results.length) results.innerHTML += '<p class="muted">검색 결과가 없다.</p>';
+  if (!crumb.results.length) results.innerHTML += `<p class="muted">「${esc(crumb.q)}」에 맞는 문서가 없다.${crumb.said.length ? '' : ' 검색 횟수는 줄지 않았다.'}${crumb.meant ? '' : ' 사람 이름, 장소, 시각, 물건 이름으로 바꿔 본다.'}</p>${crumb.meant ? `<p>혹시 <a class="kw meant" data-q="${esc(crumb.meant)}">${esc(crumb.meant)}</a>?</p>` : ''}`;
+  results.querySelectorAll('.meant').forEach((a) => { a.onclick = () => autoType(a.dataset.q); });
   for (const r of crumb.results) results.appendChild(resultRow(r));
   results.scrollTop = 0; if (crumb.results.length) pick(results.querySelector('.result'), true);   // 이어서 Enter 로 열 수 있게
 }
@@ -100,7 +104,7 @@ async function runSearch(q) {
   results.innerHTML = '<p class="muted">검색 중...</p>';
   try {
     const r = await api.search(q);
-    const crumb = { kind: 'search', q, results: r.results, said: r.said, free: r.free };
+    const crumb = { kind: 'search', q, results: r.results, said: r.said, free: r.free, meant: r.meant };
     push(crumb);
     showResults(crumb);
   } catch (err) {
@@ -130,6 +134,17 @@ async function autoType(q) {
 }
 
 // ---------------------------------------------------------------- 문서
+/** 글을 그 기록답게 짠다: 시각이 찍힌 줄은 칸을 맞추고, 메신저는 보낸 사람을, 메일은 주고받은 사람을 앞에 세운다. 글은 한 자도 고치지 않는다 */
+function setBody(d) {
+  const lines = d.body.split('\n'); const cell = (k, v, cls = '') => `<div class="ln ${cls}"><span>${esc(k)}</span><span>${linkify(v)}</span></div>`;
+  if (d.type === 'mail') { const m = d.title.match(/\((.+?) → (.+?)\)/); return `${m ? cell('보낸 사람', m[1], 'to') + cell('받는 사람', m[2], 'to') : ''}<pre>${linkify(d.body)}</pre>`; }
+  if (d.type === 'chat') return lines.map((l) => { const m = l.match(/^(\d\d:\d\d)\s+(?:([^:(]{1,8}):\s*)?(.*)$/); return m ? `<div class="ln msg"><span>${m[1]}</span><b>${esc(m[2] ?? '')}</b><span>${linkify(m[3])}</span></div>` : cell('', l); }).join('');
+  if (['log', 'record', 'hr'].includes(d.type)) return lines.map((l) => {
+    if (l.startsWith('※')) return cell('※', l.slice(1).trim(), 'aside'); const t = l.match(/^((?:D-\d+\s+)?\d{1,2}:\d\d(?:~\d{1,2}:\d\d)?)\s+(.*)$/); if (t) return cell(t[1], t[2], 'row');
+    const k = l.match(/^([^:0-9]{1,10}):\s+(.*)$/); return k ? cell(k[1], k[2], 'row') : `<div class="ln head">${linkify(l)}</div>`;
+  }).join('');
+  return `<pre>${linkify(d.body)}</pre>`;
+}
 async function openDoc(id, { push: doPush = true } = {}) {
   if (busy) return;
   sfx.click();
@@ -153,13 +168,13 @@ async function openDoc(id, { push: doPush = true } = {}) {
   const rel = (r.related || []).map((x) => {
     const seen = visited.has(x.id);
     return `<li class="${x.locked ? 'locked' : ''} ${seen ? 'seen' : ''}" data-id="${x.id}">
-      <span class="ty">${TYPE[x.type] ?? x.type}</span>${mark(x.locked, seen, x.title)}</li>`;
+      ${icon(x.type)}<span class="ty">${TYPE[x.type] ?? x.type}</span>${mark(x.locked, seen, x.title)}${x.locked ? `<em>${LOCK[x.unlock] ?? ''}</em>` : x.kept ? KEPT : ''}</li>`;
   }).join('');
-  docEl.innerHTML = `<h3>${esc(d.title)}</h3><div class="muted">${TYPE[d.type] ?? d.type} · ${d.date ?? ''}</div>
-    <pre>${linkify(d.body)}</pre>
+  docEl.innerHTML = `<div class="sheet ${d.type}"><header>${icon(d.type)}<span>${TYPE[d.type] ?? d.type}</span><time>${d.date ?? ''}</time></header><h3>${esc(d.title)}</h3>${setBody(d)}</div>
     ${rel ? `<div class="related"><h4>${ico('link')}관련 문서</h4><ul>${rel}</ul></div>` : ''}`;
   docEl.querySelectorAll('a.kw').forEach((a) => { a.onclick = () => autoType(a.dataset.q); });
   docEl.querySelectorAll('.related li').forEach((li) => { li.onclick = () => openDoc(li.dataset.id); });
+  if (store.state.clues.some((c) => c.id === d.clue)) docEl.querySelector('header').insertAdjacentHTML('beforeend', KEPT);
   if (r.clue) { sfx.clue(); tellClues([r.clue]); }
 }
 
@@ -184,12 +199,13 @@ form.addEventListener('submit', async (e) => {
   sfx.enter();
   await runSearch(q);
 });
+const lastQuery = () => trail.findLast((c) => c.kind === 'search')?.q;
 
 el.querySelector('.close').addEventListener('click', () => laptop.close());
 
 menu({
-  on: () => laptop.isOpen(), input, view: () => (docEl.classList.contains('hidden') ? results : docEl),
-  items: () => [input, ...el.querySelectorAll('.trail a, .result, .doc .warrant, .doc .kw, .related li')],
+  on: () => laptop.isOpen(), input, sent: () => lastQuery(), view: () => (docEl.classList.contains('hidden') ? results : docEl),
+  items: () => [input, ...el.querySelectorAll('.trail a, .results .meant, .result, .doc .warrant, .doc .kw, .related li')],
 });
 
 export const laptop = {

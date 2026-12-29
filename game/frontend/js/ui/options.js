@@ -18,12 +18,13 @@ const ROWS = [
   { k: 'shake', name: '화면 흔들림', pick: [[0, '끔'], [0.5, '약하게'], [1, '보통']] },
   { k: 'map', name: '장소 그림', pick: [['3d', '입체'], ['2d', '평면 (느린 컴퓨터용)']] },
   '글',
+  { k: 'textSize', name: '글자 크기', pick: [['auto', '창 크기에 맞춘다'], ['mid', '보통'], ['big', '크게']] },
   { k: 'textSpeed', name: '글자 속도', pick: [[0.6, '느리게'], [1, '보통'], [2, '빠르게'], [99, '한 번에']] },
 ];
 const KEYS = [
-  ['모든 사건', [['방향키 · WASD', '걷기, 고르기'], ['Space · Enter', '조사, 대화, 글 넘기기'], ['N', '수첩'], ['P', 'AI 패널'], ['⌘S · Ctrl+S', '저장'], ['Esc', '메뉴, 닫기, 도입부 건너뛰기']]],
-  ['상장 전야', [['L', '노트북 (검색)'], ['수첩에서 Z', '전체 보기'], ['수첩에서 T', '실 잇기']]],
-  ['기억을 잃은 목격자', [['R', '떠올리기']]],
+  ['모든 사건', [['방향키 · WASD', '걷기, 고르기'], ['마우스', '누른 데로 걸어가서 조사, 대화'], ['Space · Enter', '조사, 대화, 글 넘기기'], ['N', '수첩'], ['P', 'AI 모니터'], ['⌘S · Ctrl+S', '저장'], ['Esc', '메뉴, 닫기, 도입부 건너뛰기']]],
+  ['상장 전야', [['L', '노트북 (검색)'], ['수첩에서 Z · 휠', '멀리, 가까이'], ['수첩에서 T', '실 잇기'], ['수첩에서 C', '나란히 놓고 보기']]],
+  ['기억을 잃은 목격자', [['R', '떠올리기'], ['수첩에서 C', '나란히 놓고 보기']]],
 ];
 
 const put = (tag, cls, text = '') => Object.assign(document.createElement(tag), { className: cls, textContent: text });
@@ -86,6 +87,9 @@ function draw() {
 }
 for (const o of ROWS) if (o.k && o.k !== 'full') settings.on(o.k, draw);
 document.addEventListener('fullscreenchange', draw);
+/** 글자 크기: 자동이면 화면 폭이 1100 보다 좁을 때 크게 */
+const stage = document.getElementById('stage'); const fitText = () => { const v = settings.get('textSize'); stage.classList.toggle('big', v === 'big' || (v === 'auto' && stage.clientWidth < 1100)); };
+new ResizeObserver(fitText).observe(stage); settings.on('textSize', fitText);
 
 let done = null; let first = null;
 const on = () => !!done;

@@ -67,7 +67,7 @@ def _revealable(fact: dict, state: GameState, npc_id: str) -> bool:
     return False
 
 
-def _wording(fact: dict, state: GameState, npc_id: str) -> dict:
+def wording(fact: dict, state: GameState, npc_id: str) -> dict:
     """지금 할 말로 바꾼다. 섞여 있던 거짓이 깨졌으면 그걸 뺀 말(after_broken), 이미 한 말이면 짧은 말(again)."""
     ns = state.npc[npc_id]
     if fact.get("lie_id") in ns.contradicted and "after_broken" in fact:
@@ -78,7 +78,7 @@ def _wording(fact: dict, state: GameState, npc_id: str) -> dict:
 
 
 def allowed_facts(content: Content, state: GameState, npc_id: str) -> list[dict]:
-    return [_wording(f, state, npc_id) for f in content.characters[npc_id]["facts"] if _revealable(f, state, npc_id)]
+    return [wording(f, state, npc_id) for f in content.characters[npc_id]["facts"] if _revealable(f, state, npc_id)]
 
 
 def hidden_facts(content: Content, state: GameState, npc_id: str) -> list[dict]:

@@ -2,6 +2,11 @@
 export const bus = new EventTarget();
 export const store = { sid: null, state: null, busy: false, seen: new Set() };   // seen: 이미 조사한 물건
 
+/** AI 가 지금 대답하고 있나 (backend/app/llm.py 의 Health). 바뀌면 'ai' 이벤트. 물어보기만 하고 AI 를 부르지는 않는다 */
+export const ai = { state: 'ready', model: null, why: null };
+export function setAi(a) { if (!a) return; Object.assign(ai, a); bus.dispatchEvent(new CustomEvent('ai', { detail: ai })); }
+export const askAi = () => fetch('/api/ai').then((r) => (r.ok ? r.json() : null)).then(setAi).catch(() => {});
+
 export function setState(s) {
   if (!s) return;
   store.state = s;
@@ -16,7 +21,7 @@ export class ApiError extends Error {
   }
 }
 
-const LOST = '서버와 연결이 끊겼다. 서버를 다시 켜고 한 번 더 해 본다.';
+const LOST = '서버와 연결이 끊겼다. 잠시 뒤에 한 번 더 해 본다.';
 /** fetch 와 같다. 서버에 닿지 못하면 브라우저의 영어 오류 대신 우리말 ApiError(status 0)를 던진다 */
 export async function reach(path, init) { try { return await fetch(path, init); } catch { throw new ApiError(0, LOST); } }
 /** 꼭 되어야 하는 부름 (새 판, 대본, 심문의 시작과 끝): 서버가 끊겨 있으면 알리고 돌아올 때까지 다시 해 본다. 서버가 안 된다고 답한 것은 그대로 던진다 */
@@ -34,7 +39,7 @@ async function post(path, body = {}) {
   });
   const j = await r.json().catch(() => ({}));
   if (!r.ok) throw new ApiError(r.status, j.detail);
-  setState(j.state);
+  setState(j.state); setAi(j.ai);
   return j;
 }
 

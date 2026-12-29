@@ -27,7 +27,9 @@ def put(c, n, sid, seen=()):
 
 
 def slots(c):
-    return {s["n"]: s for s in c.get("/api/slots").json()["slots"]}
+    """칸 번호로 찾는다. 자동 저장은 0 으로 보낸다 (사건마다 하나씩이라 여기서는 가장 나중에 한 것)"""
+    rows = c.get("/api/slots").json()["slots"]
+    return {s["n"]: s for s in rows if s["n"] > 0} | {0: s for s in reversed(rows) if s["n"] <= 0}
 
 
 def drop(d, *keys):
@@ -125,6 +127,38 @@ def test_delete_slot(c, mem):
     assert c.delete("/api/slots/2").status_code == 200
     assert set(slots(c)) == {0} and c.get("/api/state", params={"sid": kept}).status_code == 404
     assert mem._col("mem_sua").get(where={"sid": kept})["documents"] == []
-    assert c.delete("/api/slots/0").status_code == 200 and slots(c) == {}
+    assert c.delete("/api/slots/-1").status_code == 200 and slots(c) == {}
     assert c.get("/api/state", params={"sid": sid}).status_code == 200       # 하던 판은 남는다
     assert c.delete("/api/slots/3").status_code == 200 and c.delete("/api/slots/9").status_code == 404
+
+
+def autos(c):
+    return {s["n"]: s["sid"] for s in c.get("/api/slots").json()["slots"] if s["n"] <= 0}
+
+
+def test_each_case_keeps_its_own_auto(c):
+    """목격자를 새로 시작해도 상장 전야의 자동 저장은 그대로 있다"""
+    a, w = c.post("/api/new").json()["sid"], c.post("/api/w/new").json()["sid"]
+    put(c, 0, a)
+    put(c, 0, w)
+    assert autos(c) == {-1: a, -2: w}
+    assert c.post("/api/slots/-1/load").json()["sid"] == a and c.post("/api/slots/-2/load").json()["case"] == "witness"
+    b = c.post("/api/new").json()["sid"]
+    put(c, 0, b)
+    assert autos(c) == {-1: b, -2: w}
+    assert c.post("/api/slots/0/load").json()["sid"] in (b, w)               # 0 은 가장 나중에 하던 것
+    assert c.delete("/api/slots/-1").status_code == 200 and autos(c) == {-2: w}
+    assert c.post("/api/slots/-3/load").status_code == 404
+
+
+def test_old_auto_moves_to_its_case(tmp_path, mem):
+    """사건별로 나누기 전의 0번 칸: 그대로 이어지고, 그 사건을 다시 저장할 때 제자리로 옮겨 간다. 다른 사건을 해도 안 지워진다"""
+    store = Store(tmp_path / "t.db")
+    c = TestClient(create_app(store=store, memory=mem, llm=MockLLM()))
+    a, w = c.post("/api/new").json()["sid"], c.post("/api/w/new").json()["sid"]
+    store.put_slot(0, a, {"spot": SPOT, "seen": ["trophy"], "time": 1})
+    assert autos(c) == {0: a} and c.post("/api/slots/0/load").json()["seen"] == ["trophy"]
+    put(c, 0, w)
+    assert autos(c) == {0: a, -2: w}
+    put(c, 0, a)
+    assert autos(c) == {-1: a, -2: w}

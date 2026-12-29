@@ -1,6 +1,9 @@
 """게임 속 노트북 검색: 사내 문서와 지금까지 들은 증언을 VectorDB로 의미 검색한다."""
+import re
+from difflib import SequenceMatcher
+
 from .content import Content
-from .memory import Memory, _bigrams
+from .memory import Memory, _bigrams, cosine
 from .state import GameState
 
 TOP_K = 6
@@ -19,7 +22,7 @@ def is_open(doc: dict, state: GameState) -> bool:
 def brief(d: dict, state: GameState) -> dict:
     opened = is_open(d, state)
     return {"id": d["id"], "title": d["title"], "type": d["type"], "date": d.get("date"),
-            "locked": not opened, "unlock": None if opened else d["unlock"],
+            "locked": not opened, "unlock": None if opened else d["unlock"], "kept": bool(opened and d.get("clue") in state.clues),
             "snippet": d["body"].split("\n")[0][:60] if opened else "🔒 열람 권한이 필요합니다"}
 
 
@@ -28,20 +31,57 @@ def related(content: Content, state: GameState, doc: dict) -> list[dict]:
     return [brief(content.doc(i), state) for i in doc.get("links", [])]
 
 
-def is_free(content: Content, query: str) -> bool:
-    """문서 속 링크 낱말을 따라간 검색이면 횟수를 쓰지 않는다."""
-    return any(g["q"] == query for g in content.glossary)
+def is_free(content: Content, state: GameState, query: str) -> bool:
+    """문서 속 링크 낱말을 따라갔거나 오늘 이미 찾아본 말이면 횟수를 쓰지 않는다."""
+    return query in state.flags.get("searched", []) or any(g["q"] == query for g in content.glossary)
 
 
-def search(content: Content, memory: Memory, state: GameState, query: str) -> list[dict]:
+def search(content: Content, memory: Memory, state: GameState, query: str, near: "Near | None" = None) -> list[dict]:
+    """가까운 순서는 하이브리드 점수로, 상관이 있는지는 near 로 가린다. 상관없는 문서를 억지로 채워 넣지 않는다."""
+    fit = near.docs(query) if near else None
     out = []
-    for hit in memory.search_docs(query, k=TOP_K + 2):
+    for hit in memory.search_docs(query, k=len(content.docs)):
         d = content.doc(hit["id"])
-        if d.get("deep"):
+        if d.get("deep") or (fit is not None and d["id"] not in fit):
             continue
-        opened = is_open(d, state)
         out.append(brief(d, state) | {"score": hit["score"]})
     return out[:TOP_K]
+
+
+def _jamo(text: str) -> str:
+    """한글을 자모로 푼다. '츨입' 과 '출입' 은 한 획 차이다"""
+    out = []
+    for c in text:
+        n = ord(c) - 0xAC00
+        out += [f"a{n // 588}", f"b{n % 588 // 28}", *([f"c{n % 28}"] if n % 28 else [])] if 0 <= n < 11172 else [c]
+    return out
+
+
+class Near:
+    """친 말과 정말 상관있는 문서. 말이 그대로 들어 있거나, 어느 한 줄과 뜻이 가까우면 상관있다.
+
+    문서 검색의 모델은 'ㅋㅋㅋ' 도 메일과 0.46 이라고 해서, 짧은 낱말에 강한 모델로 줄마다 따로 잰다.
+    """
+    LINE = 0.42          # '차 번호' 0.48 · '야근' 0.49 는 맞고 '강아지' 0.29 · '피자' 0.22 는 아니다 (잰 값)
+    TYPO = 0.8
+
+    def __init__(self, content: Content, embedder):
+        self.embedder = embedder
+        self.text = {d["id"]: f'{d["title"]}\n{d["body"]}'.replace(" ", "") for d in content.docs if not d.get("deep")}
+        rows = [(d["id"], line) for d in content.docs if not d.get("deep") for line in (d["title"], *d["body"].split("\n")) if line.strip()]
+        self.rows = list(zip([i for i, _ in rows], embedder.embed([line for _, line in rows])))
+        self.words = sorted({g["q"] for g in content.glossary} | {"주차", "출입", "난방"})
+
+    def docs(self, query: str) -> set[str]:
+        words = [w for w in query.split() if len(w) > 1] or [query.replace(" ", "")]
+        v = self.embedder.embed([query])[0]
+        return {i for i, t in self.text.items() if any(w in t for w in words)} | {i for i, line in self.rows if cosine(v, line) >= self.LINE}
+
+    def meant(self, query: str) -> str | None:
+        """잘못 친 말이면 그 말. 문서 속 밑줄 낱말 가운데 자모가 거의 같은 것"""
+        q = _jamo(query.replace(" ", ""))
+        score, word = max((SequenceMatcher(None, q, _jamo(w), autojunk=False).ratio(), w) for w in self.words)
+        return word if score >= self.TYPO and word != query else None
 
 
 class Said:
@@ -59,7 +99,7 @@ class Said:
             self.client.delete_collection("said")          # 임베딩 모델이 바뀌어도 늘 맞게
 
     def find(self, state: GameState, query: str) -> list[dict]:
-        if not state.testimonies:
+        if not state.testimonies or not re.search(r"[가-힣A-Za-z0-9]", query):          # 'ㅁㄴㅇㄹ' 은 말이 아니다
             return []
         col = self.client.get_or_create_collection("said", metadata={"hnsw:space": "cosine"}, embedding_function=None)
         rows = {f"{state.sid}:{t.npc}:{t.id}": t for t in state.testimonies}

@@ -86,8 +86,6 @@ function hall(k) {
     k.box(171, 3.6, 134, 82, 1.4, 1.6, C.dsteel); for (const x of [174, 211, 248]) { k.box(x, 0, 131, 1.4, 3.6, 12, C.dsteel); k.box(x - 2, 0, 130.6, 5.4, 0.7, 1.4, C.dsteel); k.box(x - 2, 0, 142, 5.4, 0.7, 1.4, C.dsteel); }
     for (let i = 0; i < 4; i++) { const x = 171.4 + i * 20.6; const c = i === 1 ? '#5f9a9c' : C.seat;
       k.box(x, 5, 131.6, 19, SEAT - 5, 11.4, { t: `${c}/plain`, f: `${shadeOf(c)}/plain`, all: `${shadeOf(c)}/plain` }); k.box(x, SEAT, 129.6, 19, 10.6, 1.8, { f: `${c}/plain`, t: `${c}/plain`, all: `${shadeOf(c)}/plain` }); }
-    // 셋째 자리의 보온병 가방
-    k.at(222.6, SEAT, 137.6, { ry: -0.12 }, () => { k.box(-4.6, 0, -2.6, 9.2, 7, 5.2, { f: A2.lunchBag, t: '#30506a/plain', all: '#2a4860/plain' }); k.rod([-3, 7, 0], [0, 9.6, 0], 0.35, '#20384c/flat'); k.rod([3, 7, 0], [0, 9.6, 0], 0.35, '#20384c/flat'); });
     // 왼쪽 아래 이동 침대
     at(k, 43, 160, 0, () => {
       for (const x of [-22, 20]) for (const z of [-7, 5]) { k.box(x, 2, z, 1.2, 9.4, 1.2, C.steel); k.cyl(x + 0.6, 0, z + 0.6, 1.3, 1.3, 2, 7, '#20282e/plain'); }
@@ -97,6 +95,10 @@ function hall(k) {
     });
     plant(k, 301, 160, { r: 6, h: 9.6, n: 14, len: 8.6, up: 15, pot: '#dfe6e6/plain', seed: 8 });
     k.cyl(160, 0, 70.6, 2.6, 3.1, 7, 8, '#aab6ba/metal', { top: '#3a444a/flat' });                           // 휴지통
+  });
+  // 셋째 자리의 보온병 가방. 2장부터 있다
+  k.part('spot:h_bag', () => {
+    k.at(222.6, SEAT, 137.6, { ry: -0.12 }, () => { k.box(-4.6, 0, -2.6, 9.2, 7, 5.2, { f: A2.lunchBag, t: '#30506a/plain', all: '#2a4860/plain' }); k.rod([-3, 7, 0], [0, 9.6, 0], 0.35, '#20384c/flat'); k.rod([3, 7, 0], [0, 9.6, 0], 0.35, '#20384c/flat'); });
   });
   // 젖은 바닥과 미끄럼 주의 판
   k.part('spot:h_floor', () => {

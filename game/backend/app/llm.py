@@ -23,6 +23,32 @@ class LLMError(Exception):
     pass
 
 
+WHY = (("network", "인터넷이나 AI 서버에 닿지 못했다"), ("rate", "잠깐 요청이 너무 많았다"), ("api 401", "API 키가 맞지 않다"),
+       ("api 403", "이 키로는 쓸 수 없다"), ("api 400", "요청이 거절됐다 (잔액이나 모델 이름)"), ("api 5", "AI 서버가 바쁘다"))
+
+
+class Health:
+    """AI 가 지금 대답하고 있나. 화면에 보여 줄 것만 담는다 (키나 오류 원문은 내보내지 않는다).
+
+    off 꺼짐(대본만) · ready 켜져 있고 아직 안 불러 봄 · on 마지막 부름이 됐음 · lost 마지막 부름이 안 됐음
+    """
+
+    def __init__(self, llm):
+        self.on = getattr(llm, "name", "") != "mock"
+        self.model = getattr(llm, "model", None)
+        self.state, self.why = ("ready" if self.on else "off"), None
+
+    def ok(self) -> None:
+        if self.on:
+            self.state, self.why = "on", None
+
+    def lost(self, e: Exception) -> None:
+        self.state, self.why = "lost", next((w for k, w in WHY if str(e).startswith(k)), "대답을 받지 못했다")
+
+    def public(self) -> dict:
+        return {"state": self.state, "model": self.model, "why": self.why}
+
+
 @dataclass
 class TurnSpec:
     """LLM에 넘기는 한 턴. Claude는 system/prompt를, mock은 구조화된 필드를 쓴다."""
@@ -40,7 +66,7 @@ class ClaudeLLM:
 
     def __init__(self, model: str | None = None):
         self.model = model or os.getenv("WHITEOUT_MODEL") or DEFAULT_MODEL
-        self.client = anthropic.Anthropic()
+        self.client = anthropic.Anthropic(timeout=30.0, max_retries=1)     # 기본값은 10분이라 끊기면 게임이 멈춘 것처럼 보인다
 
     def reply(self, spec: TurnSpec) -> NpcReply:
         # 서버 쪽 거절 대체(fallbacks)는 Opus/Sonnet/Fable만 된다. Haiku는 빼고 보낸다.

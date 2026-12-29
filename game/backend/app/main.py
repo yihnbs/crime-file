@@ -11,10 +11,10 @@ from pydantic import BaseModel
 
 from . import extras, rules
 from .content import Content, load_content
-from .llm import get_llm
+from .llm import Health, get_llm
 from .memory import FastEmbedder, Memory
 from .npc_agent import NpcAgent
-from .search import Said, is_free, is_open, related, search
+from .search import Near, Said, is_free, is_open, related, search
 from .slots import slot_routes
 from .state import GameState, Store, new_state
 from .witness import WORD_MODEL, Witness
@@ -47,6 +47,7 @@ class TalkReq(SidReq):
 class ExtraReq(SidReq):
     npc: str
     topic: str | None = None
+    text: str | None = None           # 직접 친 말
     present: dict | None = None       # {"clue": id, "lie_id": id | None}
 
 
@@ -63,8 +64,29 @@ class DocReq(SidReq):
 
 
 def open_topics(ch: dict, s: GameState) -> list[dict]:
-    """물을 수 있는 화제. unlock이 있으면 그 물건을 본 뒤에만 뜬다."""
-    return [{"id": t["id"], "label": t["label"]} for t in ch["topics"] if not t.get("unlock") or s.flags.get(t["unlock"])]
+    """물을 수 있는 화제. unlock이 있으면 그 물건을 본 뒤에만 뜬다. heard 이미 물은 것 · new 뒤늦게 열렸는데 아직 안 물은 것."""
+    asked = s.flags.get("asked", {}).get(ch["id"], [])
+    return [{"id": t["id"], "label": t["label"], "heard": t["id"] in asked, "new": bool(t.get("unlock")) and t["id"] not in asked}
+            for t in ch["topics"] if not t.get("unlock") or s.flags.get(t["unlock"])]
+
+
+def met(content: Content, s: GameState) -> list[str]:
+    """한 번이라도 얘기해 본 사람"""
+    return [n for n, v in s.npc.items() if v.history] + s.flags.get("met", [])
+
+
+def lead(content: Content, s: GameState) -> str:
+    """지금 무엇을 할 때인지 (형사의 혼잣말). 할 일만 말한다: 누가 수상한지, 무엇이 어긋나는지는 말하지 않는다"""
+    if s.phase != "day":
+        return ""
+    left = [n for n in content.characters if not s.npc[n].history]
+    if len(s.clues) < 2:
+        return "윤 이사는 이 방에서 죽었다. 현장부터 둘러보자."
+    if left:
+        return f"어젯밤 일을 아는 사람들이다. 아직 {len(left)}명에게는 묻지 않았다."
+    if not any(n.contradicted for n in s.npc.values()) and not any(s.flags.get("xbroken", {}).values()):
+        return "들은 말을 다 믿을 수는 없다. 적어 둔 말과 모은 증거를 맞대 보자."
+    return "밤에는 한 명만 심문할 수 있다. 그 전에 더 물을 것이 있나."
 
 
 def public_state(content: Content, s: GameState) -> dict:
@@ -81,6 +103,7 @@ def public_state(content: Content, s: GameState) -> dict:
         "suspects": {nid: {"greeting": ch["scripted"]["night" if s.phase == "evening" else "greeting"],
                            "topics": open_topics(ch, s)}
                      for nid, ch in content.characters.items()},
+        "met": met(content, s), "lead": lead(content, s),
         "interro": s.interro, "can_interrogate": s.phase == "evening" and str(s.day) not in s.interrogated,
     }
 
@@ -93,11 +116,13 @@ def create_app(content: Content | None = None, store: Store | None = None, memor
     words = None if memory else FastEmbedder(WORD_MODEL)       # 시험할 때는 넘겨받은 가짜 임베딩을 같이 쓴다
     memory = memory or Memory(content, FastEmbedder(), path=str(BACKEND / "data" / "chroma"))
     llm = llm or get_llm()
-    agent = NpcAgent(content, memory, llm)
+    health = Health(llm)
+    agent = NpcAgent(content, memory, llm, health=health)
     app = FastAPI(title="크라임 파일")
-    witness = Witness(store, memory, llm, words)
+    witness = Witness(store, memory, llm, words, health)
     app.include_router(witness.router)      # 「기억을 잃은 목격자」
     said = Said(content, memory, witness.memory.embedder)       # 짧은 낱말에 강한 모델을 같이 쓴다
+    near = Near(content, witness.memory.embedder)
     app.include_router(slot_routes(store, {"ipo": (lambda s: public_state(content, s), memory), "witness": (witness.public, witness.memory)}))
 
     def load(sid: str) -> GameState:
@@ -108,6 +133,11 @@ def create_app(content: Content | None = None, store: Store | None = None, memor
 
     def no_ap(kind: str):
         raise HTTPException(409, {"error": "no_ap", "message": "오늘은 더 움직일 힘이 없다.", "kind": kind})
+
+    @app.get("/api/ai")
+    def ai():
+        """AI 가 켜져 있나. 물어보기만 하고 AI 를 부르지는 않는다 (돈이 안 든다)"""
+        return health.public()
 
     @app.post("/api/new")
     def new():
@@ -167,11 +197,19 @@ def create_app(content: Content | None = None, store: Store | None = None, memor
             if req.text or req.choice or req.share:
                 s.talk_session["left"] -= 1
         nearby = [] if interro else [n for n in req.nearby if n in content.characters and n != req.npc]
-        out = agent.run(s, req.npc, player_text=req.text or "", topic=req.choice, present=req.present,
+        text, topic = (req.text or "").strip()[:200], req.choice
+        if text and not topic and not health.on:      # AI 가 꺼져 있으면 친 말과 가장 가까운 화제의 대본으로 답한다
+            topic = extras.nearest(text, [t for t in ch["topics"] if not t.get("unlock") or s.flags.get(t["unlock"])], witness.memory)
+        out = agent.run(s, req.npc, player_text=text, topic=topic, present=req.present,
                         share=req.share, nearby=nearby, room=req.room if interro else None)
+        if out.get("failed"):                         # 답을 못 들었다. 질문 횟수도 행동력도 쓰지 않은 것으로
+            s = load(req.sid)
+            return {**out, "ai": health.public(), "choices": open_topics(ch, s), "event": None, "state": public_state(content, s)}
+        if topic and topic not in (asked := s.flags.setdefault("asked", {}).setdefault(req.npc, [])):
+            asked.append(topic)
         event = rules.maybe_end_day(s, talking=True)
         store.save(s)
-        return {**out, "choices": open_topics(ch, s),
+        return {**out, "ai": health.public(), "choices": open_topics(ch, s),
                 "event": event, "state": public_state(content, s)}
 
     @app.post("/api/extra")
@@ -182,8 +220,10 @@ def create_app(content: Content | None = None, store: Store | None = None, memor
             raise HTTPException(404, "그런 사람은 없다")
         if req.present and req.present.get("clue") not in s.clues:
             raise HTTPException(400, "아직 모은 증거가 아니다")
+        text = (req.text or "").strip()[:200]
+        topic = req.topic or (extras.guess(content, s, req.npc, text, witness.memory) if text else None)
         try:
-            out = extras.talk(content, s, req.npc, topic=req.topic, present=req.present)
+            out = extras.talk(content, s, req.npc, topic=topic, present=req.present, text=text)
         except KeyError:
             raise HTTPException(400, "아직 물어볼 수 없는 화제다")
         store.save(s)
@@ -218,13 +258,15 @@ def create_app(content: Content | None = None, store: Store | None = None, memor
         q = req.query.strip()
         if not q:
             raise HTTPException(400, "검색어를 입력하세요")
-        free = is_free(content, q)
-        if not free:
-            if s.searches_left <= 0:
-                raise HTTPException(409, {"error": "no_search", "message": "오늘 검색 횟수를 다 썼다."})
+        free = is_free(content, s, q)
+        if not free and s.searches_left <= 0:
+            raise HTTPException(409, {"error": "no_search", "message": "오늘 검색 횟수를 다 썼다."})
+        found, heard = search(content, memory, s, q, near), said.find(s, q)
+        if (found or heard) and not free:             # 하나도 못 찾은 검색에는 횟수를 쓰지 않는다
             s.searches_left -= 1
+            s.flags.setdefault("searched", []).append(q)
         store.save(s)
-        return {"results": search(content, memory, s, q), "said": said.find(s, q), "free": free, "state": public_state(content, s)}
+        return {"results": found, "said": heard, "free": free, "meant": None if found else near.meant(q), "state": public_state(content, s)}
 
     @app.post("/api/open_doc")
     def open_doc(req: DocReq):

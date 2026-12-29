@@ -20,7 +20,7 @@ const put = (tag, cls, text) => Object.assign(document.createElement(tag), { cla
 function row(n, d) {
   const b = document.createElement('button'); b.type = 'button'; b.className = `btn slot${d ? '' : ' empty'}`; b.dataset.n = n;
   const where = d && d.state.phase !== 'evening' && !d.state.ending && PLACES[d.spot?.place]?.name;
-  b.append(put('i', 'no', n || '자동'), put('span', 'what', d ? CASE[d.case] : '비어 있음'), put('time', '', d ? clock(d.time) : ''), put('small', '', d ? [about(d), where].filter(Boolean).join(' · ') : '')); return b;
+  b.append(put('i', 'no', n > 0 ? n : '자동'), put('span', 'what', d ? CASE[d.case] : '비어 있음'), put('time', '', d ? clock(d.time) : ''), put('small', '', d ? [about(d), where].filter(Boolean).join(' · ') : '')); return b;
 }
 
 /** 칸을 고른다. 고른 번호, 뒤로 가면 null. saving 이면 자동 저장 칸은 빠지고, 차 있는 칸은 한 번 더 물어본다 */
@@ -32,7 +32,7 @@ export async function pickSlot({ saving = false } = {}) {
 async function fill(at = null) {
   const saving = mode; const { count, slots: full } = await slots(); const by = Object.fromEntries(full.map((d) => [d.n, d]));
   m.querySelector('.ticket').textContent = saving ? '어디에 저장할까' : '어디서부터 이어할까';
-  rows.replaceChildren(...Array.from({ length: count + 1 }, (_, n) => n).filter((n) => !saving || n).map((n) => {
+  rows.replaceChildren(...[...(saving ? [] : full.filter((d) => d.n <= 0).map((d) => d.n)), ...Array.from({ length: count }, (_, i) => i + 1)].map((n) => {
     const b = row(n, by[n]); const note = b.querySelector('small'); const said = note.textContent;
     b.disabled = !saving && !by[n];
     b.onclick = () => {
@@ -50,7 +50,7 @@ addEventListener('keydown', async (e) => {
   if (!on() || (e.key !== 'Delete' && e.key !== 'Backspace') || e.repeat) return; e.preventDefault();
   const b = m.querySelector('.slot.cur:not(.empty)'); if (!b) { sfx.deny(); return; }
   if (!b.classList.contains('del')) { calm(); const note = b.querySelector('small'); const said = note.textContent; b.classList.add('sure', 'del'); note.textContent = '지운다. Delete 를 한 번 더 누르면 지워진다'; b.calm = () => { b.classList.remove('sure', 'del'); note.textContent = said; }; sfx.deny(); return; }
-  try { await erase(+b.dataset.n); sfx.slack(); await fill(+b.dataset.n + 1); } catch { sfx.deny(); }
+  try { await erase(+b.dataset.n); sfx.slack(); await fill(+b.dataset.n > 0 ? +b.dataset.n + 1 : null); } catch { sfx.deny(); }
 }, true);
 /** 다른 줄로 옮기면 덮어쓰기는 없던 일 */
 function calm(but = null) { for (const b of rows.children) if (b !== but && b.calm) { b.calm(); b.calm = null; } }

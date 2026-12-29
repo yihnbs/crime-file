@@ -17,8 +17,8 @@ export const PLACES = {
     blocks: [
       [0, 0, 320, 57],
       [5, 57, 33, 82], [35, 52, 48, 82],
-      [50, 72, 182, 126],
-      [187, 55, 208, 82],
+      [50, 72, 179, 126],
+      [190, 55, 208, 82],                       // 책상과 풍선 사이 길. 벽시계와 화이트보드로 가는 하나뿐인 길이라 넉넉히 비운다
       [208, 46, 213, 93],
       [208, 77, 254, 94], [270, 77, 320, 94],
       [213, 63, 238, 76],
@@ -42,7 +42,7 @@ export const PLACES = {
       { id: 'balloons', x: 197, y: 74, r: 16, label: '풍선' },
       { id: 'server_door', x: 299, y: 132, r: 16, label: '서버실 문' },
     ],
-    exits: [{ to: 'lobby', x: 157, y: 160, r: 12, label: '1층 로비로' }],
+    exits: [{ to: 'lobby', x: 157, y: 160, r: 12, label: '1층 로비로 내려가기' }],
     npcs: [
       { id: 'sua', x: 106, y: 157, row: 'down', flip: false },
       { id: 'boss', x: 262, y: 150, row: 'side', flip: true },
@@ -75,8 +75,8 @@ export const PLACES = {
       { id: 'l_vending', x: 305, y: 70, r: 12, label: '자판기' },
     ],
     exits: [
-      { to: 'office', x: 43, y: 65, r: 18, label: '엘리베이터 (12층)' },
-      { to: 'gukbap', x: 160, y: 170, r: 14, label: '밖으로 · 국밥집' },
+      { to: 'office', x: 43, y: 65, r: 18, label: '12층 사무실로 올라가기' },
+      { to: 'gukbap', x: 160, y: 170, r: 14, label: '길 건너 국밥집으로 가기' },
     ],
     npcs: [],
     extras: [{ id: 'guard', x: 75, y: 90, row: 'down', flip: false, r: 34 }],
@@ -107,7 +107,7 @@ export const PLACES = {
       { id: 'g_pot', x: 40, y: 70, r: 18, label: '육수 솥' },
       { id: 'g_stairs', x: 292, y: 72, r: 14, label: '2층 계단' },
     ],
-    exits: [{ to: 'lobby', x: 160, y: 170, r: 14, label: '나가기 · 회사로' }],
+    exits: [{ to: 'lobby', x: 160, y: 170, r: 14, label: '회사로 돌아가기' }],
     npcs: [],
     extras: [
       { id: 'owner', x: 252, y: 70, row: 'down', flip: false, r: 30 },

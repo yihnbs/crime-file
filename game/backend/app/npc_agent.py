@@ -4,17 +4,19 @@ appraise  : 심리 규칙(app/psych.py)으로 게이지와 마음 상태 계산 
 recall    : VectorDB에서 이 인물의 기억 검색 (신념 가중 점수)
 rules     : 사람이 정한 규칙으로 말해도 되는 사실, 이번 턴에 꼭 할 주장/인정 계산
 generate  : Claude가 대사·감정·행동·게이지 변화를 정함
-validate  : 공개 기준 안 된 비밀을 흘렸는지 검사 → 실패면 generate 1회 더, 그래도 실패면 대본
+validate  : 공개 기준 안 된 비밀을 흘렸는지, 방금 한 말을 또 하는지 검사 → 실패면 generate 1회 더, 그래도 실패면 대본
 commit    : 상태 반영 (게이지, 증언 기록, 모순 플래그, 기억 저장)
 """
+import re
 from dataclasses import dataclass
+from difflib import SequenceMatcher
 from typing import Any, TypedDict
 
 from langgraph.graph import END, START, StateGraph
 
 from . import psych, rules
 from .content import Content
-from .llm import LLMError, NpcReply, TurnSpec
+from .llm import Health, LLMError, MockLLM, NpcReply, TurnSpec
 from .memory import Memory
 from .state import GameState, Testimony
 
@@ -31,6 +33,8 @@ class Player:
 
 ACTION_LABEL = {"answer": "답함", "deflect": "둘러댐", "lie": "답함", "admit": "인정", "silent": "침묵"}
 MAX_ATTEMPTS = 2
+REPEAT = "repeat"                # 비밀을 흘린 것과 구별한다. 되풀이는 다시 말하게만 하고, 버리지는 않는다
+SAME_RUN = 10                    # 띄어쓰기 빼고 이만큼 똑같이 이어지면 같은 말로 친다
 EVADE = "피하고 싶은 질문이면 피하는 티가 나게 성격대로 둘러댄다."   # 인물에 evade가 있으면 그걸 쓴다
 
 SYSTEM_TEMPLATE = """너는 추리 게임 「{game}」 속 인물 '{name}'({role})이다. {who}
@@ -44,7 +48,7 @@ SYSTEM_TEMPLATE = """너는 추리 게임 「{game}」 속 인물 '{name}'({role
 [너의 버릇]
 {tells}
 버릇은 한 대사에 많아야 하나만, 세 번에 한 번 정도만 드러낸다. 여러 버릇을 한꺼번에 몰아 쓰면 연기처럼 보인다.
-
+{unknown}
 [규칙]
 0. {me_ga} 방금 한 질문에 먼저 답한다. 묻지 않은 이야기(자기 알리바이 등)로 화제를 돌리지 않는다. {evade}
 1. 한국어로, 3문장 이하로 말한다. 지문이나 괄호 행동 묘사는 쓰지 않는다. {natural} 자연스러운 구어체로 말하고, 번역투나 어색하게 공손한 표현('여쭤봐도 될까요' 같은)은 쓰지 않는다.
@@ -54,6 +58,8 @@ SYSTEM_TEMPLATE = """너는 추리 게임 「{game}」 속 인물 '{name}'({role
 4. '반드시 인정할 사실'이 있으면 그 사실을 인정한다. 어떻게 인정할지(변명하며, 화내며, 체념하며)는 성격대로 고른다.
 5. 새로 지어낸 사실(시간, 장소, 사람)을 덧붙이지 않는다.
 6. '떠오르는 기억'은 머릿속 생각이다. 말투와 감정에만 쓰고, '말해도 되는 사실'에 없는 내용은 입 밖에 내지 않는다.
+7. '최근 대화'에서 네가 이미 한 문장, 핑계, 비유를 또 쓰지 않는다. 같은 걸 또 물으면 "아까 말했잖아"처럼 짧게 받고, 이번 질문에만 맞는 말을 한다. {me}의 질문을 그대로 따라 말하지 않는다.
+8. {me_ga} 앞에서 한 말(의심, 위로, 거짓말, 보여 준 증거)을 기억하고 태도에 드러낸다. 몰아붙였으면 거리를 두고, 믿어 줬으면 조금 풀린다.
 
 [출력 필드]
 - action: answer(사실대로 답함) / deflect(둘러댐) / lie(준비한 주장을 함) / admit(인정) / silent(대답 거부)
@@ -92,9 +98,10 @@ class Turn(TypedDict, total=False):
 
 
 def build_system(ch: dict, player: Player = Player()) -> str:
+    unknown = "\n[너는 모르는 것]\n" + "\n".join(f"- {u}" for u in ch["unknown"]) + "\n물으면 모른다고 한다. 짐작으로 지어내지 않는다.\n" if ch.get("unknown") else ""
     return SYSTEM_TEMPLATE.format(game=player.game, me=player.me, me_ga=player.me_ga, who=player.who, natural=player.natural, name=ch["name"], role=ch["role"], persona=ch["persona"],
                                   speech_style=ch["speech_style"], tells="\n".join(f"- {t}" for t in ch["tells"]),
-                                  emotions=", ".join(ch["emotions"]), evade=ch.get("evade", EVADE))
+                                  emotions=", ".join(ch["emotions"]), evade=ch.get("evade", EVADE), unknown=unknown)
 
 
 def contains_secret(line: str, hidden: list[dict]) -> str | None:
@@ -106,9 +113,40 @@ def contains_secret(line: str, hidden: list[dict]) -> str | None:
     return None
 
 
+def _plain(text: str) -> str:
+    return re.sub(r"[^0-9A-Za-z가-힣]", "", text)
+
+
+def said_before(line: str, mine: list[str]) -> bool:
+    """앞에서 한 말과 거의 같은가. 길게 똑같이 이어지거나, 짧은 말이 통째로 겹치면 그렇다."""
+    new = _plain(line)
+    for old in map(_plain, mine):
+        run = SequenceMatcher(None, new, old, autojunk=False).find_longest_match().size
+        if run >= SAME_RUN or (len(new) >= 4 and run >= 0.8 * len(new)):
+            return True
+    return False
+
+
+def worn(motifs: list[list[str]], mine: list[str], asked: str) -> list[list[str]]:
+    """요즘 너무 자주 꺼낸 얘깃거리 (강 씨의 죽, 할머니의 귤). 플레이어가 먼저 꺼냈으면 괜찮다."""
+    return [m for m in motifs if any(w in l for l in mine for w in m) and not any(w in asked for w in m)]
+
+
+def attitude(ns) -> str | None:
+    """앞에서 오간 말이 쌓여서 생긴 태도"""
+    if ns.suspicion >= 60:
+        return "의심받는 걸 안다. 말을 고르고, 먼저 꺼내는 얘기가 없다."
+    if ns.trust <= 20:
+        return "말을 섞기 싫다. 한 문장으로 끊는다."
+    if ns.trust >= 75:
+        return "마음을 열었다. 말해도 되는 사실이라면 묻지 않은 것도 하나쯤 덧붙인다."
+    return None
+
+
 class NpcAgent:
-    def __init__(self, content: Content, memory: Memory, llm, player: Player = Player()):
+    def __init__(self, content: Content, memory: Memory, llm, player: Player = Player(), health: Health | None = None):
         self.content, self.memory, self.llm, self.player = content, memory, llm, player
+        self.health = health or Health(llm)
         g = StateGraph(Turn)
         g.add_node("appraise", self.appraise)
         g.add_node("recall", self.recall)
@@ -176,6 +214,8 @@ class NpcAgent:
         told = set(ns.revealed)
         topic_facts = sorted((f for f in t["allowed"] if f.get("topic") == t.get("topic")), key=lambda f: f["id"] in told)   # 안 한 말부터
         lines = [f"[현재 상태] {self.player.me}에 대한 신뢰 {ns.trust}/100, 의심받는 느낌 {ns.suspicion}/100, 지금 감정 {ns.emotion}"]
+        if note := attitude(ns):
+            lines[0] += f"\n태도: {note}"
         lines.append("[떠오르는 기억]\n" + "\n".join(f"- {m['text']}" for m in t["memories"]))
         lines.append("[말해도 되는 사실]\n" + "\n".join(
             f"- ({f['id']}) {f['text']}" + (" (이미 한 말. 또 물으면 이만큼만 짧게)" if f["id"] in told else "") for f in t["allowed"]))
@@ -189,6 +229,18 @@ class NpcAgent:
             lines.append(f"[준비한 거짓말 · 주제: {l['label']}] {l['statement']}\n"
                          f"{self.player.me_ga} 바로 이 주제를 물을 때만 이 내용으로 주장하고 action을 lie로 한다. "
                          f"다른 걸 물으면 꺼내지 않는다.{tell_note}")
+        topics = {tp["id"]: tp["label"] for tp in ch["topics"]}
+        for l in ch["lies"]:
+            if l["id"] in ns.contradicted and not t.get("must_admit"):     # 옛 거짓말은 인용하지 않는다. 보여 주면 또 쓴다
+                now = l.get("after") or rules.wording(self.content.fact(t["npc"], l["on_contradiction_reveals"]), t["state"], t["npc"])["text"]
+                lines.append(f"[들통난 거짓말 · 주제: {topics.get(l['topic'], l['topic'])}] 앞서 한 말이 증거로 깨졌고 {self.player.me}도 안다. "
+                             f"이제 할 수 있는 말: {now}\n전에 하던 말로 돌아가지 않는다.")
+        if t.get("player_text"):
+            if ch.get("press"):
+                n = ns.psych.get("press", 0)      # 피하거나 우긴 횟수. 물을수록 같은 말로는 못 버틴다
+                lines.append(f"[이번 대답의 태도] {ch['press'][0 if n == 0 else 1 if n < 3 else 2]}")
+            for m in worn(ch.get("motifs", []), self._mine(t)[-2:], t["player_text"]):
+                lines.append(f"[이번에는 꺼내지 말 것] {', '.join(m)} — 방금 꺼냈다.")
         if t.get("must_admit"):
             lines.append(f"[반드시 인정할 사실] ({t['must_admit']['id']}) {t['must_admit']['text']}")
         pr = t.get("present_result")
@@ -198,8 +250,10 @@ class NpcAgent:
             if pr and not pr["contradiction"]:
                 lines.append("[판단] 이 증거는 네 진술과 직접 모순되지 않는다. 당황할 필요 없다.")
         if ns.history:
-            lines.append("[최근 대화]\n" + "\n".join(f"{h['who']}: {h['text']}" for h in ns.history[-6:]))
-        if t.get("errors"):
+            lines.append("[최근 대화]\n" + "\n".join(f"{h['who']}: {h['text']}" for h in ns.history[-8:]))
+        if REPEAT in t.get("errors", []):
+            lines.append(f"[주의] 직전에 쓴 대사가 앞에서 한 말과 같았다: \"{t['reply'].line}\" 그 문장과 핑계를 버리고, {self.player.me_ga} 방금 한 말에만 맞는 다른 대답을 해라.")
+        if any(e != REPEAT for e in t.get("errors", [])):
             lines.append("[주의] 직전 대사에 '말해도 되는 사실'에 없는 내용이 있었다. 그 내용을 빼고 다시 말해라.")
         lines.append(f"[{self.player.me}] {self._player_line(t)}")
         spec = TurnSpec(system=build_system(ch, self.player), prompt="\n\n".join(lines), scripted=ch["scripted"],
@@ -211,8 +265,17 @@ class NpcAgent:
             reply = self.llm.reply(spec)
         except LLMError as e:
             print(f"[npc_agent] LLM 오류 → 대본 대사로 대체: {e}", flush=True)
-            return {"spec": spec, "reply": None, "attempts": MAX_ATTEMPTS, "errors": t.get("errors", []) + [f"llm:{e}"]}
+            self.health.lost(e)
+            told = t.get("topic") and topic_facts or spec.is_greeting       # 고른 화제에는 AI 가 없을 때와 똑같이 대본의 사실로 답한다. 연결이 끊겨도 수사는 이어진다
+            return {"spec": spec, "reply": MockLLM().reply(spec) if told and not spec.must_claim and not spec.must_admit else None,
+                    "attempts": MAX_ATTEMPTS, "errors": t.get("errors", []) + [f"llm:{e}"]}
+        self.health.ok()
         return {"spec": spec, "reply": reply, "attempts": attempts}
+
+    def _mine(self, t: Turn) -> list[str]:
+        """최근 대화에서 이 인물이 한 말"""
+        name = self.content.characters[t["npc"]]["name"]
+        return [h["text"] for h in t["state"].npc[t["npc"]].history if h["who"] == name]
 
     def _player_line(self, t: Turn) -> str:
         if t.get("player_text"):
@@ -235,7 +298,23 @@ class NpcAgent:
         allowed_ids = {f["id"] for f in t["allowed"]}
         if any(r not in allowed_ids for r in reply.reveals):
             return {"ok": False, "errors": t.get("errors", []) + ["reveals-outside-allowed"]}
-        return {"ok": True}
+        return self._fresh(t, reply)
+
+    def _fresh(self, t: Turn, reply: NpcReply) -> dict:
+        """직접 친 말에 앞에서 한 대답을 또 하면 한 번 다시 시킨다. 그래도 같으면 아직 안 쓴 대본 대사로 바꾼다."""
+        ch, ns = self.content.characters[t["npc"]], t["state"].npc[t["npc"]]
+        if not t.get("player_text") or t.get("topic") or t.get("must_admit") or set(reply.reveals) - set(ns.revealed):
+            return {"ok": True}                 # 새로 알려 주는 사실이 있으면 되풀이가 아니다
+        mine = self._mine(t)
+        stale = worn(ch.get("motifs", []), mine[-2:], t["player_text"])
+        if not said_before(reply.line, mine) and not any(w in reply.line for m in stale for w in m):
+            return {"ok": True}
+        if t.get("attempts", 0) < MAX_ATTEMPTS:
+            return {"ok": False, "errors": t.get("errors", []) + [REPEAT]}
+        spare = next((l for l in ch.get("deflects", []) if not said_before(l, mine)), None)
+        if spare:
+            reply = reply.model_copy(update={"line": spare, "action": "deflect", "reveals": []})
+        return {"ok": True, "reply": reply, "errors": t.get("errors", []) + [REPEAT]}
 
     def _route(self, t: Turn) -> str:
         if t.get("ok") or t.get("attempts", 0) >= MAX_ATTEMPTS:
@@ -246,6 +325,10 @@ class NpcAgent:
         s, npc = t["state"], t["npc"]
         ch = self.content.characters[npc]
         ns = s.npc[npc]
+        llm_failed = any(e.startswith("llm:") for e in t.get("errors", []))
+        if llm_failed and t.get("player_text") and not t.get("topic") and not t.get("must_admit"):
+            # 직접 친 말에 AI 가 답을 못 했다. 없던 일로 한다: 부르는 쪽이 저장하지 않고, 화면은 친 말을 돌려준다
+            return {"result": {"failed": True, "line": ch["scripted"]["fallback"], "emotion": ns.emotion, "panel": None, "new_testimonies": [], "contradiction": False}}
         reply = t.get("reply") if t.get("ok") else None
         if reply is None:  # 대본으로 대체
             if t.get("must_admit"):
@@ -299,6 +382,9 @@ class NpcAgent:
         contradiction = bool(t.get("present_result") and t["present_result"]["contradiction"])
         if contradiction:
             s.flags[f"{npc}_contradicted"] = True
+            ns.psych["press"] = 0
+        elif t.get("player_text") and reply.action in ("deflect", "lie", "silent"):
+            ns.psych["press"] = ns.psych.get("press", 0) + 1
         face_delta = psych.after_turn(self.content, s, npc, t.get("present"), contradiction)
 
         player = self._player_line(t)
@@ -314,7 +400,6 @@ class NpcAgent:
                 g["d"] = face_delta
             mind_rows.insert(0, g)
 
-        llm_failed = any(e.startswith("llm:") for e in t.get("errors", []))
         panel = {"npc": ch["name"], "emotion": emotion, "action": ACTION_LABEL[reply.action],
                  "trust": ns.trust, "trust_delta": td, "suspicion": ns.suspicion, "suspicion_delta": sd,
                  "memories_used": len(t.get("memories", [])), "retries": 0 if llm_failed else max(0, t.get("attempts", 1) - 1),

@@ -6,9 +6,12 @@
 - 인물의 기억 (mem_<id>): 상장 전야와 같은 NPC Agent 가 쓴다 (app/npc_agent.py).
 
 화제 단추와 정해진 증거는 대본으로, 직접 친 말과 나머지 증거는 AI 가 답한다. 단서는 전부 대본에서 나오므로 AI 가 없어도 끝까지 간다.
+직접 친 말로도 거짓말이 깨진다: 가진 증거의 내용을 말로 대거나(present 의 say), 남에게 들은 말을 옮기면(cites) 증거를 내민 것과 같다.
+범인을 짚을 때는 '거기 있었다'와 '왜 숨겼나'를 따로 증명한다 (final.json 의 grounds). 누구를 짚든 똑같이 묻는다.
 상태는 GameState 를 같이 쓴다: clues = 증거와 되찾은 기억(M1~M8), flags = 장(ch1~ch4), 들은 화제, 결말.
 """
 import json
+import re
 import uuid
 
 from fastapi import APIRouter, HTTPException
@@ -32,9 +35,9 @@ LEADS = {
     1: [("BRUISE", "손등이 욱신거린다. 거울을 보자."), ("M1", "빗소리가 자꾸 들린다. 그날 어디에 있었지?")],
     2: [("met", "세 사람이 나를 보는 눈이 다 다르다. 한 명씩 얘기해 보자."), ("M2", "도윤이 말로는 우리가 싸웠다고 한다."), ("M4", "내 휴대폰은 어디 있을까. 누군가에게 답장을 하고 있었는데.")],
     3: [("M5", "내가 단추를 쥐고 있었다고 한다."), ("M3", "소매 끝에는 손이 있었을 거다.")],
-    4: [("FIGHT", "할머니가 그날 무슨 소리를 들었다고 했다."), ("NWA", "\"놔!\"는 어디서 들린 소리였을까. 할머니에게 다시 묻자."), ("M6", "그 목소리. 다인이가 뭐라고 했지?"),
-        ("M7", "손을 놓는 기억은 앞이 잘려 있다. 그 전에 나는 뭘 하고 있었지?"), ("BRUISE", "손등이 욱신거린다. 거울을 보자."), ("M8", "손등의 멍. 이건 넘어진 아픔이 아니다."),
-        ("RESTORE", "형사가 다인이 휴대폰을 갖고 있다."), ("proof", "그 사람이 거기 있었다는 물건이 필요하다. 발자국이든, 사진이든."), ("end", "형사에게 할 말이 생겼다.")],
+    4: [("FIGHT", "할머니가 그날 무슨 소리를 들었다고 했다."), ("NWA", "할머니가 들었다는 \"놔!\"가 자꾸 걸린다."), ("M6", "그 목소리. 다인이가 뭐라고 했지?"),
+        ("M7", "손을 놓는 기억은 앞이 잘려 있다."), ("BRUISE", "손등이 욱신거린다. 거울을 보자."), ("M8", "두 손으로 붙잡고 있었다. 그런데 왜 놓쳤지?"),
+        ("RESTORE", "형사가 다인이 휴대폰을 갖고 있다."), ("FOOT", "옥상에 누가 더 있었다. 그걸 뭘로 보여 줄 수 있을까. 놓친 게 없는지 둘러보자."), ("end", "형사에게 할 말이 생겼다.")],
 }
 
 
@@ -59,12 +62,14 @@ class TalkReq(Sid):
 
 class RecallReq(Sid):
     text: str
+    proof: str | None = None          # 기억이 되물었을 때 수첩에서 고른 것
 
 
 class FinishReq(Sid):
     answers: dict[str, str] = {}
     culprit: str | None = None
-    proof: str | None = None
+    proof: str | None = None          # 그 사람이 거기 있었다
+    motive: str | None = None         # 왜 숨겼나
     confess: bool = False
 
 
@@ -111,20 +116,30 @@ class WitnessMemory(Memory):
 
 
 class Witness:
-    def __init__(self, store: Store, base: Memory, llm, embedder=None):
+    def __init__(self, store: Store, base: Memory, llm, embedder=None, health=None):
         self.cast, self.clues, self.mine = _read("cast"), _read("clues"), _read("memories")
         self.scraps, self.spots, self.scenes, self.final = _read("scraps"), _read("spots"), _read("scenes"), _read("final")
         both = self.clues | {k: {"name": f"기억: {m['name']}", "text": m["text"]} for k, m in self.mine.items()}
         self.content = Content(characters=self.cast, clues=both, objects={}, docs=[], scenes=self.scenes)
         self.memory = WitnessMemory(base, self.content, self.mine, self.scraps, embedder or base.embedder)
-        self.agent = NpcAgent(self.content, self.memory, llm, PLAYER)
+        self.agent = NpcAgent(self.content, self.memory, llm, PLAYER, health)
         self.store = store
         self.router = self._routes()
 
     # ------------------------------------------------------------------ 규칙
     def new(self) -> GameState:
         npc = {k: NpcState(trust=c["init"]["trust"], suspicion=c["init"]["suspicion"]) for k, c in self.cast.items()}
-        return GameState(sid=uuid.uuid4().hex[:12], phase="day", npc=npc, flags={"case": "witness", "chapter": 1, "ch1": True, "heard": {}})
+        return GameState(sid=uuid.uuid4().hex[:12], phase="day", npc=npc, flags={"case": "witness", "chapter": 1, "ch1": True, "heard": {}, "stats": {}})
+
+    @staticmethod
+    def _count(s: GameState, what: str) -> None:
+        """플레이 기록: 직접 물은 말, 보여 준 증거, 깬 거짓말, 빗나간 추리. 끝 화면과 시험 플레이 비교에 쓴다"""
+        st = s.flags.setdefault("stats", {})
+        st[what] = st.get(what, 0) + 1
+
+    def _past(self, s: GameState, key: str) -> bool:
+        """그 거짓말이 깨졌거나, 그 단서를 얻었나"""
+        return any(key in n.contradicted for n in s.npc.values()) or self.has(s, key)
 
     @staticmethod
     def has(s: GameState, key: str) -> bool:
@@ -141,8 +156,6 @@ class Witness:
     def _done(self, s: GameState, key: str) -> bool:
         if key == "met":
             return all(s.flags["heard"].get(n) for n in ("doyun", "sera", "mansu"))
-        if key == "proof":
-            return any(k in s.clues for k in self.final["proof"])
         return key in s.clues
 
     def lead(self, s: GameState) -> str:
@@ -169,7 +182,8 @@ class Witness:
             return {"id": c, "kind": "clue", **self.clues[c]}
         return {"sid": s.sid, "case": "witness", "chapter": s.flags["chapter"], "clues": [row(c) for c in s.clues], "memories_total": len(self.mine),
                 "testimonies": [t.model_dump() for t in s.testimonies], "lead": self.lead(s), "final": "M8" in s.clues, "ending": s.flags.get("ending"),
-                "people": {k: {"name": c["name"], "role": c["role"], "here": k in self.present_here(s), "topics": self.topics(s, k),
+                "stated": bool(s.flags.get("stated")), "stats": {**s.flags.get("stats", {}), "lies": sum(len(c["lies"]) for c in self.cast.values())},
+                "people": {k: {"name": c["name"], "role": c["role"], "here": k in self.present_here(s), "met": bool(s.flags["heard"].get(k)), "topics": self.topics(s, k),
                                "greeting": c["again"] if s.flags["heard"].get(k) else c["scripted"]["greeting"],
                                "contradicted": s.npc[k].contradicted} for k, c in self.cast.items()}}
 
@@ -191,21 +205,32 @@ class Witness:
         ch = self.cast[npc]
         out = {"contradiction": False, "clue": None, "panel": None}
         script = None
+        if text and not topic and not present:
+            self._count(s, "asked")
+            script = self._cited(s, npc, text)
+            if not script and not (present := self._spoken(s, npc, text)):
+                topic = self._same_topic(s, npc, text)
+        elif present:
+            self._count(s, "shown")
         if present:
             script = ch["present"].get(present)
-            if script and (lie := script.get("breaks")) and lie not in s.npc[npc].contradicted:
-                s.npc[npc].contradicted.append(lie)
-                out["contradiction"] = True
-        elif text and not topic:
-            topic = self._same_topic(s, npc, text)
+        if script and (lie := script.get("breaks")) and lie not in s.npc[npc].contradicted:
+            s.npc[npc].contradicted.append(lie)
+            s.npc[npc].psych["press"] = 0
+            self._count(s, "broke")
+            out["contradiction"] = True
         if topic:
             script = next(t for t in ch["topics"] if t["id"] == topic)
             heard = s.flags["heard"].setdefault(npc, [])
+            if (then := script.get("then")) and self._past(s, then["after"]):
+                script = {"label": script["label"], "lines": then["lines"]}       # 들통난 뒤에는 옛말을 다시 하지 않는다
+            elif topic in heard and "re" in script:
+                script = {"label": script["label"], "lines": script["re"]}        # 또 물으면 짧게
             if topic not in heard:
                 heard.append(topic)
         if script:
             out["lines"] = [{"face": f, "text": t} for f, t in script["lines"]]
-            self._testify(s, npc, topic or f"p_{present}", script.get("testimony"), script.get("lie"))
+            self._testify(s, npc, topic or f"p_{present or 'said'}", script.get("testimony"), script.get("lie"))
             if add_clue(s, script.get("clue")):
                 out["clue"] = {"id": script["clue"], **self.clues[script["clue"]]}
             s.npc[npc].history += [{"who": PLAYER.me, "text": text or (f"({self.content.clues[present]['name']} 보여 준다)" if present else f"({script['label']}에 대해 묻는다)")},
@@ -213,8 +238,23 @@ class Witness:
             s.npc[npc].history[:] = s.npc[npc].history[-12:]
             return out
         r = self.agent.run(s, npc, player_text=text or "", present={"clue": present, "lie_id": None} if present else None)
+        if r.get("failed"):
+            return out | {"failed": True, "lines": []}
         face = {"normal": 0, "nervous": 1, "sad": 2}.get(r["emotion"], 3)
         return out | {"lines": [{"face": face, "text": r["line"]}], "panel": r["panel"]}
+
+    def _spoken(self, s: GameState, npc: str, text: str) -> str | None:
+        """가진 증거의 내용을 말로 댔으면 그 증거. 아직 안 깨진 거짓말에만 통한다. 없는 증거를 넘겨짚는 건 AI 가 받아넘긴다"""
+        for clue, p in self.cast[npc]["present"].items():
+            if p.get("say") and clue in s.clues and p.get("breaks") not in s.npc[npc].contradicted \
+                    and re.search(p["say"], text) and not (p.get("not") and re.search(p["not"], text)):
+                return clue
+        return None
+
+    def _cited(self, s: GameState, npc: str, text: str) -> dict | None:
+        """다른 사람에게 들은 말을 옮겼나"""
+        return next((c for c in self.cast[npc].get("cites", []) if c["breaks"] not in s.npc[npc].contradicted
+                     and self._past(s, c["after"]) and re.search(c["say"], text)), None)
 
     def _same_topic(self, s: GameState, npc: str, text: str) -> str | None:
         """직접 친 말이 아직 안 들은 화제를 묻는 것이면 그 화제. 이미 들은 얘기는 AI 가 이어서 답한다"""
@@ -224,13 +264,13 @@ class Witness:
             return None
         flat = text.replace(" ", "")
         for t in rows:
-            if t["label"].replace(" ", "") in flat:
+            if t["label"].replace(" ", "") in flat or (t.get("say") and re.search(t["say"], text)):
                 return t["id"]
         vecs = self.memory.embedder.embed([text] + [t["prompt"] for t in rows])
         best = max(range(len(rows)), key=lambda i: cosine(vecs[0], vecs[i + 1]))
         return rows[best]["id"] if cosine(vecs[0], vecs[best + 1]) >= SAME_TOPIC else None
 
-    def recall(self, s: GameState, text: str) -> dict:
+    def recall(self, s: GameState, text: str, proof: str | None = None) -> dict:
         ranked = self.memory.feel(text)
         out = {"kind": "none", "lines": [], "trace": [
             {"name": self.mine[k]["name"] if k in s.clues else "???" if k in self.mine else "조각", "score": v} for k, v in ranked[:4]]}
@@ -239,6 +279,15 @@ class Witness:
         ready = [(k, v) for k, v in ranked if k in self.mine and k not in s.clues and v >= HIT and all(self.has(s, n) for n in self.mine[k]["need"])]
         if ready and ready[0][1] >= score - 0.25:
             k = ready[0][0]
+            if (no := self.mine[k].get("not")) and re.search(no["say"], text):      # 아직 떠오를 수 없는 것까지 넘겨짚었다
+                return out | {"kind": "miss", "lines": no["lines"]}
+            if why := self.mine[k].get("why"):          # 낱말만으로는 안 열린다. 왜 그런지 증거로 먼저 짚어야 한다
+                if not proof:
+                    return out | {"kind": "ask", "lines": why["q"]}
+                if proof not in why["proof"]:
+                    self._count(s, "wrong")
+                    return out | {"kind": "miss", "lines": [why.get("near", {}).get(proof, "이걸로는 모르겠다. 다른 게 있다.")]}
+                out["because"] = why["proof"][proof]
             add_clue(s, k)
             s.flags["blank"] = 0
             return out | {"kind": "memory", "id": k, "name": self.mine[k]["name"], "art": self.mine[k]["art"], "lines": self.mine[k]["lines"]}
@@ -246,6 +295,11 @@ class Witness:
             m = self.mine[top]
             if top in s.clues:
                 return out | {"kind": "known", "id": top, "name": m["name"], "lines": [f"「{m['name']}」. 이건 벌써 떠올랐다."]}
+            if (early := m.get("early")) and not self.has(s, m["need"][0]) and re.search(early["say"], text):      # 너무 일찍 맞혔다
+                return out | {"kind": "locked", "lines": early["lines"]}
+            lack = next((n for n in m["need"] if not self.has(s, n)), None)
+            if hint := m.get("wait", {}).get(lack):       # 짚은 건 맞는데 순서가 이르다. 틀렸다고 여기지 않게 그렇다고 말해 준다
+                return out | {"kind": "locked", "lines": [hint]}
             return out | {"kind": "locked", "lines": ["…뭔가 있다. 아직 손이 닿지 않는다.", m["hint"]]}
         if score >= HIT:
             return out | {"kind": "scrap", "lines": [next(x["text"] for x in self.scraps if x["id"] == top)]}
@@ -261,27 +315,40 @@ class Witness:
                 for a in self.final["ask"]]
 
     def finish(self, s: GameState, req: FinishReq) -> dict:
+        """한 단계씩: 다섯 가지 설명 → 누구 → 거기 있었다는 증거 → 숨긴 까닭. step 은 다음에 물을 것, say 는 받아들이지 않은 까닭.
+        다섯 가지를 한 번 맞게 설명하면 다시 묻지 않는다. 이름이 맞는지는 끝까지 알려 주지 않는다"""
         def end(name):
             s.flags["ending"] = name
             s.phase = "end"
             return {"ending": name}
+
+        def weak(step, why):
+            self._count(s, "wrong")
+            return {"step": step, "say": why}
+        f = self.final
         if req.confess:
             return end("confess")
-        wrong = 0
-        for a in self.final["ask"]:
-            right = next(o for o in a["options"] if o.get("right"))
-            if not all(k in s.clues for k in right.get("need", [])):
-                return {"say": self.final["blank"]}
-            wrong += req.answers.get(a["id"]) != right["id"]
-        if wrong:
-            return {"say": self.final["wrong"][0].format(n=wrong)}
-        if req.culprit not in self.final["suspects"]:
+        if not s.flags.get("stated"):
+            wrong = 0
+            for a in f["ask"]:
+                right = next(o for o in a["options"] if o.get("right"))
+                if not all(k in s.clues for k in right.get("need", [])):
+                    return {"step": "answers", "say": f["blank"]}
+                wrong += req.answers.get(a["id"]) != right["id"]
+            if wrong:
+                return weak("answers", f["wrong"]["one"] if wrong == 1 else f["wrong"]["many"].format(n=wrong))
+            s.flags["stated"] = True
+        if req.culprit is None:
+            return {"step": "culprit"}
+        if req.culprit not in f["suspects"]:
             raise HTTPException(400, "누구인지 골라야 한다")
-        if req.culprit != self.final["culprit"]:
-            return end("visitor")
-        if req.proof not in self.final["proof"] or req.proof not in s.clues:
-            return {"say": self.final["weak"]}
-        return end("hold")
+        for step in ("proof", "motive"):
+            got = getattr(req, step)
+            if got is None:
+                return {"step": step, "ask": f[f"ask_{step}"]}
+            if got not in s.clues or got not in f["grounds"][req.culprit][step]:
+                return weak(step, f["weak"][step].get(got, f["weak"][step][""]))
+        return end("hold" if req.culprit == f["culprit"] else "visitor")
 
     # ------------------------------------------------------------------ 주소
     def _routes(self) -> APIRouter:
@@ -332,7 +399,11 @@ class Witness:
             text = (req.text or "").strip()[:200]
             if not (req.topic or req.present or text):
                 raise HTTPException(400, "할 말이 없다")
-            return done(s, self.talk(s, req.npc, req.topic, text, req.present))
+            out = self.talk(s, req.npc, req.topic, text, req.present)
+            ai = {"ai": self.agent.health.public()}
+            if out.get("failed"):                     # 답을 못 들은 질문은 없던 일로 (저장하지 않는다)
+                return {**out, **ai, "event": None, "state": self.public(load(req.sid))}
+            return done(s, out | ai)
 
         @r.post("/recall")
         def recall(req: RecallReq):
@@ -340,7 +411,9 @@ class Witness:
             text = req.text.strip()[:60]
             if not text:
                 raise HTTPException(400, "떠오르는 말을 치세요")
-            return done(s, self.recall(s, text))
+            if req.proof and req.proof not in s.clues:
+                raise HTTPException(400, "아직 모은 증거가 아니다")
+            return done(s, self.recall(s, text, req.proof))
 
         @r.get("/questions")
         def questions(sid: str):

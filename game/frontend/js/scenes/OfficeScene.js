@@ -167,7 +167,7 @@ export default class OfficeScene extends Phaser.Scene {
     if (this.thin.step(dt)) this.sprites.at(-1).setAlpha(1 - 0.72 * this.thin.v);   // 형사는 늘 맨 끝 (world.people)
     if (this.dark.step(dt)) this.dim(this.dark.v);
     this.shine(w.glow);
-    w.prompt((t) => this.where(t));
+    w.prompt(this);
   }
 
   /** 조사할 물건의 테두리를 빛낸다 */
@@ -191,6 +191,13 @@ export default class OfficeScene extends Phaser.Scene {
     const x = b ? b.x + b.w / 2 : px(t.x); let y = b ? (b.y > 18 ? b.y - 3 : b.y + b.h + 11) : px(t.y) - (this.world.who(t.id) ? HEAD : 6);
     if (Math.abs(x - me.x) < 32 && y > me.y - HEAD && y - 8 < me.y) y = px(me.y) - HEAD;
     return this.cam.at(x, y);
+  }
+
+  floor = (x, y) => this.cam.at(x, y);
+  /** 대상이 화면에서 차지한 네모 [x0, y0, x1, y1] (0~1) */
+  bounds(t) {
+    const n = this.world.who(t.id); const b = t.kind === 'spot' && boundsOf(t.id); if (b) return [...this.cam.at(b.x, b.y), ...this.cam.at(b.x + b.w, b.y + b.h)];
+    const { x, y } = n ?? t; return n ? [...this.cam.at(x - 7, y - 28), ...this.cam.at(x + 7, y + 2)] : [...this.cam.at(x - 15, y - 30), ...this.cam.at(x + 15, y + 5)];
   }
 
   // ---------------------------------------------------------------- main.js · dialog.js · fx.js 가 부르는 것 (js/stage.js 머리말)

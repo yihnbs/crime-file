@@ -10,6 +10,7 @@ let mouth = null;         // 말소리가 지나가는 길. 날카로운 배음�
 let lineSrc = null;
 let lineGain = null;
 let rainGain = null;
+let low = null;           // 배경음만 잠깐 낮추는 손잡이 (duck)
 
 const LOUD = 0.5;         // 전체 음량이 끝까지일 때 master 의 크기
 /** 다른 창이나 탭을 보는 동안에는 소리를 멈춘다 (설정에서 끌 수 있다) */
@@ -26,7 +27,7 @@ export function unlock() {
     settings.on(name, (v) => g.gain.setTargetAtTime(v, ctx.currentTime, 0.02)); return g;
   };
   fx = bus('sfx');
-  music.attach(ctx, bus('bgm'));
+  low = new GainNode(ctx, { gain: 1 }); low.connect(master); music.attach(ctx, bus('bgm', low));
   mouth = new BiquadFilterNode(ctx, { type: 'lowpass', frequency: 1500 }); mouth.connect(bus('voice', fx));
   hiss = ctx.createBuffer(1, ctx.sampleRate, ctx.sampleRate);
   const d = hiss.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
@@ -222,5 +223,7 @@ export function hush(ms) {
   if (!ctx) return; const g = master.gain; const t = ctx.currentTime; const end = t + ms / 1000; const k = LOUD * settings.get('volume');
   g.cancelScheduledValues(t); g.setValueAtTime(k, t); g.linearRampToValueAtTime(0, t + 0.006); g.setValueAtTime(0, end - 0.004); g.linearRampToValueAtTime(k, end);
 }
+/** 증거를 들어 올리는 동안 배경음만 물러났다가 돌아온다 */
+export function duck(ms) { if (!ctx) return; const g = low.gain; const t = ctx.currentTime; g.cancelScheduledValues(t); g.setTargetAtTime(0.3, t, 0.05); g.setTargetAtTime(1, t + ms / 1000, 0.35); }
 export function stopBgm(fade) { music.stop(fade); }
 export { TRACKS } from './music.js';
