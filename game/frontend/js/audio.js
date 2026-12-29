@@ -142,17 +142,6 @@ export const sfx = {
   },
   clue() { [660, 830, 990, 1320].forEach((f, i) => tone(f, i * 0.07, 0.25, { type: 'triangle', gain: 0.12 })); },
   press() { noise(0, 0.014, 0.2, 1500, { type: 'bandpass', q: 1 }); tone(150, 0, 0.03, { type: 'triangle', gain: 0.1, attack: 0.001 }); },   // 단추가 내려간다: 딸 (올라오면서 나는 '깍' 이 click)
-  /** 테이프를 지이익 뜯어 붙인다. 잘게 튀는 잡음이 점점 높아지고, 끝에서 툭 끊긴다 */
-  tape(dur = 0.55) {
-    noise(0, dur, 0.1, 1500, { type: 'bandpass', q: 0.6 });
-    for (let t = 0; t < dur; t += 0.011 + Math.random() * 0.009) noise(t, 0.02 + Math.random() * 0.015, 0.16 + Math.random() * 0.3, 1700 + 2300 * (t / dur) + Math.random() * 900, { type: 'bandpass', q: 1.4 });
-    noise(dur, 0.05, 0.4, 3600, { type: 'highpass' }); noise(dur + 0.03, 0.07, 0.5, 700); tone(150, dur + 0.03, 0.09, { type: 'triangle', gain: 0.18, attack: 0.001, slide: 70 });
-  },
-  /** 붙어 있던 테이프가 한꺼번에 찌익 찢어져 떨어진다 */
-  rip() {
-    for (let t = 0; t < 0.3; t += 0.007 + Math.random() * 0.006) noise(t, 0.03, 0.3 + Math.random() * 0.35, 4200 - 2600 * (t / 0.3) + Math.random() * 900, { type: 'bandpass', q: 1.1 });
-    noise(0, 0.32, 0.22, 2400, { type: 'bandpass', q: 0.5 }); noise(0.3, 0.3, 0.16, 500); tone(110, 0.32, 0.2, { type: 'triangle', gain: 0.16, attack: 0.002, slide: 48 });
-  },
   click() { tone(520, 0, 0.05, { type: 'square', gain: 0.04 }); },
   open() { tone(400, 0, 0.08, { type: 'triangle', gain: 0.08, slide: 700 }); },
   close() { tone(600, 0, 0.08, { type: 'triangle', gain: 0.08, slide: 350 }); },

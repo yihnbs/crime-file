@@ -118,7 +118,7 @@ def create_app(content: Content | None = None, store: Store | None = None, memor
     llm = llm or get_llm()
     health = Health(llm)
     agent = NpcAgent(content, memory, llm, health=health)
-    app = FastAPI(title="크라임 파일")
+    app = FastAPI(title="CRIME BOARD")
     witness = Witness(store, memory, llm, words, health)
     app.include_router(witness.router)      # 「기억을 잃은 목격자」
     said = Said(content, memory, witness.memory.embedder)       # 짧은 낱말에 강한 모델을 같이 쓴다

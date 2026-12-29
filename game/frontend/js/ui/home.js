@@ -1,5 +1,5 @@
-// 메인 화면 「크라임 파일」: 게임을 켜면 처음 나온다. 어두운 방의 수사 보드. 전등이 가끔 깜빡이고, 밖을 지나는 경찰차 불빛이 벽을 훑는다.
-// 그림은 640×360 도트 (design/art_v2/home.py, 로고는 logo.py, 켤 때 나오는 테이프는 lines.py 가 만든다)
+// 메인 화면 「CRIME BOARD」: 게임을 켜면 처음 나온다. 어두운 방의 수사 보드. 전등이 가끔 깜빡이고, 밖을 지나는 경찰차 불빛이 벽을 훑는다.
+// 그림은 640×360 도트 (design/art_v2/home.py, 로고는 logo.py, 거기 붙은 테이프는 tape.py 가 만든다)
 import { sfx, bgm } from '../audio.js';
 
 const W = 640; const H = 360;
@@ -11,10 +11,8 @@ const LOGO = [-20, 2];                                             // 로고 세
 const VILLAGE = [319, 201, 64, 58, 134, 92];                       // 보드에 꽂힌 마을 사진: 자리 x, y, 원본에서 자를 곳 x, y, w, h (home.py 의 PHOTOS)
 
 const A = {}; const sweep = {};
-const load = async (n, f) => { const im = new Image(); im.src = `assets/${f}.png`; await im.decode(); A[n] = im; };
-const lines = (async () => { const l = await (await fetch('assets/home/lines.json')).json(); await Promise.all(l.map((_, i) => load(`line${i}`, `home/line_${i}`))); return l; })().catch((e) => { console.warn('테이프 그림을 못 불러왔다', e); return []; });
 const ready = (async () => {
-  await Promise.all([['wall', 'home/wall'], ['logo', 'home/logo'], ['back', 'home/tape_back'], ['front', 'home/tape_front'], ['dim', 'home/dim'], ['grin', 'cases/village_b']].map(([n, f]) => load(n, f)));
+  await Promise.all([['wall', 'home/wall'], ['logo', 'home/logo'], ['intro', 'home/intro'], ['back', 'home/tape_back'], ['front', 'home/tape_front'], ['dim', 'home/dim'], ['grin', 'cases/village_b']].map(async ([n, f]) => { const im = new Image(); im.src = `assets/${f}.png`; await im.decode(); A[n] = im; }));
   // 경찰차 불빛: 로고 뒤 벽에서 옅어지는 점 무늬를 세기마다 미리 찍어 둔다
   for (const [name, color] of [['red', '#c22a3c'], ['blue', '#2f56c8']]) {
     sweep[name] = [0.2, 0.32, 0.44].map((k) => {
@@ -28,10 +26,8 @@ const ready = (async () => {
 const dust = Array.from({ length: 26 }, () => ({ x: 270 + Math.random() * 350, y: Math.random() * H, v: 2 + Math.random() * 4, p: Math.random() * 6 }));
 let raf = 0; let t = 0; let showing = false;
 
-// ---------------------------------------------------------------- 켤 때 한 번: 「시작하려면 엔터를 누르세요」 → 폴리스 라인이 화면을 가득 막는다 → 가운데가 찢어지고 수사 보드가 드러난다. 아무 키나 누르면 건너뛴다
-// 테이프마다 [붙기 시작, 다 붙음] (초). 처음 두 줄은 천천히, 갈수록 몰아친다. 마지막이 게임 이름
-const STICK = [[0.3, 0.62], [0.72, 1.0], [1.08, 1.3], [1.34, 1.53], [1.53, 1.7], [1.68, 1.84], [1.81, 1.96], [1.93, 2.07], [2.04, 2.17], [2.14, 2.27], [2.45, 2.72]];
-const RIP = 3.25; const DONE = 3.95;                                             // 멈춰 있다가 찢어진다 · 끝
+// ---------------------------------------------------------------- 켤 때 한 번: 「시작하려면 엔터를 누르세요」 → 까만 화면에 로고가 깜빡 켜진다 → 빛이 한 번 훑는다 → 꺼지고 첫 화면. 아무 키나 누르면 건너뛴다
+const LIT = [[0.35, 0.41], [0.54, 1.95]]; const GLINT = [0.95, 1.45]; const OUT = [1.95, 2.3]; const ROOM = [2.4, 2.9];      // 초. 형광등처럼 한 번 깜빡하고 켜진다
 const part = (s, [a, b]) => Math.min(1, Math.max(0, (s - a) / (b - a)));
 const sheet = () => { const c = document.createElement('canvas'); c.width = W; c.height = H; return c.getContext('2d'); };
 const d2 = sheet(); const HOLE = {};
@@ -42,31 +38,6 @@ function sift(im, k) {
   d2.globalCompositeOperation = 'destination-out';
   const n = Math.round(k * 16); for (let y = 0; y < 4; y++) for (let x = 0; x < 4; x++) if (B4[y * 4 + x] >= n) { d2.fillStyle = holes(x, y); d2.fillRect(0, 0, W, H); }
   return d2.canvas;
-}
-/** 굴러가는 테이프 뭉치 (도트로 찍은 동그라미) */
-function roll(cx, cy, big, spin) {
-  for (let y = -big - 1; y <= big + 1; y++) for (let x = -big - 1; x <= big + 1; x++) {
-    const r = Math.hypot(x, y); if (r > big + 0.8 || r < big / 3) continue;
-    const a = Math.atan2(y, x) - spin; const mark = Math.cos(a * 3) > 0.86;      // 도는 게 보이도록 무늬 세 줄
-    g.fillStyle = r > big - 0.4 || r < big / 3 + 1 ? '#120c18' : r < big / 2 ? '#6b4a34' : mark ? '#a87f0e' : (r | 0) % 3 ? '#efc21c' : '#d3a514'; g.fillRect(cx + x, cy + y, 1, 1);
-  }
-}
-/** 테이프 한 줄을 k(0~1)만큼. 짝수는 왼쪽에서, 홀수는 오른쪽에서 온다. 끝에 뭉치가 달려 있다 */
-function stick(l, im, i, k) {
-  if (k >= 1) { g.drawImage(im, 0, l.top); return; }
-  const p = k ** 1.2; const big = Math.round(Math.min(34, l.wide * 0.5)); const run = Math.round(p * (W + big * 2)) - big; const x = i % 2 ? W - run : run; const q = Math.min(1, Math.max(0, x / W));
-  const n = Math.min(W, Math.max(0, run)); if (n) g.drawImage(im, i % 2 ? W - n : 0, 0, n, im.height, i % 2 ? W - n : 0, l.top + Math.round(Math.sin(k * 60)), n, im.height);
-  roll(x, Math.round(l.y0 + (l.y1 - l.y0) * q), big, (i % 2 ? -1 : 1) * p * 20);
-}
-/** 찢어진 두 조각. 찢긴 자리는 들쭉날쭉하고 줄마다 다르다 */
-function halves(im, i) {
-  const at = W / 2 + ((i * 71) % 130) - 65; const h = im.height;
-  const cut = Array.from({ length: Math.ceil(h / 2) }, (_, y) => at + Math.round(Math.sin(y * 0.55 + i) * 7 + ((y * 37 + i * 13) % 9)));
-  return [0, 1].map((side) => { const c = document.createElement('canvas'); c.width = W; c.height = h; const p = c.getContext('2d'); cut.forEach((x, y) => (side ? p.drawImage(im, x, y * 2, W - x, 2, x, y * 2, W - x, 2) : p.drawImage(im, 0, y * 2, x, 2, 0, y * 2, x, 2))); return c; });
-}
-/** 화면 끝에 붙은 채로 툭 늘어지며 떨어진다 */
-function drop(l, two, k) {
-  const e = k * k; two.forEach((c, side) => { const d = side ? -1 : 1; const px = side ? W : 0; const py = side ? l.y1 : l.y0; g.save(); g.translate(px - d * 220 * e, py + 170 * e); g.rotate(d * 1.2 * e); g.drawImage(c, -px, l.top - py); g.restore(); });
 }
 let boot = true; let opened;
 /** 켤 때 나오는 화면이 끝나면 풀린다. 무거운 준비는 그 뒤에 한다 */
@@ -79,29 +50,27 @@ function press(then) {
   document.addEventListener('keydown', key, true); root.addEventListener('pointerdown', go); return off;
 }
 async function splash() {
-  boot = false; const L = await lines; if (!A.wall || L.length !== STICK.length) { opened(); return; }
-  g.imageSmoothingEnabled = false; const black = () => { g.fillStyle = '#04050d'; g.fillRect(0, 0, W, H); }; black(); root.classList.add('intro');
-  const ims = L.map((_, i) => A[`line${i}`]); const torn = ims.map(halves); const last = L.length - 1; const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  boot = false; if (!A.wall || !A.intro) { opened(); return; }
+  const black = () => { g.fillStyle = '#04050d'; g.fillRect(0, 0, W, H); }; black(); root.classList.add('intro');
+  const calm = matchMedia('(prefers-reduced-motion: reduce)').matches; const im = A.intro; const x = Math.round((W - im.width) / 2); const y = Math.round((H - im.height) / 2);
+  const logo = sheet(); logo.drawImage(im, x, y); const shine = sheet();
   const room = sheet(); room.drawImage(A.wall, 0, 0); for (const n of ['back', 'logo', 'front']) if (A[n]) room.drawImage(A[n], ...LOGO);
   // 먼저 한 번 누르게 한다. 브라우저는 누르기 전까지 소리를 막는다
   const p = Object.assign(document.createElement('p'), { className: 'gate', textContent: '시작하려면 엔터를 누르세요' }); root.append(p); await new Promise((r) => { press(r); }); p.remove(); sfx.press();
   await new Promise((done) => {
-    let s = 0; let id = 0; let heard = 0; let ripped = false;
+    let s = 0; let id = 0; let heard = 0; const cues = calm ? [] : [[LIT[0][0], 'fizz'], [LIT[1][0], 'snap']];
     const end = () => { cancelAnimationFrame(id); off(); done(); }; const off = press(end);
     const step = (now, before) => {
-      s += Math.min(0.05, (now - before) / 1000); if (s >= DONE) { end(); return; }
-      if (!ripped && s >= RIP) { ripped = true; sfx.rip(); }
-      black(); const fade = part(s, [RIP, RIP + 0.3]); if (fade > 0) g.drawImage(sift(room.canvas, fade), 0, 0);
-      if (calm) {                                                                // 움직임 줄이기: 이름이 적힌 한 줄만 나왔다가 사라진다
-        const k = Math.min(part(s, [0.3, 0.7]), 1 - fade); if (k > 0) { if (!heard) { heard = 1; sfx.tape(0.3); } const c = sheet(); c.drawImage(ims[last], 0, L[last].top); g.drawImage(sift(c.canvas, k), 0, 0); }
-      } else {
-        const hit = s - STICK[last][1]; g.save(); if (hit > 0 && hit < 0.16) g.translate(0, hit < 0.05 ? 4 : hit < 0.1 ? -2 : 1);      // 마지막 줄이 붙는 순간 화면이 쿵
-        L.forEach((l, i) => {
-          if (s < STICK[i][0]) return; if (heard <= i) { heard = i + 1; sfx.tape(STICK[i][1] - STICK[i][0]); }
-          const k = part(s, [RIP + (last - i) * 0.012, DONE - 0.12 + (last - i) * 0.012]); if (k > 0) drop(l, torn[i], k); else stick(l, ims[i], i, part(s, STICK[i]));
-        });
-        g.restore();
+      s += Math.min(0.05, (now - before) / 1000); if (s >= ROOM[1]) { end(); return; }
+      while (heard < cues.length && s >= cues[heard][0]) sfx[cues[heard++][1]]();
+      black(); const k = calm ? Math.min(part(s, [0.35, 0.8]), 1 - part(s, OUT)) : LIT.some(([a, b]) => s >= a && s < b) ? 1 : s >= OUT[0] ? 1 - part(s, OUT) : 0;
+      if (k > 0) g.drawImage(sift(logo.canvas, k), 0, 0);
+      const q = part(s, GLINT); if (!calm && q > 0 && q < 1) {                     // 비스듬한 빛이 글자 위만 지나간다
+        shine.globalCompositeOperation = 'source-over'; shine.clearRect(0, 0, W, H); shine.drawImage(logo.canvas, 0, 0); shine.globalCompositeOperation = 'source-atop'; shine.fillStyle = 'rgba(255, 246, 214, .75)';
+        const at = Math.round(x - 60 + (im.width + 120) * q); for (let j = 0; j < im.height; j += 3) { shine.fillRect(at - (j >> 1), y + j, 27, 3); shine.fillRect(at - (j >> 1) + 36, y + j, 9, 3); }
+        g.drawImage(shine.canvas, 0, 0);
       }
+      const r = part(s, ROOM); if (r > 0) g.drawImage(sift(room.canvas, r), 0, 0);
       id = requestAnimationFrame((n) => step(n, now));
     };
     id = requestAnimationFrame((n) => step(n, n));

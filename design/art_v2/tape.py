@@ -1,14 +1,10 @@
-"""켤 때 화면을 가로지르는 폴리스 라인들과, 첫 화면 로고에 붙은 테이프 두 줄. → game/frontend/assets/home/
+"""첫 화면 로고에 붙은 폴리스 라인 두 줄. → game/frontend/assets/home/
 
-line_0.png …    화면 폭(640)짜리 테이프 한 줄씩. 뒤로 갈수록 나중에 붙는다. 마지막 한 줄에 게임 이름이 크게 적힌다
-lines.json      줄마다 놓일 높이와 양 끝 (js/ui/home.js 의 splash 가 읽는다)
 tape_back.png · tape_front.png   로고 뒤와 앞을 지나는 테이프 (글자는 logo.py)
-
 글씨와 빗금은 테이프를 따라 같이 기운다. 크게 그린 띠를 기울여 놓고 한 점씩 찍는다.
-이름을 바꾸려면 NAME 만 고치고 다시 돌린다.
-python lines.py [저장 폴더]
+
+python tape.py [저장 폴더]
 """
-import json
 import sys
 from pathlib import Path
 
@@ -17,14 +13,9 @@ from PIL import Image, ImageDraw, ImageFont
 
 from title import ASSETS, HERE, rgb
 
-NAME = 'CRIME FILE'
-BOLD, SLIM = HERE / 'fonts' / 'Anton-Regular.ttf', HERE / 'fonts' / 'BebasNeue-Regular.ttf'      # 굵은 글씨 · 가는 글씨 (빗금 테두리가 있는 줄과 작은 줄)
+FONT = HERE / 'fonts' / 'BebasNeue-Regular.ttf'
 YELLOW = ['#c99a12', '#e0b116', '#efc21c', '#f6cd2c']; INK = '#14101a'; EDGE = '#0b0810'
-W, PAD, Z = 640, 170, 4                                                # 화면 폭, 위아래 여유, 띠를 그리는 배율
-# (왼쪽 끝 높이, 오른쪽 끝 높이, 폭, 빗금 테두리, 글)
-LINES = [(50, 300, 48, 0, 'CRIME SCENE'), (335, 45, 50, 1, 'POLICE LINE - KEEP OUT'), (110, 0, 44, 0, 'CRIME SCENE'), (240, 352, 48, 1, 'KEEP OUT - DO NOT CROSS'),
-         (6, 26, 48, 1, 'KEEP OUT - CRIME SCENE'), (356, 330, 46, 0, 'CRIME SCENE'), (-40, 140, 46, 1, 'POLICE LINE - DO NOT CROSS'), (390, 215, 50, 0, 'CRIME SCENE'),
-         (140, 20, 48, 1, 'POLICE LINE - KEEP OUT'), (232, 392, 48, 0, 'CRIME SCENE'), (222, 138, 112, 1, NAME)]
+Z = 4                                                                  # 띠를 그리는 배율
 
 
 def strip(n, wd, edge, word, font, size, once, seed):
@@ -64,17 +55,9 @@ def tape(w, h, p, q, wd, edge, word, font, size, seed, once=False, dim=1., ends=
 
 
 def main():
-    out = Path(sys.argv[1]) if len(sys.argv) > 1 else ASSETS / 'home'; out.mkdir(parents=True, exist_ok=True); info = []; all_ = Image.new('RGBA', (W, 360), '#04050d')
-    for i, (y0, y1, wd, edge, word) in enumerate(LINES):
-        big = word == NAME; im = tape(W, 360 + 2 * PAD, (0, y0 + PAD), (W, y1 + PAD), wd, edge, word, BOLD if big or not edge else SLIM, round(wd * (.68 if big else .72)), i + 1, big, dim=1 if big else .86 + .012 * i)
-        top, bot = im.getbbox()[1], im.getbbox()[3]; im = im.crop((0, top, W, bot)); top -= PAD
-        im.quantize(64, method=Image.Quantize.FASTOCTREE).save(out / f'line_{i}.png', optimize=True); info.append(dict(top=top, y0=y0, y1=y1, wide=wd))
-        full = Image.new('RGBA', (W, 360)); full.paste(im, (0, top)); all_.alpha_composite(full)
-    (out / 'lines.json').write_text(json.dumps(info) + '\n')
-    tape(318, 226, (14, 191), (306, 41), 24, 0, 'CRIME SCENE', SLIM, 22, 4, dim=.8, ends=True).save(out / 'tape_back.png')
-    tape(318, 226, (8, 103), (310, 135), 32, 1, f'  KEEP OUT - {NAME} - KEEP OUT', SLIM, 22, 7, once=True, ends=True).save(out / 'tape_front.png')
-    if len(sys.argv) > 1: all_.resize((1280, 720), 0).save(out / '다붙은모습.png')
-    print(len(info), sum((out / f'line_{i}.png').stat().st_size for i in range(len(info))) // 1024, 'KB')
+    out = Path(sys.argv[1]) if len(sys.argv) > 1 else ASSETS / 'home'; out.mkdir(parents=True, exist_ok=True)
+    tape(318, 226, (14, 191), (306, 41), 24, 0, 'CRIME SCENE', FONT, 22, 4, dim=.8, ends=True).save(out / 'tape_back.png')
+    tape(318, 226, (8, 98), (310, 119), 32, 1, 'KEEP OUT - CRIME SCENE - KEEP OUT', FONT, 22, 7, once=True, ends=True).save(out / 'tape_front.png')
 
 
 if __name__ == '__main__':
