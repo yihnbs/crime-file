@@ -1,0 +1,63 @@
+<!DOCTYPE html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>가방 뒤지기 (시안)</title><style>
+@font-face{font-family:G;src:url(Galmuri11.woff2)}
+html,body{margin:0;height:100%;background:#07070b;overflow:hidden}body{display:grid;place-items:center;font-family:G,sans-serif;color:#f1e9d8}
+#st{position:relative;width:min(100vw,177.78vh);aspect-ratio:16/9;overflow:hidden;background:#0b0908;container-type:size}
+#pic{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated;transition:transform .55s cubic-bezier(.3,.7,.2,1),filter .4s}
+canvas{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated;opacity:0;pointer-events:none;transition:opacity .25s}canvas.on{opacity:1;pointer-events:auto}
+#say{position:absolute;left:0;right:0;bottom:0;padding:9cqh 8cqw 5cqh;font-size:3.7cqh;line-height:1.6;background:linear-gradient(transparent,#000d 45%);text-align:center;opacity:0;transition:opacity .2s;pointer-events:none;white-space:pre-line}#say.on{opacity:1}
+#x{position:absolute;right:2.4cqw;top:3cqh;font:3.4cqh G;color:#f1e9d8;background:none;border:0;cursor:pointer;opacity:0;pointer-events:none;text-shadow:0 2px 0 #000}#x.on{opacity:.85;pointer-events:auto}#x:hover{opacity:1}
+</style><div id="st"><img id="pic" src="v_bags.png" alt=""><canvas id="c" width="448" height="252"></canvas><div id="say"></div><button id="x">가방 닫기</button></div><script>
+const $=i=>document.getElementById(i),st=$('st'),pic=$('pic'),cv=$('c'),G=cv.getContext('2d'),say=$('say'),x=$('x');
+let g=G,mode='room',held=null,opened=false,anim=null,hover=null,busy=false;
+const R=(a,b,w,h,c)=>{g.fillStyle=c;g.fillRect(Math.round(a),Math.round(b),Math.round(w),Math.round(h))};
+const poly=(p,c)=>{const ys=p.map(q=>q[1]);for(let y=Math.ceil(Math.min(...ys));y<=Math.max(...ys);y++){const s=[];p.forEach(([ax,ay],i)=>{const [bx,by]=p[(i+1)%p.length];if(ay>y!==by>y)s.push(ax+(y-ay)*(bx-ax)/(by-ay))});s.sort((a,b)=>a-b);for(let i=0;i+1<s.length;i+=2)R(s[i],y,s[i+1]-s[i],1,c)}};
+const round=(a,b,w,h,r,c)=>{for(let y=0;y<h;y++){const d=y<r?r-y:y>=h-r?y-(h-r)+1:0;const i=d?Math.round(r-Math.sqrt(Math.max(0,r*r-d*d))):0;R(a+i,b+y,w-i*2,1,c)}};
+const O='#1c1118';
+// ---- 물건 그림: (0,0)이 가운데
+const ART={
+ sweater(k){round(-60,-36,120,74,12,O);round(-58,-34,116,70,11,'#6f7f88');for(let i=-54;i<56;i+=6)R(i,-28,1,60,'#66757e');
+  poly([[-58,-20],[-30,-30],[-8,30],[-34,36],[-58,30]],'#5c6b74');poly([[58,-20],[30,-30],[8,30],[34,36],[58,30]],'#5c6b74');for(const d of [-1,1]){poly([[d*8,28],[d*34,34],[d*33,38],[d*6,33]],'#87959b');poly([[d*30,-30],[d*31,-30],[d*9,30],[d*8,30]],O)}
+  poly([[-24,-38],[24,-38],[0,2]],O);poly([[-21,-36],[21,-36],[0,-2]],'#87959b');poly([[-15,-36],[15,-36],[0,-11]],'#2c343a');for(const [a,b,l] of [[-50,-6,14],[36,4,14],[-46,18,12]])R(a,b,l,1,'#7e8d95')},
+ towel(k){round(-44,-27,88,54,5,O);round(-42,-25,84,50,4,'#cdbf9f');R(-42,-1,84,2,'#a29474');R(-42,14,84,3,'#a8574c');R(-42,19,84,1,'#a8574c');for(let i=-38;i<40;i+=8)R(i,-20,4,1,'#e2d6b8')},
+ candles(k){const n=(ox,s)=>{const P=s==='2'?[[-9,-20,18,6],[5,-20,6,18],[-9,-6,20,6],[-9,-6,6,18],[-9,8,20,6]]:[[-9,-20,20,6],[-9,-20,6,18],[-9,-6,18,6],[5,-6,6,18],[-9,8,20,6]];for(const [a,b,w,h] of P)R(ox+a-2,b-2,w+4,h+4,O);for(const [a,b,w,h] of P)R(ox+a,b,w,h,s==='2'?'#e58b8f':'#e9c76a');for(const [a,b,w,h] of P)R(ox+a,b,w,1,'#fff0d2');R(ox,-27,2,6,'#2b2024');R(ox-6,-21,13,3,'#f4e2cc');R(ox+6,-19,3,7,'#f4e2cc');R(ox-1,14,3,16,O);R(ox,14,1,15,'#d9cdb8')};n(-17,'2');n(17,'5')},
+ box(k,open){round(-50,-32,100,64,6,O);round(-48,-30,96,60,5,'#8a5a3c');R(-48,-30,96,2,'#c99a68');
+  if(!open){round(-43,-25,86,46,4,'#a87048');for(const [a,b] of [[-22,-6],[0,2],[22,-7]]){R(a-5,b-2,11,5,'#d8a24e');R(a-2,b-5,5,11,'#d8a24e');R(a-1,b-1,3,3,'#8c3a3c')}R(-41,-23,30,1,'#e8c08c');R(-7,22,14,7,'#d8b45c');R(-2,24,4,3,O);return}
+  R(-44,-26,88,52,'#3a2320');R(-44,2,88,2,'#8a5a3c');[['#c44b45',11],['#e0b04c',10],['#4d7f8c',11],['#e8e0cc',9],['#7a3f78',1]].forEach(([c,t],i)=>{const a=-35+i*17.5;R(a-7,-23,15,3,'#c9a478');R(a-7,-2,15,3,'#c9a478');R(a-2,-20,5,18,'#e5cda0');R(a-2-t/2,-19,5+t,16,c);if(t>2){for(let y=-17;y<-3;y+=3)R(a-2-t/2,y,5+t,1,'#0003')}else R(a+3,-8,7,1,c)});
+  R(-36,12,30,2,'#c8ccd0');R(-6,9,5,8,'#c44b45');R(-3,10,2,6,'#3a2320');round(6,7,16,14,6,'#b8485a');R(11,3,1,7,'#dfe3e6');R(16,4,1,6,'#dfe3e6');R(28,14,12,1,'#dfe3e6');R(28,18,10,1,'#dfe3e6')},
+ tag(k){poly([[-34,-16],[24,-16],[36,0],[24,17],[-34,17]],O);poly([[-32,-14],[23,-14],[33,0],[23,15],[-32,15]],'#e9e0c8');round(22,-3,6,6,3,O);R(28,-1,22,1,'#b9a98a');g.fillStyle='#2c2530';g.font='16px G';g.textAlign='center';g.textBaseline='middle';g.fillText('윤선희',-6,1)}
+};
+const NEW=()=>[
+ {id:'box',x:196,y:150,w:50,h:32,r:-.06,t:'반짇고리.\n가방은 먼지투성이인데 뚜껑만 깨끗하다.',t2:'색깔별로 실이 들어 있다.\n자주색 실만 거의 없다.',out:[396,196]},
+ {id:'candles',x:274,y:142,w:32,h:30,r:.2,t:'생일 초 두 개. 2와 5.\n둘 다 조금 타다 말았다.',out:[48,196]},
+ {id:'towel',x:268,y:138,w:44,h:27,r:.1,t:'개어 둔 수건.',out:[402,120]},
+ {id:'sweater',x:206,y:140,w:62,h:38,r:-.05,t:'회색 스웨터. 오래 접혀 있던 자국이 있다.',out:[40,116]},
+ {id:'tag',x:330,y:52,w:36,h:17,r:.12,t:'이름표. 「윤선희」',out:null}];
+let items=NEW();
+function bag(){                                   // 위에서 내려다본, 벌어진 가방
+ R(0,0,448,252,'#17100e');for(let y=0;y<252;y+=36){R(0,y,448,1,'#0d0908');for(let i=0;i<9;i++)R((i*97+y*5)%448,y+7+(i*11)%24,26,1,'#21171299')}
+ poly([[0,0],[150,0],[330,252],[90,252]],'#2a1e17');
+ round(98,30,252,192,30,O);round(101,33,246,186,28,'#7a4664');round(104,36,240,180,26,'#93587a');round(118,52,212,150,20,'#5a3049');round(121,56,206,143,18,'#241420');round(126,62,196,132,15,'#2f1b2a');
+ for(let i=130;i<322;i+=6){R(i,53,3,3,'#c9b27c');R(i,198,3,3,'#c9b27c')}for(let i=74;i<184;i+=6){R(118,i,3,3,'#c9b27c');R(327,i,3,3,'#c9b27c')}
+ for(const y of [22,222]){round(164,y-10,120,20,9,O);round(166,y-8,116,16,8,'#6b3b57');round(174,y-2,100,9,4,'#17100e')}
+ for(const [a,b,l] of [[112,44,30],[300,208,26],[106,150,8],[334,96,8],[210,42,40],[140,208,34]]){R(a,b,l,1,'#b9a08f');R(a+3,b+2,l-5,1,'#a98a90')}}
+const SPR={},spr=(id,o)=>SPR[id+o]??=(()=>{const c=document.createElement('canvas');c.width=160;c.height=120;g=c.getContext('2d');g.translate(80,60);ART[id](0,o);g=G;return c})();   // 물건을 먼저 한 장으로 그린 뒤에 돌린다. 안 그러면 줄마다 틈이 생긴다
+const draw1=(it,s=1,px=it.x,py=it.y,rot=it.r)=>{const c=spr(it.id,it.id==='box'&&opened&&held===it);g.save();g.translate(Math.round(px),Math.round(py));g.rotate(rot);g.scale(s,s);g.drawImage(c,-80,-60);g.restore()};
+function draw(){g.imageSmoothingEnabled=false;bag();for(const it of items)if(it!==held){g.filter=it===hover?'brightness(1.18)':'none';draw1(it);g.filter='none'}
+ if(held){const k=anim?anim.k:1;g.fillStyle=`rgba(6,4,8,${.72*k})`;g.fillRect(0,0,448,252);const f=anim?.from??[held.x,held.y,held.r];draw1(held,1+k*.9,f[0]+(224-f[0])*k,f[1]+(104-f[1])*k,f[2]*(1-k))}}
+const go=(ms,fn)=>new Promise(r=>{const t0=performance.now();const f=t=>{const u=Math.min(1,Math.max(0,(t-t0)/ms));fn(1-(1-u)**3);draw();u<1?requestAnimationFrame(f):r()};requestAnimationFrame(f)});
+const tell=t=>{say.textContent=t||'';say.className=t?'on':''};
+const hit=e=>{const b=cv.getBoundingClientRect(),X=(e.clientX-b.left)/b.width*448,Y=(e.clientY-b.top)/b.height*252;for(const it of [...items].reverse()){const c=Math.cos(-it.r),s=Math.sin(-it.r),a=X-it.x,d=Y-it.y;if(Math.abs(a*c-d*s)<it.w&&Math.abs(a*s+d*c)<it.h)return it}return null};
+cv.onmousemove=e=>{if(held||busy)return;const h=hit(e);cv.style.cursor=h?'pointer':'default';if(h!==hover){hover=h;draw()}};
+cv.onclick=async e=>{if(busy)return;if(held){
+  if(held.id==='box'&&!opened){opened=true;tell(held.t2);draw();return}
+  busy=true;tell('');const it=held,from=[it.x,it.y,it.r];if(it.out&&!it.done){it.done=true;[it.x,it.y]=it.out;it.r=it.id==='sweater'?.12:it.r*2;items=[it,...items.filter(q=>q!==it)]}
+  anim={k:1,from:[it.x,it.y,it.r]};await go(260,v=>anim.k=1-v);anim=null;held=null;opened=false;busy=false;draw();return}
+ const it=hit(e);if(!it)return;busy=true;hover=null;held=it;anim={k:0};await go(280,v=>anim.k=v);anim=null;tell(it.t);cv.style.cursor='pointer';busy=false};
+const BAGS=[[400,452,600,628,1],[562,508,744,658],[744,416,906,686],[906,354,1084,708],[474,136,584,450]];
+const at=e=>{const b=st.getBoundingClientRect(),X=(e.clientX-b.left)/b.width*1344,Y=(e.clientY-b.top)/b.height*756;return BAGS.find(([a,c,d,f])=>X>a&&X<d&&Y>c&&Y<f)};
+pic.onmousemove=e=>{pic.style.cursor=mode==='room'&&at(e)?'pointer':'default'};
+pic.onclick=async e=>{if(mode!=='room')return;const b=at(e);if(!b)return;if(!b[4]){tell('(시안에서는 자주색 가방만 열린다)');setTimeout(()=>mode==='room'&&tell(''),1600);return}
+ mode='bag';tell('');pic.style.transformOrigin='36% 71%';pic.style.transform='scale(4.2)';await new Promise(r=>setTimeout(r,480));await document.fonts.load('16px G','윤선희');draw();mode='open';cv.className='on';x.className='on'};
+window.idle=()=>!busy&&mode!=='bag'&&mode!=='shut';const shut=async()=>{if(mode!=='open'||busy)return;held=null;opened=false;tell('');cv.className='';x.className='';pic.style.transform='';mode='shut';await new Promise(r=>setTimeout(r,500));mode='room'};
+x.onclick=shut;onkeydown=e=>{if(e.key==='Escape')shut()};
+</script></html>
