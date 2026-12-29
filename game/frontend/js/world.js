@@ -129,7 +129,7 @@ export class World {
   /** 이 장소에서 말 걸거나 조사하거나 나갈 수 있는 것 전부 {kind, id, label, x, y, r(닿는 거리)} */
   things() {
     const P = this.place; return [...this.cast.map((n) => ({ kind: n.kind, id: n.id, label: talkLabel(n.id), x: n.x, y: n.y, r: n.r })),
-      ...P.spots.map((s) => ({ kind: 'spot', id: s.id, label: `${s.label} ${store.seen.has(s.id) ? tr('world.again') : tr('world.look')}`, x: s.x, y: s.y, r: s.r + REACH })), ...P.exits.map((e) => ({ kind: 'exit', id: e.to, label: e.label, x: e.x, y: e.y, r: e.r }))];
+      ...P.spots.map((s) => ({ kind: 'spot', id: s.id, label: tr(store.seen.has(s.id) ? 'world.again' : 'world.look', s.label), x: s.x, y: s.y, r: s.r + REACH })), ...P.exits.map((e) => ({ kind: 'exit', id: e.to, label: e.label, x: e.x, y: e.y, r: e.r }))];
   }
 
   // ---------------------------------------------------------------- 마우스로 걷기
