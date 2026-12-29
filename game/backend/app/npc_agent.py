@@ -60,6 +60,7 @@ class Turn(TypedDict, total=False):
     must_admit: dict | None
     present_result: dict | None
     extra: list[str]      # 이 인물만 더 아는 것 (형사의 수사 판단)
+    think: Any            # 답을 정하는 다른 방법 (형사는 먼저 조사한다). TurnSpec → NpcReply
     spec: TurnSpec
     reply: NpcReply | None
     attempts: int
@@ -89,14 +90,14 @@ def contains_secret(line: str, hidden: list[dict]) -> str | None:
     return next((f["id"] for f in hidden for kw in f.get("keywords", []) if _has(kw, line)), None)
 
 
-def _plain(text: str) -> str:
+def plain(text: str) -> str:
     return re.sub(r"[\W_]", "", text).lower()
 
 
 def said_before(line: str, mine: list[str]) -> bool:
     """앞에서 한 말과 거의 같은가. 길게 똑같이 이어지거나, 짧은 말이 통째로 겹치면 그렇다."""
-    new, tight = _plain(line), packed()
-    for old in map(_plain, mine):
+    new, tight = plain(line), packed()
+    for old in map(plain, mine):
         run = SequenceMatcher(None, new, old, autojunk=False).find_longest_match().size
         if run >= SAME_RUN[tight] or (len(new) >= SHORT[tight] and run >= 0.8 * len(new)):
             return True
@@ -236,7 +237,7 @@ class NpcAgent:
                         is_greeting=not t.get("player_text") and not t.get("present") and not t.get("topic"))
         attempts = t.get("attempts", 0) + 1
         try:
-            reply = self.llm.reply(spec)
+            reply = (t.get("think") or self.llm.reply)(spec)
         except LLMError as e:
             print(f"[npc_agent] LLM 오류 → 대본 대사로 대체: {e}", flush=True)
             self.health.lost(e)
@@ -276,8 +277,8 @@ class NpcAgent:
     def _fresh(self, t: Turn, reply: NpcReply) -> dict:
         """직접 친 말에 앞에서 한 대답을 또 하면 한 번 다시 시킨다. 그래도 같으면 아직 안 쓴 대본 대사로 바꾼다."""
         ch, ns = self.content.characters[t["npc"]], t["state"].npc[t["npc"]]
-        if not t.get("player_text") or t.get("topic") or t.get("must_admit") or set(reply.reveals) - set(ns.revealed):
-            return {"ok": True}                 # 새로 알려 주는 사실이 있으면 되풀이가 아니다
+        if t.get("think") or not t.get("player_text") or t.get("topic") or t.get("must_admit") or set(reply.reveals) - set(ns.revealed):
+            return {"ok": True}                 # 새로 알려 주는 사실이 있으면 되풀이가 아니다. 형사(think)는 답을 정할 때 이미 보았다
         mine = self._mine(t)
         stale = worn(ch.get("motifs", []), mine[-2:], t["player_text"])
         if not said_before(reply.line, mine) and not any(w.lower() in reply.line.lower() for m in stale for w in m):
@@ -381,14 +382,23 @@ class NpcAgent:
         return {"result": {"line": line, "emotion": emotion, "panel": panel,
                            "new_testimonies": new_testimonies, "contradiction": contradiction}}
 
+    # ------------------------------------------------------------------ 다른 인물이 물을 때
+    def vouch(self, npc: str, question: str, facts: list[str], asker: Player) -> str:
+        """플레이어가 아닌 사람(형사)이 물은 데 이 인물로서 한마디 한다. 쓸 수 있는 사실은 부르는 쪽이 정해 준다.
+        판을 받지 않으므로 신뢰도도 대화 기록도 못 바꾸고, 인물 설정과 떠오르는 기억도 안 보여 준다"""
+        ch = self.content.characters[npc]
+        ch = ch | {"persona": ch["role"]}                # 인물 설정에는 아직 안 나온 얘기가 있다. 누구인지만 알려 준다
+        prompt = [tr("npc.allowed", list=_list(facts)), tr("npc.asked_by", me_ga=asker.me_ga), tr("npc.says", me=asker.me, text=question)]
+        return psych.limit_sentences(self.llm.reply(TurnSpec(system=build_system(ch, asker), prompt="\n\n".join(prompt), scripted=ch["scripted"])).line)
+
     # ------------------------------------------------------------------ entry
     def run(self, state: GameState, npc: str, player_text: str = "", topic: str | None = None,
             present: dict | None = None, share: dict | None = None, nearby: list[str] | None = None,
-            room: str | None = None, extra: list[str] | None = None) -> dict:
+            room: str | None = None, extra: list[str] | None = None, think=None) -> dict:
         if present and present.get("lie_id") and topic is None:
             lie = self.content.lie(npc, present["lie_id"])
             topic = lie["topic"] if lie else None
         with using(self.content.lang):
             out = self.graph.invoke({"state": state, "npc": npc, "player_text": player_text, "topic": topic, "present": present,
-                                     "share": share, "nearby": nearby or [], "room": room, "extra": extra or [], "attempts": 0, "errors": []})
+                                     "share": share, "nearby": nearby or [], "room": room, "extra": extra or [], "think": think, "attempts": 0, "errors": []})
         return out["result"]

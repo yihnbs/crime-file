@@ -261,13 +261,19 @@ class Witness:
             return out
         if asked and not self.agent.health.on:             # AI 가 없으면 따져 물은 데 대한 대답을 적어 두기만 한다
             return out | {"lines": [{"face": 0, "text": self.case["reply"]["told"]}]}
-        extra = None
+        extra = think = None
         if npc == "det":
             s.npc["det"].trust = self.det.file(s.sid)["belief"]
-            extra = self.det.mind(s, text or self.content.clues[present]["name"])
-        r = self.agent.run(s, npc, player_text=text or "", present={"clue": present, "lie_id": None} if present else None, extra=extra)
+            extra = self.det.mind(s)
+            if self.agent.health.on:                       # 바로 답하지 않고, 도구로 확인하고 나서 답한다
+                think = self.det.talk(s, text, present)
+                extra += think.brief()
+        r = self.agent.run(s, npc, player_text=text or "", present={"clue": present, "lie_id": None} if present else None, extra=extra, think=think)
         if r.get("failed"):
             return out | {"failed": True, "lines": []}
+        if think:
+            think.keep(r["line"])
+            out["steps"] = think.steps
         face = {"normal": 0, "nervous": 1, "sad": 2}.get(r["emotion"], 3)
         return out | {"lines": [{"face": face, "text": r["line"]}], "panel": r["panel"]}
 

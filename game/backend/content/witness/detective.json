@@ -125,5 +125,25 @@
    "ask": "@",
    "note": "@"
   }
- ]
+ ],
+ "blank": {
+  "say": "@"
+ },
+ "other": {
+  "clues": [
+   "BRUISE",
+   "BREATH",
+   "FOOT",
+   "RAIL",
+   "M8"
+  ],
+  "say": "@",
+  "not": "@"
+ },
+ "blame": {
+  "say": "@"
+ },
+ "inner": {
+  "say": "@"
+ }
 }

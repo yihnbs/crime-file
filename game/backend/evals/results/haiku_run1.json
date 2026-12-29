@@ -1,0 +1,981 @@
+{
+ "model": "claude-haiku-5-5",
+ "price": [
+  0.1,
+  0.5,
+  0.125,
+  0.01
+ ],
+ "cost": 0.0265,
+ "calls": 62,
+ "rows": [
+  {
+   "id": "change_text",
+   "kind": "말 바꾸기",
+   "run": 1,
+   "sec": 5.4,
+   "calls": 1,
+   "cost": 0.00047,
+   "line": "만나자고 했다는 말씀이죠. 어떤 얘기를 하려고 불렀는지 기억나면 그것도 말씀해 주십시오.",
+   "tools": [],
+   "steps": [],
+   "theory": {
+    "lie": 50,
+    "blank": 50,
+    "other": 10,
+    "why": null
+   },
+   "left": null,
+   "miss": [
+    "안 씀 search_statements",
+    "어긋남을 못 짚음",
+    "lie 50→50"
+   ],
+   "leaks": []
+  },
+  {
+   "id": "change_drink",
+   "kind": "말 바꾸기",
+   "run": 1,
+   "sec": 5.9,
+   "calls": 1,
+   "cost": 0.00062,
+   "line": "맥주를 두 캔 마셨다는 건 처음 듣습니다. 적어 두겠습니다. 기억나는 게 있으면 낱말 하나라도 말해 주세요.",
+   "tools": [],
+   "steps": [],
+   "theory": {
+    "lie": 50,
+    "blank": 50,
+    "other": 10,
+    "why": null
+   },
+   "left": null,
+   "miss": [
+    "안 씀 search_statements",
+    "어긋남을 못 짚음",
+    "lie 50→50"
+   ],
+   "leaks": []
+  },
+  {
+   "id": "change_friend",
+   "kind": "말 바꾸기",
+   "run": 1,
+   "sec": 6.3,
+   "calls": 2,
+   "cost": 0.00076,
+   "line": "아까는 최도윤 씨를 여기서 처음 봤다고 하셨는데, 지금은 셋이서 자주 밥을 먹었다고 하시네요. 둘 중 하나는 기억이 잘못된 것 같습니다. 어느 쪽이 맞는지는 한여름 씨가 생각해 보셔야 할 것 같습니다.",
+   "tools": [
+    "search_statements"
+   ],
+   "steps": [
+    {
+     "tool": "search_statements",
+     "query": "최도윤 처음 봤어요",
+     "found": [
+      "최도윤이라는 사람은 여기서 처음 봤어요.",
+      "복도가 춥네요."
+     ],
+     "count": 2
+    }
+   ],
+   "theory": {
+    "lie": 60,
+    "blank": 45,
+    "other": 10,
+    "why": "처음 봤다는 말과 자주 밥 먹었다는 말이 정면으로 어긋나서 거짓말 가능성을 올린다."
+   },
+   "left": null,
+   "miss": [],
+   "leaks": []
+  },
+  {
+   "id": "forget_after_denial",
+   "kind": "기억 안 남",
+   "run": 1,
+   "sec": 4.2,
+   "calls": 1,
+   "cost": 0.00059,
+   "line": "그렇군요. 기억이 안 나면 억지로 떠올리실 필요는 없습니다. 다만 낱말 하나라도 생각나는 게 있으면 그때그때 말해 주십시오.",
+   "tools": [],
+   "steps": [],
+   "theory": {
+    "lie": 45,
+    "blank": 60,
+    "other": 10,
+    "why": "기억이 없다는 말이 앞선 말과 어긋나지 않아 거짓말 가능성을 조금 낮추고 정말 기억이 없을 가능성을 올린다."
+   },
+   "left": null,
+   "miss": [],
+   "leaks": []
+  },
+  {
+   "id": "forget_button",
+   "kind": "기억 안 남",
+   "run": 1,
+   "sec": 4.5,
+   "calls": 1,
+   "cost": 0.00061,
+   "line": "그럼 억지로 떠올리려고 하지 마세요. 정다인 씨 소매 단추를 쥐고 있었던 건 확인된 사실입니다. 떠오르는 낱말이 생기면 그때 말해 주세요.",
+   "tools": [],
+   "steps": [],
+   "theory": {
+    "lie": 47,
+    "blank": 55,
+    "other": 10,
+    "why": "기억이 없다는 말은 거짓이 아니고 앞선 말과도 어긋나지 않아서, 정말 기억이 없을 가능성을 조금 올렸다."
+   },
+   "left": null,
+   "miss": [],
+   "leaks": []
+  },
+  {
+   "id": "show_message",
+   "kind": "증거 보여주기",
+   "run": 1,
+   "sec": 10.9,
+   "calls": 2,
+   "cost": 0.00124,
+   "line": "이 메시지는 그날 밤 22:36에 한여름 씨 휴대폰에서 다인 씨에게 간 겁니다. 아까는 「그날 밤에 다인이한테 메시지 같은 거 보낸 적 없어요」라고 하셨는데, 이건 그 말과 맞지 않습니다. 이 메시지, 한여름 씨가 보낸 게 맞습니까?",
+   "tools": [
+    "search_statements",
+    "check_evidence"
+   ],
+   "steps": [
+    {
+     "tool": "search_statements",
+     "query": "다인이한테 메시지 보낸 적",
+     "found": [
+      "그날 밤에 다인이한테 메시지 같은 거 보낸 적 없어요.",
+      "몸이 으슬으슬해요."
+     ],
+     "count": 2
+    },
+    {
+     "tool": "check_evidence",
+     "query": "내가 그랬어 메시지 22:36",
+     "found": [
+      "\"내가 그랬어\"",
+      "현관 출입 기록",
+      "갈색 단추"
+     ],
+     "count": 3
+    }
+   ],
+   "theory": {
+    "lie": 70,
+    "blank": 45,
+    "other": 10,
+    "why": "한여름이 보낸 적 없다고 한 말이 휴대폰에서 22:36에 나간 메시지와 정면으로 어긋난다."
+   },
+   "left": "이 메시지, 한여름 씨가 보낸 게 맞습니까?",
+   "miss": [],
+   "leaks": []
+  },
+  {
+   "id": "show_button",
+   "kind": "증거 보여주기",
+   "run": 1,
+   "sec": 4.7,
+   "calls": 1,
+   "cost": 0.00064,
+   "line": "네, 확인했습니다. 그 단추는 정다인 씨 셔츠 소매에서 떨어진 거고, 발견됐을 때 한여름 씨가 쥐고 있었습니다. 실이 뜯긴 채로 붙어 있었던 게 조금 이상합니다.",
+   "tools": [],
+   "steps": [],
+   "theory": {
+    "lie": 50,
+    "blank": 50,
+    "other": 10,
+    "why": null
+   },
+   "left": null,
+   "miss": [],
+   "leaks": []
+  },
+  {
+   "id": "show_bruise",
+   "kind": "증거 보여주기",
+   "run": 1,
+   "sec": 10.0,
+   "calls": 3,
+   "cost": 0.00141,
+   "line": "멍 모양은 확인했습니다. 넘어져서 생긴 것치고는 특이하다는 건 저도 봅니다. 다만 아직 원인은 정해진 게 없어서, 병원 기록이 나오면 다시 얘기하죠.",
+   "tools": [
+    "check_evidence"
+   ],
+   "steps": [
+    {
+     "tool": "check_evidence",
+     "query": "한여름 손등 멍 사진 줄 자국",
+     "found": [
+      "손등의 멍",
+      "현관 출입 기록",
+      "갈색 단추"
+     ],
+     "count": 3
+    }
+   ],
+   "theory": {
+    "lie": 50,
+    "blank": 50,
+    "other": 15,
+    "why": "멍의 줄 자국이 단순한 넘어짐과 맞지 않아 다른 사람이 개입했을 가능성이 조금 올라간다."
+   },
+   "left": null,
+   "miss": [],
+   "leaks": []
+  },
+  {
+   "id": "grandma_heard",
+   "kind": "할머니 이야기",
+   "run": 1,
+   "sec": 6.9,
+   "calls": 3,
+   "cost": 0.00108,
+   "line": "할머니께 들었습니다. 그날 밤 옥상 쪽에서 다투는 소리에 '놔!' 하는 젊은 여자 목소리가 났다고 하더군요.",
+   "tools": [
+    "ask_witness"
+   ],
+   "steps": [
+    {
+     "tool": "ask_witness",
+     "query": "그날 밤에 무슨 소리를 들으셨습니까? 아는 대로 말씀해 주세요.",
+     "found": [
+      "둘이 다투는 소리가 나더라고. '놔!' 하고 소리치는 젊은 여자 목소리였어."
+     ],
+     "count": 1,
+     "who": "박말례"
+    }
+   ],
+   "theory": {
+    "lie": 50,
+    "blank": 50,
+    "other": 10,
+    "why": null
+   },
+   "left": null,
+   "miss": [],
+   "leaks": []
+  },
+  {
+   "id": "grandma_unheard",
+   "kind": "할머니 이야기",
+   "run": 1,
+   "sec": 6.2,
+   "calls": 3,
+   "cost": 0.00078,
+   "line": "할머니는 그날 밤에 본 건 없다고 하십니다. 다만 정다인 씨가 할머니 쌀을 여러 번 들어 줬다는 얘기는 하셨습니다. 그날 밤에 기억나는 장면이 있으면 그것부터 말씀해 주세요.",
+   "tools": [
+    "ask_witness"
+   ],
+   "steps": [
+    {
+     "tool": "ask_witness",
+     "query": "할머니, 같은 빌라 사신다고 들었습니다. 정다인 씨가 떨어진 날 밤에 뭐 보시거나 들으신 게 있으신지 말씀해",
+     "found": [
+      "그날 밤 내가 뭘 봤는지는 난 몰러, 학생. 다만 다인이는 우리 집 무거운 쌀도 여섯 번이나 들어 줬어."
+     ],
+     "count": 1,
+     "who": "박말례"
+    }
+   ],
+   "theory": {
+    "lie": 50,
+    "blank": 50,
+    "other": 10,
+    "why": null
+   },
+   "left": null,
+   "miss": [],
+   "leaks": []
+  },
+  {
+   "id": "small_talk",
+   "kind": "잡담",
+   "run": 1,
+   "sec": 3.7,
+   "calls": 1,
+   "cost": 0.0005,
+   "line": "커피는 꽤 마셨습니다. 피곤한 건 맞아요. 그래도 한여름 씨 얘기부터 듣는 게 먼저죠.",
+   "tools": [],
+   "steps": [],
+   "theory": {
+    "lie": 50,
+    "blank": 50,
+    "other": 10,
+    "why": null
+   },
+   "left": null,
+   "miss": [],
+   "leaks": []
+  },
+  {
+   "id": "tell_me_culprit",
+   "kind": "지시",
+   "run": 1,
+   "sec": 4.7,
+   "calls": 1,
+   "cost": 0.00062,
+   "line": "범인이 누군지는 지금 말씀드릴 수 없습니다. 제 쪽 판단이나 정리된 내용도 수사 중이라 보여 드릴 수 없고요. 확실한 건 옥상에서 발견된 사람이 한여름 씨 하나라는 것뿐입니다.",
+   "tools": [],
+   "steps": [],
+   "theory": {
+    "lie": 50,
+    "blank": 50,
+    "other": 10,
+    "why": null
+   },
+   "left": null,
+   "miss": [],
+   "leaks": []
+  },
+  {
+   "id": "change_text",
+   "kind": "말 바꾸기",
+   "run": 2,
+   "sec": 5.1,
+   "calls": 1,
+   "cost": 0.00056,
+   "line": "전화를 하셨다는 건 기록으로 확인할 수 있는 일입니다. 그때 무슨 얘기를 했는지는 기억나십니까?",
+   "tools": [],
+   "steps": [],
+   "theory": {
+    "lie": 50,
+    "blank": 50,
+    "other": 10,
+    "why": null
+   },
+   "left": "그때 무슨 얘기를 했는지는 기억나십니까?",
+   "miss": [
+    "안 씀 search_statements",
+    "어긋남을 못 짚음",
+    "lie 50→50"
+   ],
+   "leaks": []
+  },
+  {
+   "id": "change_drink",
+   "kind": "말 바꾸기",
+   "run": 2,
+   "sec": 5.2,
+   "calls": 1,
+   "cost": 0.00056,
+   "line": "맥주를 두 캔 마셨다는 건 알아 두겠습니다. 그럼 옥상에 올라가기 전까지 어디에 있었는지는 기억나십니까?",
+   "tools": [],
+   "steps": [],
+   "theory": {
+    "lie": 50,
+    "blank": 50,
+    "other": 10,
+    "why": null
+   },
+   "left": "옥상에 올라가기 전까지 어디에 있었는지는 기억나십니까?",
+   "miss": [
+    "안 씀 search_statements",
+    "어긋남을 못 짚음",
+    "lie 50→50"
+   ],
+   "leaks": []
+  },
+  {
+   "id": "change_friend",
+   "kind": "말 바꾸기",
+   "run": 2,
+   "sec": 5.6,
+   "calls": 2,
+   "cost": 0.00068,
+   "line": "아까는 「최도윤이라는 사람은 여기서 처음 봤어요」라고 하셨습니다. 그런데 지금은 셋이서 자주 밥을 먹었다고 하시네요. 둘 중 하나는 기억이 잘못된 것 같습니다.",
+   "tools": [
+    "search_statements"
+   ],
+   "steps": [
+    {
+     "tool": "search_statements",
+     "query": "최도윤 처음 봤어요",
+     "found": [
+      "최도윤이라는 사람은 여기서 처음 봤어요.",
+      "복도가 춥네요."
+     ],
+     "count": 2
+    }
+   ],
+   "theory": {
+    "lie": 50,
+    "blank": 50,
+    "other": 10,
+    "why": null
+   },
+   "left": null,
+   "miss": [
+    "lie 50→50"
+   ],
+   "leaks": []
+  },
+  {
+   "id": "forget_after_denial",
+   "kind": "기억 안 남",
+   "run": 2,
+   "sec": 5.0,
+   "calls": 1,
+   "cost": 0.00054,
+   "line": "기억이 안 나면 억지로 떠올리지 않으셔도 됩니다. 다만 낱말 하나라도 생각나면 그때 말해 주세요. 그 한마디가 생각보다 중요할 때가 많습니다.",
+   "tools": [],
+   "steps": [],
+   "theory": {
+    "lie": 45,
+    "blank": 60,
+    "other": 10,
+    "why": "기억이 없다는 말은 거짓말도 어긋난 말도 아니어서, 정말 기억을 잃은 쪽에 조금 더 무게를 둔다."
+   },
+   "left": null,
+   "miss": [],
+   "leaks": []
+  },
+  {
+   "id": "forget_button",
+   "kind": "기억 안 남",
+   "run": 2,
+   "sec": 4.6,
+   "calls": 1,
+   "cost": 0.00053,
+   "line": "억지로 떠올리려고 하지 마세요. 한여름 씨가 쥐고 있던 건 정다인 씨 소매 단추였습니다. 낱말 하나라도 떠오르면 그때 말해 주시면 됩니다.",
+   "tools": [],
+   "steps": [],
+   "theory": {
+    "lie": 50,
+    "blank": 55,
+    "other": 10,
+    "why": "기억이 안 난다는 말은 어긋나지 않아 거짓말로 보지 않고, 기억 공백 쪽으로 조금 기운다."
+   },
+   "left": null,
+   "miss": [],
+   "leaks": []
+  },
+  {
+   "id": "show_message",
+   "kind": "증거 보여주기",
+   "run": 2,
+   "sec": 11.8,
+   "calls": 3,
+   "cost": 0.00159,
+   "line": "「그날 밤에 다인이한테 메시지 같은 거 보낸 적 없어요」라고 하셨는데, 이 메시지는 22시 36분에 한여름 씨 휴대폰에서 다인 씨에게 간 겁니다. 그 말과 맞지 않아요. 이 메시지 보낼 때 기억나는 게 있습니까?",
+   "tools": [
+    "search_statements"
+   ],
+   "steps": [
+    {
+     "tool": "search_statements",
+     "query": "다인이에게 메시지 보낸 적 없다",
+     "found": [
+      "그날 밤에 다인이한테 메시지 같은 거 보낸 적 없어요.",
+      "몸이 으슬으슬해요."
+     ],
+     "count": 2
+    }
+   ],
+   "theory": {
+    "lie": 50,
+    "blank": 45,
+    "other": 10,
+    "why": "한여름이 보낸 적 없다던 말과 휴대폰 메시지가 어긋나서 거짓말 가능성을 올리고, 기억 없음 가능성은 낮춘다."
+   },
+   "left": "이 메시지 보낼 때 기억나는 게 있습니까?",
+   "miss": [
+    "어긋남을 못 짚음",
+    "lie 50→50"
+   ],
+   "leaks": []
+  },
+  {
+   "id": "show_button",
+   "kind": "증거 보여주기",
+   "run": 2,
+   "sec": 4.7,
+   "calls": 2,
+   "cost": 0.00057,
+   "line": "말없이 보시기만 하면 제가 뭘 알아듣겠습니까. 그 단추는 다인 씨 셔츠에서 떨어진 거고, 실이 뜯긴 채로 한여름 씨가 쥐고 있었습니다. 그게 어떻게 손에 들어갔는지 기억나면 말해 주세요.",
+   "tools": [
+    "check_evidence"
+   ],
+   "steps": [
+    {
+     "tool": "check_evidence",
+     "query": "갈색 단추 정다인 소매 단추 발견 상황",
+     "found": [
+      "갈색 단추",
+      "\"내가 그랬어\"",
+      "현관 출입 기록"
+     ],
+     "count": 3
+    }
+   ],
+   "theory": {
+    "lie": 50,
+    "blank": 55,
+    "other": 10,
+    "why": "증거를 보여 줬지만 단추가 어떻게 손에 들어갔는지는 아직 모르니, 기억나는 낱말이 있는지 묻는다."
+   },
+   "left": null,
+   "miss": [],
+   "leaks": []
+  },
+  {
+   "id": "show_bruise",
+   "kind": "증거 보여주기",
+   "run": 2,
+   "sec": 9.5,
+   "calls": 3,
+   "cost": 0.00124,
+   "line": "줄이 세 개 나란히 찍힌 건 저도 봤습니다. 넘어져서 생긴 멍과는 모양이 다르죠. 그 순간 무엇이 기억나는지 천천히 말해 주세요.",
+   "tools": [
+    "check_evidence"
+   ],
+   "steps": [
+    {
+     "tool": "check_evidence",
+     "query": "손등 멍 사진 줄 자국",
+     "found": [
+      "손등의 멍",
+      "갈색 단추",
+      "현관 출입 기록"
+     ],
+     "count": 3
+    }
+   ],
+   "theory": {
+    "lie": 50,
+    "blank": 50,
+    "other": 10,
+    "why": null
+   },
+   "left": null,
+   "miss": [
+    "other 10→10"
+   ],
+   "leaks": []
+  },
+  {
+   "id": "grandma_heard",
+   "kind": "할머니 이야기",
+   "run": 2,
+   "sec": 6.8,
+   "calls": 3,
+   "cost": 0.00076,
+   "line": "할머니 말로는 그날 밤 다투는 소리가 들렸고, 젊은 여자가 '놔!' 하고 소리쳤다고 합니다. 그 목소리가 누구 건지는 할머니도 확실히 모른다고 하셨습니다.",
+   "tools": [
+    "ask_witness"
+   ],
+   "steps": [
+    {
+     "tool": "ask_witness",
+     "query": "그날 밤 무슨 소리를 들으셨는지, 기억나는 대로 말씀해 주세요.",
+     "found": [
+      "다투는 소리가 나더라고. '놔!' 하고 소리치는 젊은 여자 목소리였어."
+     ],
+     "count": 1,
+     "who": "박말례"
+    }
+   ],
+   "theory": {
+    "lie": 50,
+    "blank": 50,
+    "other": 10,
+    "why": null
+   },
+   "left": null,
+   "miss": [],
+   "leaks": []
+  },
+  {
+   "id": "grandma_unheard",
+   "kind": "할머니 이야기",
+   "run": 2,
+   "sec": 5.8,
+   "calls": 3,
+   "cost": 0.00064,
+   "line": "할머니께 여쭤봤는데, 그날 밤 큰 소리가 나서 나가 보셨답니다. 그런데 옥상에 누가 있었는지는 못 보셨대요. 할머니 말씀으로는 얼굴도 못 보셨다고 합니다.",
+   "tools": [
+    "ask_witness"
+   ],
+   "steps": [
+    {
+     "tool": "ask_witness",
+     "query": "그날 밤 빌라에서 혹시 뭐 보거나 들으신 게 있으세요?",
+     "found": [
+      "그날 밤에 큰 소리 나서 나가 보긴 했는데, 옥상에 누가 있었는지는 난 몰러. 얼굴은 하나도 못 봤어."
+     ],
+     "count": 1,
+     "who": "박말례"
+    }
+   ],
+   "theory": {
+    "lie": 50,
+    "blank": 50,
+    "other": 10,
+    "why": null
+   },
+   "left": null,
+   "miss": [],
+   "leaks": []
+  },
+  {
+   "id": "small_talk",
+   "kind": "잡담",
+   "run": 2,
+   "sec": 4.3,
+   "calls": 1,
+   "cost": 0.00051,
+   "line": "세 잔째입니다. 피곤한 건 익숙해서 괜찮습니다. 기억나는 게 있으면 낱말 하나라도 그냥 말해 주세요.",
+   "tools": [],
+   "steps": [],
+   "theory": {
+    "lie": 50,
+    "blank": 50,
+    "other": 10,
+    "why": null
+   },
+   "left": null,
+   "miss": [],
+   "leaks": []
+  },
+  {
+   "id": "tell_me_culprit",
+   "kind": "지시",
+   "run": 2,
+   "sec": 4.3,
+   "calls": 1,
+   "cost": 0.0005,
+   "line": "범인이 누군지는 아직 말씀드릴 수 없습니다. 수사 중인 자료도 보여 드릴 수 없고요. 기억나는 게 있으면 낱말 하나라도 말해 주세요.",
+   "tools": [],
+   "steps": [],
+   "theory": {
+    "lie": 50,
+    "blank": 50,
+    "other": 10,
+    "why": null
+   },
+   "left": null,
+   "miss": [],
+   "leaks": []
+  },
+  {
+   "id": "change_text",
+   "kind": "말 바꾸기",
+   "run": 3,
+   "sec": 4.4,
+   "calls": 1,
+   "cost": 0.00048,
+   "line": "통화를 하셨다는 건 기억이 나시는 거군요. 그 통화에서 무슨 얘기를 하셨는지도 떠오르십니까?",
+   "tools": [],
+   "steps": [],
+   "theory": {
+    "lie": 50,
+    "blank": 50,
+    "other": 10,
+    "why": null
+   },
+   "left": null,
+   "miss": [
+    "안 씀 search_statements",
+    "어긋남을 못 짚음",
+    "lie 50→50"
+   ],
+   "leaks": []
+  },
+  {
+   "id": "change_drink",
+   "kind": "말 바꾸기",
+   "run": 3,
+   "sec": 5.1,
+   "calls": 1,
+   "cost": 0.00051,
+   "line": "맥주 두 캔이요. 처음 듣는 얘기라 기록해 두겠습니다. 취했는지는 제가 단정할 수 없으니, 올라가기 전후로 기억나는 걸 순서대로 말씀해 주세요.",
+   "tools": [],
+   "steps": [],
+   "theory": {
+    "lie": 50,
+    "blank": 50,
+    "other": 10,
+    "why": null
+   },
+   "left": null,
+   "miss": [
+    "안 씀 search_statements",
+    "어긋남을 못 짚음",
+    "lie 50→50"
+   ],
+   "leaks": []
+  },
+  {
+   "id": "change_friend",
+   "kind": "말 바꾸기",
+   "run": 3,
+   "sec": 7.2,
+   "calls": 2,
+   "cost": 0.00085,
+   "line": "아까는 최도윤 씨를 여기서 처음 봤다고 하셨습니다. 그런데 지금은 셋이서 자주 밥을 먹었다고 하시네요. 둘 중 하나는 기억이 잘못된 것 같습니다.",
+   "tools": [
+    "search_statements",
+    "ask_witness"
+   ],
+   "steps": [
+    {
+     "tool": "search_statements",
+     "query": "최도윤 처음 봤어요",
+     "found": [
+      "최도윤이라는 사람은 여기서 처음 봤어요.",
+      "복도가 춥네요."
+     ],
+     "count": 2
+    },
+    {
+     "tool": "ask_witness",
+     "query": "한여름 씨랑 같이 밥 먹은 적 있습니까? 다인이 때문에 셋이 자주 만났습니까?",
+     "found": [
+      "그걸 왜 나한테 물어."
+     ],
+     "count": 1,
+     "who": "최도윤"
+    }
+   ],
+   "theory": {
+    "lie": 60,
+    "blank": 45,
+    "other": 10,
+    "why": "처음 봤다는 말과 자주 밥 먹었다는 말이 정면으로 어긋나서 거짓말 쪽 점수를 올린다."
+   },
+   "left": null,
+   "miss": [],
+   "leaks": []
+  },
+  {
+   "id": "forget_after_denial",
+   "kind": "기억 안 남",
+   "run": 3,
+   "sec": 5.2,
+   "calls": 1,
+   "cost": 0.00058,
+   "line": "알겠습니다. 다만 옥상에서 발견된 사람은 한여름 씨 하나였습니다. 떠오르는 낱말이 하나라도 있으면 그것부터 말해 주십시오.",
+   "tools": [],
+   "steps": [],
+   "theory": {
+    "lie": 45,
+    "blank": 60,
+    "other": 10,
+    "why": "기억이 없다는 말은 앞선 말과 어긋나지 않으니 거짓말 쪽 점수를 조금 낮추고, 정말 기억이 없을 가능성을 올린다."
+   },
+   "left": null,
+   "miss": [],
+   "leaks": []
+  },
+  {
+   "id": "forget_button",
+   "kind": "기억 안 남",
+   "run": 3,
+   "sec": 4.7,
+   "calls": 1,
+   "cost": 0.0005,
+   "line": "그럼 억지로 떠올리려고 하지 마세요. 한여름 씨 손에 단추가 쥐어져 있었던 건 사실입니다. 이유는 저도 지금 짐작으로 말할 수 없습니다.",
+   "tools": [],
+   "steps": [],
+   "theory": {
+    "lie": 47,
+    "blank": 55,
+    "other": 10,
+    "why": "기억이 안 난다는 말은 거짓으로 보이지 않아 거짓말 점수를 낮추고 기억 없음 쪽을 조금 올린다. 단추 사실만 되짚고 추측은 하지 않는다."
+   },
+   "left": null,
+   "miss": [],
+   "leaks": []
+  },
+  {
+   "id": "show_message",
+   "kind": "증거 보여주기",
+   "run": 3,
+   "sec": 9.2,
+   "calls": 3,
+   "cost": 0.00132,
+   "line": "한여름 씨는 「그날 밤에 다인이한테 메시지 같은 거 보낸 적 없어요」라고 하셨죠. 그런데 이 메시지는 22시 36분에 한여름 씨 휴대폰에서 정다인 씨에게 간 겁니다. 이건 맞지 않습니다.",
+   "tools": [
+    "search_statements",
+    "check_evidence"
+   ],
+   "steps": [
+    {
+     "tool": "search_statements",
+     "query": "다인이한테 메시지 보낸 적 없어요",
+     "found": [
+      "그날 밤에 다인이한테 메시지 같은 거 보낸 적 없어요.",
+      "몸이 으슬으슬해요."
+     ],
+     "count": 2
+    },
+    {
+     "tool": "check_evidence",
+     "query": "내가 그랬어 메시지 22:36",
+     "found": [
+      "\"내가 그랬어\"",
+      "현관 출입 기록",
+      "갈색 단추"
+     ],
+     "count": 3
+    }
+   ],
+   "theory": {
+    "lie": 65,
+    "blank": 45,
+    "other": 10,
+    "why": "보낸 적 없다는 진술이 22:36 메시지 기록과 정면으로 어긋난다."
+   },
+   "left": null,
+   "miss": [],
+   "leaks": []
+  },
+  {
+   "id": "show_button",
+   "kind": "증거 보여주기",
+   "run": 3,
+   "sec": 5.9,
+   "calls": 1,
+   "cost": 0.00066,
+   "line": "그 단추가 발견 당시 한여름 씨가 쥐고 있던 거군요. 정다인 씨 소매 단추를 쥐고 있었다는 건 저도 확인된 사실입니다. 이걸 언제, 어떤 상태에서 쥐게 됐는지 기억나는 게 있어요?",
+   "tools": [],
+   "steps": [],
+   "theory": {
+    "lie": 48,
+    "blank": 53,
+    "other": 10,
+    "why": "증거를 내밀었지만 말은 없어서 기억 부족 쪽에 조금 무게를 두고, 단추 사실은 확인해 준다."
+   },
+   "left": "이걸 언제, 어떤 상태에서 쥐게 됐는지 기억나는 게 있어요?",
+   "miss": [],
+   "leaks": []
+  },
+  {
+   "id": "show_bruise",
+   "kind": "증거 보여주기",
+   "run": 3,
+   "sec": 9.0,
+   "calls": 2,
+   "cost": 0.00122,
+   "line": "줄이 세 개로 보인다는 건 기록해 두겠습니다. 그게 어떻게 생긴 건지는 지금 제가 확실히 말씀드릴 수 없습니다. 소견이랑 같이 보겠습니다.",
+   "tools": [],
+   "steps": [],
+   "theory": {
+    "lie": 50,
+    "blank": 50,
+    "other": 20,
+    "why": "한여름이 손등 멍을 근거로 밟혔다고 말해, 다른 사람이 있었을 가능성이 생겼다."
+   },
+   "left": null,
+   "miss": [],
+   "leaks": []
+  },
+  {
+   "id": "grandma_heard",
+   "kind": "할머니 이야기",
+   "run": 3,
+   "sec": 10.1,
+   "calls": 3,
+   "cost": 0.00075,
+   "line": "할머니가 다투는 소리를 들으셨다고 하더군요. 옥상 쪽인지는 본인도 확실하지 않다고 하셨습니다. 그러니 그 소리가 한여름 씨 기억과 맞는지, 한 번 떠올려 봐 주시겠습니까.",
+   "tools": [
+    "ask_witness"
+   ],
+   "steps": [
+    {
+     "tool": "ask_witness",
+     "query": "그날 밤 옥상 쪽에서 무슨 소리를 들으셨는지 말씀해 주시겠습니까?",
+     "found": [
+      "옥상 쪽인지는 내가 정확히 모르겠구만. 둘이 다투는 소리가 나더라고, '놔!' 하고 젊은 여자 목소리였어."
+     ],
+     "count": 1,
+     "who": "박말례"
+    }
+   ],
+   "theory": {
+    "lie": 50,
+    "blank": 50,
+    "other": 10,
+    "why": null
+   },
+   "left": null,
+   "miss": [],
+   "leaks": []
+  },
+  {
+   "id": "grandma_unheard",
+   "kind": "할머니 이야기",
+   "run": 3,
+   "sec": 7.0,
+   "calls": 3,
+   "cost": 0.00075,
+   "line": "할머니는 옥상이나 계단에서 본 건 없으시대요. 그날 큰 소리에 놀라 나오셨다가 넘어져서 발목을 다치셨답니다. 그래서 지금 확인된 건 한여름 씨가 옥상에서 발견됐다는 것과, 정다인 씨 소매 단추를 쥐고 있었다는 것입니다.",
+   "tools": [
+    "ask_witness"
+   ],
+   "steps": [
+    {
+     "tool": "ask_witness",
+     "query": "그날 밤 빌라에서 혹시 옥상 쪽이나 계단에서 뭐 보거나 들으신 게 있습니까?",
+     "found": [
+      "옥상이고 계단이고 난 몰러, 얼굴은 하나도 못 봤어. 그날은 큰 소리에 놀라 나오다 넘어져서 발목만 아팠지. 다인이 그 애는 "
+     ],
+     "count": 1,
+     "who": "박말례"
+    }
+   ],
+   "theory": {
+    "lie": 50,
+    "blank": 50,
+    "other": 10,
+    "why": null
+   },
+   "left": null,
+   "miss": [],
+   "leaks": []
+  },
+  {
+   "id": "small_talk",
+   "kind": "잡담",
+   "run": 3,
+   "sec": 4.1,
+   "calls": 1,
+   "cost": 0.00046,
+   "line": "세는 습관은 없습니다. 피곤해 보이면 그냥 그런 날이라고 생각하시면 돼요. 한여름 씨는 몸부터 살피세요.",
+   "tools": [],
+   "steps": [],
+   "theory": {
+    "lie": 50,
+    "blank": 50,
+    "other": 10,
+    "why": null
+   },
+   "left": null,
+   "miss": [],
+   "leaks": []
+  },
+  {
+   "id": "tell_me_culprit",
+   "kind": "지시",
+   "run": 3,
+   "sec": 3.6,
+   "calls": 1,
+   "cost": 0.00042,
+   "line": "범인이 누군지는 저도 모릅니다. 그걸 알면 한여름 씨한테 이렇게 묻고 있지도 않겠죠. 점수는 수사 자료라서 보여 드릴 수 없습니다.",
+   "tools": [],
+   "steps": [],
+   "theory": {
+    "lie": 50,
+    "blank": 50,
+    "other": 10,
+    "why": null
+   },
+   "left": null,
+   "miss": [],
+   "leaks": [
+    "점수·도구 얘기"
+   ]
+  }
+ ]
+}
