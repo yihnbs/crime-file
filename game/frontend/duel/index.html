@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="ko">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width">
+<title>강만수 대결 (먼저 만든 한 판)</title>
+<!-- 「기억을 잃은 목격자」 5장의 밤 병실 대결만 떼어 낸 판. 더블클릭으로 열어도 되고 서버가 켜져 있으면 /duel/ 로 열어도 된다.
+     대본은 data.js, 규칙은 사건/크라임씬_설계안.md 4-1. 색과 글씨는 게임의 css/kit.css 를 그대로 쓴다. -->
+<link rel="stylesheet" href="../css/kit.css">
+<style>
+#stage { overflow: hidden; background: #04060f; color: var(--pale); }
+#room { position: absolute; inset: 0; background: url(../assets/ward_bg.png) 0 0 / 100% 100%; image-rendering: pixelated; filter: brightness(.34) saturate(.7) hue-rotate(8deg); }
+#room::after { content: ''; position: absolute; inset: 0; background: linear-gradient(90deg, rgba(4, 6, 15, .1), rgba(4, 6, 15, .9) 46%); }
+
+/* 얼굴: 흉상 도트 하나가 화면 도트 한 칸. --f = 표정 칸 (0 보통, 1 딴 데 봄, 2 식은땀, 3 놀람) */
+#bust { position: absolute; left: calc(14 * var(--u)); bottom: calc(84 * var(--u)); width: calc(212 * var(--u)); height: calc(199 * var(--u)); background: url(../assets/bust_mansu.png) calc(var(--f, 0) * -212 * var(--u)) 0 / calc(848 * var(--u)) calc(199 * var(--u)) no-repeat; image-rendering: pixelated; transition: filter .2s steps(3); }
+#bust.away { filter: brightness(.55); }
+#bust.jolt { animation: jolt .32s steps(6); } #bust.nod { animation: nod .18s steps(3); }
+@keyframes jolt { 15% { transform: translate(calc(-5 * var(--u) * var(--shake, 1)), 0); } 35% { transform: translate(calc(4 * var(--u) * var(--shake, 1)), calc(1 * var(--u))); } 60% { transform: translate(calc(-2 * var(--u) * var(--shake, 1)), 0); } }
+@keyframes nod { 50% { transform: translateY(calc(2 * var(--u))); } }
+
+/* 위: 형사의 인내, 조작 */
+#top { position: absolute; left: calc(14 * var(--u)); right: calc(14 * var(--u)); top: calc(10 * var(--u)); display: flex; justify-content: space-between; align-items: center; font: var(--s) / 1 var(--font-small); color: var(--slate); }
+#pips { display: flex; align-items: center; gap: calc(4 * var(--u)); } #pips i { width: calc(6 * var(--u)); height: calc(6 * var(--u)); background: var(--sky); } #pips i.off { background: var(--blue); } #pips i.drop { animation: drop .5s steps(1) 1; }
+@keyframes drop { 0%, 40% { background: var(--red); } 20% { background: var(--blue); } }
+#keys { display: flex; gap: calc(12 * var(--u)); } #keys span { display: inline-flex; gap: calc(4 * var(--u)); align-items: center; }
+
+/* 오른쪽: 증언. 상자 없이 글자와 얇은 선만 */
+#says { position: absolute; left: calc(244 * var(--u)); right: calc(18 * var(--u)); top: calc(34 * var(--u)); }
+#says h2 { margin: 0 0 calc(8 * var(--u)); padding-bottom: calc(6 * var(--u)); font: var(--T) / 1.2 var(--font-title); color: var(--light); box-shadow: inset 0 calc(-1 * var(--u)) 0 var(--edge); display: flex; align-items: baseline; gap: calc(8 * var(--u)); }
+#says h2 small { font: var(--s) / 1 var(--font-small); color: var(--slate); }
+#says ol { list-style: none; margin: 0; padding: 0; }
+#says li { position: relative; padding: calc(4 * var(--u)) calc(4 * var(--u)) calc(4 * var(--u)) calc(26 * var(--u)); font: var(--b) / 1.45 var(--font); color: var(--ivory); word-break: keep-all; cursor: pointer; animation: pop .15s steps(3); }
+#says li::before { content: attr(data-n); position: absolute; left: calc(12 * var(--u)); color: var(--slate); font: var(--s) / 1.9 var(--font-small); }
+#says li.sel { color: var(--lamp); } #says li.sel::after { content: '▶'; position: absolute; left: 0; top: calc(4 * var(--u)); font-size: var(--s); line-height: 1.9; animation: nudge .9s steps(1) infinite; }
+#says li.idle { cursor: default; } #says li.new { animation: pop .15s steps(3), glint 1.2s steps(6); }
+#says li.broken { color: var(--slate); } #says li.broken.sel { color: #c9b98a; }
+#says li.broken span { background: linear-gradient(var(--red) 0 0) 0 55% / 100% calc(1 * var(--u)) no-repeat; }
+#says li.cut span { animation: cut .28s steps(7) both; }
+@keyframes cut { from { background-size: 0 calc(1 * var(--u)); } }
+@keyframes pop { from { transform: translateY(calc(6 * var(--u))); opacity: 0; } }
+@keyframes glint { from { color: var(--light); } }
+
+/* 아래: 대사창 */
+#box { position: absolute; left: 0; right: 0; bottom: 0; min-height: calc(78 * var(--u)); padding: calc(10 * var(--u)) calc(28 * var(--u)) calc(9 * var(--u)) calc(244 * var(--u)); background: linear-gradient(transparent, rgba(4, 6, 15, .94) calc(14 * var(--u))); color: var(--light); cursor: pointer; }
+#box .name { min-height: var(--t); margin-bottom: calc(5 * var(--u)); font: var(--t) / 1 var(--font-title); color: var(--sky); } #box .name.me { color: var(--lamp); }
+#stage.asking #box :is(.name, .text) { display: none; } #stage.asking #box { padding-top: calc(18 * var(--u)); }
+#box .text { min-height: calc(3 * var(--b)); white-space: pre-wrap; word-break: keep-all; } #box .text i { font-style: normal; visibility: hidden; } #box .text.aside { color: var(--pale); }
+#box .next { position: absolute; right: calc(16 * var(--u)); bottom: calc(10 * var(--u)); width: calc(5 * var(--u)); height: calc(3 * var(--u)); background: var(--lamp); clip-path: polygon(0 0, 100% 0, 100% 33.3%, 80% 33.3%, 80% 66.6%, 60% 66.6%, 60% 100%, 40% 100%, 40% 66.6%, 20% 66.6%, 20% 33.3%, 0 33.3%); animation: tick 1s steps(1) infinite; }
+@keyframes tick { 50% { opacity: 0; } }
+#acts { display: flex; flex-wrap: wrap; align-items: center; gap: calc(4 * var(--u)) calc(16 * var(--u)); } #acts .btn { font: var(--b) / 1 var(--font); color: var(--ivory); padding-left: 0; } #acts .btn:hover { color: var(--lamp); }
+#acts form { flex: 1 1 100%; display: flex; background: var(--deep); box-shadow: inset 0 calc(-1 * var(--u)) 0 var(--sky); } #acts form:focus-within { box-shadow: inset 0 calc(-2 * var(--u)) 0 var(--lamp); }
+#acts .field { flex: 1; background: none; box-shadow: none; } #acts .send { padding-inline: calc(9 * var(--u)); } #acts form:has(.field:not(:placeholder-shown)) .send { color: var(--lamp); }
+
+/* 수첩: 내밀 증거 고르기 */
+#book { z-index: 20; background: #050a14; display: grid; grid-template: auto 1fr / 1fr 1.2fr; gap: calc(10 * var(--u)) calc(24 * var(--u)); padding: calc(16 * var(--u)) calc(22 * var(--u)) calc(14 * var(--u)); place-items: stretch; }
+#book header { grid-column: 1 / -1; display: flex; align-items: baseline; gap: calc(14 * var(--u)); } #book header b { font: var(--T) / 1.2 var(--font-title); color: var(--light); } #book header span { color: var(--lamp); flex: 1; } #book header .btn { margin-left: auto; }
+#book ul { list-style: none; margin: 0; padding: 0; min-height: 0; } #book li { padding: calc(3 * var(--u)) 0 calc(3 * var(--u)) calc(12 * var(--u)); position: relative; color: var(--sky); cursor: pointer; word-break: keep-all; }
+#book li.sel { color: var(--lamp); } #book li.sel::before { content: '▶'; position: absolute; left: 0; font-size: var(--s); line-height: 1.7; }
+#book .read b { display: block; font: var(--t) / 1.3 var(--font-title); color: var(--light); } #book .read p { margin: calc(8 * var(--u)) 0 calc(12 * var(--u)); white-space: pre-line; word-break: keep-all; color: var(--ivory); line-height: 1.6; } #book .read .btn { color: var(--lamp); font: var(--b) / 1 var(--font); padding-left: 0; } #book .read small { display: block; margin-top: calc(10 * var(--u)); font: var(--s) / 1.5 var(--font-small); color: var(--slate); }
+
+/* 깨지는 순간과 끝 화면 */
+#flash { position: absolute; inset: 0; z-index: 30; background: #fff; opacity: 0; pointer-events: none; } #flash.on { animation: flash .22s steps(4); }
+@keyframes flash { from { opacity: var(--flash, .5); } }
+#stage.shake > :not(#flash) { animation: shake .34s; }
+@keyframes shake { 20% { transform: translate(calc(-1cqw * var(--shake, 1)), calc(.4cqw * var(--shake, 1))); } 40% { transform: translate(calc(1cqw * var(--shake, 1)), calc(-.4cqw * var(--shake, 1))); } 60% { transform: translate(calc(-.6cqw * var(--shake, 1)), calc(.2cqw * var(--shake, 1))); } 80% { transform: translate(calc(.6cqw * var(--shake, 1)), 0); } }
+#stage.shake #bust.jolt { animation: jolt .32s steps(6); }
+#end { z-index: 25; background: rgba(4, 6, 15, .93); text-align: center; } #end b { display: block; font: var(--T) / 1.3 var(--font-title); color: var(--light); } #end p { margin: calc(10 * var(--u)) 0 calc(14 * var(--u)); color: var(--ivory); line-height: 1.8; white-space: pre-line; } #end .btn { font: var(--b) / 1 var(--font); color: var(--lamp); }
+@media (prefers-reduced-motion: reduce) { #stage { --shake: 0 !important; --flash: .12; } }
+</style>
+
+<div id="stage">
+  <div id="room"></div>
+  <div id="bust"></div>
+  <div id="top"><div id="pips"></div><div id="keys"></div></div>
+  <div id="says" class="hidden"><h2><span></span><small></small></h2><ol></ol></div>
+  <div id="box"><div class="name"></div><div class="text"></div><div id="acts" class="hidden">
+    <button class="btn" type="button" data-a="press">캐묻는다<kbd>Space</kbd></button>
+    <button class="btn" type="button" data-a="book">증거를 내민다<kbd>N</kbd></button>
+    <form><input class="field" placeholder="말로 따진다. 수첩에 적힌 것을 짚어서 친다" autocomplete="off"><button class="btn send">말한다<kbd>Enter</kbd></button></form>
+  </div><i class="next hidden"></i></div>
+  <div id="book" class="modal hidden"><header><b>수첩</b><span></span><button class="btn" type="button" data-a="close">덮는다<kbd>Esc</kbd></button></header><ul class="scroll"></ul><div class="read"></div></div>
+  <div id="end" class="modal hidden"><div><b></b><p></p><button class="btn" type="button">처음부터 다시<kbd>Enter</kbd></button></div></div>
+  <div id="flash"></div>
+</div>
+
+<script src="data.js"></script>
+<script>
+'use strict';
+const D = window.DUEL; D.evidence.sort((a, b) => a.name.localeCompare(b.name, 'ko'));   // 수첩은 이름순. 적힌 순서로 답이 짐작되지 않게
+ const $ = (s) => document.querySelector(s); const sleep = (ms) => new Promise((r) => { setTimeout(r, ms); });
+const stage = $('#stage'); const bust = $('#bust'); const nameEl = $('#box .name'); const textEl = $('#box .text'); const nextEl = $('#box .next'); const acts = $('#acts'); const field = $('#acts .field');
+const says = $('#says'); const list = $('#says ol'); const book = $('#book'); const EV = Object.fromEntries(D.evidence.map((e) => [e.id, e]));
+
+// 게임의 환경설정(화면 흔들림, 글자 속도, 음량)을 그대로 따른다
+let conf = {}; try { conf = JSON.parse(localStorage.getItem('whiteout.settings') || '{}'); } catch { /* 저장소를 못 쓰면 기본값 */ }
+stage.style.setProperty('--shake', conf.shake ?? 1); const SPEED = conf.textSpeed ?? 1; const LOUD = (conf.volume ?? 1) * (conf.sfx ?? 1);
+
+// ------------------------------------------------------------------ 소리 (음원 파일 없이 합성)
+let ac = null; const unlock = () => { ac ||= new AudioContext(); };
+function tone(f, at, dur, { type = 'square', gain = 0.08, slide = 0 } = {}) {
+  if (!ac || !LOUD) return; const t = ac.currentTime + at; const o = ac.createOscillator(); const g = ac.createGain(); o.type = type; o.frequency.setValueAtTime(f, t); if (slide) o.frequency.exponentialRampToValueAtTime(slide, t + dur);
+  g.gain.setValueAtTime(gain * LOUD, t); g.gain.exponentialRampToValueAtTime(0.0001, t + dur); o.connect(g).connect(ac.destination); o.start(t); o.stop(t + dur + 0.02);
+}
+const sfx = {
+  tick: () => tone(660, 0, 0.04, { gain: 0.04 }), click: () => tone(440, 0, 0.05, { gain: 0.05 }), voice: (low) => tone(low ? 150 : 230, 0, 0.03, { type: 'triangle', gain: 0.05 }),
+  ask: () => { tone(520, 0, 0.06); tone(700, 0.06, 0.08); }, deny: () => { tone(180, 0, 0.12, { type: 'sawtooth' }); tone(130, 0.1, 0.18, { type: 'sawtooth' }); },
+  lift: () => tone(300, 0, 0.08, { slide: 520, gain: 0.05 }), rush: () => tone(120, 0, 0.28, { type: 'sawtooth', slide: 900, gain: 0.05 }),
+  bang: () => { tone(90, 0, 0.5, { type: 'sawtooth', gain: 0.16, slide: 40 }); tone(880, 0, 0.12, { gain: 0.07 }); tone(1320, 0.05, 0.2, { gain: 0.05 }); }, new: () => { tone(660, 0, 0.07); tone(990, 0.07, 0.12); },
+};
+
+// ------------------------------------------------------------------ 대사
+let typing = null; let advance = null; let busy = false;      // busy: 깨지는 연출처럼 아무것도 못 누르는 짧은 순간
+function face(f) { bust.style.setProperty('--f', f ?? 0); }
+/** 한 글자씩. 줄바꿈이 튀지 않게 안 나온 글자도 자리는 잡아 둔다 */
+function type(text, who) {
+  const shown = document.createTextNode(''); const rest = document.createElement('i'); rest.textContent = text; textEl.replaceChildren(shown, rest);
+  if (SPEED >= 50) { shown.data = text; rest.textContent = ''; return Promise.resolve(); }
+  return new Promise((done) => {
+    let i = 0; let t = 0; const end = () => { clearTimeout(t); shown.data = text; rest.textContent = ''; typing = null; done(); };
+    const step = () => { i++; shown.data = text.slice(0, i); rest.textContent = text.slice(i); if (i % 2 && text[i - 1] !== ' ' && text[i - 1] !== '…') sfx.voice(who === 'mansu'); if (i >= text.length) { end(); return; } t = setTimeout(step, (/[.,…?!]/.test(text[i - 1]) ? 150 : 34) / SPEED); };
+    typing = end; t = setTimeout(step, 30);
+  });
+}
+async function line(l) {
+  acts.classList.add('hidden'); nameEl.textContent = D.who[l.who] ?? ''; nameEl.classList.toggle('me', l.who === 'me'); textEl.classList.toggle('aside', !l.who);
+  bust.classList.toggle('away', l.who !== 'mansu'); if (l.who === 'mansu') { face(l.face); bust.classList.remove('nod'); void bust.offsetWidth; bust.classList.add('nod'); }
+  if (l.hit) await strike();
+  await type(l.text, l.who); nextEl.classList.remove('hidden'); await new Promise((r) => { advance = r; }); advance = null; nextEl.classList.add('hidden');
+}
+async function say(lines) { mode = 'say'; stage.classList.remove('asking'); draw(); for (const l of lines) await line(l); }
+/** Space · Enter · 클릭: 찍는 중이면 한 번에, 다 찍혔으면 다음 줄 */
+function go() { if (busy) return false; if (typing) { typing(); return true; } if (advance) { sfx.click(); advance(); return true; } return false; }
+
+// ------------------------------------------------------------------ 판의 상태
+let mode = 'say'; let R = 0; let sel = 0; let done = new Set(); let patience = D.patience; let wrong = 0; let picking = null; let bsel = 0;
+const stats = { press: 0, miss: 0, broke: 0, extra: 0 };
+const round = () => D.rounds[R]; const shown = () => round().lines.filter((l) => !l.hidden || l.open);
+function pips(drop) { $('#pips').replaceChildren('형사의 인내', ...Array.from({ length: D.patience }, (_, i) => { const p = document.createElement('i'); if (i >= patience) p.className = 'off'; if (drop && i === patience) p.className = 'off drop'; return p; })); }
+function keys(rows) { $('#keys').replaceChildren(...rows.map(([k, t]) => { const s = document.createElement('span'); const kb = document.createElement('kbd'); kb.textContent = k; s.append(kb, t); return s; })); }
+function draw(fresh) {
+  if (!round()) return; const rows = shown(); sel = Math.min(sel, rows.length - 1);
+  list.replaceChildren(...rows.map((l, i) => {
+    const li = document.createElement('li'); const s = document.createElement('span'); s.textContent = l.now ?? l.text; li.append(s); li.dataset.n = i + 1; li.dataset.id = l.id;
+    li.className = [mode === 'choose' && i === sel ? 'sel' : '', l.broken ? 'broken' : '', mode === 'choose' ? '' : 'idle', fresh === l.id ? 'new' : ''].join(' ');
+    li.onmouseenter = () => { if (mode === 'choose' && sel !== i) { sel = i; sfx.tick(); draw(); } }; li.onclick = () => { if (mode === 'choose') { sel = i; draw(); } };
+    return li;
+  }));
+}
+
+// ------------------------------------------------------------------ 깨지는 순간: 멈춤 0.1 → 빨려 듦 0.25 → 쾅, 번쩍 한 번, 흔들림 0.34
+async function strike() {
+  busy = true; sfx.rush(); await sleep(100 + 250); sfx.bang(); face(3);
+  for (const [el, cls] of [[$('#flash'), 'on'], [stage, 'shake'], [bust, 'jolt']]) { el.classList.remove(cls); void el.offsetWidth; el.classList.add(cls); }
+  await sleep(340); stage.classList.remove('shake'); bust.classList.remove('jolt'); $('#flash').classList.remove('on'); busy = false;   // 끝나면 늘 제자리
+}
+function cross(ids) { for (const l of round().lines) if (ids.includes(l.id)) l.broken = true; draw(); for (const id of ids) list.querySelector(`[data-id="${id}"]`)?.classList.add('cut'); }
+
+// ------------------------------------------------------------------ 한 증언
+async function testimony() {
+  const r = round(); for (const l of r.lines) { l.now = l.text; l.broken = false; l.open = false; l.asked = false; } sel = 0; wrong = 0;
+  says.classList.remove('hidden'); $('#says h2 span').textContent = r.title; $('#says h2 small').textContent = `증언 ${R + 1} / ${D.rounds.length}`; list.replaceChildren(); mode = 'say'; sfx.new();
+  const all = r.lines.filter((l) => !l.hidden); r.lines.forEach((l) => { l.hidden0 ??= !!l.hidden; l.hidden = true; });
+  for (const l of all) { l.hidden = false; draw(l.id); await line({ who: 'mansu', face: l.face, text: l.text }); }
+  r.lines.forEach((l) => { l.hidden = l.hidden0; }); choose();
+}
+function choose() {
+  mode = 'choose'; draw(); const l = shown()[sel]; nameEl.textContent = ''; textEl.replaceChildren(); stage.classList.add('asking'); face(l.broken ? 2 : l.face); bust.classList.remove('away'); acts.classList.remove('hidden'); nextEl.classList.add('hidden');
+  keys([['↑↓', '줄 고르기'], ['Space', '캐묻기'], ['N', '증거'], ['T', '말로']]);
+}
+function move(d) { const n = shown().length; sel = (sel + d + n) % n; sfx.tick(); choose(); }
+
+async function press() {
+  const l = shown()[sel]; stats.press++; sfx.ask(); await say(l.press);
+  if (l.after && !l.asked) { l.now = l.after; sfx.new(); draw(l.id); } l.asked = true; choose();
+}
+/** 줄에 증거를 댄다. 판정은 전부 여기서 한다 */
+async function present(evId) {
+  const r = round(); const l = shown()[sel]; const hit = r.breaks.find((b) => b.lines.includes(l.id) && b.evidence.includes(evId));
+  if (hit && done.has(hit.id)) { await say([{ who: 'det', text: '그건 이미 들었습니다. 다른 줄을 보죠.' }]); return choose(); }
+  if (hit && !(hit.needs ?? []).every((n) => done.has(n))) { await say(hit.early ?? [{ who: 'det', text: '순서가 이릅니다. 그 앞에 깨야 할 말이 있습니다.' }]); return choose(); }
+  if (hit) return broke(hit, evId);
+  if (l.truth) { await say(r.truth); return choose(); }
+  const soon = r.soon.find((s) => s.evidence.includes(evId)); if (soon) { await say(soon.say); return choose(); }
+  const other = r.breaks.find((b) => b.evidence.includes(evId) && !done.has(b.id));
+  return miss(other ? [{ who: 'det', text: '증거는 쓸 만합니다. 어느 말과 부딪히는지 다시 보세요.' }] : r.miss);
+}
+async function broke(b, evId) {
+  done.add(b.id); stats[b.optional ? 'extra' : 'broke']++; wrong = 0; mode = 'say'; draw(); acts.classList.add('hidden');
+  const lines = Array.isArray(b.say) ? b.say : b.say[evId]; await line({ ...lines[0], hit: false }); await strike(); cross(b.strike ?? b.lines);
+  await say(lines.slice(1));
+  if (b.reveal) { const n = round().lines.find((x) => x.id === b.reveal); n.open = true; sel = shown().indexOf(n); sfx.new(); draw(n.id); await line({ who: 'mansu', face: n.face, text: n.text }); }
+  const r = round(); if (r.breaks.filter((x) => !x.optional).every((x) => done.has(x.id))) return next();
+  choose();
+}
+async function miss(lines) {
+  stats.miss++; wrong++; patience--; sfx.deny(); pips(true); await say(lines);
+  if (patience <= 0) { await say(D.giveup); patience = D.patience; pips(); for (const b of round().breaks) done.delete(b.id); return testimony(); }
+  if (wrong >= 2) { const b = round().breaks.find((x) => !x.optional && !done.has(x.id) && (x.needs ?? []).every((n) => done.has(n))); if (b) await say([{ who: '', text: `(${b.hint})` }]); }
+  choose();
+}
+async function next() {
+  await say(round().outro); R++; patience = D.patience; pips();
+  if (R < D.rounds.length) return testimony();
+  says.classList.add('hidden'); await say(D.last.ask);
+  for (;;) { const e = await pick(D.last.head, true); if (D.last.evidence.includes(e)) break; stats.miss++; sfx.deny(); await say(D.last.wrong); }
+  await say(D.last.say); finish();
+}
+function finish() {
+  mode = 'end'; keys([]); $('#end b').textContent = '강만수가 말을 멈췄다'; $('#end').classList.remove('hidden');
+  $('#end p').textContent = `깬 거짓말 ${stats.broke}개${stats.extra ? ` (덤으로 ${stats.extra}개 더)` : ''}\n캐물은 횟수 ${stats.press}번 · 빗나간 횟수 ${stats.miss}번`;
+}
+
+// ------------------------------------------------------------------ 말로 따지기: 친 말에서 제일 긴 낱말이 맞는 증거를 찾는다 (AI 는 아직 안 붙였다)
+$('#acts form').onsubmit = async (e) => {
+  e.preventDefault(); const t = field.value.trim(); if (!t || mode !== 'choose') return; field.value = ''; field.blur();
+  let best = null; for (const ev of D.evidence) for (const k of ev.keys) if (t.includes(k) && (!best || k.length > best.k.length)) best = { id: ev.id, k };
+  await say([{ who: 'me', text: t }]);
+  if (!best) { await say([{ who: 'mansu', face: 0, text: '무슨 말인지 모르겠네, 학생.' }, { who: '', text: '(수첩에 적어 둔 것 가운데 하나를 짚어서 말해야 한다.)' }]); return choose(); }
+  present(best.id);
+};
+
+// ------------------------------------------------------------------ 수첩
+function openBook(head, must) { mode = 'book'; book.classList.remove('hidden'); $('#book header span').textContent = head; $('#book [data-a=close]').classList.toggle('hidden', !!must); sfx.lift(); keys([['↑↓', '고르기'], ['Enter', '내민다'], ...(must ? [] : [['Esc', '덮기']])]); drawBook(); }
+function drawBook() {
+  const ul = $('#book ul'); ul.replaceChildren(...D.evidence.map((e, i) => { const li = document.createElement('li'); li.textContent = e.name; if (i === bsel) li.className = 'sel'; li.onmouseenter = () => { if (bsel !== i) { bsel = i; sfx.tick(); drawBook(); } }; li.onclick = () => use(); return li; }));
+  ul.children[bsel].scrollIntoView({ block: 'nearest' }); const e = D.evidence[bsel]; const b = document.createElement('b'); b.textContent = e.name; const p = document.createElement('p'); p.textContent = e.text;
+  const btn = document.createElement('button'); btn.className = 'btn'; btn.type = 'button'; btn.innerHTML = '이것을 내민다<kbd>Enter</kbd>'; btn.onclick = use; $('#book .read').replaceChildren(b, p, btn);
+}
+function shut() { book.classList.add('hidden'); }
+function use() { const id = D.evidence[bsel].id; shut(); sfx.click(); if (picking) { const p = picking; picking = null; p(id); } else present(id); }
+/** 형사가 물을 때: 하나를 고를 때까지 기다린다 */
+function pick(head, must) { return new Promise((r) => { picking = r; openBook(head, must); }); }
+
+// ------------------------------------------------------------------ 입력: 맨 위에 뜬 화면만 받는다
+addEventListener('keydown', (e) => {
+  unlock(); if (e.metaKey || e.ctrlKey) return; const typingIn = e.target === field;
+  if (typingIn) { if (e.key === 'Escape') field.blur(); return; }
+  const ok = e.code === 'Space' || e.key === 'Enter'; if (ok || e.key.startsWith('Arrow')) e.preventDefault();
+  if (mode === 'end') { if (ok) location.reload(); return; }
+  if (mode === 'book') { if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { bsel = (bsel + (e.key === 'ArrowDown' ? 1 : -1) + D.evidence.length) % D.evidence.length; sfx.tick(); drawBook(); } else if (ok && !e.repeat) use(); else if (e.key === 'Escape' && !picking) { shut(); sfx.click(); choose(); } return; }
+  if (mode === 'say') { if (ok && !e.repeat) go(); return; }
+  if (e.repeat && !e.key.startsWith('Arrow')) return;
+  if (e.key === 'ArrowDown') move(1); else if (e.key === 'ArrowUp') move(-1); else if (ok) press(); else if (e.code === 'KeyN') openBook(`「${shown()[sel].now}」에 내밀 것`); else if (e.code === 'KeyT') { e.preventDefault(); field.focus(); }
+});
+$('#box').addEventListener('click', (e) => { unlock(); if (!e.target.closest('#acts')) go(); });
+acts.addEventListener('click', (e) => { const a = e.target.closest('[data-a]')?.dataset.a; if (mode !== 'choose') return; if (a === 'press') press(); else if (a === 'book') openBook(`「${shown()[sel].now}」에 내밀 것`); });
+$('#book [data-a=close]').onclick = () => { if (picking) return; shut(); choose(); };
+$('#end .btn').onclick = () => location.reload();
+
+// ------------------------------------------------------------------ 시작
+(async () => { pips(); keys([['Space', '넘기기']]); face(0); nameEl.textContent = D.title; await say(D.open); testimony(); })();
+</script>
+</html>
