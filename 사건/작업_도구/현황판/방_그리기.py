@@ -1,0 +1,133 @@
+"""현황판의 직원 방 여섯 개를 도트로 그린다 (방마다 일할 때 / 쉴 때 두 장). 쓰는 법: python 방_그리기.py 나올폴더"""
+import sys
+from pathlib import Path
+from PIL import Image, ImageDraw
+OUT = sys.argv[1]; W, H, CX, CY, S, WALL = 150, 142, 75, 64, 64, 58
+INK = '#2b2530'
+def P(x, y, z=0): return (round(CX + x - y), round(CY + (x + y) / 2 - z))
+def mix(a, b, t):
+    a, b = [tuple(int(c[i:i + 2], 16) for i in (1, 3, 5)) for c in (a, b)]
+    return '#%02x%02x%02x' % tuple(round(p + (q - p) * t) for p, q in zip(a, b))
+WOOD = ('#e08a4c', '#8a3f28', '#a34e30')
+
+class Room:
+    def __init__(s, on):
+        s.im = Image.new('RGBA', (W, H)); s.d = ImageDraw.Draw(s.im); s.on = on
+    def poly(s, pts, fill, line=INK): s.d.polygon(pts, fill=fill, outline=line)
+    def box(s, x, y, z, w, d, h, c, line=INK):
+        top, left, right = c
+        s.poly([P(x, y + d, z), P(x + w, y + d, z), P(x + w, y + d, z + h), P(x, y + d, z + h)], left, line)
+        s.poly([P(x + w, y, z), P(x + w, y + d, z), P(x + w, y + d, z + h), P(x + w, y, z + h)], right, line)
+        s.poly([P(x, y, z + h), P(x + w, y, z + h), P(x + w, y + d, z + h), P(x, y + d, z + h)], top, line)
+    def onL(s, y, z, d, h, fill, line=INK, x=0): s.poly([P(x, y, z), P(x, y + d, z), P(x, y + d, z + h), P(x, y, z + h)], fill, line)   # 왼쪽 벽에 붙은 네모
+    def onR(s, x, z, w, h, fill, line=INK, y=0): s.poly([P(x, y, z), P(x + w, y, z), P(x + w, y, z + h), P(x, y, z + h)], fill, line)
+    def shell(s):
+        on = s.on; a, b = ('#8f949a', '#a1a5a8') if on else ('#7d7a80', '#89868b')
+        s.poly([P(0, S, -4), P(S, S, -4), P(S, S, 0), P(0, S, 0)], '#4b4452'); s.poly([P(S, 0, -4), P(S, S, -4), P(S, S, 0), P(S, 0, 0)], '#5a5262')
+        s.poly([P(0, 0), P(S, 0), P(S, S), P(0, S)], '#807c84' if on else '#6f6b74')
+        for i in range(16, S, 16): s.d.line([P(i, 0), P(i, S)], fill='#77737c' if on else '#68646d'); s.d.line([P(0, i), P(S, i)], fill='#77737c' if on else '#68646d')
+        s.onL(0, 0, S, WALL, a); s.onR(0, 0, S, WALL, b)
+        if on:   # 모니터 빛
+            s.onL(4, 0, 52, 44, '#8fc3cf', None); s.onR(0, 0, 40, 40, '#a5dbe4', None); s.onR(0, 0, 24, 30, '#b8f0f7', None)
+        s.box(-3, -3, WALL, 3, S + 3, 3, ('#d8d6c6', '#a9a79a', '#c2c0b1')); s.box(0, -3, WALL, S, 3, 3, ('#d8d6c6', '#a9a79a', '#c2c0b1'))
+        s.box(-3, S, 0, 3, 3, WALL + 3, ('#d8d6c6', '#4b4452', '#5a5262')); s.box(S, -3, 0, 3, 3, WALL + 3, ('#d8d6c6', '#4b4452', '#5a5262'))
+    def desk(s):
+        T = 19
+        s.box(1, 1, T - 4, S - 3, 19, 4, WOOD); s.box(S - 10, 2, 0, 8, 17, T - 4, WOOD)
+        s.box(1, 1, T - 4, 20, S - 3, 4, WOOD); s.box(2, S - 18, 0, 18, 15, T - 4, WOOD)
+        s.poly([P(1, 1, T), P(S - 2, 1, T), P(S - 2, 20, T), P(21, 20, T), P(21, S - 2, T), P(1, S - 2, T)], WOOD[0])
+        if s.on: s.poly([P(3, 3, T), P(30, 3, T), P(30, 18, T), P(19, 20, T), P(19, 44, T), P(3, 44, T)], '#e9b983', None)
+        for a, b, c, d in ((5, 8, 5, 20), (12, 24, 12, 40), (34, 6, 48, 6), (28, 14, 44, 14), (8, 48, 8, 58), (52, 11, 59, 11)): s.d.line([P(a, b, T), P(c, d, T)], fill='#c97440')
+        for z in (3, 9): s.poly([P(20, S - 16, z), P(20, S - 5, z), P(20, S - 5, z + 5), P(20, S - 16, z + 5)], '#b85a38'); s.d.line([P(20, S - 12, z + 3), P(20, S - 9, z + 3)], fill='#f0a060')
+    def screen(s, y=14, d=28, h=20, z=23, x=7, code=()):
+        s.box(x - 2, y + d // 2 - 5, 19, 7, 10, 1, ('#4a6485', '#2f3d5c', '#38496b')); s.box(x - 1, y + d // 2 - 2, 20, 2, 4, 4, ('#4a6485', '#2f3d5c', '#38496b'))
+        s.box(x - 2, y, z, 2, d, h, ('#4a5878', '#2c3350', '#333c5c'))
+        s.onL(y + 2, z + 2, d - 4, h - 4, '#4fd8f7' if s.on else '#39435f', None, x)
+        if s.on:
+            s.poly([P(x, y + 2, z + h - 2), P(x, y + 10, z + h - 2), P(x, y + 2, z + 8)], '#9deffc', None)
+            for zz, a, b, c in code: s.d.line([P(x, y + a, z + zz), P(x, y + b, z + zz)], fill=c)
+    def keys(s, y=16, x=12):
+        s.box(x, y, 19, 6, 17, 1, ('#5f86ad', '#2f3d5c', '#38496b')); s.d.line([P(x + 2, y + 2, 20), P(x + 2, y + 14, 20)], fill='#86aed2'); s.d.line([P(x + 4, y + 2, 20), P(x + 4, y + 14, 20)], fill='#86aed2')
+    def mug(s, x, y, c='#f4efe6'):
+        a, b = P(x, y, 19); s.d.rectangle([a - 3, b - 6, a + 3, b], fill=c, outline=INK); s.d.rectangle([a + 4, b - 5, a + 5, b - 2], outline=INK); s.d.line([a - 2, b - 5, a + 2, b - 5], fill='#5b2f22')
+        if s.on: [s.im.putpixel((a + i, b - 9 - j), (255, 255, 255, 255)) for i, j in ((-1, 0), (0, 1), (0, 2), (-1, 3), (-1, 4), (1, 6))]
+    def plant(s, x, y, z=19, pot='#5f86ad'):
+        a, b = P(x, y, z); s.d.rectangle([a - 4, b - 6, a + 4, b], fill=pot, outline=INK)
+        for i, j in ((-5, -10), (-2, -13), (1, -14), (4, -11), (-1, -9), (3, -8)): s.d.polygon([(a + i - 2, b + j + 3), (a + i, b + j - 2), (a + i + 2, b + j + 3)], fill='#4f9b3e' if i % 2 else '#74c04f', outline='#22502a')
+    def books(s, x, y, cs=('#d9573c', '#f1e6d0', '#3f8a6b')):
+        for i, c in enumerate(cs): s.box(x + i % 2, y, 19 + i * 3, 10, 13, 3, (c, mix(c, INK, .35), '#f1e6d0'))
+    def lamp(s, x, y):
+        a, b = P(x, y, 19); s.d.ellipse([a - 5, b - 3, a + 5, b + 2], fill='#e2622f', outline=INK); s.d.line([(a + 1, b - 2), (a + 3, b - 12), (a - 4, b - 18)], fill=INK, width=2)
+        s.d.polygon([(a - 13, b - 13), (a - 9, b - 20), (a - 3, b - 20), (a - 4, b - 11)], fill='#ee7a3f', outline=INK)
+        if s.on: s.d.line([(a - 11, b - 11), (a - 6, b - 10)], fill='#ffe9a8', width=2)
+    def note(s, x, z, w=9, h=13, c='#f4efe6', ln='#7c8794', n=4):
+        s.onR(x, z, w, h, c)
+        for i in range(n): s.d.line([P(x + 2, 0, z + h - 3 - i * 2.6), P(x + w - 2 - i % 2 * 2, 0, z + h - 3 - i * 2.6)], fill=ln)
+        a, b = P(x + 1, 0, z + h); s.d.rectangle([a, b, a + 1, b + 1], fill='#e2622f')
+    def frameL(s, y, z, d, h, c): s.onL(y, z, d, h, '#a34e30'); s.onL(y + 2, z + 2, d - 4, h - 4, c)
+
+CAST = Image.open(Path(__file__).parent / '캐릭터/직원.png')     # 출처는 캐릭터/출처.md
+def person(r, n):
+    ch = ('#ee9a58', '#a34e30', '#c96a3c'); a, b = P(41, 43)
+    s = r.d; s.ellipse([a - 15, b - 5, a + 14, b + 8], fill='#5b5762' if r.on else '#504c57')
+    for x, y in ((34, 36), (34, 50), (48, 36)): r.box(x - 1, y - 1, 0, 2, 2, 9, ch)
+    r.box(33, 35, 9, 16, 16, 2, ch)
+    m = CAST.crop((n * 16, 32 * r.on, n * 16 + 16, 32 * r.on + 32)); m = m.crop(m.getbbox())
+    put = lambda y: r.im.alpha_composite(m, (a - m.width // 2, y - m.height))
+    if r.on:                      # 모니터를 보고 앉은 뒷모습
+        put(b - 6); r.box(48, 35, 10, 2, 16, 9, ch); r.box(48, 49, 0, 2, 2, 10, ch)
+    else:                         # 의자를 돌려 눈 감고 쉬는 앞모습
+        r.box(33, 33, 10, 16, 2, 12, ch); r.box(48, 49, 0, 2, 2, 9, ch); put(b - 3)
+        for i, (zx, zy) in enumerate(((12, -38), (18, -46))):
+            n = 3 + i; q = (a + zx, b + zy); s.line([q, (q[0] + n, q[1]), (q[0], q[1] + n), (q[0] + n, q[1] + n)], fill='#fff6e0')
+
+CODE = [(14, 3, 12, '#1d5f86'), (11, 6, 18, '#f7f3d0'), (8, 6, 15, '#1d5f86'), (5, 3, 20, '#f7f3d0')]
+def plan(r):
+    r.frameL(12, 40, 14, 14, '#d9c08a'); r.frameL(34, 40, 18, 13, '#f4efe6')
+    for i, c in enumerate(('#f6d87a', '#f1a6a0', '#a6d6c0', '#f4efe6', '#f6d87a', '#a9c6ee')): r.note(10 + i % 3 * 14, 41 - i // 3 * 12, 10, 9, c, '#7a6a60', 2)
+    r.desk(); r.screen(); r.keys(); r.books(3, 47); r.plant(6, 6); r.mug(17, 44); r.lamp(55, 11)
+    r.box(30, 6, 19, 14, 10, 1, ('#f7f3e8', '#c9c2b0', '#ddd6c4')); r.d.line([P(37, 6, 20), P(37, 16, 20)], fill='#b8b09e')
+def dev(r):
+    r.frameL(38, 42, 14, 12, '#2c3350'); r.note(44, 34); r.note(28, 40, 11, 12, '#a9c6ee', '#39435f', 3)
+    r.desk(); r.screen(6, 24, 20, 23, 7, CODE); r.screen(32, 20, 16, 23, 7, CODE[1:]); r.keys(20); r.mug(16, 45, '#5f86ad')
+    r.box(28, 4, 19, 11, 12, 15, ('#5a6480', '#333c5c', '#2c3350'))
+    for i in range(3): a, b = P(39, 7, 30 - i * 4); r.d.line([a, b, a - 2, b + 1], fill='#6ff0a8' if r.on else '#59647e')
+    r.plant(54, 10, 19, '#e2622f')
+def art(r):
+    r.frameL(10, 38, 18, 16, '#f2b05e'); r.poly([P(0, 13, 41), P(0, 25, 41), P(0, 18, 50)], '#3f8a6b', None); r.frameL(36, 40, 15, 13, '#8f7fd0')
+    for i, c in enumerate(('#e2622f', '#f6c84c', '#3f8a6b', '#4f93d0', '#8f5fc0', '#e88aa0')): r.onR(12 + i % 3 * 9, 42 - i // 3 * 9, 8, 8, c)
+    r.note(46, 34, 11, 14, '#f4efe6', '#e2622f', 2)
+    r.desk(); r.screen(12, 28, 20, 23, 7, [(6, 4, 22, '#3f8a6b'), (7, 6, 18, '#3f8a6b'), (8, 8, 15, '#3f8a6b'), (12, 18, 20, '#f6c84c'), (13, 18, 20, '#f6c84c')])
+    r.box(12, 18, 19, 8, 18, 1, ('#e6e2d8', '#8b8791', '#a8a4ae')); r.mug(16, 48, '#e88aa0'); r.plant(6, 6, 19, '#f4efe6')
+    a, b = P(36, 11, 19); r.d.rectangle([a - 4, b - 8, a + 4, b], fill='#5f86ad', outline=INK)
+    for i, c in ((-3, '#e2622f'), (0, '#f6c84c'), (3, '#3f8a6b')): r.d.line([(a + i, b - 9), (a + i * 2, b - 16)], fill=INK, width=1); r.d.rectangle([a + i * 2 - 1, b - 18, a + i * 2 + 1, b - 15], fill=c)
+    r.lamp(55, 11)
+def qa(r):
+    r.frameL(12, 40, 16, 14, '#f4efe6'); r.frameL(38, 40, 13, 13, '#e6b7a8')
+    r.onR(12, 26, 24, 27, '#a34e30'); r.onR(14, 28, 20, 23, '#f7f3e8')
+    for i in range(4):
+        z = 46 - i * 5; r.onR(16, z, 3, 3, '#ffffff'); r.d.line([P(22, 0, z + 1), P(31, 0, z + 1)], fill='#7c8794')
+        if i < 3: a, b = P(17, 0, z + 1); r.d.line([(a - 1, b), (a, b + 1), (a + 3, b - 4)], fill='#c9352b')
+    r.note(46, 34, 10, 13, '#f6d87a')
+    r.desk(); r.screen(14, 28, 20, 23, 7, [(13, 4, 9, '#c9352b'), (10, 4, 20, '#f7f3d0'), (7, 4, 16, '#f7f3d0')]); r.keys(); r.books(3, 47, ('#4f6fa8', '#d9573c')); r.mug(17, 44); r.lamp(55, 11)
+    a, b = P(38, 11, 19); r.d.line([(a + 3, b), (a + 8, b + 4)], fill='#8a3f28', width=3); r.d.ellipse([a - 6, b - 7, a + 5, b + 2], fill='#c9f2fa', outline=INK)
+def user(r):
+    r.frameL(12, 38, 18, 16, '#74c04f'); r.frameL(38, 40, 13, 13, '#f6d87a')
+    r.onR(14, 28, 20, 25, '#f6c84c')
+    a, b = P(24, 0, 41); r.d.line([(a - 3, b - 5), (a, b - 7), (a + 3, b - 3), (a, b), (a, b + 3)], fill=INK, width=2); r.d.rectangle([a - 1, b + 7, a + 1, b + 8], fill=INK)
+    r.note(44, 34, 12, 14, '#f4efe6', '#8f5fc0', 3)
+    r.desk(); r.screen(12, 30, 22, 23, 7, [(5, 3, 25, '#3f8a6b'), (6, 3, 25, '#3f8a6b'), (10, 10, 13, '#e2622f'), (11, 10, 13, '#e2622f'), (14, 18, 21, '#ffffff')])
+    a, b = P(15, 28, 19); r.d.rectangle([a - 7, b - 3, a + 7, b + 2], fill='#f4efe6', outline=INK); r.d.point([(a - 4, b - 1), (a - 5, b), (a - 3, b), (a - 4, b + 1)], fill=INK); r.d.rectangle([a + 3, b - 1, a + 4, b], fill='#e2622f')
+    r.mug(16, 48, '#74c04f'); r.plant(6, 6, 19, '#e2622f')
+    r.box(34, 5, 19, 12, 12, 7, ('#e8b27c', '#a86b42', '#c98a58')); r.d.line([P(40, 5, 26), P(40, 17, 26)], fill='#f4efe6')
+def lead(r):
+    r.frameL(12, 40, 14, 14, '#f4efe6'); a, b = P(0, 44, 47); r.d.ellipse([a - 6, b - 8, a + 6, b + 7], fill='#f7f3e8', outline=INK); r.d.line([(a, b - 5), (a, b), (a + 3, b + 2)], fill=INK)
+    r.onR(10, 25, 46, 28, '#a34e30'); r.onR(12, 27, 42, 24, '#dcb27c')
+    for x, z, c in ((15, 40, '#f4efe6'), (28, 37, '#f6d87a'), (42, 41, '#a9c6ee'), (19, 29, '#f1a6a0'), (36, 28, '#f4efe6')): r.onR(x, z, 8, 8, c)
+    r.d.line([P(19, 0, 47), P(32, 0, 44), P(46, 0, 48), P(40, 0, 35), P(23, 0, 36)], fill='#d6352b')
+    r.desk(); r.screen(12, 30, 21, 23, 7, [(14, 4, 25, '#f7f3d0'), (10, 4, 11, '#e2622f'), (9, 4, 11, '#e2622f'), (10, 14, 25, '#1d5f86'), (6, 4, 20, '#f7f3d0')]); r.keys(); r.mug(17, 46, '#e2622f'); r.plant(6, 6)
+    r.box(32, 7, 19, 9, 10, 2, ('#f7f3e8', '#c9c2b0', '#ddd6c4')); r.lamp(55, 11)
+ROOMS = dict(plan=plan, dev=dev, design=art, qa=qa, user=user, lead=lead)
+for n, (k, f) in enumerate(ROOMS.items()):
+    for on in (0, 1):
+        r = Room(on); r.shell(); f(r); person(r, n); r.im.save(f'{OUT}/{k}{on}.png')
