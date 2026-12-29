@@ -1,6 +1,8 @@
 // 메인 화면 「CRIME BOARD」: 게임을 켜면 처음 나온다. 어두운 방의 수사 보드. 전등이 가끔 깜빡이고, 밖을 지나는 경찰차 불빛이 벽을 훑는다.
 // 그림은 640×360 도트 (design/art_v2/home.py, 로고는 logo.py 가 만든다)
+import { swapped, tr } from '../i18n.js';
 import { sfx, bgm } from '../audio.js';
+import { langKey, langNote } from './language.js';
 
 const W = 640; const H = 360;
 const root = document.getElementById('home');
@@ -50,11 +52,11 @@ function press(then) {
   document.addEventListener('keydown', key, true); root.addEventListener('pointerdown', go); return off;
 }
 async function splash() {
-  boot = false; if (!A.wall) { opened(); return; }
+  boot = false; if (!A.wall || swapped) { opened(); return; }
   const black = () => { g.fillStyle = '#04050d'; g.fillRect(0, 0, W, H); }; black(); root.classList.add('intro');
   const room = sheet(); room.drawImage(A.wall, 0, 0); if (A.logo) room.drawImage(A.logo, ...LOGO);
   // 먼저 한 번 누르게 한다. 브라우저는 누르기 전까지 소리를 막는다
-  const p = Object.assign(document.createElement('p'), { className: 'gate', textContent: '시작하려면 엔터를 누르세요' }); root.append(p); await new Promise((r) => { press(r); }); p.remove(); sfx.press();
+  const p = Object.assign(document.createElement('p'), { className: 'gate', textContent: tr('home.gate') }); root.append(p); await new Promise((r) => { press(r); }); p.remove(); sfx.press();
   await new Promise((done) => {
     let s = 0; let id = 0; const end = () => { cancelAnimationFrame(id); off(); done(); }; const off = press(end);
     const step = (now, before) => { s += Math.min(0.05, (now - before) / 1000); if (s >= ROOM[1]) { end(); return; } black(); const k = part(s, ROOM); if (k > 0) g.drawImage(sift(room.canvas, k), 0, 0); id = requestAnimationFrame((n) => step(n, now)); };
@@ -79,8 +81,8 @@ function frame(now, last) {
   raf = requestAnimationFrame((n) => frame(n, now));
 }
 
-/** items: [{id, label, note, ask, off}] (off = 흐리게, 못 고름). start = 처음에 골라 둘 것의 id. 메뉴를 띄우고 고른 것의 id를 돌려준다. 방향키로 옮기고 Space·Enter로 고른다. ask가 있으면 두 번 눌러야 한다 */
-export function choose(root, items, start = null) {
+/** items: [{id, label, note, ask, off}] (off = 흐리게, 못 고름). start = 처음에 골라 둘 것의 id. 메뉴를 띄우고 고른 것의 id를 돌려준다. 방향키로 옮기고 Space·Enter로 고른다. ask가 있으면 두 번 눌러야 한다. side 는 메뉴보다 먼저 키를 받는다 */
+export function choose(root, items, start = null, side = null) {
   return new Promise((done) => {
     root.querySelector('.menu').replaceChildren(...items.map((it) => {
       const b = document.createElement('button'); b.className = it.off ? 'start off' : 'start'; b.type = 'button';
@@ -99,6 +101,7 @@ export function choose(root, items, start = null) {
       sfx.click(); done(items[i].id);
     };
     const key = (e) => {
+      if (side?.(e)) return;                                       // 메뉴 옆의 것(LANGUAGE 쪽지)을 고르는 중
       const step = { ArrowUp: -1, KeyW: -1, ArrowDown: 1, KeyS: 1 }[e.code];
       if (step && items.length > 1) { e.preventDefault(); let to = at; do to = (to + step + items.length) % items.length; while (items[to].off); mark(to); sfx.type(); }
       if (e.key === 'Escape' && items.some((it) => it.esc)) { e.preventDefault(); pick(items.findIndex((it) => it.esc)); return; }
@@ -116,7 +119,7 @@ export function choose(root, items, start = null) {
 export async function homeScreen(items, start = null) {
   root.classList.remove('hidden');
   await ready; if (boot) await splash(); showing = true; homeSound(); cancelAnimationFrame(raf); raf = requestAnimationFrame((n) => frame(n, n));
-  const chosen = choose(root, items, start);
+  langNote(root); const chosen = choose(root, items, start, langKey);
   await wait(50); root.classList.add('on'); root.classList.remove('intro');
   return chosen;
 }

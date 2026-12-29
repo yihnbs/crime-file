@@ -216,6 +216,14 @@
 #home .menu { position: absolute; left: 2.6%; top: 64%; display: flex; flex-direction: column; align-items: flex-start; gap: calc(6 * var(--u)); }
 #home .menu .start { display: flex; align-items: center; font: calc(18 * var(--u)) / 1.2 var(--font-small); text-shadow: calc(1 * var(--u)) calc(1 * var(--u)) 0 #04050d; } #home .menu .start i { margin-right: calc(4 * var(--u)); } #home .menu .start small { font: var(--s) / 1.25 var(--font-small); margin-left: calc(9 * var(--u)); white-space: pre; text-align: left; display: none; } #home .menu .start.on small { display: block; }
 #home .ai-note { position: absolute; right: 2.6%; bottom: 3.4%; margin: 0; padding: calc(3 * var(--u)) calc(6 * var(--u)) calc(2 * var(--u)); font: var(--s) / 1.2 var(--font-small); color: var(--pale); background: var(--haze); } #home .ai-note:empty { display: none; }
+/* LANGUAGE 쪽지 (js/ui/language.js): 보드 오른쪽 위 귀퉁이에 꽂힌 종이. 빨간 실과 사진 두 장을 피한 자리다 */
+#home .lang { position: absolute; left: calc(552 * var(--u)); top: calc(19 * var(--u)); width: calc(72 * var(--u)); color: #141a33; } #home :is(.lang) { transition: opacity .4s steps(5); } #home.intro .lang { opacity: 0; }
+#home .lang canvas { position: absolute; inset: 0 auto auto 0; image-rendering: pixelated; }
+#home .lang button { all: unset; position: relative; box-sizing: border-box; display: block; width: 100%; text-align: center; cursor: pointer; }
+#home .lang .tag { padding-top: calc(11 * var(--u)); font: calc(11 * var(--u)) / 1.1 var(--font-small); } #home .lang .tag b { display: block; font-weight: normal; } #home .lang .tag span { display: block; color: #6d6757; } #home .lang.open .tag span { display: none; }
+#home .lang:is(.on, .open) .tag b { color: #a8263f; } #home .lang.on .tag b::before { content: '▶'; } #home .lang:not(.open):hover .tag b { color: #a8263f; }
+#home .lang .list { display: none; padding-top: calc(4 * var(--u)); } #home .lang.open .list { display: block; } #home .lang .row { height: calc(17 * var(--u)); font-size: calc(11 * var(--u)); line-height: calc(17 * var(--u)); } #home .lang .row.on { color: #a8263f; } #home .lang .row.on::before { content: '▶ '; }
+#home.aside .menu .start.on i { visibility: hidden; }
 
 /* ---------------------------------------------------------------- 「상장 전야」 첫 화면 */
 #title { position: absolute; inset: 0; background: #000; overflow: hidden; color: #e6dfcf; }
