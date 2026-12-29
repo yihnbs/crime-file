@@ -3,7 +3,7 @@ import { P, line, glyphs, write } from './art.js';
 import { M, at, blink } from './office.js';
 import { shell, doorway } from './parts.js';
 import { flip } from './alive.js';
-import { RAMP, PALETTE, TOON, GRADE, C, fill, frame, rain, door, legs, fern } from './toon.js';
+import { RAMP, PALETTE, TOON, GRADE, C, fill, frame, rain, door, legs, fern, tiling, ledge, hospital } from './toon.js';
 
 /** 조사 지점과 나가는 곳의 안내 글씨가 붙는 자리 [x, 높이, z] */
 export const ANCHOR = { w_hand: [101, 47, 58], w_locker: [211.5, 45.5, 58], w_window: [158, 50.4, 58], w_monitor: [83, 31, 70], w_charger: [87, 17, 96], w_food: [158, 19, 118], hall: [298, 43.6, 58] };
@@ -16,16 +16,7 @@ const WINDOW = [[127, 70], [199, 70], [213, 109], [141, 109]];            // 창
 /** 가구 밑의 그늘 [x0, z0, x1, z1]. 가구 모양을 따라 오른쪽·앞쪽으로 조금만 나온다 */
 const SHADE = [[29, 57, 74, 107], [225, 57, 270, 107], [75, 80, 94, 100], [271, 80, 290, 100], [202, 57, 223.4, 65], [137, 113, 183, 129], [239, 147, 303, 164.4], [24, 147, 40, 156.5], [92.4, 57, 112, 62], [112.6, 58, 119.6, 63]];
 const tiles = P('a_tiles', (g, w, h) => {
-  const nx = 16; const nz = 7; const X = (x) => (x * w) / 320; const Z = (z) => ((z - 57) * h) / 123;
-  /** q: 바닥색 세 칸 (줄눈, 타일, 밝은 모서리) */
-  const draw = (r, [a, b, hi]) => {
-    for (let j = 0; j < nz; j++) for (let i = 0; i < nx; i++) {
-      const x0 = Math.round((i * w) / nx); const x1 = Math.round(((i + 1) * w) / nx); const y0 = Math.round((j * h) / nz); const y1 = Math.round(((j + 1) * h) / nz);
-      r(x0, y0, x1 - x0, y1 - y0, b); r(x0, y1 - 1, x1 - x0, 1, a); r(x1 - 1, y0, 1, y1 - y0, a);
-      const k = (i * 7 + j * 11) % 13;                                  // 몇 장에만 닳은 자국. 점을 흩뿌리지 않고 두세 칸씩 묶는다
-      if (k === 0) { r(x0 + 22, y0 + 18, 10, 1, a); r(x0 + 28, y0 + 19, 9, 1, a); } if (k === 5) { r(x1 - 14, y1 - 9, 6, 1, a); r(x1 - 10, y1 - 8, 5, 1, a); } if (k === 9) r(x0 + 40, y0 + 9, 7, 1, hi); if (k === 3) r(x0 + 3, y0 + 2, 12, 1, hi);
-    }
-  };
+  const X = (x) => (x * w) / 320; const Z = (z) => ((z - 57) * h) / 123; const draw = (r, tone) => tiling(r, w, h, tone);
   /** 네모꼴 안쪽에만 그린다 (모서리는 계단) */
   const inside = (pts) => { const P2 = pts.map(([x, z]) => [X(x), Z(z)]); return (x, y, ww, hh, c) => { for (let v = y; v < y + hh; v++) { const xs = []; P2.forEach(([ax, ay], i) => { const [bx, by] = P2[(i + 1) % P2.length]; if (ay > v !== by > v) xs.push(ax + ((v - ay) * (bx - ax)) / (by - ay)); }); if (xs.length < 2) continue; const l = Math.max(x, Math.round(Math.min(...xs))); const r = Math.min(x + ww, Math.round(Math.max(...xs))); if (r > l) g.r(l, v, r - l, 1, c); } }; };
   const f = R.floor; draw(g.r, [f[1], f[2], f[3]]);
@@ -34,18 +25,7 @@ const tiles = P('a_tiles', (g, w, h) => {
   for (const [u0, u1] of [[0, 0.485], [0.515, 1]]) for (const [v0, v1, tone] of [[0, 0.48, [SUN[0], SUN[1], SUN[2]]], [0.52, 1, [f[2], SUN[0], SUN[1]]]]) draw(inside([at2(u0, v0), at2(u1, v0), at2(u1, v1), at2(u0, v1)]), tone);
   for (const [x0, z0, x1, z1] of SHADE) draw(inside([[x0, z0], [x1 - 1.5, z0], [x1, z0 + 2], [x1, z1], [x0 + 1, z1]]), [f[0], f[1], f[1]]);
 });
-const ledge = P('a_ledge', (g, w, h) => { const f = R.floor; g.r(0, 0, w, h, R.ink[1]); g.r(0, 0, w, 3, f[2]); g.r(0, 3, w, 6, R.ink[0]); g.r(0, 9, w, 1, f[0]); g.r(0, h - 4, w, 4, R.ink[0]); });
-/** 아래쪽은 짙은 판, 위쪽은 밝은 벽. 바닥에서 잰 높이로 그려서 조각난 벽끼리 이어진다 */
-const wall = (y0, H, X0, W) => P(`a_wall_${y0}_${H}_${X0}_${W}`, (g, w, h) => {
-  const Y = (u) => Math.round(((y0 + H - u) / H) * h); const X = (u) => Math.round(((u - X0) / W) * w); const [d, c, b, a] = [R.wall[0], R.wall[1], R.wall[2], R.wall[3]];
-  const row = (u0, u1, col) => g.r(0, Y(u1), w, Y(u0) - Y(u1), col); row(-1, 60, a); row(52, 60, b); row(51.2, 52, R.wall[3]);
-  row(0, 14, c); row(14, 14.7, d); row(14.7, 17, b); row(17, 17.7, R.wall[3]);
-  for (let u = Math.ceil(X0 / 16) * 16; u < X0 + W; u += 16) { g.r(X(u), Y(13.4), 1, Math.max(0, Y(3) - Y(13.4)), d); g.r(X(u) + 1, Y(13.4), 1, Math.max(0, Y(3) - Y(13.4)), b); }
-  // 침대와 휠체어가 부딪쳐 긁힌 자국, 칠이 벗겨진 자리
-  const scratch = (u, v, n, dy) => { for (let i = 0; i < n; i++) g.r(X(u) + i * 3, Y(v) + Math.round(i * dy), 3, 1, i % 4 === 2 ? b : R.wall[3]); };
-  scratch(113, 11, 5, 0.4); scratch(116, 9.4, 7, 0.4); scratch(275, 21.5, 6, -0.4); scratch(12, 9, 5, 0.3);
-  for (const [u, v, n] of [[8, 24, 5], [276, 33, 6]]) { g.r(X(u), Y(v), n, 2, b); g.r(X(u) + 1, Y(v) + 2, n - 3, 1, b); }
-});
+const wall = hospital('ward', [[113, 11, 5, 0.4], [116, 9.4, 7, 0.4], [275, 21.5, 6, -0.4], [12, 9, 5, 0.3]], [[8, 24, 5], [276, 33, 6]]);   // 침대와 휠체어가 부딪친 자국
 const curtain = (side) => P(`a_curtain_${side}`, (g, w, h) => {
   const [, d, c, b, a] = R.wall; g.r(0, 0, w, h, b); const waist = Math.round(h * 0.62);
   for (let y = 0; y < h; y++) { const pinch = Math.max(0, 1 - Math.abs(y - waist) / (h * 0.3)); for (let i = 0; i < 5; i++) { const x = (i + 0.5) * (w / 5); const u = w / 2 + (x - w / 2) * (1 - pinch * 0.35); g.r(u - 2, y, 2, 1, c); g.r(u, y, 1, 1, d); g.r(u + 1, y, 2, 1, a); } }

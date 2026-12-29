@@ -49,3 +49,28 @@ export const door = P('t_door', (g, w, h) => {
 export const legs = (k, n, r) => { for (let i = 0; i < n; i++) k.at(0, 0, 0, { ry: (i * 6.283) / n + 0.4 }, () => { k.box(0, 0.8, -0.5, r, 0.9, 1, C.dsteel); k.box(r - 0.8, 0, -0.7, 1.4, 1.4, 1.4, C.ink); }); };
 /** 큼직한 잎 몇 장. 자잘한 잎을 흩뿌리지 않아서 윤곽으로 읽힌다 */
 export const fern = (k, x, y, z, list) => { for (const [dx, dy, r, i] of list) k.ball(x + dx, y + dy, z, r, r * 0.8, 1, R.leaf[i], { seg: 8, rows: 6 }); };
+
+/** 바닥 타일. r: 칠하는 함수(g.r 이거나 어떤 모양 안쪽에만 칠하는 것), 색 셋은 줄눈·타일·밝은 자국. 몇 장에만 닳은 자국이 있다 */
+export const tiling = (r, w, h, [a, b, hi]) => {
+  const nx = 16; const nz = 7;
+  for (let j = 0; j < nz; j++) for (let i = 0; i < nx; i++) {
+    const x0 = Math.round((i * w) / nx); const x1 = Math.round(((i + 1) * w) / nx); const y0 = Math.round((j * h) / nz); const y1 = Math.round(((j + 1) * h) / nz);
+    r(x0, y0, x1 - x0, y1 - y0, b); r(x0, y1 - 1, x1 - x0, 1, a); r(x1 - 1, y0, 1, y1 - y0, a);
+    const k = (i * 7 + j * 11) % 13;                                    // 점을 흩뿌리지 않고 두세 칸씩 묶는다
+    if (k === 0) { r(x0 + 22, y0 + 18, 10, 1, a); r(x0 + 28, y0 + 19, 9, 1, a); } if (k === 5) { r(x1 - 14, y1 - 9, 6, 1, a); r(x1 - 10, y1 - 8, 5, 1, a); } if (k === 9) r(x0 + 40, y0 + 9, 7, 1, hi); if (k === 3) r(x0 + 3, y0 + 2, 12, 1, hi);
+  }
+};
+/** 바닥 앞쪽 턱 */
+export const ledge = P('t_ledge', (g, w, h) => { const f = R.floor; g.r(0, 0, w, h, R.ink[1]); g.r(0, 0, w, 3, f[2]); g.r(0, 3, w, 6, R.ink[0]); g.r(0, 9, w, 1, f[0]); g.r(0, h - 4, w, 4, R.ink[0]); });
+/**
+ * 병원 벽: 아래쪽은 짙은 판, 위쪽은 밝은 벽. 바닥에서 잰 높이로 그려서 조각난 벽끼리 이어진다. id: 방마다 다른 이름
+ * scratches: 긁힌 자국 [x, 높이, 길이, 기울기], chips: 칠이 벗겨진 자리 [x, 높이, 폭]
+ */
+export const hospital = (id, scratches, chips) => (y0, H, X0, W) => P(`t_wall_${id}_${y0}_${H}_${X0}_${W}`, (g, w, h) => {
+  const Y = (u) => Math.round(((y0 + H - u) / H) * h); const X = (u) => Math.round(((u - X0) / W) * w); const [d, c, b, m, a] = R.wall;
+  const row = (u0, u1, col) => g.r(0, Y(u1), w, Y(u0) - Y(u1), col); row(-1, 60, a); row(52, 60, m); row(51.2, 52, a);
+  row(0, 14, c); row(14, 14.7, d); row(14.7, 17, b); row(17, 17.7, m);
+  for (let u = Math.ceil(X0 / 16) * 16; u < X0 + W; u += 16) { const n = Math.max(0, Y(3) - Y(13.4)); g.r(X(u), Y(13.4), 1, n, d); g.r(X(u) + 1, Y(13.4), 1, n, b); }
+  for (const [u, v, n, dy] of scratches) for (let i = 0; i < n; i++) g.r(X(u) + i * 3, Y(v) + Math.round(i * dy), 3, 1, i % 4 === 2 ? b : m);
+  for (const [u, v, n] of chips) { g.r(X(u), Y(v), n, 2, m); g.r(X(u) + 1, Y(v) + 2, n - 3, 1, m); }
+});

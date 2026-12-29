@@ -4,7 +4,7 @@ import { P, line, glyphs, write } from './art.js';
 import { at, blink } from './office.js';
 import { shell, doorway } from './parts.js';
 import { flip } from './alive.js';
-import { RAMP, PALETTE, TOON, GRADE, C, fill, frame, rain, door } from './toon.js';
+import { RAMP, PALETTE, TOON, GRADE, C, fill, frame, rain, door, tiling, ledge, hospital } from './toon.js';
 
 const R = RAMP;
 const COUNTER = 16.4;      // 간호사실 카운터 윗면
@@ -15,27 +15,11 @@ export const ANCHOR = { h_station: [192, 48, 58], h_vending: [257.5, 43, 62], h_
 
 // ------------------------------------------------------------------ 그림 (점 하나 = 화면 1280×720 의 한 칸)
 const tiles = P('h_tiles', (g, w, h) => {
-  const nx = 16; const nz = 7; const [, a, b, hi] = R.floor;
-  for (let j = 0; j < nz; j++) for (let i = 0; i < nx; i++) {
-    const x0 = Math.round((i * w) / nx); const x1 = Math.round(((i + 1) * w) / nx); const y0 = Math.round((j * h) / nz); const y1 = Math.round(((j + 1) * h) / nz);
-    g.r(x0, y0, x1 - x0, y1 - y0, b); g.r(x0, y1 - 1, x1 - x0, 1, a); g.r(x1 - 1, y0, 1, y1 - y0, a); g.r(x0 + 2, y0 + 1, 9, 1, hi); g.r(x0 + 1, y0 + 2, 1, 5, hi);
-    const k = (i * 5 + j * 9) % 14; if (k === 0) { g.r(x0 + 22, y0 + 18, 10, 1, a); g.r(x0 + 28, y0 + 19, 9, 1, a); } if (k === 6) { g.r(x1 - 14, y1 - 9, 6, 1, a); g.r(x1 - 10, y1 - 8, 5, 1, a); }
-  }
+  const a = R.floor[1]; tiling(g.r, w, h, R.floor.slice(1, 4));
   // 길잡이 띠 아래로 이동 침대 바퀴가 끌린 자국
   for (const [x, y, n] of [[262, 210, 5], [274, 214, 4], [300, 196, 4]]) for (let i = 0; i < n; i++) g.r(x + i * 7, y - i, 7, 1, a);
 });
-const ledge = P('h_ledge', (g, w, h) => { const f = R.floor; g.r(0, 0, w, h, R.ink[1]); g.r(0, 0, w, 3, f[2]); g.r(0, 3, w, 6, R.ink[0]); g.r(0, 9, w, 1, f[0]); g.r(0, h - 4, w, 4, R.ink[0]); });
-/** 병실과 같은 벽: 아래쪽은 짙은 판, 위쪽은 밝은 벽. 바닥에서 잰 높이로 그려서 조각난 벽끼리 이어진다 */
-const wall = (y0, H, X0, W) => P(`h_wall_${y0}_${H}_${X0}_${W}`, (g, w, h) => {
-  const Y = (u) => Math.round(((y0 + H - u) / H) * h); const X = (u) => Math.round(((u - X0) / W) * w); const [d, c, b, a] = R.wall;
-  const row = (u0, u1, col) => g.r(0, Y(u1), w, Y(u0) - Y(u1), col); row(-1, 60, a); row(52, 60, b); row(51.2, 52, a);
-  row(0, 14, c); row(14, 14.7, d); row(14.7, 17, b); row(17, 17.7, a);
-  for (let u = Math.ceil(X0 / 16) * 16; u < X0 + W; u += 16) { const n = Math.max(0, Y(3) - Y(13.4)); g.r(X(u), Y(13.4), 1, n, d); g.r(X(u) + 1, Y(13.4), 1, n, b); }
-  // 이동 침대가 부딪쳐 긁힌 자국, 칠이 벗겨진 자리
-  const scratch = (u, v, n, dy) => { for (let i = 0; i < n; i++) g.r(X(u) + i * 3, Y(v) + Math.round(i * dy), 3, 1, i % 4 === 2 ? b : a); };
-  scratch(8, 10, 6, 0.4); scratch(10, 8.2, 8, 0.4); scratch(70, 8.4, 8, 0.2); scratch(78, 7, 5, 0.3); scratch(287, 9, 6, -0.4);
-  for (const [u, v, n] of [[11, 31, 6], [62, 40, 5], [271, 38, 5]]) { g.r(X(u), Y(v), n, 2, b); g.r(X(u) + 1, Y(v) + 2, n - 3, 1, b); }
-});
+const wall = hospital('hall', [[8, 10, 6, 0.4], [10, 8.2, 8, 0.4], [70, 8.4, 8, 0.2], [78, 7, 5, 0.3], [287, 9, 6, -0.4]], [[11, 31, 6], [62, 40, 5], [271, 38, 5]]);   // 이동 침대가 부딪친 자국
 /** 두 배로 키운 도트 글씨 간판. 글자 크기에 맞춰 폭과 높이가 정해진다 */
 function sign(k, cx, z, on, str) {
   const t = glyphs(str, 'mid'); const w = t.w * 2 + 16; const h = t.h * 2 + 8; const [fx, fy] = k.atlas.density.f; const W = w / fx; const H = h / fy;
@@ -129,18 +113,10 @@ function trail(k, pts, kind, step = 7.5) {
   }
 }
 
-/** 빛만 막는 얇은 판 (화면에는 안 보인다). 그림을 안 쓰니까 크기가 커도 그림판 자리를 안 먹는다 */
-const lid = (k, x0, x1, y, z0, z1) => k.quad([x0, y, z1], [x1, y, z1], [x1, y, z0], [x0, y, z0], null, '#000000', 0, true);
-
 // ------------------------------------------------------------------ 벽에 붙은 것
 function walls(k) {
   const s = R.white;
   shell(k, { slab: ledge, floor: tiles, wall, base: R.wall[4], skirt: R.wall[1], holes: [[150, 234], [278, 312]], sill: [17, 46], under: R.floor[0], edge: `${R.floor[1]}/plain` });
-  // 형광등 빛이 떨어지는 자리만 네모나게 뚫은 뚜껑: 302호 문 앞, 게시판에서 간호사실까지
-  k.part('lid', () => {
-    const B = (x0, x1, a, b) => lid(k, x0, x1, LID, a, b); let x = -60;
-    for (const [a, b, top, floor] of POOLS) { B(x, a, -80, 320); B(a, b, -80, 57 + (LID - top) * SLOPE); B(a, b, floor + LID * SLOPE, 320); x = b; } B(x, 380, -80, 320);
-  });
   // 가구 밑의 그늘. 병실처럼 오른쪽·앞쪽으로 조금만 나온다
   k.part('decal:shade', () => {
     rows(k, 57, 175, 0.03, R.floor[1], bars([[147, 239.6, 65, 67], [268, 270, 59, 66.4], [173, 255.6, 132, 147.6], [23, 70, 156, 168.4], [102, 109.6, 140, 146]]));
@@ -259,17 +235,11 @@ function hall(k) {
 
 export function buildHall(k) { walls(k); station(k); hall(k); }
 
-const DOWN = [0, 0.62, 0.78];                                   // 형광등 빛이 오는 쪽: 앞쪽 천장에서 벽으로
-const SLOPE = DOWN[2] / DOWN[1]; const LID = 64;              // 뚜껑의 높이. 빛은 한 칸 내려갈 때마다 SLOPE 만큼 벽 쪽으로 간다
-const POOLS = [[22, 50, 43.4, 74], [68, 178, 51.2, 68], [178, 206.2, 56.4, 68], [206.2, 241, 51.2, 68]];   // 빛이 떨어지는 자리 [왼쪽, 오른쪽, 벽에서 어느 높이까지, 바닥에서 어디까지]. 셋째는 간호사실 팻말까지 닿는다
 export const LOOK = {
   name: '3층 복도', yaw: 0, pitch: 38, ppu: 1.9, target: [160, 0, 87], walls: ['wallL', 'wallR'],
   toon: TOON,
   hemi: ['#bcc6cb', '#4a4e5c', 3.2], front: ['#ffffff', 0], fill: [0.5, 0.56, 0.6],
-  // 세기가 거리에 따라 줄지 않는 등만 쓴다 → 빛의 가장자리가 도트답게 딱 끊긴다
-  lights: [
-    { kind: 'sun', name: 'tube', color: '#fff0d0', power: 2, from: DOWN, shadow: { size: 4096, soft: 0, by: ['lid'] } },                                         // 형광등: 조사할 물건이 있는 벽만 네모나게 밝힌다
-  ],
+  lights: [],   // 등을 달지 않고 창빛·자판기 빛을 바닥에 그린다. 형광등은 관(blink:tube)만 깜빡인다
   palette: PALETTE,
   grade: GRADE,
 };
