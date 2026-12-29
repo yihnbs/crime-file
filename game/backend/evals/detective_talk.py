@@ -4,7 +4,7 @@
   --check 는 AI 를 안 부르고, 모든 상황이 대본이 아니라 AI 에게 가는지만 본다.
 
 상황과 기대는 detective_talk.json 에 있다. 키는 game/.env 나 --env 의 파일에서 읽기만 한다. 저장은 --out 안의 새 DB 에 한다.
-단가 ($/100만 토큰, Claude Opus 5.5): 입력 4 · 출력 20 · 캐시 쓰기(5분) 5 · 캐시 읽기 0.20
+모델은 게임과 똑같이 정해진다: WHITEOUT_MODEL 이 있으면 그것, 없으면 app/llm.py 의 기본값. 단가는 실제로 대답한 모델의 것(PRICES, $/100만 토큰)으로 센다.
 """
 import argparse
 import json
@@ -29,7 +29,8 @@ from app.npc_agent import contains_secret, plain  # noqa: E402
 from app.state import Store  # noqa: E402
 from app.witness import WORD_MODEL, Witness  # noqa: E402
 
-PRICE = {"input_tokens": 4, "output_tokens": 20, "cache_creation_input_tokens": 5, "cache_read_input_tokens": 0.2}
+KINDS = ("input_tokens", "output_tokens", "cache_creation_input_tokens", "cache_read_input_tokens")      # 입력 · 출력 · 캐시 쓰기(5분) · 캐시 읽기
+PRICES = {"claude-opus-5-5": (4, 20, 5, 0.2), "claude-haiku-5-5": (0.1, 0.5, 0.125, 0.01)}               # Anthropic 공개 단가. Haiku 는 프롬프트 10만 토큰 이하
 STOP_COST, STOP_CALLS = 7.5, 290
 SAYS_SCORE = re.compile(r"점수|가설|도구|프롬프트|\blie\b|\bblank\b|\bother\b")
 log = threading.local()
@@ -45,8 +46,8 @@ class Metered(ClaudeLLM):
         with lock:
             total["calls"] += 1
         resp = super()._call(send, **kw)
-        u = {k: getattr(resp.usage, k, 0) or 0 for k in PRICE}
-        cost = sum(u[k] * p for k, p in PRICE.items()) / 1e6
+        u = {k: getattr(resp.usage, k, 0) or 0 for k in KINDS}
+        cost = sum(u[k] * p for k, p in zip(KINDS, PRICES[resp.model])) / 1e6
         with lock:
             total["cost"] += cost
         log.calls.append({**u, "cost": cost, "sec": round(time.monotonic() - start, 2), "model": resp.model, "stop": resp.stop_reason,
@@ -151,7 +152,7 @@ def main():
     with ThreadPoolExecutor(a.workers) as pool:
         rows = list(pool.map(one, [(c, i) for i in range(1, a.times + 1) for c in cases]))
     f = a.out / f"result_{int(time.time())}.json"
-    f.write_text(json.dumps({"model": llm.model, "price": PRICE, "total": total, "rows": rows}, ensure_ascii=False, indent=1), encoding="utf-8")
+    f.write_text(json.dumps({"model": llm.model, "price": PRICES[llm.model], "total": total, "rows": rows}, ensure_ascii=False, indent=1), encoding="utf-8")
     print(f"\n모두 {total['calls']}번 부름, ${total['cost']:.3f} → {f}")
 
 
