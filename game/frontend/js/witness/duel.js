@@ -18,9 +18,9 @@ import { book } from './book.js';
 const root = document.getElementById('duel'); const $ = (s) => root.querySelector(s);
 const wait = (ms) => new Promise((r) => { setTimeout(r, ms); });
 const el = (t, cls, text = '') => Object.assign(document.createElement(t), { className: cls, textContent: text });
-const ui = { bust: $('.bust'), round: $('.round'), wary: $('.wary'), pips: $('.pips'), box: $('.say'), name: $('.say .who'), text: $('.say .words'), count: $('.say .count'), why: $('.why'), input: $('.why .field'), cards: $('.why .cards'), rookie: $('.rookie'), tip: $('.tip') };
+const ui = { bust: $('.bust'), round: $('.round'), wary: $('.wary'), pips: $('.pips'), box: $('.say'), name: $('.say .who'), text: $('.say .words'), count: $('.say .count'), why: $('.why'), input: $('.why .field'), cards: $('.why .cards'), memo: $('.memo'), paper: $('.paper'), tip: $('.tip') };
 const TUNE = ['ward', 'interro', 'tension'];
-const STUCK = { miss: 2, idle: 75000 };                 // 이만큼 헛짚거나 오래 멈춰 있으면 신입 형사 단추가 반짝인다
+const STUCK = { miss: 2, idle: 75000 };                 // 이만큼 헛짚거나 오래 멈춰 있으면 문에 꽂힌 쪽지가 팔랑인다
 let npc = 'mansu'; let at = 0; let busy = true; let on = false; let since = 0; let fresh = null; const heard = new Set();
 const duel = () => store.state.duel;
 const nameOf = (who) => ({ '': '', me: tr('me'), det: tr('name.det') }[who] ?? store.state.people[who].name);
@@ -61,12 +61,23 @@ function draw() {
   }
   helper();
 }
-/** 신입 형사 단추. 막혔을 때만 반짝이고, 먼저 말을 걸지는 않는다 */
-function helper() {
-  ui.rookie.classList.toggle('hidden', !settings.get('rookie') || !['say', 'why'].includes(duel()?.stage));
-  ui.rookie.classList.toggle('stuck', on && !busy && (duel().miss >= STUCK.miss || performance.now() - since > STUCK.idle));
+/** 힌트 쪽지. 막혔을 때만 팔랑이고, 저절로 펼쳐지지는 않는다 */
+/** 쪽지를 펼쳐 놓고 접을 때까지 기다린다. 증언은 뒤에 그대로 보인다 */
+function read(text) {
+  return new Promise((done) => {
+    const fold = (e) => {
+      if (e.type === 'keydown') { e.stopImmediatePropagation(); if (e.repeat || !['Enter', 'Space', 'Escape', 'KeyH'].includes(e.code)) return; }
+      e.preventDefault(); e.stopPropagation(); removeEventListener('keydown', fold, true); root.removeEventListener('click', fold, true);
+      ui.paper.classList.add('hidden'); root.classList.remove('reading'); sfx.close(); done();
+    };
+    ui.paper.firstElementChild.textContent = text; ui.paper.classList.remove('hidden'); root.classList.add('reading'); sfx.open();
+    addEventListener('keydown', fold, true); root.addEventListener('click', fold, true);
+  });
 }
-const tall = new ResizeObserver(() => root.style.setProperty('--slab', `${Math.max(ui.box.offsetHeight, ui.why.offsetHeight)}px`)); tall.observe(ui.box); tall.observe(ui.why);     // 맹기우가 창 바로 뒤에 서게
+function helper() {
+  ui.memo.classList.toggle('hidden', !settings.get('rookie') || !['say', 'why'].includes(duel()?.stage));
+  ui.memo.classList.toggle('stuck', on && !busy && (duel().miss >= STUCK.miss || performance.now() - since > STUCK.idle));
+}
 setInterval(() => { if (on) helper(); }, 1000); settings.on('rookie', () => { if (on) helper(); });
 
 // ------------------------------------------------------------------ 하는 일
@@ -119,7 +130,7 @@ async function hear() {
   if (!heard.has(d.round)) { heard.add(d.round); await tell(d.lines.map((l) => ({ who: npc, face: l.face, text: l.text }))); }
 }
 const ROUNDS = ['where', 'roof', 'door']; const tune = () => bgm(TUNE[Math.max(0, ROUNDS.indexOf(duel().round))]);
-const hint = () => act(async () => { if (!settings.get('rookie')) return; root.classList.add('waiting'); const r = await call('hint'); root.classList.remove('waiting'); since = performance.now(); await tell(r.lines); });
+const hint = () => act(async () => { if (!settings.get('rookie')) return; root.classList.add('waiting'); const r = await call('hint'); root.classList.remove('waiting'); since = performance.now(); await read(r.lines.map((l) => l.text).join('\n')); });
 const giveUp = () => act(async () => { await call('back'); });
 async function end() {
   on = false; await wait(600); stopBgm(1.5); await closeEyes(900); root.classList.add('hidden'); const s = duel().stats; sfx.rain(0); bgm('lullaby');
@@ -153,6 +164,6 @@ export async function play(id) {
   const m = { on: () => start.isConnected, items: () => [b] }; menu(m); await new Promise((r) => { b.onclick = r; }); start.remove();
   const r = await insist(() => call('new', { npc })); await closeEyes(200); black.classList.add('hidden'); root.classList.remove('hidden'); face(0); draw(); ui.box.classList.add('hidden'); sfx.rain(0.4); tune(); await openEyes();
   await tell(r.lines);
-  if (duel().missing.length) await tell([tr('duel.lack'), ...duel().missing].map((text) => ({ who: 'rookie', face: 1, text })));
+  if (duel().missing.length) { await read([tr('duel.lack'), ...duel().missing].join('\n')); }
   await hear(); since = performance.now(); on = true; busy = false; draw(); ui.tip.classList.remove('hidden');
 }
