@@ -107,17 +107,20 @@ function frame(now, last) {
 }
 
 /** 사건을 고른다. {id: 고른 사건, old: 이어서 할 판 (처음부터면 null)}, 뒤로 가면 null. saves: 사건마다의 자동 저장 {id: 판}.
- *  하던 판이 있는 사건은 「이어서 하기」가 먼저 골라져 있고, 「처음부터 다시」는 한 번 더 물어본다. 다른 사건의 기록은 건드리지 않는다 */
+ *  화살표는 두 층이다. 위층(사건 그림)에서는 ← → 로 사건을 고르고, ↓ 나 Space 로 내려가면 ← → 로 「이어서 하기 / 처음부터 다시」를 고른다. ↑ 나 Esc 로 올라온다.
+ *  하던 판이 없는 사건은 위층에서 바로 시작한다. 「처음부터 다시」는 한 번 더 물어본다. 다른 사건의 기록은 건드리지 않는다 */
 export async function chooseCase({ saves = {} } = {}) {
   await ready;
-  const go = root.querySelector('.go'); const again = root.querySelector('.again'); let sure = false; let low = 0;      // low: 아래 두 단추 가운데 어느 쪽 (0 이어서 · 1 처음부터)
+  const go = root.querySelector('.go'); const again = root.querySelector('.again'); const keys = root.querySelector('.keys');
+  let sure = false; let down = false; let low = 0;      // down: 아래층(단추)에 있는가 · low: 두 단추 가운데 어느 쪽 (0 이어서 · 1 처음부터)
   const old = () => (CASES[at].open ? saves[CASES[at].id] : null);
   const draw = () => {
-    const c = CASES[at]; go.textContent = !c.open ? '아직 만드는 중' : old() ? '이어서 하기' : '이 사건 맡기'; go.className = `go${c.open ? '' : ' soon'}${low ? '' : ' on'}`;
-    again.classList.toggle('hidden', !old()); again.classList.toggle('on', !!low); again.classList.toggle('sure', sure); again.textContent = sure ? '하던 기록이 지워진다. 한 번 더 누르면 처음부터' : '처음부터 다시';
+    const c = CASES[at]; go.textContent = !c.open ? '아직 만드는 중' : old() ? '이어서 하기' : '이 사건 맡기'; go.className = `go${c.open ? '' : ' soon'}${down && !low ? ' on' : ''}`;
+    again.classList.toggle('hidden', !old()); again.classList.toggle('on', down && !!low); root.classList.toggle('up', !down); again.classList.toggle('sure', sure); again.textContent = sure ? '기록이 지워진다. 한 번 더' : '처음부터 다시';
+    keys.textContent = down ? `${old() ? '← → 고르기 · ' : ''}↑ 다른 사건 · Space 시작` : `← → 사건 고르기${!c.open ? '' : old() ? ' · ↓ 이어서 할지 고르기' : ' · Space 시작'}`;
   };
   const mark = (i) => {
-    at = i; since = performance.now(); sure = false; low = 0; const c = CASES[i]; const d = old();
+    at = i; since = performance.now(); sure = down = false; low = 0; const c = CASES[i]; const d = old();
     cards.forEach((b, k) => { b.classList.toggle('on', k === i); b.setAttribute('aria-pressed', k === i); });
     root.querySelector('.plot').textContent = c.plot; root.querySelector('.role').textContent = c.role; root.querySelector('.play').textContent = c.play;
     root.querySelector('.mine').textContent = !c.open ? '아직 할 수 없다' : d ? `${about(d)} · ${clock(d.time)}` : '없음 · 처음이면 25분쯤 걸린다'; draw();
@@ -129,23 +132,25 @@ export async function chooseCase({ saves = {} } = {}) {
     const end = (got) => { document.removeEventListener('keydown', key, true); root.onclick = root.onpointermove = null; sfx[got ? 'click' : 'close'](); done(got); };
     const start = () => {
       const c = CASES[at]; const d = old(); if (!c.open) { sfx.deny(); go.classList.remove('no'); void go.offsetWidth; go.classList.add('no'); return; }
+      if (d && !down) { put(true, 0); return; }
       if (d && !low) { end({ id: c.id, old: d }); return; }
       if (d && !d.kept && !sure) { sure = true; draw(); sfx.deny(); return; }
       end({ id: c.id, old: null });
     };
-    const move = (i) => { if (i === at) return; mark(i); sfx.type(); }; const side = (n) => { if (n === low || !old()) return; low = n; sure = false; draw(); sfx.type(); };
+    const move = (i) => { if (i === at) return; mark(i); sfx.type(); }; 
+    const put = (d, n) => { if ((d === down && n === low) || !CASES[at].open || (n && !old())) return; down = d; low = n; sure = false; draw(); sfx.type(); };
     const key = (e) => {
-      const step = { ArrowLeft: -1, KeyA: -1, ArrowRight: 1, KeyD: 1 }[e.code]; const drop = { ArrowUp: 0, KeyW: 0, ArrowDown: 1, KeyS: 1 }[e.code];
-      if (step) { e.preventDefault(); move((at + step + CASES.length) % CASES.length); }
-      if (drop !== undefined && !e.metaKey && !e.ctrlKey) { e.preventDefault(); side(drop); } if (e.key === 'Tab') { e.preventDefault(); side(low ? 0 : 1); }
+      const step = { ArrowLeft: -1, KeyA: -1, ArrowRight: 1, KeyD: 1 }[e.code]; const floor = { ArrowUp: false, KeyW: false, ArrowDown: true, KeyS: true }[e.code];
+      if (step) { e.preventDefault(); if (down && old()) put(true, step > 0 ? 1 : 0); else move((at + step + CASES.length) % CASES.length); }
+      if (floor !== undefined && !e.metaKey && !e.ctrlKey) { e.preventDefault(); if (floor !== down) put(floor, 0); } if (e.key === 'Tab') { e.preventDefault(); if (!down) put(true, 0); else if (!low && old()) put(true, 1); else put(false, 0); }
       if ((e.code === 'Space' || e.key === 'Enter') && !e.repeat) { e.preventDefault(); start(); }
-      if (e.key === 'Escape') { e.preventDefault(); end(null); }
+      if (e.key === 'Escape') { e.preventDefault(); if (down) put(false, 0); else end(null); }
     };
     root.onclick = (e) => {
       const i = cards.indexOf(e.target.closest('.case'));
-      if (i >= 0) { if (i === at) start(); else move(i); } else if (e.target.closest('.go')) { side(0); start(); } else if (e.target.closest('.again')) { side(1); start(); } else if (e.target.closest('.back')) end(null);
+      if (i >= 0) { if (i === at) start(); else move(i); } else if (e.target.closest('.go')) { put(true, 0); start(); } else if (e.target.closest('.again')) { put(true, 1); start(); } else if (e.target.closest('.back')) end(null);
     };
-    root.onpointermove = (e) => { if (!(e.movementX || e.movementY)) return; if (e.target.closest('.go')) side(0); else if (e.target.closest('.again')) side(1); };
+    root.onpointermove = (e) => { if (!(e.movementX || e.movementY)) return; if (e.target.closest('.go')) put(true, 0); else if (e.target.closest('.again')) put(true, 1); };
     document.addEventListener('keydown', key, true);
   });
 }

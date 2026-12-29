@@ -246,4 +246,4 @@
 
 /* ---------------------------------------------------------------- 글자 크게 (환경설정 · 작은 창): 읽는 글만 한 단계 키운다. 크기는 도트 글씨가 딱 맞는 칸 수 */
 #stage.big :is(#dialog, #prompt, #toast, #closeup, #laptop, #panel, #hud, #whud, #keys, #log, #recall, #film, #home .ai-note, #notebook .read, #notebook .foot, #wbook .low) { --b: calc(15 * var(--u)); --s: calc(12 * var(--u)); --t: calc(15 * var(--u)); }
-#stage.big #cases .keys { display: none; } #stage.big #laptop .ln.msg { grid-template-columns: calc(44 * var(--u)) calc(54 * var(--u)) 1fr; } #stage.big #notebook .foot { --s: calc(11 * var(--u)); } #stage.big #dialog .text { line-height: 1.35; } #stage.big #panel { width: calc(224 * var(--u)); }
+#stage.big #laptop .ln.msg { grid-template-columns: calc(44 * var(--u)) calc(54 * var(--u)) 1fr; } #stage.big #notebook .foot { --s: calc(11 * var(--u)); } #stage.big #dialog .text { line-height: 1.35; } #stage.big #panel { width: calc(224 * var(--u)); }
