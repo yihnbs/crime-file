@@ -17,9 +17,9 @@ header{display:flex;align-items:center;gap:18px;padding:18px 24px 8px}
 h1{font:22.5px/32px G14,sans-serif;flex:1}h1 small{display:block;font-size:15px;line-height:24px;color:#38313d}
 .day{font:30px/34px G14,sans-serif;text-align:right;flex:none}.day small{display:block;font-size:15px;line-height:24px;color:#38313d}
 main{display:grid;place-items:center;container-type:size;padding:0 12px 10px}
-#office{position:relative;width:min(100cqw,150cqh);aspect-ratio:510/340}
+#office{position:relative;width:min(100cqw,148cqh);aspect-ratio:480/324}
 #office img{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated;pointer-events:none}
-#office button{position:absolute;width:26.3%;height:33.5%;padding:0;pointer-events:none}
+#office button{position:absolute;width:27.9%;height:35.2%;padding:0;pointer-events:none}
 #office u{position:absolute;inset:0;pointer-events:auto;clip-path:polygon(50% 0,100% 30%,100% 73%,50% 100%,0 73%,0 30%)}
 #office span{position:absolute;left:50%;top:83%;translate:-50%;white-space:nowrap;padding:0 8px;pointer-events:auto;background:var(--side);box-shadow:0 0 0 2px var(--ink)}
 #office button:hover span{background:#ffe3b8}#office button[aria-pressed=true] span{background:var(--wood)}
@@ -54,8 +54,8 @@ $('dday').textContent=dd>0?'D-'+dd:dd===0?'오늘':'끝';
 function room(){
  const on=n=>n==='클로드'?!!D.tasks?.doing?.some(t=>t.who===n):(D.staff?.items||[]).some(s=>s.name===n&&s.on),f=document.activeElement?.closest('#office')&&document.activeElement.dataset.v;
  const N=Object.keys(ROOM);
- $('office').innerHTML='<img src="office.png" alt="">'+N.map(n=>`<img src="${ROOM[n]}${on(n)?1:0}.png" alt="">`).join('')+N.map((n,i)=>{const x=22+i%3*94,y=22+(i/3|0)*94;   // 방_그리기.py 의 자리 배치와 같은 값
-  return`<button class="${on(n)?'on':''}" data-v="@${n}" aria-pressed="${view==='@'+n}" aria-label="${e(n)}, ${on(n)?'일하는 중':'쉬는 중'}" style="left:${(208+x-y-67)/5.1}%;top:${(82+(x+y)/2-50)/3.4}%"><u></u><span><i></i>${e(n)}</span></button>`}).join('');
+ $('office').innerHTML='<img src="office.png" alt="">'+N.map(n=>`<img src="${ROOM[n]}${on(n)?1:0}.png" alt="">`).join('')+N.map((n,i)=>{const x=22+i%3*84,y=22+(i/3|0)*84;   // 방_그리기.py 의 자리 배치와 같은 값
+  return`<button class="${on(n)?'on':''}" data-v="@${n}" aria-pressed="${view==='@'+n}" aria-label="${e(n)}, ${on(n)?'일하는 중':'쉬는 중'}" style="left:${(198+x-y-67)/4.8}%;top:${(82+(x+y)/2-50)/3.24}%"><u></u><span><i></i>${e(n)}</span></button>`}).join('');
  if(f)document.querySelector(`#office [data-v="${f}"]`)?.focus()
 }
 /* ── 옆 패널 ── */

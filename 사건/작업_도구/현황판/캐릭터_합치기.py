@@ -25,9 +25,10 @@ def tint(im, c):
 out = Image.new('RGBA', (16 * len(CAST), 64))
 for n, parts in enumerate(CAST):
     for row, (c, r) in enumerate(((7, 0), (3, 2))):
-        eyes = [('eyes/plain/whites', None), ('eyes/plain/iris.both', '#4a3428'), ('eyes/plain/lashes', None)]
+        eyes = [('eyes/plain/whites', None), ('eyes/plain/iris.both', '#4a3428'), ('eyes/plain/lashes', None)] if row else [('eyes/closed/lashes', None)]
         for name, color in [('body/flat', None), ('shoes/sneakers', '#40384a'), *parts[:-1], *eyes, parts[-1]]:
             p = tint(Image.open(W / f'{name}.png').convert('RGBA').crop((c * 16, r * 32, c * 16 + 16, r * 32 + 32)), color)
+            if 'closed' in name: p.paste('#8a4f3a', mask=p.getchannel('A'))   # 감은 눈은 까만 줄 대신 부드러운 갈색
             out.alpha_composite(p, (n * 16, row * 32))
         if row: out.paste(out.crop((n * 16, 32, n * 16 + 16, 64)).transpose(Image.Transpose.FLIP_LEFT_RIGHT), (n * 16, 32))
 def scale2x(im):

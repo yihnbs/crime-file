@@ -3,11 +3,11 @@
 import sys
 from pathlib import Path
 from PIL import Image, ImageDraw
-OUT = sys.argv[1]; W, H, S, WALL = 510, 340, 64, 48
-RX, RY, RZ, X0, Y0, GAP, STEP = 296, 202, 74, 208, 82, 22, 94     # 사무실 크기, 맨 뒤 모서리가 찍히는 점, 벽과 자리 사이, 자리 간격
-CX, CY, DOWN = X0, Y0, 0                                        # 지금 그리는 자리의 모서리. DOWN 은 벽 장식을 낮추는 만큼
+OUT = sys.argv[1]; W, H, S, WALL = 480, 324, 64, 24
+RX, RY, RZ, X0, Y0, GAP, STEP = 276, 192, 74, 198, 82, 22, 84     # 사무실 크기, 맨 뒤 모서리가 찍히는 점, 벽과 자리 사이, 자리 간격
+CX, CY = X0, Y0                                        # 지금 그리는 자리의 모서리.
 INK = '#2b2530'
-def P(x, y, z=0): return (round(CX + x - y), round(CY + (x + y) / 2 - z + DOWN))
+def P(x, y, z=0): return (round(CX + x - y), round(CY + (x + y) / 2 - z))
 def mix(a, b, t):
     a, b = [tuple(int(c[i:i + 2], 16) for i in (1, 3, 5)) for c in (a, b)]
     return '#%02x%02x%02x' % tuple(round(p + (q - p) * t) for p, q in zip(a, b))
@@ -29,12 +29,11 @@ class Room:
         s.poly([P(0, 0), P(S, 0), P(S, S), P(0, S)], '#8b8790' if on else '#74707a', '#69656f')
         s.onL(0, 0, S, WALL, a); s.onR(0, 0, S, WALL, b)
         if on:   # 모니터 빛
-            s.onL(4, 0, 52, 40, '#8fc3cf', None); s.onR(0, 0, 40, 36, '#a5dbe4', None); s.onR(0, 0, 24, 28, '#b8f0f7', None)
+            s.onL(4, 0, 52, WALL - 2, '#8fc3cf', None); s.onR(0, 0, 40, WALL - 4, '#a5dbe4', None)
         s.box(-3, -3, WALL, 3, S + 3, 3, ('#d8d6c6', '#a9a79a', '#c2c0b1')); s.box(0, -3, WALL, S, 3, 3, ('#d8d6c6', '#a9a79a', '#c2c0b1'))
         s.box(-3, S, 0, 3, 3, WALL + 3, ('#d8d6c6', '#4b4452', '#5a5262')); s.box(S, -3, 0, 3, 3, WALL + 3, ('#d8d6c6', '#4b4452', '#5a5262'))
     def desk(s):
-        global DOWN
-        DOWN = 0; T = 19
+        T = 19
         s.box(1, 1, T - 4, S - 3, 19, 4, WOOD); s.box(S - 10, 2, 0, 8, 17, T - 4, WOOD)
         s.box(1, 1, T - 4, 20, S - 3, 4, WOOD); s.box(2, S - 18, 0, 18, 15, T - 4, WOOD)
         s.poly([P(1, 1, T), P(S - 2, 1, T), P(S - 2, 20, T), P(21, 20, T), P(21, S - 2, T), P(1, S - 2, T)], WOOD[0])
@@ -62,11 +61,6 @@ class Room:
         a, b = P(x, y, 19); s.d.ellipse([a - 5, b - 3, a + 5, b + 2], fill='#e2622f', outline=INK); s.d.line([(a + 1, b - 2), (a + 3, b - 12), (a - 4, b - 18)], fill=INK, width=2)
         s.d.polygon([(a - 13, b - 13), (a - 9, b - 20), (a - 3, b - 20), (a - 4, b - 11)], fill='#ee7a3f', outline=INK)
         if s.on: s.d.line([(a - 11, b - 11), (a - 6, b - 10)], fill='#ffe9a8', width=2)
-    def note(s, x, z, w=9, h=13, c='#f4efe6', ln='#7c8794', n=4):
-        s.onR(x, z, w, h, c)
-        for i in range(n): s.d.line([P(x + 2, 0, z + h - 3 - i * 2.6), P(x + w - 2 - i % 2 * 2, 0, z + h - 3 - i * 2.6)], fill=ln)
-        a, b = P(x + 1, 0, z + h); s.d.rectangle([a, b, a + 1, b + 1], fill='#e2622f')
-    def frameL(s, y, z, d, h, c): s.onL(y, z, d, h, '#a34e30'); s.onL(y + 2, z + 2, d - 4, h - 4, c)
 
 CAST = Image.open(Path(__file__).parent / '캐릭터/직원.png')     # 출처는 캐릭터/출처.md
 def person(r, n):
@@ -79,48 +73,28 @@ def person(r, n):
 
 CODE = [(14, 3, 12, '#1d5f86'), (11, 6, 18, '#f7f3d0'), (8, 6, 15, '#1d5f86'), (5, 3, 20, '#f7f3d0')]
 def plan(r):
-    r.frameL(12, 40, 14, 14, '#d9c08a'); r.frameL(34, 40, 18, 13, '#f4efe6')
-    for i, c in enumerate(('#f6d87a', '#f1a6a0', '#a6d6c0', '#f4efe6', '#f6d87a', '#a9c6ee')): r.note(10 + i % 3 * 14, 41 - i // 3 * 12, 10, 9, c, '#7a6a60', 2)
     r.desk(); r.screen(); r.keys(); r.books(3, 47); r.plant(6, 6); r.mug(17, 44); r.lamp(55, 11)
     r.box(30, 6, 19, 14, 10, 1, ('#f7f3e8', '#c9c2b0', '#ddd6c4')); r.d.line([P(37, 6, 20), P(37, 16, 20)], fill='#b8b09e')
 def dev(r):
-    r.frameL(38, 42, 14, 12, '#2c3350'); r.note(44, 34); r.note(28, 40, 11, 12, '#a9c6ee', '#39435f', 3)
     r.desk(); r.screen(6, 24, 20, 23, 7, CODE); r.screen(32, 20, 16, 23, 7, CODE[1:]); r.keys(20); r.mug(16, 45, '#5f86ad')
     r.box(28, 4, 19, 11, 12, 15, ('#5a6480', '#333c5c', '#2c3350'))
     for i in range(3): a, b = P(39, 7, 30 - i * 4); r.d.line([a, b, a - 2, b + 1], fill='#6ff0a8' if r.on else '#59647e')
     r.plant(54, 10, 19, '#e2622f')
 def art(r):
-    r.frameL(10, 38, 18, 16, '#f2b05e'); r.poly([P(0, 13, 41), P(0, 25, 41), P(0, 18, 50)], '#3f8a6b', None); r.frameL(36, 40, 15, 13, '#8f7fd0')
-    for i, c in enumerate(('#e2622f', '#f6c84c', '#3f8a6b', '#4f93d0', '#8f5fc0', '#e88aa0')): r.onR(12 + i % 3 * 9, 42 - i // 3 * 9, 8, 8, c)
-    r.note(46, 34, 11, 14, '#f4efe6', '#e2622f', 2)
     r.desk(); r.screen(12, 28, 20, 23, 7, [(6, 4, 22, '#3f8a6b'), (7, 6, 18, '#3f8a6b'), (8, 8, 15, '#3f8a6b'), (12, 18, 20, '#f6c84c'), (13, 18, 20, '#f6c84c')])
     r.box(12, 18, 19, 8, 18, 1, ('#e6e2d8', '#8b8791', '#a8a4ae')); r.mug(16, 48, '#e88aa0'); r.plant(6, 6, 19, '#f4efe6')
     a, b = P(36, 11, 19); r.d.rectangle([a - 4, b - 8, a + 4, b], fill='#5f86ad', outline=INK)
     for i, c in ((-3, '#e2622f'), (0, '#f6c84c'), (3, '#3f8a6b')): r.d.line([(a + i, b - 9), (a + i * 2, b - 16)], fill=INK, width=1); r.d.rectangle([a + i * 2 - 1, b - 18, a + i * 2 + 1, b - 15], fill=c)
     r.lamp(55, 11)
 def qa(r):
-    r.frameL(12, 40, 16, 14, '#f4efe6'); r.frameL(38, 40, 13, 13, '#e6b7a8')
-    r.onR(12, 26, 24, 27, '#a34e30'); r.onR(14, 28, 20, 23, '#f7f3e8')
-    for i in range(4):
-        z = 46 - i * 5; r.onR(16, z, 3, 3, '#ffffff'); r.d.line([P(22, 0, z + 1), P(31, 0, z + 1)], fill='#7c8794')
-        if i < 3: a, b = P(17, 0, z + 1); r.d.line([(a - 1, b), (a, b + 1), (a + 3, b - 4)], fill='#c9352b')
-    r.note(46, 34, 10, 13, '#f6d87a')
     r.desk(); r.screen(14, 28, 20, 23, 7, [(13, 4, 9, '#c9352b'), (10, 4, 20, '#f7f3d0'), (7, 4, 16, '#f7f3d0')]); r.keys(); r.books(3, 47, ('#4f6fa8', '#d9573c')); r.mug(17, 44); r.lamp(55, 11)
     a, b = P(38, 11, 19); r.d.line([(a + 3, b), (a + 8, b + 4)], fill='#8a3f28', width=3); r.d.ellipse([a - 6, b - 7, a + 5, b + 2], fill='#c9f2fa', outline=INK)
 def user(r):
-    r.frameL(12, 38, 18, 16, '#74c04f'); r.frameL(38, 40, 13, 13, '#f6d87a')
-    r.onR(14, 28, 20, 25, '#f6c84c')
-    a, b = P(24, 0, 41); r.d.line([(a - 3, b - 5), (a, b - 7), (a + 3, b - 3), (a, b), (a, b + 3)], fill=INK, width=2); r.d.rectangle([a - 1, b + 7, a + 1, b + 8], fill=INK)
-    r.note(44, 34, 12, 14, '#f4efe6', '#8f5fc0', 3)
     r.desk(); r.screen(12, 30, 22, 23, 7, [(5, 3, 25, '#3f8a6b'), (6, 3, 25, '#3f8a6b'), (10, 10, 13, '#e2622f'), (11, 10, 13, '#e2622f'), (14, 18, 21, '#ffffff')])
     a, b = P(15, 28, 19); r.d.rectangle([a - 7, b - 3, a + 7, b + 2], fill='#f4efe6', outline=INK); r.d.point([(a - 4, b - 1), (a - 5, b), (a - 3, b), (a - 4, b + 1)], fill=INK); r.d.rectangle([a + 3, b - 1, a + 4, b], fill='#e2622f')
     r.mug(16, 48, '#74c04f'); r.plant(6, 6, 19, '#e2622f')
     r.box(34, 5, 19, 12, 12, 7, ('#e8b27c', '#a86b42', '#c98a58')); r.d.line([P(40, 5, 26), P(40, 17, 26)], fill='#f4efe6')
 def lead(r):
-    r.frameL(12, 40, 14, 14, '#f4efe6'); a, b = P(0, 44, 47); r.d.ellipse([a - 6, b - 8, a + 6, b + 7], fill='#f7f3e8', outline=INK); r.d.line([(a, b - 5), (a, b), (a + 3, b + 2)], fill=INK)
-    r.onR(10, 25, 46, 28, '#a34e30'); r.onR(12, 27, 42, 24, '#dcb27c')
-    for x, z, c in ((15, 40, '#f4efe6'), (28, 37, '#f6d87a'), (42, 41, '#a9c6ee'), (19, 29, '#f1a6a0'), (36, 28, '#f4efe6')): r.onR(x, z, 8, 8, c)
-    r.d.line([P(19, 0, 47), P(32, 0, 44), P(46, 0, 48), P(40, 0, 35), P(23, 0, 36)], fill='#d6352b')
     r.desk(); r.screen(12, 30, 21, 23, 7, [(14, 4, 25, '#f7f3d0'), (10, 4, 11, '#e2622f'), (9, 4, 11, '#e2622f'), (10, 14, 25, '#1d5f86'), (6, 4, 20, '#f7f3d0')]); r.keys(); r.mug(17, 46, '#e2622f'); r.plant(6, 6)
     r.box(32, 7, 19, 9, 10, 2, ('#f7f3e8', '#c9c2b0', '#ddd6c4')); r.lamp(55, 11)
 def office():
@@ -138,15 +112,15 @@ def office():
     for k, (x, z, w, c) in enumerate(((31, 56, 20, '#3a72c8'), (31, 51, 30, '#7c8794'), (31, 46, 24, '#7c8794'), (62, 56, 14, '#c9382d'), (62, 51, 16, '#7c8794'), (31, 39, 40, '#3f9150'))): d.line([P(x, 0, z), P(x + w, 0, z)], fill=c)
     for x, c in ((104, '#f2b05e'), (126, '#8fb8d8'), (148, '#c9a0b8')): r.onR(x, 40, 16, 18, '#a34e30'); r.onR(x + 2, 42, 12, 14, c)
     a, b = P(184, 0, 52); d.ellipse([a - 8, b - 10, a + 8, b + 9], fill='#f7f3e8', outline=INK); d.line([(a, b - 6), (a, b), (a + 4, b + 3)], fill=INK)
-    r.onR(226, 0, 28, 58, '#8a3f28'); r.onR(229, 0, 22, 55, '#c96a3c'); r.onR(233, 30, 14, 18, '#9fd4e6'); a, b = P(248, 0, 24); d.rectangle([a - 1, b - 1, a + 1, b + 1], fill='#f6d87a', outline=INK)
+    r.onR(212, 0, 28, 58, '#8a3f28'); r.onR(215, 0, 22, 55, '#c96a3c'); r.onR(219, 30, 14, 18, '#9fd4e6'); a, b = P(234, 0, 24); d.rectangle([a - 1, b - 1, a + 1, b + 1], fill='#f6d87a', outline=INK)
     top = ('#e8e4d6', '#a9a79a', '#c2c0b1')
     r.box(-4, -4, RZ, 4, RY + 4, 3, top); r.box(0, -4, RZ, RX, 4, 3, top); r.box(-4, RY, -5, 4, 4, RZ + 8, ('#e8e4d6', '#4b4452', '#5a5262')); r.box(RX, -4, -5, 4, 4, RZ + 8, ('#e8e4d6', '#4b4452', '#5a5262'))
     def pot(x, y, c):
         a, b = P(x, y); d.ellipse([a - 9, b - 4, a + 9, b + 4], fill='#8c8680'); d.polygon([(a - 6, b - 10), (a + 6, b - 10), (a + 4, b + 1), (a - 4, b + 1)], fill=c, outline=INK)
         for i, j in ((-9, -17), (8, -18), (-6, -25), (5, -27), (-1, -31), (-3, -16), (4, -15)): d.polygon([(a - 1, b - 10), (a + i - 3, b + j + 2), (a + i, b + j - 3), (a + i + 3, b + j + 2), (a + 1, b - 10)], fill='#4f9b3e' if i % 2 else '#74c04f', outline='#22502a')
-    r.box(270, 4, 0, 12, 12, 20, ('#f4f6f8', '#aab4c0', '#cdd5de')); a, b = P(276, 10, 20); d.rectangle([a - 5, b - 13, a + 5, b], fill='#8fd0ea', outline=INK); d.line([(a - 3, b - 11), (a - 3, b - 4)], fill='#d3eef6')   # 정수기
+    r.box(252, 4, 0, 12, 12, 20, ('#f4f6f8', '#aab4c0', '#cdd5de')); a, b = P(258, 10, 20); d.rectangle([a - 5, b - 13, a + 5, b], fill='#8fd0ea', outline=INK); d.line([(a - 3, b - 11), (a - 3, b - 4)], fill='#d3eef6')   # 정수기
     r.box(4, 168, 0, 14, 20, 18, ('#dcdfe4', '#8b8f99', '#b4b8c1')); r.box(6, 171, 18, 9, 13, 1, ('#ffffff', '#c9c2b0', '#ddd6c4')); pot(9, 156, '#5f86ad')   # 복사기
-    pot(286, 194, '#e2622f')
+    pot(268, 184, '#e2622f')
     return r
 ROOMS = dict(plan=plan, dev=dev, design=art, qa=qa, user=user, lead=lead)
 office().im.save(f'{OUT}/office.png')
@@ -154,4 +128,4 @@ for n, (k, f) in enumerate(ROOMS.items()):
     ox, oy = GAP + n % 3 * STEP, GAP + n // 3 * STEP
     for on in (0, 1):
         CX, CY = X0 + ox - oy, Y0 + (ox + oy) // 2
-        r = Room(on); r.shell(); DOWN = 11; f(r); DOWN = 0; person(r, n); r.im.save(f'{OUT}/{k}{on}.png')
+        r = Room(on); r.shell(); f(r); person(r, n); r.im.save(f'{OUT}/{k}{on}.png')
