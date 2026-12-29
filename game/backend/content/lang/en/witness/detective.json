@@ -57,5 +57,9 @@
  "untold.hands.say": "let go of|lost her grip|held on",
  "untold.hands.ask": "I hear you told the lady in the next bed, \"{quote}\" Why didn't you come to me first?",
  "untold.hands.note": "She told only the old lady what she remembers about the hand.",
- "claims.guilt.not": "didn'?t|not my|don'?t know|message|text|\\?"
+ "claims.guilt.not": "didn'?t|not my|don'?t know|message|text|\\?",
+ "blank.say": "(don'?t|can'?t|cannot|do not|couldn'?t) (really |even |quite )?(remember|recall|know)|no memory|(mind|memory)( is|'s) blank|nothing comes",
+ "other.say": "(someone|somebody|another person|one more person|stranger|doyun|sera|mansu|mr\\.? kang|caretaker).{0,30}(was|were|came|stood|standing|stepped|there|saw|pushed)|footprint|stepped on my hand|a shoe",
+ "other.not": "no ?one|nobody|alone|whether|\\bif (someone|somebody)|\\?",
+ "blame.say": "culprit|killer|murder|killed|pushed (her|dain)|did it"
 }

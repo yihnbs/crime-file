@@ -94,12 +94,16 @@ class ClaudeLLM:
             raise LLMError(f"no parsed output (stop_reason={resp.stop_reason})")
         return resp.parsed_output
 
-    def investigate(self, system: str, brief: str, tools: list[dict], use, done, turns: int, last: str) -> None:
+    def investigate(self, system: str | list, brief: str, tools: list[dict], use, done, turns: int, last: str, nudge: str | None = None) -> None:
         """도구를 스스로 골라 쓰며 여러 번 생각한다 (app/detective.py). use(이름, 인자) → (결과, 잘못 불렀나). done() 이 참이면 끝.
-        turns 번 안에 못 끝내면 오류다. 마지막 차례 앞에서는 last 로 이제 정하라고 알린다"""
+        turns 번 안에 못 끝내면 오류다. 마지막 차례 앞에서는 last 로 이제 정하라고 알린다.
+        nudge 가 있으면, 도구 없이 글로만 답했을 때 그 말로 한 번 더 시킨다"""
         messages = [{"role": "user", "content": brief}]
         for i in range(turns):
             resp = self._call(self.client.beta.messages.create, max_tokens=8000, cache_control={"type": "ephemeral"}, system=system, tools=tools, messages=messages)
+            if nudge and resp.stop_reason == "end_turn" and i < turns - 1:
+                messages += [*([{"role": "assistant", "content": resp.content}] if resp.content else []), {"role": "user", "content": nudge}]
+                continue
             if resp.stop_reason != "tool_use":
                 raise LLMError(f"no decision (stop_reason={resp.stop_reason})")
             results = []
