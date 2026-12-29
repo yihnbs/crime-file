@@ -41,6 +41,15 @@ export const panel = {
     const p = document.createElement('div'); p.className = 'prow'; p.innerHTML = `<b></b><span>${tr('panel.trace')}</span>`; p.firstChild.textContent = word;
     body.innerHTML = rows.map((r) => `<div class="prow"><span>${r.name}</span>${gauge(Math.round(r.score * 100))}<span>${r.score.toFixed(2)}</span></div>`).join(''); body.prepend(p);
   },
+  /** 형사가 혼자 한 수사: 어떤 도구로 무엇을 찾았고, 나를 얼마나 믿게 됐나 */
+  dug(d) {
+    if (!d.steps.length) return; used = true;
+    const row = (cls, ...cells) => { const e = document.createElement('div'); e.className = `prow ${cls}`; e.append(...cells.map((c) => Object.assign(document.createElement('span'), { textContent: c }))); return e; };
+    const trust = document.createElement('div'); trust.className = 'prow'; trust.innerHTML = `<span>${tr('det.belief')}</span>${gauge(d.belief)}<span>${d.belief} ${delta(d.delta)}</span>`;
+    body.replaceChildren(row('dug', tr('det.alone', d.runs)),
+      ...d.steps.flatMap((s) => [row('mind', s.who ? tr('det.tool.ask_person', s.who) : tr(`det.tool.${s.tool}`), tr('panel.count', s.count)), ...s.found.slice(0, 1).map((f) => row('quote', f))]),
+      trust, ...(d.note ? [row('quote', d.note)] : []));
+  },
   toggle() { el.classList.toggle('hidden'); },
   show(p) {
     if (!p) return; used = true;

@@ -59,6 +59,7 @@ class Turn(TypedDict, total=False):
     optional_lies: list[dict]
     must_admit: dict | None
     present_result: dict | None
+    extra: list[str]      # 이 인물만 더 아는 것 (형사의 수사 판단)
     spec: TurnSpec
     reply: NpcReply | None
     attempts: int
@@ -192,6 +193,7 @@ class NpcAgent:
         lines = [tr("npc.now", me=me, trust=ns.trust, suspicion=ns.suspicion, emotion=ns.emotion)]
         if note := attitude(ns):
             lines[0] += tr("npc.attitude", note=note)
+        lines += t.get("extra", [])
         lines.append(tr("npc.memories", list=_list(m["text"] for m in t["memories"])))
         lines.append(tr("npc.allowed", list=_list(f"({f['id']}) {f['text']}" + (tr("npc.told") if f["id"] in told else "") for f in t["allowed"])))
         if t["mind"]["notes"]:
@@ -382,11 +384,11 @@ class NpcAgent:
     # ------------------------------------------------------------------ entry
     def run(self, state: GameState, npc: str, player_text: str = "", topic: str | None = None,
             present: dict | None = None, share: dict | None = None, nearby: list[str] | None = None,
-            room: str | None = None) -> dict:
+            room: str | None = None, extra: list[str] | None = None) -> dict:
         if present and present.get("lie_id") and topic is None:
             lie = self.content.lie(npc, present["lie_id"])
             topic = lie["topic"] if lie else None
         with using(self.content.lang):
             out = self.graph.invoke({"state": state, "npc": npc, "player_text": player_text, "topic": topic, "present": present,
-                                     "share": share, "nearby": nearby or [], "room": room, "attempts": 0, "errors": []})
+                                     "share": share, "nearby": nearby or [], "room": room, "extra": extra or [], "attempts": 0, "errors": []})
         return out["result"]

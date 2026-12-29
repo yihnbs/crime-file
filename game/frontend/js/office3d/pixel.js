@@ -13,7 +13,7 @@ const HEAD = `precision highp float; precision highp int; precision highp sample
 
 const AO = `${HEAD}
 uniform sampler2D tDepth; uniform vec2 uRange; uniform float uPpu, uRadius;
-float dist(ivec2 p){ return uRange.x + texelFetch(tDepth, clamp(p, ivec2(0), ivec2(${W - 1},${H - 1})), 0).r*(uRange.y-uRange.x); }
+float dist(ivec2 p){ return uRange.x + texelFetch(tDepth, clamp(p, ivec2(0), textureSize(tDepth,0)-1), 0).r*(uRange.y-uRange.x); }
 void main(){
   ivec2 p = ivec2(gl_FragCoord.xy); float d = dist(p);
   if (d > uRange.y-1.) { o = vec4(1.); return; }
@@ -62,22 +62,25 @@ float contrast(float l){ return clamp((l-.42)*uContrast+.42,0.,1.); }`;
 const COMPOSE = `${HEAD}${COLOR}
 uniform sampler2D tColor, tDepth, tAO;
 uniform vec2 uRange; uniform float uPpu, uAO, uLevels, uChroma, uDither;
-uniform ivec2 uOff; uniform vec2 uEdge; uniform int uView; uniform sampler3D tLut; uniform bool uPal; uniform vec4 uSway; uniform vec3 uCam; uniform float uGlow, uDark; uniform vec2 uPool;
-float dist(ivec2 p){ return uRange.x + texelFetch(tDepth, clamp(p, ivec2(0), ivec2(${W - 1},${H - 1})), 0).r*(uRange.y-uRange.x); }
-bool hot(ivec2 p){ return abs(texelFetch(tColor, clamp(p, ivec2(0), ivec2(${W - 1},${H - 1})), 0).a-${HOT}) < .05; }
+uniform ivec2 uOff; uniform vec2 uEdge; uniform int uView; uniform sampler3D tLut; uniform bool uPal; uniform vec4 uSway; uniform vec3 uCam; uniform float uGlow, uDark, uK; uniform vec2 uPool; uniform bool uToon;
+float dist(ivec2 p){ return uRange.x + texelFetch(tDepth, clamp(p, ivec2(0), textureSize(tDepth,0)-1), 0).r*(uRange.y-uRange.x); }
+bool hot(ivec2 p){ return abs(texelFetch(tColor, clamp(p, ivec2(0), textureSize(tDepth,0)-1), 0).a-${HOT}) < .05; }
 bool beside(ivec2 p){ return hot(p+ivec2(1,0))||hot(p-ivec2(1,0))||hot(p+ivec2(0,1))||hot(p-ivec2(0,1)); }
 float bayer(ivec2 p){ p &= 3; int v[16]=int[16](0,8,2,10,12,4,14,6,3,11,1,9,15,7,13,5); return (float(v[p.y*4+p.x])+.5)/16.-.5; }
 void main(){
   ivec2 p = ivec2(gl_FragCoord.xy); vec3 c = texelFetch(tColor,p,0).rgb;
   float d = dist(p); bool empty = d > uRange.y-1.;
-  float sil = 0., ridge = 0., groove = 0.;
+  float sil = 0., ridge = 0., groove = 0.; ivec2 near = p;
   {
     ivec2 N[4]=ivec2[4](ivec2(-1,0),ivec2(1,0),ivec2(0,-1),ivec2(0,1)); float q[4];
-    for(int i=0;i<4;i++){ q[i]=dist(p+N[i]); if(d-q[i]>uEdge.x) sil = 1.; }
+    for(int i=0;i<4;i++){ q[i]=dist(p+N[i]); if(d-q[i]>uEdge.x) { if(sil<.5||q[i]<dist(near)) near = p+N[i]; sil = 1.; } }
     float T = uEdge.y/uPpu;
     if (abs(q[0]-d)<uEdge.x*1.5 && abs(q[1]-d)<uEdge.x*1.5) { float k=q[0]+q[1]-2.*d; if(k>T) ridge=1.; if(k<-T) groove=1.; }
     if (abs(q[2]-d)<uEdge.x*1.5 && abs(q[3]-d)<uEdge.x*1.5) { float k=q[2]+q[3]-2.*d; if(k>T) ridge=1.; if(k<-T) groove=1.; }
-    if (!empty) {
+    // 도트식: 그늘은 두 단계로 끊고, 외곽선은 앞에 있는 물건의 색을 어둡고 푸르게 눌러서 1도트로 긋는다
+    if (uToon) { float a = texelFetch(tAO,p,0).r; c *= a > .3 ? vec3(1.) : vec3(.62,.68,.8);
+      if (sil > .5) c = texelFetch(tColor,near,0).rgb*vec3(.13,.15,.24)+vec3(.004,.005,.012); else c *= 1.+.3*ridge-.34*groove*(1.-ridge);
+    } else if (!empty) {
       c *= mix(1., texelFetch(tAO,p,0).r, uAO);
       c *= 1. + .42*ridge*(1.-sil) - .22*groove*(1.-ridge);
       c *= 1. - .62*sil;
@@ -92,10 +95,10 @@ void main(){
   }
   vec3 L = lab(grade(c, 1.)); L.x = contrast(L.x); L.yz *= uSat;
   // 모순 조명: 대상의 발밑(uPool)만 남기고 방을 어둡게. 어두워지기만 하니까 하얗게 날아가지 않는다
-  float pool = 1.-smoothstep(.25,1.,length((vec2(p)-uPool)/vec2(44.,20.))); L.x *= 1.-uDark*(.62-.5*pool); L.yz *= 1.-uDark*.3*(1.-pool);
+  float pool = 1.-smoothstep(.25,1.,length((vec2(p)/uK-uPool)/vec2(44.,20.))); L.x *= 1.-uDark*(.62-.5*pool); L.yz *= 1.-uDark*.3*(1.-pool);
   // 색 수 제한 (+4×4 디더)
   // 시야가 돌면 깊이마다 다르게 밀린다. 점 무늬도 같이 밀어야 물건 위에서 헤엄치지 않는다
-  float wz = uCam.x-(gl_FragCoord.y-${H/2}.)/uPpu*uCam.y+(600.-d)*uCam.z; int sh = int(floor(uSway.x*(wz-uSway.y)*uPpu+.5));
+  float wz = uCam.x-(gl_FragCoord.y-${H/2}.*uK)/uPpu*uCam.y+(600.-d)*uCam.z; int sh = int(floor(uSway.x*(wz-uSway.y)*uPpu+.5));
   float b = bayer(p-uOff-ivec2(sh,0))*uDither;
   if (uPal) L.x += b*.045; else if (!empty || L.x > .02) { L.x = floor(L.x*uLevels+.5+b)/uLevels; L.yz = floor(L.yz*uChroma+.5+b*.5)/uChroma; }
   vec3 f = srgb(rgb(L)); if (uPal) f =   // 방은 정해 둔 색(팔레트)만 쓴다
@@ -109,7 +112,7 @@ void main(){
 const CAST = `${HEAD}${COLOR}
 uniform sampler2D tCast, tRoom;
 void main(){
-  ivec2 p = ivec2(gl_FragCoord.xy); ivec2 q = p/${FINE}; vec4 s = texelFetch(tCast,p,0);
+  ivec2 p = ivec2(gl_FragCoord.xy); ivec2 q = p*textureSize(tRoom,0)/textureSize(tCast,0); vec4 s = texelFetch(tCast,p,0);
   if (s.a <= 0. || (((q.x+q.y)&1) == 0 && texelFetch(tRoom,q,0).a > .5)) { o = vec4(0.); return; }
   vec3 L = lab(grade(s.rgb, .3)); L.x = mix(L.x, contrast(L.x), .35); L.yz *= uSat;
   L.x = floor(L.x*72.+.5)/72.; L.yz = floor(L.yz*160.+.5)/160.; o = vec4(srgb(rgb(L))*s.a, s.a);
@@ -122,7 +125,7 @@ const BLIT = `${HEAD} uniform sampler2D tMap, tCast; uniform vec2 uScale, uPush,
 vec4 dots(sampler2D map, vec2 t, vec2 S, vec2 k){ k = max(k,1.); vec2 i = floor(t); vec2 d = t-i-.5; vec2 r = .5-.5/k; return texture(map, (i+.5+(d-clamp(d,-r,r))*k)/S); }
 void main(){
   const vec2 S = vec2(${W}.,${H}.); vec2 t = (vUv-.5)*S/uZoom+uEye-uPush; vec2 k = uScale*uZoom; vec2 in01 = step(vec2(0.),t)*step(t,S);
-  vec4 a = dots(tCast, t*${FINE}., S*${FINE}., k/${FINE}.); o = vec4((dots(tMap, t, S, k).rgb*(1.-a.a)+a.rgb)*in01.x*in01.y, 1.);
+  vec4 a = dots(tCast, t*${FINE}., S*${FINE}., k/${FINE}.); float K = float(textureSize(tMap,0).x)/S.x; o = vec4((dots(tMap, t*K, S*K, k/K).rgb*(1.-a.a)+a.rgb)*in01.x*in01.y, 1.);
 }`;
 
 const pass = (frag, uniforms) => new THREE.RawShaderMaterial({ glslVersion: THREE.GLSL3, vertexShader: VERT, fragmentShader: frag, uniforms: Object.fromEntries(Object.entries(uniforms).map(([k, v]) => [k, { value: v }])), depthTest: false, depthWrite: false, blending: THREE.NoBlending });
@@ -136,6 +139,7 @@ export function oklab(r, g, b) {
 
 export class PixelPipeline {
   constructor(canvas) {
+    this.k = 1;
     const r = this.renderer = new THREE.WebGLRenderer({ canvas, antialias: false, alpha: false, depth: false, stencil: false, powerPreference: 'high-performance' });
     r.setPixelRatio(1); r.autoClear = true; r.setClearColor(0x000000, 1); r.info.autoReset = false;
     r.shadowMap.enabled = true; r.shadowMap.type = THREE.PCFShadowMap;
@@ -156,7 +160,7 @@ export class PixelPipeline {
     this.mCompose = pass(COMPOSE, {
       tColor: T(this.main), tDepth: depth, tAO: T(this.ao), tB1: T(this.b1[0]), tB2: T(this.b2[0]), uRange: new THREE.Vector2(1, 1400),
       uPpu: 1, uBloom: 0.5, uAO: 0.8, uLevels: 30, uChroma: 64, uDither: 0.7, uSat: 1, uContrast: 1, uVig: 0.5, uExposure: 1,
-      uTint: new THREE.Color(1, 1, 1), uOff: new THREE.Vector2(), uEdge: new THREE.Vector2(3, 1.05), uView: 0, tLut: null, uPal: false, uSway: new THREE.Vector4(), uCam: new THREE.Vector3(), uGlow: 0, uDark: 0, uPool: new THREE.Vector2(),
+      uTint: new THREE.Color(1, 1, 1), uOff: new THREE.Vector2(), uEdge: new THREE.Vector2(3, 1.05), uView: 0, tLut: null, uPal: false, uSway: new THREE.Vector4(), uCam: new THREE.Vector3(), uGlow: 0, uDark: 0, uPool: new THREE.Vector2(), uK: 1, uToon: false,
     });
     this.mCast = pass(CAST, { tCast: T(this.cast), tRoom: T(this.out) });
     for (const k of ['tB1', 'tB2', 'uBloom', 'uSat', 'uContrast', 'uVig', 'uExposure', 'uTint']) this.mCast.uniforms[k] = this.mCompose.uniforms[k];   // 같은 값을 같이 쓴다
@@ -164,6 +168,12 @@ export class PixelPipeline {
     const tri = new THREE.BufferGeometry(); tri.setAttribute('position', new THREE.Float32BufferAttribute([-1, -1, 0, 3, -1, 0, -1, 3, 0], 3));
     this.quad = new THREE.Mesh(tri, this.mBlit); this.quad.frustumCulled = false;
     this.stage = new THREE.Scene(); this.stage.add(this.quad); this.flat = new THREE.Camera();
+  }
+
+  /** 방을 640×360 의 k 배로 촘촘하게 그린다 (rig.fine). toon: 도트식 채색을 켠다 */
+  fine(k, toon) {
+    const u = this.mCompose.uniforms; u.uK.value = k; u.uToon.value = !!toon; u.uEdge.value.set(toon?.edge ?? 3, 1.05); if (k === this.k) return;
+    this.k = k; for (const [t, n] of [[this.main, 1], [this.ao, 1], [this.out, 1], [this.b1[0], 2], [this.b1[1], 2], [this.b2[0], 4], [this.b2[1], 4]]) t.setSize((W * k) / n, (H * k) / n);
   }
 
   draw(mat, target) { this.quad.material = mat; this.renderer.setRenderTarget(target); this.renderer.render(this.stage, this.flat); }
@@ -174,10 +184,10 @@ export class PixelPipeline {
     for (const [k, v] of Object.entries(g)) { if (k === 'uTint') u.uTint.value.setRGB(...v); else if (k === 'uThr') this.mBright.uniforms.uThr.value = v; else if (k === 'uRadius') this.mAO.uniforms.uRadius.value = v; else u[k].value = v; }
   }
 
-  /** 배경 팔레트(hex 목록). 어떤 색이 어느 팔레트 색이 될지 64³ 표로 미리 만들어 둔다 (방마다 한 번만). null 이면 끈다 */
-  palette(list) {
-    const u = this.mCompose.uniforms; u.uPal.value = !!list; if (!list) return;
-    this.luts ||= new Map(); if (this.luts.has(list)) { u.tLut.value = this.luts.get(list); return; }
+  /** 배경 팔레트(hex 목록). 어떤 색이 어느 팔레트 색이 될지 64³ 표로 미리 만들어 둔다 (방마다 한 번만). null 이면 끈다. ready: 표만 만들어 두고 지금 화면의 색은 건드리지 않는다 */
+  palette(list, ready = false) {
+    const u = this.mCompose.uniforms; if (!ready) u.uPal.value = !!list; if (!list) return;
+    this.luts ||= new Map(); if (this.luts.has(list)) { if (!ready) u.tLut.value = this.luts.get(list); return; }
     const N = 64; const P = list.map((h) => { const v = parseInt(h.slice(1), 16); const c = [v >> 16, (v >> 8) & 255, v & 255]; return { c, l: oklab(c[0] / 255, c[1] / 255, c[2] / 255) }; });
     const d = new Uint8Array(N * N * N * 4); let i = 0;
     for (let b = 0; b < N; b++) for (let g = 0; g < N; g++) for (let r = 0; r < N; r++) {
@@ -185,7 +195,7 @@ export class PixelPipeline {
       for (const p of P) { const e = (p.l[0] - x) ** 2 + 5 * ((p.l[1] - y) ** 2 + (p.l[2] - z) ** 2); if (e < best) { best = e; q = p; } }
       d[i++] = q.c[0]; d[i++] = q.c[1]; d[i++] = q.c[2]; d[i++] = 255;
     }
-    const t = new THREE.Data3DTexture(d, N, N, N); t.minFilter = t.magFilter = THREE.NearestFilter; t.unpackAlignment = 1; t.needsUpdate = true; u.tLut.value = t; this.luts.set(list, t);
+    const t = new THREE.Data3DTexture(d, N, N, N); t.minFilter = t.magFilter = THREE.NearestFilter; t.unpackAlignment = 1; t.needsUpdate = true; if (!ready) u.tLut.value = t; this.luts.set(list, t);
   }
 
   render(scene, rig) {
@@ -196,13 +206,13 @@ export class PixelPipeline {
     r.setRenderTarget(this.cast); r.render(scene, rig.camera); rig.camera.layers.set(0); r.setClearAlpha(1);
     const shadows = r.shadowMap.enabled; r.shadowMap.enabled = false;
     const { near, far } = rig.camera;
-    this.mAO.uniforms.uRange.value.set(near, far); this.mAO.uniforms.uPpu.value = rig.ppu; this.draw(this.mAO, this.ao);
+    this.mAO.uniforms.uRange.value.set(near, far); this.mAO.uniforms.uPpu.value = rig.ppu * this.k; this.draw(this.mAO, this.ao);
     this.draw(this.mBright, this.b1[0]);
-    this.blur(this.b1, W / 2, H / 2, 1.0);
+    this.blur(this.b1, (W * this.k) / 2, (H * this.k) / 2, 1.0);
     this.mBlur.uniforms.tMap.value = this.b1[0].texture; this.mBlur.uniforms.uDir.value.set(0, 0); this.draw(this.mBlur, this.b2[0]);
-    this.blur(this.b2, W / 4, H / 4, 1.6);
+    this.blur(this.b2, (W * this.k) / 4, (H * this.k) / 4, 1.6);
     const u = this.mCompose.uniforms;
-    u.uRange.value.set(near, far); u.uPpu.value = rig.ppu; u.uOff.value.set(rig.origin.x & 3, rig.origin.y & 3);
+    u.uRange.value.set(near, far); u.uPpu.value = rig.ppu * this.k; u.uOff.value.set(rig.origin.x & 3, rig.origin.y & 3);
     u.uSway.value.copy(rig.sway); u.uCam.value.set(rig.target.z, Math.sin(rig.pitch), Math.cos(rig.pitch));
     this.draw(this.mCompose, this.out); this.draw(this.mCast, this.castOut);
     this.show();
