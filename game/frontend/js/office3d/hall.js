@@ -9,6 +9,8 @@ import { RAMP, PALETTE, TOON, GRADE, C, fill, frame, rain, door, tiling, ledge, 
 const R = RAMP;
 const COUNTER = 16.4;      // 간호사실 카운터 윗면
 const SEAT = 7.4;          // 대기 의자 앉는 면
+/** 등이 없는 방의 어둑한 빛을 메우는 만큼. 앞면(f)과 윗면(t)에서 색표의 색이 그대로 나온다. 흰 종이와 흰 가구에 쓴다 */
+const TRUE = { glow: { f: 0.7, t: 0.43 } };
 
 /** 조사 지점과 나가는 곳의 안내 글씨가 붙는 자리 [x, 높이, z] */
 export const ANCHOR = { h_station: [192, 48, 58], h_vending: [257.5, 43, 62], h_board: [97.5, 48.4, 58], h_clock: [132, 47.6, 58], h_floor: [130, 9, 150], ward: [36, 43.6, 58] };
@@ -46,9 +48,9 @@ const clock = (hh, mm) => P(`h_clock_${hh}_${mm}`, (g, w, h) => {
 });
 /** 간호사실 앞판: 밝은 판에 청록 띠 */
 const counter = P('h_counter', (g, w, h) => {
-  const [, s1, s2, s3, s4, s5] = R.white; const [, d, c, b] = R.teal; g.r(0, 0, w, h, s4); g.r(0, 0, w, 1, s5); g.r(0, 14, w, 7, c); g.r(0, 14, w, 1, b); g.r(0, 20, w, 1, d);
+  const [, s1, s2, s3, s4, s5] = R.white; const [, d, c, b] = R.teal; g.r(0, 0, w, h, s4); g.r(0, 0, w, 1, s5); g.r(0, 22, w, h - 28, s3); g.r(0, 14, w, 7, c); g.r(0, 14, w, 1, b); g.r(0, 20, w, 1, d);
   for (let i = 1; i < 4; i++) { const x = Math.round((i * w) / 4); g.r(x, 1, 1, h - 6, s2); g.r(x + 1, 1, 1, h - 6, s5); } g.r(0, h - 6, w, 6, s1); g.r(0, h - 6, w, 1, s2);
-  for (const [x, y, l] of [[58, h - 13, 9], [62, h - 11, 6], [214, h - 12, 8], [300, h - 15, 6]]) g.r(x, y, l, 1, s3);
+  for (const [x, y, l] of [[58, h - 13, 9], [62, h - 11, 6], [214, h - 12, 8], [300, h - 15, 6]]) g.r(x, y, l, 1, s2);
 });
 const files = (key, list) => P(`h_files_${key}`, (g, w, h) => { g.r(0, 0, w, h, R.ink[1]); let x = 1; for (let i = 0; x < w - 4; i++) { const [q, lo] = list[i % list.length]; const t = Math.min(6 + ((i * 3) % 4), w - 1 - x); const y = (i * 5) % 7 === 3 ? 3 : 0; g.r(x, y, t, h - y, q); g.r(x + t - 1, y, 1, h - y, lo); g.r(x + 1, y + 5, t - 3, 4, R.white[5]); x += t; } });
 const chart = P('h_chart', (g, w, h) => { const s = R.white; g.r(0, 0, w, h, R.navy[1]); g.r(2, 1, w - 4, h - 3, s[5]); const m = w >> 1; g.r(m, 0, 1, h, s[1]); for (let y = 3; y < h - 3; y += 3) { g.r(4, y, m - 7, 1, s[1]); g.r(m + 3, y, m - 7 - (y % 2) * 3, 1, y === 3 ? R.red[1] : s[1]); } });
@@ -62,9 +64,10 @@ const vend = P('h_vend', (g, w, h) => {
   const x = w - 15; g.r(x, 6, 11, H, n0); g.r(x + 2, 10, 7, 5, R.ink[0]); g.r(x + 3, 12, 4, 1, R.beam[0]); g.r(x + 2, 22, 7, 9, s[2]); g.r(x + 5, 24, 1, 5, R.ink[0]); g.r(x + 2, 38, 7, 3, R.ink[0]); g.r(x + 2, 41, 7, 1, s[2]);
   const y = Math.round(h * 0.74); g.r(6, y, w - 12, 17, n0); g.r(8, y + 2, w - 16, 13, R.ink[0]); g.r(8, y + 2, w - 16, 5, R.floor[1]); g.r(8, y + 7, w - 16, 1, R.floor[3]); g.r(1, h - 5, w - 2, 4, R.ink[1]);
 });
+/** 미끄럼 주의 판의 앞면. 위가 좁은 사다리꼴로 잘려 붙는다 */
 const caution = P('h_caution', (g, w, h) => {
-  const [c, b, a] = R.gold; const n = R.ink[1]; frame(g, w, h, b, a, c); const m = w >> 1; for (let i = 0; i < 9; i++) g.r(m - i, 4 + i, i * 2 + 1, 1, n); g.r(m - 7, 12, 15, 1, a); g.r(m, 7, 1, 3, a); g.r(m, 11, 1, 1, a);
-  g.r(5, 17, w - 10, 2, n); g.r(7, 21, w - 14, 2, n); g.r(1, h - 3, w - 2, 2, c);
+  const [c, b] = R.gold; const n = R.ink[1]; g.r(0, 0, w, h, c); g.r(4, 4, w - 8, h - 13, b); const m = w >> 1; for (let i = 0; i < 9; i++) g.r(m - i, 6 + i, i * 2 + 1, 1, n); g.r(m, 9, 1, 3, b); g.r(m, 13, 1, 1, b);
+  g.r(m - 7, 18, 15, 2, n); g.r(m - 5, 22, 11, 2, n);
 });
 /** 보온병 가방 앞면: 누벼 놓은 천에 지퍼 한 줄, 노란 이름표 */
 const lunch = P('h_lunch', (g, w, h) => {
@@ -119,13 +122,13 @@ function walls(k) {
   shell(k, { slab: ledge, floor: tiles, wall, base: R.wall[4], skirt: R.wall[1], holes: [[150, 234], [278, 312]], sill: [17, 46], under: R.floor[0], edge: `${R.floor[1]}/plain` });
   // 가구 밑의 그늘. 병실처럼 오른쪽·앞쪽으로 조금만 나온다
   k.part('decal:shade', () => {
-    rows(k, 57, 175, 0.03, R.floor[1], bars([[147, 239.6, 65, 67], [268, 270, 59, 66.4], [173, 255.6, 132, 147.6], [23, 70, 156, 168.4], [102, 109.6, 140, 146]]));
-    for (const [x, z, rx, rz] of [[302.4, 161, 7, 5.6], [161, 71.4, 3.8, 3.2], [274.6, 61.2, 3.6, 3]]) rows(k, z - rz, z + rz, 0.03, R.floor[1], pool([[x, z, rx, rz]], 0));
+    rows(k, 57, 175, 0.03, R.floor[1], bars([[147, 239.6, 65, 67], [268, 270, 59, 66.4], [173, 254, 142.6, 144.8], [22, 67, 166.6, 168.8]]));
+    for (const [x, z, rx, rz] of [[302.4, 161, 7, 5.6], [161, 71.4, 3.8, 3.2], [274.6, 61.2, 3.6, 3], [104.6, 143.6, 5, 1.8]]) rows(k, z - rz, z + rz, 0.03, R.floor[1], pool([[x, z, rx, rz]], 0));
   });
-  // 창에서 드는 푸른 아침 빛: 유리 네 장이 바닥에 비스듬히 떨어진다. 타일 줄눈은 비워서 그대로 보이게 한다
-  k.part('decal:day', () => rows(k, 78, 111, 0.04, R.floor[3], (z) => {
-    const q = (z - 56) / 1.233; const px = 1 / k.atlas.density.t[0]; if (q < 18.4 || q > 44 || (q > 30 && q < 32.6) || (z - 57) % (123 / 7) > 123 / 7 - 0.43) return [];
-    return [[279, 294], [296, 311]].flatMap(([a, b]) => { const l = a - q / 2; const r = b - q / 2; const cut = Math.floor(r / 20) * 20; return cut > l ? [[l, cut - px], [cut, r]] : [[l, r]]; });
+  // 창에서 드는 푸른 아침 빛. 병실처럼 아래로 갈수록 오른쪽으로 기울고 길잡이 띠 위에서 끝난다. 타일 줄눈은 비워서 그대로 보이게 한다
+  k.part('decal:day', () => rows(k, 70, 103, 0.04, R.floor[3], (z) => {
+    const px = 1 / k.atlas.density.t[0]; if ((z - 57) % (123 / 7) > 123 / 7 - 0.43) return []; const l = 276 + (z - 70) * 0.36; const r = l + 30; const out = [];
+    let x = l; for (let c = Math.ceil(l / 20) * 20; c < r; c += 20) { out.push([x, c - px]); x = c; } return [...out, [x, r]];
   }, 0.43));
   // 바닥의 길잡이 띠
   k.part('decal:guide', () => { k.box(0, 0, 108.6, 320, 0.05, 2.4, { t: `${R.teal[2]}/flat`, all: null }); k.box(0, 0, 111.4, 320, 0.05, 0.9, { t: `${R.teal[3]}/flat`, all: null }); });
@@ -134,7 +137,7 @@ function walls(k) {
     k.box(275.6, 15.2, 55, 38.8, 1.8, 5.4, { t: `${s[5]}/plain`, all: `${s[3]}/plain` });
     for (const x of [277, 294, 311]) k.box(x, 17, 56, 2, 29, 1.4, `${s[4]}/plain`); k.box(277, 44.6, 56, 36, 1.8, 1.4, `${s[4]}/plain`); k.box(279, 30.6, 56, 32, 1.8, 1.2, `${s[3]}/plain`);
     // 302호 문과 번호판
-    doorway(k, 24, 24, 42, door, { frame: `${s[2]}/plain` }); sign(k, 36, 57.2, 44.6, '302');
+    doorway(k, 24, 24, 42, door, { frame: `${s[3]}/plain`, glow: 0.25 }); k.box(24, 0, 57, 24, 42, 0.95, { f: door, all: null }, { glow: { f: 0.25 } }); sign(k, 36, 57.2, 44.6, '302');   // 걸레받이 앞에 한 겹 더 세워서 문짝이 바닥까지 온다
     k.box(53, 22, 57, 2.4, 5.4, 1.8, C.shell); k.box(53.4, 21, 57.6, 1.4, 1, 1, `${R.teal[3]}/flat`);                      // 손 소독제
     // 벽 손잡이
     for (let x = 60; x < 146; x += 20.5) k.box(x, 11.4, 57, 1.2, 1.4, 2.2, C.dsteel); k.box(56, 12.2, 58.8, 90, 1.7, 1.4, { f: `${R.wood[3]}/plain`, t: `${R.wood[4]}/plain`, all: `${R.wood[2]}/plain` });
@@ -148,34 +151,35 @@ function walls(k) {
     });
   });
   blink(k, 'tube', () => k.box(86.2, 52.3, 59.5, 53.6, 1.4, 0.1, { f: `${s[5]}/flat`, all: null }, { glow: { f: 1 } }));
-  k.part('spot:h_board', () => k.box(72, 20, 57, 51, 27, 0.9, { f: board, all: `${R.wood[1]}/plain` }, { snap: true }));
-  k.part('spot:h_clock', () => k.box(126, 33, 57, 12, 14, 1.2, { f: clock(9, 20), all: `${R.floor[0]}/plain` }, { snap: true }));
+  k.part('spot:h_board', () => k.box(72, 20, 57, 51, 27, 0.9, { f: board, all: `${R.wood[1]}/plain` }, { ...TRUE, snap: true }));
+  k.part('spot:h_clock', () => k.box(126, 33, 57, 12, 14, 1.2, { f: clock(9, 20), all: `${R.floor[0]}/plain` }, { ...TRUE, snap: true }));
 }
 
 function station(k) {
   const s = R.white; const shelf = [[R.navy[1], R.navy[0]], [R.teal[2], R.teal[1]], [s[4], s[2]], [R.rose[2], R.rose[1]], [s[3], s[1]], [R.gold[1], R.gold[0]]];
   k.part('room', () => {
     // 간호사실 안: 뒷벽 선반의 차트철, 안쪽 책상
-    k.box(144, 0, 26, 96, 34, 4, { f: `${R.wall[4]}/flat`, t: null, all: `${R.wall[2]}/flat` }, { glow: { f: 0.5 } }); k.box(144, -1, 30, 96, 1, 24, `${R.floor[1]}/flat`);
-    k.box(152, 17.4, 30, 80, 0.9, 5.6, { f: `${R.wood[2]}/plain`, t: `${R.wood[3]}/plain`, all: `${R.wood[2]}/plain` });
-    k.at(0, 18.3, 0, () => { for (const [x, w, h, key, o] of [[155, 30, 7.6, 'a', 0], [200, 27, 7.2, 'b', 2]]) k.box(x, 0, 30, w, h, 4.6, { f: files(key, [...shelf.slice(o), ...shelf.slice(0, o)]), t: `${s[4]}/flat`, all: `${s[2]}/plain` }); k.box(188, 0, 31, 8, 5, 3.6, { f: `${R.wood[3]}/plain`, all: `${R.wood[2]}/plain` }); });
-    k.box(156, 0, 36, 70, 12.4, 12, { t: `${s[4]}/plain`, all: `${s[2]}/plain` });
+    k.box(144, 0, 26, 96, 34, 4, { f: `${s[3]}/flat`, t: null, all: `${R.wall[2]}/flat` }, TRUE); k.box(144, -1, 30, 96, 1, 24, `${R.floor[1]}/flat`);
+    k.box(152, 17.4, 30, 80, 0.9, 5.6, { f: `${R.wood[2]}/plain`, t: `${R.wood[3]}/plain`, all: `${R.wood[2]}/plain` }, TRUE);
+    k.at(0, 18.3, 0, () => { for (const [x, w, h, key, o] of [[155, 30, 7.6, 'a', 0], [200, 27, 7.2, 'b', 2]]) k.box(x, 0, 30, w, h, 4.6, { f: files(key, [...shelf.slice(o), ...shelf.slice(0, o)]), t: `${s[4]}/flat`, all: `${s[2]}/plain` }, TRUE); k.box(188, 0, 31, 8, 5, 3.6, { f: `${R.wood[2]}/plain`, t: `${R.wood[3]}/plain`, all: `${R.wood[2]}/plain` }, TRUE); });
+    k.box(156, 11.4, 37.8, 70, 1, 5.8, { t: `${s[4]}/plain`, f: `${s[2]}/flat`, all: `${s[2]}/plain` }, TRUE); k.box(157, 0, 38, 68, 11.4, 5, `${R.floor[1]}/flat`); k.box(150, 17, 53, 84, 0.06, 3.6, { t: `${s[1]}/flat`, all: null });
     k.at(0, 12.4, 0, () => {
-      at(k, 176, 41.4, 0, () => { k.box(-3, 0, -1.6, 6, 0.6, 3.4, C.ink); k.box(-0.8, 0.6, -1.2, 1.6, 4, 0.7, C.dsteel); k.box(-7, 3, -0.6, 14, 9, 1, { f: screen, all: C.ink }); k.box(4, 9.4, 0.42, 2.2, 2.2, 0.1, `${R.gold[2]}/flat`); });   // 꺼진 모니터에 붙인 쪽지
-      at(k, 198, 42, 0.12, () => { for (let i = 0; i < 3; i++) k.box(-3.6 + (i & 1) * 0.4, i * 0.8, -3.4, 7.2, 0.7, 6.8, { t: `${s[5]}/plain`, all: `${s[2]}/flat` }); });
-      at(k, 210, 43, 0, () => { k.cyl(0, 0, 0, 1.5, 1.6, 3, 8, `${R.rose[3]}/plain`, { top: `${R.wood[0]}/flat` }); k.box(1.4, 0.8, -0.4, 1.2, 1.5, 0.8, `${R.rose[2]}/flat`); }); k.box(216, 0, 39, 6, 4.4, 4, { f: `${s[3]}/plain`, t: `${s[4]}/plain`, all: `${s[2]}/plain` });
+      for (const [x, z, w, d] of [[172.4, 40.4, 8.4, 1.4], [195, 42.4, 8, 0.9], [208.8, 41.8, 4.4, 1.2], [216.6, 41.2, 6.4, 0.8]]) k.box(x, 0, z, w, 0.04, d, { t: `${s[2]}/flat`, all: null }, TRUE);   // 물건 밑의 그늘
+      at(k, 176, 39.4, 0, () => { k.box(-3, 0, -1.6, 6, 0.6, 3.4, C.ink); k.box(-0.8, 0.6, -1.2, 1.6, 4, 0.7, C.dsteel); k.box(-7, 3, -0.6, 14, 9, 1, { f: screen, all: C.ink }); k.box(4, 9.4, 0.42, 2.2, 2.2, 0.1, `${R.gold[2]}/flat`, TRUE); });   // 꺼진 모니터에 붙인 쪽지
+      at(k, 198, 39.4, 0.12, () => { for (let i = 0; i < 3; i++) k.box(-3.6 + (i & 1) * 0.4, i * 0.8, -3.4, 7.2, 0.7, 6.8, { t: `${s[5]}/plain`, all: `${s[2]}/flat` }, TRUE); });
+      at(k, 210, 40.4, 0, () => { k.cyl(0, 0, 0, 1.5, 1.6, 3, 8, `${R.rose[3]}/plain`, { top: `${R.wood[0]}/flat` }); k.box(1.4, 0.8, -0.4, 1.2, 1.5, 0.8, `${R.rose[2]}/flat`); }); k.box(216, 0, 38, 6, 4.4, 3.4, { f: `${s[2]}/plain`, t: `${s[3]}/plain`, all: `${s[2]}/plain` }, TRUE);
     });
     // 창구 테두리
-    for (const x of [148, 234]) k.box(x, 17, 56.6, 2, 29, 1.2, `${s[4]}/plain`); k.box(148, 45.4, 56.6, 88, 1.6, 1.2, `${s[4]}/plain`);
+    for (const x of [148, 234]) k.box(x, 17, 56.6, 2, 29, 1.2, `${s[4]}/plain`, TRUE); k.box(148, 45.4, 56.6, 88, 1.6, 1.2, `${s[4]}/plain`, TRUE);
   });
   k.part('spot:h_station', () => {
-    k.box(146, 0, 57, 92, COUNTER, 8, { f: counter, t: `${s[4]}/plain`, all: C.side }); k.box(145.4, COUNTER, 56.6, 93.2, 0.9, 9, { f: `${s[3]}/plain`, t: `${s[4]}/plain`, all: C.side });
+    k.box(146, 0, 57, 92, COUNTER, 8, { f: counter, t: `${s[4]}/plain`, all: C.side }, TRUE); k.box(145.4, COUNTER, 56.6, 93.2, 0.9, 9, { f: `${s[3]}/plain`, t: `${s[4]}/plain`, all: C.side }, TRUE);
     k.at(0, COUNTER + 0.9, 0, () => {
-      at(k, 188, 61.2, 0, () => k.box(-5.6, 0, -3.4, 11.2, 0.5, 6.8, { t: chart, all: `${R.navy[1]}/flat` })); k.rod([195.4, 0.3, 63], [200, 0.3, 61.4], 0.35, `${R.navy[1]}/flat`);                        // 펼쳐 둔 차트
+      at(k, 188, 61.2, 0, () => k.box(-5.6, 0, -3.4, 11.2, 0.5, 6.8, { t: chart, all: `${R.navy[1]}/flat` }, TRUE)); k.rod([195.4, 0.3, 63], [200, 0.3, 61.4], 0.35, `${R.navy[1]}/flat`);                        // 펼쳐 둔 차트
       k.cyl(154, 0, 61, 1.4, 1.4, 3, 8, C.dsteel, { top: C.ink }); for (const [dx, c] of [[-0.5, R.navy[1]], [0.6, R.red[1]]]) k.rod([154 + dx, 2.6, 61], [154 + dx * 2.6, 6, 60.6], 0.35, `${c}/flat`);
       k.cyl(163, 0, 62, 1.1, 1.4, 3, 8, C.shell, { top: `${R.wood[1]}/flat` });                                                                                      // 종이컵
-      k.box(223, 0, 59, 3.6, 4.6, 3.4, { f: C.shell, all: C.side }); k.box(223, 1.6, 62.42, 3.6, 1.4, 0.1, `${R.teal[2]}/flat`); k.box(224.3, 4.6, 60.2, 1, 1.4, 1, `${R.teal[3]}/flat`);   // 손 소독제
-      k.box(206, 0, 58.6, 10, 0.5, 6, { t: ledger, all: `${R.wood[2]}/flat` });                                                                                           // 방문객 명부
+      k.box(223, 0, 59, 3.6, 4.6, 3.4, { f: C.side, t: C.shell, all: C.side }, TRUE); k.box(223, 1.6, 62.42, 3.6, 1.4, 0.1, `${R.teal[2]}/flat`); k.box(224.3, 4.6, 60.2, 1, 1.4, 1, `${R.teal[3]}/flat`);   // 손 소독제
+      k.box(206, 0, 58.6, 10, 0.5, 6, { t: ledger, all: `${R.wood[2]}/flat` }, TRUE);                                                                                           // 방문객 명부
     });
     sign(k, 192, 57.2, 47, '간호사실');
   });
@@ -183,11 +187,8 @@ function station(k) {
     k.box(247, 0, 57.4, 21, 41, 7.4, { f: vend, t: `${R.floor[4]}/plain`, all: `${R.navy[0]}/plain` }, { glow: { f: 0.72 } }); k.box(246.7, 41, 57.1, 21.6, 0.9, 8, { f: `${R.floor[3]}/flat`, t: `${R.floor[4]}/plain`, all: `${R.navy[0]}/flat` });
     blink(k, 'ready', () => k.box(264.8, 25.4, 64.82, 1, 1, 0.1, `${R.beam[0]}/flat`, { glow: 0.9 }));
   });
-  // 젖은 바닥에 비친 자판기 불빛: 안에서 밖으로 세 단계, 멀어질수록 가로로 끊긴다
-  k.part('decal:shine', () => {
-    rows(k, 65, 92, 0.04, R.white[2], bars([[247, 268, 65.4, 69.8], [248.4, 266.6, 69.8, 72.4], [250, 268, 73.2, 75.4], [247.6, 263, 76.4, 78], [252, 265.4, 79.2, 80.6], [250.4, 259, 82.2, 83.4], [256, 263, 85.4, 86.4]]));
-    rows(k, 65, 84, 0.06, R.beam[1], bars([[249, 264.6, 65.4, 68.6], [250.6, 263, 69.8, 71.2], [252.4, 265, 73.2, 74.4], [251, 258.6, 76.4, 77.2], [255, 261, 79.2, 80]])); rows(k, 65, 76, 0.08, R.beam[2], bars([[250.4, 263, 65.4, 67], [252, 259.6, 69.8, 70.4], [256, 262.4, 73.2, 73.8]]));
-  });
+  // 자판기 바로 밑의 젖은 자리에 비친 불빛 한 덩어리. 조사할 물웅덩이보다 작고 어둡다
+  k.part('decal:shine', () => { rows(k, 64, 72, 0.04, R.floor[3], pool([[257.6, 66.6, 10.4, 3.4], [253, 68, 6, 2.6]], 0), 0.43); rows(k, 64, 70, 0.06, R.beam[1], pool([[257.8, 65.8, 6.6, 1.7]], 0)); });
 }
 
 function hall(k) {
@@ -222,9 +223,14 @@ function hall(k) {
   }, SEAT));
   // 젖은 바닥과 미끄럼 주의 판
   k.part('spot:h_floor', () => {
-    const W = [[128, 148.4, 19, 4.6], [112, 150, 10, 3], [145, 149.6, 9, 3.2], [134, 144.6, 9, 2.6]]; const drops = [[154.6, 152, 1.6, 0.9], [99.6, 153.4, 1.5, 0.8]];
-    rows(k, 141, 155, 0.05, R.beam[1], pool([...W, ...drops], 0.4)); rows(k, 141, 155, 0.08, R.floor[4], pool(W, -0.5)); rows(k, 143, 153, 0.11, R.white[4], bars([[120, 131, 146, 146.8], [124, 128, 147.6, 148.3], [138, 146, 149.4, 150.2], [110, 116, 150.6, 151.3], [133, 137, 144.4, 145]]));
-    at(k, 104, 141, 0, () => { k.at(0, 0, -2.4, { rx: 0.2 }, () => k.box(-3.4, 0, -0.5, 6.8, 11, 0.5, `${R.gold[0]}/plain`)); k.at(0, 0, 2.2, { rx: -0.2 }, () => k.box(-3.6, 0, -0.5, 7.2, 11.4, 0.5, { f: caution, all: `${R.gold[0]}/plain` }, { glow: { f: 0.6 } })); });
+    const W = [[121, 149.6, 16.6, 3.6], [113, 151.2, 11, 3.4], [126, 147.4, 8, 3]]; const drops = [[142.4, 147.6, 1.6, 0.9], [98.4, 153.4, 1.5, 0.8]];   // 오른쪽 끝은 줄 셋 자국이 시작되는 자리라 비워 둔다
+    rows(k, 141, 155, 0.05, R.beam[1], pool([...W, ...drops], 0.4)); rows(k, 141, 155, 0.08, R.floor[4], pool(W, -0.5)); rows(k, 143, 153, 0.11, R.white[4], bars([[116, 127, 147, 147.8], [120, 124, 148.6, 149.3], [124, 131, 150.2, 151], [106, 112, 151, 151.7]]));
+    at(k, 104, 141, 0.5, () => {   // A 자로 벌려 세운 판. 살짝 돌려서 뒤판과 벌어진 옆이 보인다
+      const [H, B, T, D] = [11.4, 3.4, 2, 2.5]; const uv = [[0, 0], [1, 0], [1 - (B - T) / (2 * B), 1], [(B - T) / (2 * B), 1]]; const y = 0.8;
+      k.poly([[-B, y, -D], [B, y, -D], [T, H, -0.3], [-T, H, -0.3]], uv, null, R.gold[0]); k.poly([[-B, y, -D], [-B, y, D], [-T, H, 0.3], [-T, H, -0.3]], uv, null, R.wood[0]);   // 뒤판의 안쪽과 벌어진 틈
+      k.poly([[-B, y, D], [B, y, D], [T, H, 0.3], [-T, H, 0.3]], uv, k.atlas.face(caution, B * 2, H + 1.4, 'f'), null, 0.6); k.box(-T, H, -0.6, T * 2, 0.8, 1.2, `${R.gold[0]}/flat`);
+      for (const x of [-B, B - 1.2]) for (const z of [-D - 0.4, D - 0.4]) k.box(x, 0, z, 1.2, 0.9, 0.9, C.ink);
+    });
   });
   // 4장: 마르면서 떠오른 신발 자국. 물결무늬는 302호 쪽으로, 세 줄짜리는 의자 앞에서 끝난다
   k.part('decal:prints', () => {
