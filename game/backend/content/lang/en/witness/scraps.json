@@ -1,0 +1,22 @@
+{
+ "s_cake.cues": ["cake", "bakery", "strawberry", "birthday", "present", "gift", "apology", "sorry"],
+ "s_cake.text": "The bakery case. I picked the one with the biggest strawberries. I'm not good at saying sorry.",
+ "s_pin.cues": ["hairpin", "yellow", "yellow hairpin", "hair"],
+ "s_pin.text": "A yellow hairpin. I gave it to her when she turned twenty. She called it tacky and wore it every day.",
+ "s_school.cues": ["school", "university", "college", "classroom", "the day we met", "first meeting", "freshman"],
+ "s_school.text": "We were both late for our first class. In the very back row, Dain laughed first.",
+ "s_food.cues": ["tteokbokki", "ramen", "rice", "hungry", "ate", "food"],
+ "s_food.text": "Dain always paid for the tteokbokki. Her hand was so quick at the register I could never beat her.",
+ "s_mom.cues": ["mom", "mother", "family", "home", "dad", "father"],
+ "s_mom.text": "Mom's face comes to me right away. Strangely, it's only that night that's been cut out.",
+ "s_kind.cues": ["kind", "nosy", "personality", "stubborn", "meddling"],
+ "s_kind.text": "Dain could never walk past other people's troubles. If she saw something broken, she always made the call.",
+ "s_smell.cues": ["smell", "paint", "smell of metal", "oil"],
+ "s_smell.text": "The smell of wet metal. Rust came off on my palms.",
+ "s_cold.cues": ["cold", "the cold", "freezing", "body"],
+ "s_cold.text": "My belly was cold. Why my belly? If I'd been standing, it should have been my feet.",
+ "s_stairs.cues": ["stairs", "apartment", "front door", "building", "5th floor", "fifth floor"],
+ "s_stairs.text": "I took the stairs two at a time. I couldn't wait to see her.",
+ "s_hello.cues": ["hi", "greeting", "hello", "nice to meet you"],
+ "s_hello.text": "It was always Dain who said hi and raised a hand first."
+}
