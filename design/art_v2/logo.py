@@ -1,6 +1,6 @@
 """첫 화면 로고 「CRIME BOARD」. → game/frontend/assets/home/logo.png
 
-한 칸 = 3px. 낡은 칠 얼룩은 1px
+한 칸 = 3px. CRIME 은 크림색, BOARD 는 빨강. E 에 꽂은 압정에서 보드의 첫 사진까지 빨간 실이 이어진다
 
 python logo.py [저장 폴더]
 """
@@ -8,12 +8,13 @@ import sys
 from pathlib import Path
 
 import numpy as np
-from PIL import Image
+from PIL import Image, ImageDraw
 
 from title import ASSETS, rgb
 
-W, H = 318, 226
+W, H = 390, 226
 NAME = 'CRIME BOARD'
+PIN, PHOTO = (238, 14), (381, 39)                                      # 실의 양 끝: E 의 귀퉁이, 보드 사진의 압정 (home.js 의 LOGO 만큼 옮긴 자리)
 X0, Y0 = 30, 6                                                        # 글자가 시작하는 자리
 GAP = 4                                                               # 두 줄 사이 (칸)
 yy, xx = np.mgrid[0:H, 0:W]
@@ -60,10 +61,6 @@ def cells(rows):
     return m
 
 
-def noise(cx, cy, seed):
-    return np.array(Image.fromarray((np.random.default_rng(seed).random((cy, cx)) * 255).astype('uint8')).resize((W, H), Image.BICUBIC)) / 255
-
-
 def move(m, dx, dy):
     o = np.zeros_like(m); o[max(0, dy):H + min(0, dy), max(0, dx):W + min(0, dx)] = m[max(0, -dy):H - max(0, dy), max(0, -dx):W - max(0, dx)]; return o
 
@@ -76,10 +73,6 @@ def grow(m):
     return o
 
 
-def paint(v, cols):
-    return np.array([rgb(c) for c in cols], float)[np.clip((v * len(cols)).astype(int), 0, len(cols) - 1)]
-
-
 class Layer:
     def __init__(s): s.c = np.zeros((H, W, 3)); s.a = np.zeros((H, W))
     def shadow(s, m, k=.55): s.c[m] = rgb('#04050d'); s.a[m] = k * 255
@@ -89,19 +82,23 @@ class Layer:
 
 def letters(rows):
     m = np.zeros((H, W), bool); k = np.kron(cells(rows), np.ones((3, 3), bool)); m[Y0:Y0 + k.shape[0], X0:X0 + k.shape[1]] = k
-    L = Layer(); side = np.zeros_like(m)
-    for i in range(1, 7): side |= move(m, 0, i)
-    full = grow(m | side); L.shadow(move(full, -3, 5) & ~full); L.put(full, '#07060f'); L.put(side, '#5a1630'); L.put(move(m, 0, 1) | move(m, 0, 2), '#8e2438')
-    up = np.zeros((H, W)); run = np.zeros(W)
-    for y in range(H): run = np.where(m[y], run + 1, 0); up[y] = run
-    v = .64 + .1 * (xx - 80) / 240 - .02 * np.minimum(up, 9) + .3 * (up <= 2) + .34 * (noise(36 * W // 318, 27 * H // 226, 3) - .5) + .22 * (noise(95 * W // 318, 70 * H // 226, 5) - .5)
-    c = paint(np.clip(v, 0, .999), ['#7d7f9e', '#b7b1bd', '#e4dacb', '#f6eedd', '#fffdf4']); c[~move(m, 0, -1)] *= .84; L.put(m, c)
+    low = m & (yy >= Y0 + (TALL + GAP) * 3 - 3); deep = lambda a, n: np.any([move(a, 0, i) for i in range(1, n + 1)], 0)
+    L = Layer(); full = grow(m | deep(m, 6)); L.shadow(move(full, -3, 5) & ~full); L.put(full, '#07060f')
+    L.put(deep(m, 6), '#5a1630'); L.put(deep(m, 2), '#8e2438'); L.put(deep(low, 6), '#4a0f1e')
+    for a, face, lit in ((m & ~low, '#efe6d6', '#fffaf0'), (low, '#d8303f', '#ff6a66')): L.put(a, face); L.put(a & ~move(a, 0, 3), lit)
     return L.image()
+
+
+def thread(im, p, q, sag=9):
+    d = ImageDraw.Draw(im); at = lambda k: (p[0] + (q[0] - p[0]) * k, p[1] + (q[1] - p[1]) * k + sag * 4 * k * (1 - k)); pts = [at(i / 60) for i in range(61)]
+    for dy, c in ((3, '#1c0a10'), (1, '#b3202f'), (0, '#ff4a4f')): d.line([(x, y + dy) for x, y in pts], fill=c)
+    for x, y in (p, q): d.rectangle((x - 3, y - 2, x + 3, y + 4), fill='#5a1018'); d.rectangle((x - 3, y - 3, x + 2, y + 2), fill='#e03a44'); d.rectangle((x - 2, y - 2, x - 1, y - 1), fill='#ffb0a8')
+    return im
 
 
 def main():
     out = Path(sys.argv[1]) if len(sys.argv) > 1 else ASSETS / 'home'; out.mkdir(parents=True, exist_ok=True)
-    letters(NAME.split()).save(out / 'logo.png')
+    thread(letters(NAME.split()), PIN, PHOTO).save(out / 'logo.png')
 
 
 if __name__ == '__main__':
