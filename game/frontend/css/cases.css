@@ -11,6 +11,8 @@
 #cases .case { position: absolute; top: 10%; height: 50.6%; padding: 0; display: flex; align-items: flex-end; justify-content: space-between; text-align: left; overflow: hidden; }
 #cases .case b { line-height: calc(20 * var(--u)); color: #b9c8f0; text-shadow: calc(1 * var(--u)) 0 0 #060814, calc(-1 * var(--u)) 0 0 #060814, 0 calc(1 * var(--u)) 0 #060814, 0 calc(-1 * var(--u)) 0 #060814; }
 #cases .case small { font: var(--s) / calc(19 * var(--u)) var(--font-small); color: #b9c8f0; white-space: nowrap; display: flex; align-items: center; gap: calc(3 * var(--u)); text-shadow: calc(1 * var(--u)) 0 0 #060814, 0 calc(1 * var(--u)) 0 #060814; }
+/* 이름이 긴 언어: 고른 카드의 이름을 키우지 않고, 고르지 않은 카드의 꼬리표는 접는다 (못 여는 사건의 자물쇠는 남긴다) */
+html:not([lang=ko]) #cases .case.on b { font-size: var(--t); } html:not([lang=ko]) #cases .case:not(.on, .soon) small { display: none; } html:not([lang=ko]) #cases .about { line-height: 1.45; }
 #cases .case:hover b { color: var(--pale); }
 #cases .case.on b { font-size: var(--T); color: var(--light); }
 #cases .case.on small { color: #ff7a7f; }

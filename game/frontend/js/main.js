@@ -250,7 +250,7 @@ async function menu() {
   let full; let auto = []; let old = null; let pick = null; let at = null;
   while (!pick) {
     ({ slots: full } = await slots()); auto = full.filter((d) => d.n <= 0); const top = auto[0] ?? full[0];              // 칸을 지우고 돌아왔을 수 있으니 매번 다시 읽는다
-    pick = await homeScreen([{ id: 'load', label: tr('home.load'), note: top ? (LANG.stretch > 1 ? `${CASE[top.case]}\n${about(top)} · ${clock(top.time)}` : `${CASE[top.case]} · ${about(top)}\n${clock(top.time)}`) : tr('home.none'), off: !top }, { id: 'new', label: tr('home.new') }, { id: 'options', label: tr('options.title') }, { id: 'quit', label: tr('go.quit'), ask: tr('home.quit_ask') }], at);
+    pick = await homeScreen([{ id: 'load', label: tr('home.load'), note: top ? (LANG.stretch > 1 ? `${CASE[top.case]}\n${about(top)}\n${clock(top.time)}` : `${CASE[top.case]} · ${about(top)}\n${clock(top.time)}`) : tr('home.none'), off: !top }, { id: 'new', label: tr('home.new') }, { id: 'options', label: tr('options.title') }, { id: 'quit', label: tr('go.quit'), ask: tr('home.quit_ask') }], at);
     at = pick;
     if (pick === 'options') { await openOptions(); pick = null; continue; }
     if (pick === 'quit') { await quit(); await new Promise(() => {}); }   // 꺼진 화면에서 다시 켜면 처음부터 새로 연다
