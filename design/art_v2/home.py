@@ -1,8 +1,9 @@
 """메인 화면 「크라임 파일」 그림 (640×360) → game/frontend/assets/home/
 
-logo.png  두 줄 로고 (글꼴 없이 24×29칸 격자에 찍는다. 한 칸 = 3px). 이름을 바꾸려면 logo() 의 글자만 다시 찍으면 된다
 wall.png  어두운 벽과 수사 보드. 사건 그림(assets/cases)을 사진으로 꽂고 빨간 실로 잇는다. 마지막 한 장은 비어 있다
 dim.png   전등이 깜빡일 때 덮는 어둠
+
+로고는 logo.py 가 만든다
 
 python home.py [저장 폴더]
 """
@@ -12,7 +13,7 @@ from pathlib import Path
 import numpy as np
 from PIL import Image, ImageDraw
 
-from title import ASSETS, B4, finish, noise, ramp, rgb
+from title import ASSETS, B4, noise, ramp, rgb
 
 W, H = 640, 360
 R = np.random.default_rng(4)
@@ -20,33 +21,6 @@ LAMP = (446, 40)
 BOARD = (268, 14, 356, 328)
 PHOTOS = {'ipo': (288, 38, 62, 48), 'witness': (462, 66, 50, 40), 'village': (314, 196, 64, 58)}      # x, y, 원본에서 자를 왼쪽 위
 PW, PH = 134, 92
-
-
-def logo():
-    h, w, t, th = 29, 24, 4, 3
-    g = lambda: np.zeros((h, w), bool)
-
-    def r(m, *boxes):
-        for x, y, rw, rh in boxes:
-            m[y:y + rh, x:x + rw] = True
-
-    def ring(m, x, y, rw, rh, c):
-        def cut(x, y, rw, rh, c):
-            k = g()
-            for i in range(rh):
-                e = max(0, c - i, c - (rh - 1 - i)); k[y + i, x + e:x + rw - e] = True
-            return k
-        m |= cut(x, y, rw, rh, c) & ~cut(x + t, y + th, rw - 2 * t, rh - 2 * th, c - 2)
-
-    keu, ra, im, pa, il = g(), g(), g(), g(), g()
-    r(keu, (2, 1, 20, th), (18, 1, t, 18), (2, 9, 18, th), (0, 24, 24, th))
-    r(ra, (0, 3, 14, th), (10, 3, t, 11), (0, 12, 14, th), (0, 12, t, 13), (0, 22, 15, th), (17, 0, t, 29), (17, 12, 7, th))
-    ring(im, 1, 0, 15, 14, 3); r(im, (19, 0, t, 15), (3, 17, 20, th), (3, 26, 20, th), (3, 17, t, 12), (19, 17, t, 12))
-    r(pa, (0, 4, 16, th), (0, 22, 16, th), (2, 4, t, 20), (10, 4, t, 20), (18, 0, t, 29), (18, 12, 6, th))
-    ring(il, 1, 0, 15, 13, 3); r(il, (19, 0, t, 14), (3, 16, 20, 2), (19, 16, t, 6), (3, 21, 20, 2), (3, 21, t, 7), (3, 26, 20, th))
-    gap = lambda n: np.zeros((h, n), bool)
-    one = np.hstack([keu, gap(2), ra, gap(2), im]); two = np.hstack([pa, gap(2), il]); two = np.hstack([two, np.zeros((h, one.shape[1] - two.shape[1]), bool)])
-    return finish(np.pad(np.vstack([one, np.zeros((6, one.shape[1]), bool), two]), 3))
 
 
 def wall():
@@ -119,9 +93,9 @@ def wall():
 
 def main():
     out = Path(sys.argv[1]) if len(sys.argv) > 1 else ASSETS / 'home'; out.mkdir(parents=True, exist_ok=True)
-    w, light, t = wall(); w.save(out / 'wall.png'); g = logo(); g.save(out / 'logo.png')
+    w, light, t = wall(); w.save(out / 'wall.png')
     dim = np.zeros((H, W, 4), np.uint8); dim[..., :3] = rgb('#04050d'); dim[..., 3] = 120 + 90 * ((0.4 + light * 0.4) > t); Image.fromarray(dim).save(out / 'dim.png')
-    print('로고', g.size, sum(p.stat().st_size for p in out.iterdir()) // 1024, 'KB')
+    print(sum(p.stat().st_size for p in out.iterdir()) // 1024, 'KB')
 
 
 if __name__ == '__main__':

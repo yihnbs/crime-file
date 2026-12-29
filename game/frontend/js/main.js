@@ -10,7 +10,7 @@ import { panel, AI_SAID } from './ui/panel.js';
 import { toast, tellClues, keysBar, shake, closeEyes, openEyes } from './ui/fx.js';
 import { showHud } from './ui/hud.js';
 import { choose, dayEnd } from './ui/night.js';
-import { homeScreen, homeSound, closeHome } from './ui/home.js';
+import { homeScreen, homeSound, closeHome, settled } from './ui/home.js';
 import { titleScreen, stopTitle } from './ui/title.js';
 import { chooseCase, closeCases } from './ui/cases.js';
 import { pause, goHome, quit } from './ui/pause.js';
@@ -286,7 +286,7 @@ async function main() {
   firstTouch(); askAi();
   laptop.setEventHandler((ev) => (inTalk() ? deferEvent(ev) : handleEvent(ev)));
   const pick = menu();              // 켜자마자 메인 화면
-  prepare();                        // 메뉴를 보는 동안 3D 사무실을 만들어 둔다
+  settled.then(() => prepare());    // 로고 화면이 버벅이지 않게 끝난 다음, 메뉴를 보는 동안 3D 사무실을 만들어 둔다
   const { which, old } = await pick;
   if (which === 'witness') { guest = witness.key; await witness.play(old, saveNow); return; }
   if (old) { await goOn(old); return; }
