@@ -1,4 +1,4 @@
-"""Pixel Agents 의 부품 그림을 합쳐 캐릭터/직원.png 를 만든다. 윗줄은 쉬는 앞모습, 아랫줄은 왼쪽 모니터를 보며 일하는 옆모습. 두 배로 키운다.
+"""Pixel Agents 의 부품 그림을 합쳐 캐릭터/직원.png 를 만든다. 윗줄은 쉬는 앞모습, 아랫줄은 왼쪽 모니터를 보며 일하는 옆모습. 한 배 반으로 키운다.
 쓰는 법: python 캐릭터_합치기.py <pixel-agents>/dist/assets/wardrobe"""
 import sys
 from pathlib import Path
@@ -40,7 +40,7 @@ def scale2x(im):
             z[2 * x, 2 * y] = l if k and l == u else e; z[2 * x + 1, 2 * y] = r if k and u == r else e
             z[2 * x, 2 * y + 1] = l if k and l == d else e; z[2 * x + 1, 2 * y + 1] = r if k and d == r else e
     return o
-sheet = Image.new('RGBA', (out.width * 2, 128))
+sheet = Image.new('RGBA', (len(CAST) * 24, 96))
 for i in range(len(CAST)):
-    for j in (0, 1): sheet.paste(scale2x(out.crop((i * 16, j * 32, i * 16 + 16, j * 32 + 32))), (i * 32, j * 64))
+    for j in (0, 1): sheet.paste(scale2x(scale2x(out.crop((i * 16, j * 32, i * 16 + 16, j * 32 + 32)))).resize((24, 48), 0), (i * 24, j * 48))
 sheet.save(HERE / '캐릭터/직원.png')

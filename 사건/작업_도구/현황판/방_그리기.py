@@ -65,11 +65,11 @@ class Room:
 CAST = Image.open(Path(__file__).parent / '캐릭터/직원.png')     # 출처는 캐릭터/출처.md
 def person(r, n):
     ch = ('#ee9a58', '#a34e30', '#c96a3c'); a, b = P(42, 42)
-    r.d.ellipse([a - 20, b - 6, a + 20, b + 11], fill='#6b6772' if r.on else '#57535e')
-    for x, y in ((31, 31), (31, 51), (51, 31)): r.box(x, y, 0, 2, 2, 7, ch)
-    r.box(31, 31, 7, 22, 22, 2, ch); r.box(51, 51, 0, 2, 2, 7, ch)
-    m = CAST.crop((n * 32, 64 * r.on, n * 32 + 32, 64 * r.on + 64)); m = m.crop(m.getbbox())
-    r.im.alpha_composite(m, (a - m.width // 2, b - m.height + 1))
+    r.d.ellipse([a - 17, b - 6, a + 17, b + 9], fill='#6b6772' if r.on else '#57535e')
+    for x, y in ((33, 33), (33, 49), (49, 33)): r.box(x, y, 0, 2, 2, 7, ch)
+    r.box(33, 33, 7, 18, 18, 2, ch); r.box(49, 49, 0, 2, 2, 7, ch)
+    m = CAST.crop((n * 24, 48 * r.on, n * 24 + 24, 48 * r.on + 48)); m = m.crop(m.getbbox())
+    r.im.alpha_composite(m, (a - m.width // 2, b - m.height))
 
 CODE = [(14, 3, 12, '#1d5f86'), (11, 6, 18, '#f7f3d0'), (8, 6, 15, '#1d5f86'), (5, 3, 20, '#f7f3d0')]
 def plan(r):
