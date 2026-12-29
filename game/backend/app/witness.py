@@ -11,13 +11,17 @@
 상태는 GameState 를 같이 쓴다: clues = 증거와 되찾은 기억(M1~M8), flags = 장(ch1~ch4), 들은 화제, 결말.
 """
 import re
+import threading
 import uuid
+from typing import Literal
 
 from fastapi import APIRouter, HTTPException
 from pydantic import BaseModel
 
+from . import detective
 from .content import Content
 from .lang import BASE, PerLang, again, fill, packed, tr
+from .llm import Health
 from .memory import Memory, cosine, grams, tag
 from .npc_agent import NpcAgent, Player
 from .rules import add_clue
@@ -62,6 +66,10 @@ class FinishReq(Sid):
     proof: str | None = None          # 그 사람이 거기 있었다
     motive: str | None = None         # 왜 숨겼나
     confess: bool = False
+
+
+class SettleReq(Sid):
+    how: Literal["stand", "fix", "silent"]
 
 
 class WitnessMemory(Memory):
@@ -124,8 +132,10 @@ class Witness:
         both = self.clues | {k: {"name": tr("w.memory", lang, name=m["name"]), "text": m["text"]} for k, m in self.mine.items()}
         self.content = Content(characters=self.cast, clues=both, objects={}, docs=[], scenes=self.scenes, lang=lang)
         self.memory = WitnessMemory(base, self.content, self.mine, self.scraps, embedder or base.embedder)
+        self.store, self.case = store, _read("detective", lang)
+        health = health or Health(llm)
         self.agent = NpcAgent(self.content, self.memory, llm, PLAYER, health)
-        self.store = store
+        self.det = detective.Detective(self, llm, health)          # 혼자 나를 수사하는 형사
 
     # ------------------------------------------------------------------ 규칙
     def new(self) -> GameState:
@@ -181,11 +191,12 @@ class Witness:
                 m = self.mine[c]
                 return {"id": c, "kind": "memory", "name": m["name"], "text": m["text"], "art": m["art"], "order": m["order"], "lines": m["lines"]}
             return {"id": c, "kind": "clue", **self.clues[c]}
-        return {"sid": s.sid, "case": "witness", "chapter": s.flags["chapter"], "clues": [row(c) for c in s.clues], "memories_total": len(self.mine),
+        case = self.det.public(s)
+        return {"sid": s.sid, "case": "witness", "detective": case, "chapter": s.flags["chapter"], "clues": [row(c) for c in s.clues], "memories_total": len(self.mine),
                 "testimonies": [t.model_dump() | {"text": again(t.text)} for t in s.testimonies], "lead": self.lead(s), "final": "M8" in s.clues, "ending": s.flags.get("ending"),
                 "stated": bool(s.flags.get("stated")), "stats": {**s.flags.get("stats", {}), "lies": sum(len(c["lies"]) for c in self.cast.values())},
                 "people": {k: {"name": c["name"], "role": c["role"], "here": k in self.present_here(s), "met": bool(s.flags["heard"].get(k)), "topics": self.topics(s, k),
-                               "greeting": c["again"] if s.flags["heard"].get(k) else c["scripted"]["greeting"],
+                               "greeting": self.case["again"][case["stance"]] if k == "det" and case["runs"] else c["again"] if s.flags["heard"].get(k) else c["scripted"]["greeting"],
                                "contradicted": s.npc[k].contradicted} for k, c in self.cast.items()}}
 
     # ------------------------------------------------------------------ 하는 일
@@ -203,13 +214,23 @@ class Witness:
             s.testimonies.append(Testimony(id=tid, npc=npc, text=text, lie_id=lie))
 
     def talk(self, s: GameState, npc: str, topic: str | None, text: str | None, present: str | None) -> dict:
+        """한 마디. 직접 한 말과 보여 준 것은 적어 둔다 (형사가 나중에 되짚는다). 형사가 따져 물은 뒤라면 그 대답이기도 하다"""
+        asked = npc == "det" and not topic and self.det.file(s.sid)["ask"]
+        out = self._answer(s, npc, topic, text, present, asked)
+        if not topic and not out.get("failed"):
+            detective.hear(s, npc, text, present)
+            if asked:
+                self.det.settle(s, "told")
+        return out
+
+    def _answer(self, s: GameState, npc: str, topic: str | None, text: str | None, present: str | None, asked) -> dict:
         ch = self.cast[npc]
         out = {"contradiction": False, "clue": None, "panel": None}
         script = None
         if text and not topic and not present:
             self._count(s, "asked")
             script = self._cited(s, npc, text)
-            if not script and not (present := self._spoken(s, npc, text)):
+            if not script and not (present := self._spoken(s, npc, text)) and not asked:
                 topic = self._same_topic(s, npc, text)
         elif present:
             self._count(s, "shown")
@@ -238,7 +259,13 @@ class Witness:
                                    {"who": ch["name"], "text": " ".join(t for _, t in script["lines"])}]
             s.npc[npc].history[:] = s.npc[npc].history[-12:]
             return out
-        r = self.agent.run(s, npc, player_text=text or "", present={"clue": present, "lie_id": None} if present else None)
+        if asked and not self.agent.health.on:             # AI 가 없으면 따져 물은 데 대한 대답을 적어 두기만 한다
+            return out | {"lines": [{"face": 0, "text": self.case["reply"]["told"]}]}
+        extra = None
+        if npc == "det":
+            s.npc["det"].trust = self.det.file(s.sid)["belief"]
+            extra = self.det.mind(s, text or self.content.clues[present]["name"])
+        r = self.agent.run(s, npc, player_text=text or "", present={"clue": present, "lie_id": None} if present else None, extra=extra)
         if r.get("failed"):
             return out | {"failed": True, "lines": []}
         face = {"normal": 0, "nervous": 1, "sad": 2}.get(r["emotion"], 3)
@@ -310,6 +337,13 @@ class Witness:
             lines.append(self.lead(s))
         return out | {"kind": "near" if score >= NEAR else "none", "lines": lines}
 
+    def scene(self, name: str, s: GameState | None = None) -> list[dict]:
+        """대본 한 장면. 형사가 나를 얼마나 믿느냐에 따라 달라지는 줄이 있다"""
+        rows = self.scenes[name]
+        file = s and self.det.file(s.sid)
+        swap = self.case["scenes"].get(name, {}).get(detective.stance(file["belief"])) if file and file["runs"] else None
+        return [r | {"text": swap["text"]} if i == swap["at"] else r for i, r in enumerate(rows)] if swap else rows
+
     def questions(self, s: GameState) -> list[dict]:
         """마지막 진술의 물음. 뒷받침할 기억이나 증거가 없는 대답은 아직 안 나온다. 무엇이 맞는지는 보내지 않는다"""
         return [{"id": a["id"], "q": a["q"], "options": [{"id": o["id"], "text": o["text"]} for o in a["options"] if all(k in s.clues for k in o.get("need", []))]}
@@ -377,10 +411,33 @@ def witness_routes(w: PerLang) -> APIRouter:
         return {"state": w.public(load(sid))}
 
     @r.get("/scene/{name}")
-    def scene(name: str):
+    def scene(name: str, sid: str | None = None):
         if name not in w.scenes:
             raise HTTPException(404)
-        return {"lines": w.scenes[name]}
+        return {"lines": w.scene(name, load(sid) if sid else None)}
+
+    at_work, lock = set(), threading.Lock()
+
+    @r.post("/detective")
+    def investigate(req: Sid):
+        """형사가 혼자 수사한다. 화면이 뒤에서 부르고, 그동안 나는 계속 돌아다닌다. 판은 안 건드리고 사건철만 적는다"""
+        s = load(req.sid)
+        with lock:
+            if req.sid in at_work:
+                raise HTTPException(409)
+            at_work.add(req.sid)
+        try:
+            w.det.work(s)
+        finally:
+            at_work.discard(req.sid)
+        return {"detective": w.det.public(load(req.sid)), "ai": w.agent.health.public()}
+
+    @r.post("/settle")
+    def settle(req: SettleReq):
+        """형사가 따져 물은 데 대한 대답"""
+        s = load(req.sid)
+        lines = w.det.settle(s, req.how)
+        return done(s, {"lines": lines})
 
     @r.post("/look")
     def look(req: LookReq):

@@ -18,5 +18,12 @@ export const witness = {
   recall: (text, proof) => post('recall', { text, proof }),
   questions: () => get(`questions?sid=${encodeURIComponent(store.sid)}`),
   finish: (body) => post('finish', body),
-  scene: (name) => insist(async () => (await get(`scene/${name}`)).lines),
+  scene: (name) => insist(async () => (await get(`scene/${name}${store.sid && store.state?.case === 'witness' ? `?sid=${encodeURIComponent(store.sid)}` : ''}`)).lines),
+  /** 형사가 따져 물은 데 대한 대답: stand 그대로다 · fix 고쳐 말한다 · silent 입을 다문다 */
+  settle: (how) => post('settle', { how }),
+  /** 형사 혼자 하는 수사. 뒤에서 도는 동안 나는 계속 돌아다니므로 상태는 형사 것만 바꾼다. 안 되면 다음에 또 부르면 된다 */
+  async investigate() {
+    const sid = store.sid; const j = await read(await reach('/api/w/detective', { method: 'POST', headers: { 'Content-Type': 'application/json', ...SPEAK }, body: JSON.stringify({ sid }) }));
+    if (store.sid !== sid || !store.state) return null; const was = store.state.detective; store.state.detective = j.detective; setAi(j.ai); return { was, now: j.detective };
+  },
 };

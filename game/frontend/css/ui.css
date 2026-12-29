@@ -108,6 +108,7 @@
 .panel-head { color: var(--light); padding-bottom: calc(4 * var(--u)); } .panel-body p { margin: calc(2 * var(--u)) 0 0; color: var(--sky); word-break: keep-all; }
 .flow { display: flex; justify-content: space-between; margin-bottom: calc(4 * var(--u)); color: var(--slate); } .flow.idle { opacity: .5; } .flow span.on { color: var(--lamp); }
 .prow { display: flex; justify-content: space-between; align-items: center; gap: calc(6 * var(--u)); min-height: calc(14 * var(--u)); } .prow b { font-weight: normal; color: var(--light); } .prow > :last-child { text-align: right; } .prow.mind > :first-child { color: var(--lamp); }
+.prow.quote span { color: var(--muted, #9aa3b5); overflow-wrap: anywhere; } .prow.quote { padding-left: calc(6 * var(--u)); }
 .gauge.sus { --tone: var(--ivory); } .gauge.bad { --tone: var(--slate); } .gauge.face { --tone: var(--lamp); } .delta { color: var(--slate); } .delta.up { color: var(--lamp); } .delta.down { color: var(--sky); }
 
 /* ---------- 연출 ---------- */

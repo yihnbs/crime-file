@@ -36,6 +36,8 @@ def slot_routes(store: Store, cases: dict) -> APIRouter:
         new = s.model_copy(deep=True, update={"sid": uuid.uuid4().hex[:12]})
         cases[case_of(s)][1].copy(s.sid, new.sid)
         store.save(new)
+        if file := store.casefile(s.sid):
+            store.put_casefile(new.sid, file)
         return new
 
     def forget(sid: str) -> None:

@@ -58,6 +58,7 @@ class Store:
         Path(self.path).parent.mkdir(parents=True, exist_ok=True)
         with sqlite3.connect(self.path) as db:
             db.execute("CREATE TABLE IF NOT EXISTS sessions (sid TEXT PRIMARY KEY, json TEXT NOT NULL)")
+            db.execute("CREATE TABLE IF NOT EXISTS casefiles (sid TEXT PRIMARY KEY, json TEXT NOT NULL)")
             db.execute("CREATE TABLE IF NOT EXISTS slots (n INTEGER PRIMARY KEY, sid TEXT NOT NULL, json TEXT NOT NULL)")
 
     def save(self, state: GameState) -> None:
@@ -73,6 +74,17 @@ class Store:
     def delete(self, sid: str) -> None:
         with sqlite3.connect(self.path) as db:
             db.execute("DELETE FROM sessions WHERE sid = ?", (sid,))
+            db.execute("DELETE FROM casefiles WHERE sid = ?", (sid,))
+
+    # 형사의 사건철 (app/detective.py). 내가 노는 동안 뒤에서 적히므로 판과 따로 둔다. 같이 두면 늦게 저장한 쪽이 덮어쓴다
+    def put_casefile(self, sid: str, file: dict) -> None:
+        with sqlite3.connect(self.path) as db:
+            db.execute("INSERT OR REPLACE INTO casefiles (sid, json) VALUES (?, ?)", (sid, json.dumps(file, ensure_ascii=False)))
+
+    def casefile(self, sid: str) -> dict | None:
+        with sqlite3.connect(self.path) as db:
+            row = db.execute("SELECT json FROM casefiles WHERE sid = ?", (sid,)).fetchone()
+        return json.loads(row[0]) if row else None
 
     # 저장 칸 (app/slots.py). json 에는 서 있던 자리, 본 물건, 저장한 때가 들어간다
     def put_slot(self, n: int, sid: str, extra: dict) -> None:

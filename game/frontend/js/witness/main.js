@@ -39,13 +39,14 @@ async function act(work) {
   if (acting) return; acting = true;
   try { const ev = await work(); if (ev?.type === 'chapter') await chapter(ev.n); else if (ev?.type === 'final') await statement(); }
   catch (e) { store.busy = false; view()?.release?.(); sfx.deny(); toast(e.message, 'warn'); } finally { acting = false; }
+  watch();
 }
 
 const remember = () => act(() => recall(store.state.lead));
 
 async function interact() {
   const v = view(); const t = v?.target; if (!t || !free()) return;
-  if (t.kind === 'exit') { await v.travel(t.id); toast(PLACES[t.id].name, 'place'); return; }
+  if (t.kind === 'exit') { await v.travel(t.id); toast(PLACES[t.id].name, 'place'); watch(); return; }
   await act(async () => {
     v.face(t.id);
     if (t.kind === 'npc') return talk(t.id);
@@ -64,6 +65,33 @@ function talk(id) {
     send: async (ask) => (ask.topic === 'final' ? { lines: [], event: { type: 'final' } } : witness.talk(id, ask)),
     after(r) { panel.show(r.panel); got(r); if (r.contradiction) setTimeout(tune, 2500); },
   });
+}
+
+// ------------------------------------------------------------------ 나를 수사하는 형사
+let digging = false;
+/** 새로 들은 말이 쌓였으면 형사가 뒤에서 수사하고 (backend/app/detective.py), 따질 게 생겼으면 같은 방에 있을 때 다가와 묻는다 */
+function watch() {
+  const d = store.state?.detective; if (!d || !playing) return;
+  if (d.due && !digging) {
+    digging = true; const sid = store.sid;
+    witness.investigate().then((r) => {
+      if (!r) return; panel.dug(r.now);
+      if (r.now.stance !== r.was.stance && playing) toast(tr(`det.look.${r.now.stance}`), 'place');
+    }).catch(() => {}).finally(() => { digging = false; if (store.sid === sid) watch(); });
+  } else if (d.ask) wait(700).then(() => { if (free() && store.state.detective?.ask && PLACES[view()?.world?.id]?.npcs.some((n) => n.id === 'det')) act(confront); });
+}
+/** 형사가 먼저 말을 건다. 그대로라고 하거나, 고쳐 말하거나, 직접 치거나, 증거를 내밀 수 있다. 그냥 나가면 대답을 피한 것이 된다 */
+async function confront() {
+  const p = cast().det; let told = false;
+  store.busy = true; view().face('det'); sfx.steps(); await wait(500);
+  const r = await converse({
+    id: 'det', name: p.name, greeting: store.state.detective.ask, picture, pick: () => book.pick({ head: tr('final.show', p.name) }),
+    topics: () => ['fix', 'stand'].map((id) => ({ id, label: tr(`det.${id}`), heard: false })),
+    send: async (ask) => { const a = await (ask.topic ? witness.settle(ask.topic) : witness.talk('det', ask)); if (!a.failed) { told = true; a.event ??= { type: 'settled' }; } return a; },
+    after(a) { panel.show(a.panel); got(a); },
+  });
+  if (told) return r;
+  const a = await witness.settle('silent'); await say(a.lines.map((l) => ({ who: p.name, id: 'det', portrait: `det_f${l.face}`, text: l.text }))); return a.event;
 }
 
 /** 지금 장에 맞는 곡과 빗소리 */

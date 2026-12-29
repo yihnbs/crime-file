@@ -412,5 +412,15 @@
  "recall.line": "Word that comes to mind",
  "laptop.intro": "Type a person, place, time or object to find what's closest in meaning among company documents and everything you've heard. Ten searches a day; a search that finds nothing isn't counted.<br>Follow <u>underlined words</u> in documents and related documents by clicking. That doesn't use a search.",
  "ipo.ticker": "BRIDGEPAY <b>▲312%</b> · Offering oversubscribed <b>1,200:1</b> · KOSDAQ listing <b>D-3</b> · 8 million subscribers · CFO dead <i>▼BREAKING</i> · Company: \"No change to IPO schedule\" · Seoul tonight: 9 below zero · ",
- "more": "More below"
+ "more": "More below",
+ "det.fix": "Let me say it again. I got it wrong.",
+ "det.stand": "It's just as I said.",
+ "det.look.doubt": "The detective looks at me more coldly now.",
+ "det.look.unsure": "The detective leafs back through his notebook.",
+ "det.look.believe": "The detective's eyes have softened a little.",
+ "det.alone": "The detective's own investigation · #{0}",
+ "det.belief": "Trust in me",
+ "det.tool.search_statements": "Searching my words",
+ "det.tool.check_evidence": "Checking evidence",
+ "det.tool.ask_person": "Asking {0}"
 }
