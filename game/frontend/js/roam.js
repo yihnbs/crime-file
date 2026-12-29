@@ -50,6 +50,11 @@ export class Roam {
 
   /** 이 사람이 지나갈 수 없는 자리인가. 나와 다른 사람은 조금 넉넉히 비켜 간다 */
   shut(n, x, y) { return blocked(this.w.blocks, x, y) || this.w.people.some((o) => o !== n && Math.abs(o.x - x) < 14 && Math.abs(o.y - y) < 8); }
+  /** 한 걸음 더 가면 벽이나 사람에게 부딪히나. 이미 바짝 붙어 있으면 멀어지는 쪽으로만 갈 수 있다. 나에게 파고들어 가두지 않게 */
+  bumps({ n, range }, x, y) {
+    if (!range?.rail && blocked(this.w.blocks, x, y) && !blocked(this.w.blocks, n.x, n.y)) return true;
+    return this.w.people.some((o) => o !== n && Math.abs(o.x - x) < 14 && Math.abs(o.y - y) < 8 && Math.hypot(o.x - x, o.y - y) < Math.hypot(o.x - n.x, o.y - n.y));
+  }
   /** 멈춰 서도 길을 막지 않는 자리인가: 둘레가 트여 있고, 조사할 것과 문 앞이 아니다 */
   roomy(n, x, y) {
     const { blocks, place, people } = this.w;
@@ -61,7 +66,7 @@ export class Roam {
   walk(f, dt, pace) {
     const { n } = f; const [x, y] = f.path[0]; const dx = x - n.x; const dy = y - n.y; const far = Math.hypot(dx, dy); const go = Math.min(far, pace * dt);
     if (far < 0.5) { f.path.shift(); if (f.path.length) return false; this.still(f); return true; }
-    const u = n.x + (dx / far) * go; const v = n.y + (dy / far) * go; if (!f.range?.rail && this.shut(n, u, v) && !this.shut(n, n.x, n.y)) { this.still(f); f.wait = rand(1, 3); return false; }   // 누가 앞을 막았다
+    const u = n.x + (dx / far) * go; const v = n.y + (dy / far) * go; if (this.bumps(f, u, v)) { this.still(f); f.wait = rand(1, 3); return false; }   // 누가 앞을 막았다
     n.x = u; n.y = v; n.walking = true; n.trip += go; n.col = CYCLE[Math.floor(n.trip / STRIDE) % 4];
     if (Math.abs(dx) > Math.abs(dy) * 0.8) { n.row = 'side'; n.flip = dx < 0; } else n.row = dy < 0 ? 'up' : 'down';
     return false;
