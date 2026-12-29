@@ -9,6 +9,7 @@
 @keyframes duel-up { 0%, 50% { color: var(--red); transform: translateX(calc(-1 * var(--u))); } 25%, 75% { transform: translateX(calc(1 * var(--u))); } }
 #duel .rookie { position: absolute; right: calc(74 * var(--u)); bottom: calc(9 * var(--u) + var(--slab, 0px)); display: block; padding: 0; }   /* 대사창 뒤, 강만수 뒤에 어깨까지 서 있다. --slab 은 지금 뜬 창의 높이 (duel.js) */
 #duel .rookie .face { display: block; width: calc(172 * var(--u)); height: calc(124 * var(--u)); background: url(../assets/bust_rookie.png) calc(-20 * var(--u)) 0 / calc(848 * var(--u)) calc(196 * var(--u)) no-repeat; image-rendering: pixelated; }
+#duel .rookie .face, #duel .rookie::before { transform: translateY(max(0px, calc(var(--slab, 0px) - 124 * var(--u)))); }   /* 까닭 카드로 창이 높아져도 강만수보다 위로 솟지 않게 */
 #duel .rookie span { position: absolute; left: 50%; bottom: calc(3 * var(--u)); transform: translateX(-50%); background: var(--haze); padding: calc(3 * var(--u)) calc(6 * var(--u)) calc(2 * var(--u)); display: flex; gap: calc(4 * var(--u)); }
 #duel .rookie.stuck::before { content: '!'; position: absolute; left: calc(50% - 4 * var(--u)); top: calc(-13 * var(--u)); font: var(--T) / 1 var(--font-title); color: var(--lamp); animation: duel-blink 1s steps(1) infinite; } #duel .rookie.stuck span { color: var(--lamp); }
 @keyframes duel-blink { 50% { opacity: .15; } }
