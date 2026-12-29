@@ -4,15 +4,17 @@ import re
 from pathlib import Path
 
 import pytest
+from fastapi.testclient import TestClient
 
 from app.detective import ASKS, LOOKS, MOVE, ROOMS, TALK_TOOLS, THEORY, Talk
 from app.lang import tr, using
-from app.llm import LLMError, MockLLM, NpcReply
+from app.llm import LLMError, NpcReply
 from app.slots import slot_routes
+from app.main import create_app
 from app.state import Store
 from app.witness import Witness
 from tests.test_detective import FakeClaude
-from tests.test_witness import mem, play  # noqa: F401
+from tests.test_witness import mem  # noqa: F401
 
 
 class Fake(FakeClaude):
@@ -237,6 +239,7 @@ def test_answered_question_is_dropped(det):
     det("네 열려 있었어요", answer("적겠습니다.", left_answered=True))
     assert det.s.flags["left"] is None
     det("그리고요", answer("듣고 있습니다.", question="안 물어본 질문입니까?"))                  # 대사에 없는 질문은 안 적는다
+    det("음", answer("천천히 하세요.", question='""'))
     assert det.s.flags["left"] is None
 
 
@@ -290,13 +293,20 @@ def test_background_work_reads_but_never_saves_theory(det):
     assert "blank 정말 기억이 없다 70" in det.llm.sent[0][0]["content"] and json.dumps(det.s.flags, ensure_ascii=False) == before
 
 
-def test_saved_copy_and_old_saves(play):
-    st = lambda r: r["state"]["detective"]["theory"]
-    assert st(play("look", spot="w_window")) == {"lie": 50, "blank": 50, "other": 10, "why": None}      # 가설이 없는 옛 판
-    s = play.client.app
-    play("talk", npc="det", text="비가 왔어요")
-    play.client.put("/api/slots/1", json={"sid": play.sid})
-    assert st(play.client.post("/api/slots/1/load").json())["lie"] == 50
+def test_saved_copy_and_old_saves(tmp_path, mem):
+    """서버를 거쳐도 점수와 질문이 다음 요청과 저장 칸으로 이어지고, 가설이 없던 옛 판도 이어서 할 수 있다"""
+    q = "그때 문은 열려 있었습니까?"
+    llm = Fake([answer(q, question=q, blank_change=20, why="기억이 없다고 한다.")], [answer("네.", left_answered=True)])
+    c = TestClient(create_app(store=Store(tmp_path / "t.db"), memory=mem, llm=llm))
+    sid = c.post("/api/w/new").json()["sid"]
+    st = lambda r: r.json()["state"]["detective"]["theory"]
+    assert st(c.get("/api/w/state", params={"sid": sid})) == {"lie": 50, "blank": 50, "other": 10, "why": None}
+    r = c.post("/api/w/talk", json={"sid": sid, "npc": "det", "text": "비가 왔어요"})
+    assert st(r)["blank"] == 70 and r.json()["steps"] == []
+    c.put("/api/slots/1", json={"sid": sid})
+    c.post("/api/w/talk", json={"sid": sid, "npc": "det", "text": "네 열려 있었어요"})
+    assert q in llm.sent[1][0]["content"] and "정말 기억이 없다 70" in llm.sent[1][0]["content"]
+    assert st(c.post("/api/slots/1/load"))["blank"] == 70
 
 
 def test_english(det, tmp_path, mem):
@@ -314,7 +324,6 @@ def test_english(det, tmp_path, mem):
 def test_tools_are_strict():
     for t in TALK_TOOLS:
         assert t["strict"] and set(t["input_schema"]["required"]) == set(t["input_schema"]["properties"])
-    assert Store and MockLLM and slot_routes
 
 
 def test_same_answer_twice_is_sent_back_once(det):

@@ -359,7 +359,7 @@ class Talk(Desk):
         ok = {f["id"] for f in rules.allowed_facts(self.w.content, self.s, "det")}
         self.out = NpcReply(**say | {"reveals": [i for i in say["reveals"] if i in ok]}, line=line, thought=why)
         self.mark = {"line": line, "move": move, "why": why if any(move.values()) else None, "used": ground if move["other"] > 0 else [], "clash": [n for n in clash_words if n in self.seen] if clash else [],
-                     "question": question if question and plain(question) in plain(line) else "", "again": question_again, "answered": left_answered}
+                     "question": question if len(plain(question)) >= 4 and plain(question) in plain(line) else "", "again": question_again, "answered": left_answered}
         return None
 
     def keep(self, line: str) -> None:
