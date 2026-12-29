@@ -19,13 +19,13 @@
     <div id="hud" class="hidden">
       <div class="hud-left">
         <span class="date ticket">D-3</span>
-        <span class="ap" title="행동력"></span>
-        <span class="search" title="오늘 남은 검색"></span>
+        <span class="ap" data-t="title:hud.ap"></span>
+        <span class="search" data-t="title:hud.search_left"></span>
       </div>
       <div class="hud-right">
-        <button class="btn" data-open="notebook">수첩 <kbd>N</kbd></button>
-        <button class="btn" data-open="laptop">노트북 <kbd>L</kbd></button>
-        <button class="btn" data-menu>메뉴 <kbd>Esc</kbd></button>
+        <button class="btn" data-open="notebook"><!--t:keys.book--> <kbd>N</kbd></button>
+        <button class="btn" data-open="laptop"><!--t:keys.laptop--> <kbd>L</kbd></button>
+        <button class="btn" data-menu><!--t:hud.menu--> <kbd>Esc</kbd></button>
       </div>
       <p class="lead"></p>
     </div>
@@ -33,8 +33,8 @@
 
     <!-- AI 패널 -->
     <aside id="panel" class="slab hidden">
-      <div class="panel-head">AI 모니터<span class="live"></span></div>
-      <div class="flow"><span>심리</span><span>기억</span><span>규칙</span><span>생성</span><span>검증</span><span>반영</span></div>
+      <div class="panel-head"><!--t:pause.ai--><span class="live"></span></div>
+      <div class="flow"><span><!--t:flow.0--></span><span><!--t:flow.1--></span><span><!--t:flow.2--></span><span><!--t:flow.3--></span><span><!--t:flow.4--></span><span><!--t:flow.5--></span></div>
       <div class="panel-body"></div>
     </aside>
 
@@ -47,45 +47,45 @@
         <div class="text"></div>
         <i class="next ico"></i>
         <div class="talk hidden">
-          <button type="button" class="ask-open" tabindex="-1" aria-label="직접 말하기"></button>
+          <button type="button" class="ask-open" tabindex="-1" data-t="aria-label:talk.speak"></button>
           <div class="choices"></div>
           <form class="free">
-            <input class="field" maxlength="80" autocomplete="off" aria-label="직접 할 말">
-            <button class="btn send">말하기<kbd>Enter</kbd></button>
+            <input class="field" maxlength="80" autocomplete="off" data-t="aria-label:talk.line">
+            <button class="btn send"><!--t:talk.send--><kbd>Enter</kbd></button>
           </form>
           <div class="row">
-            <button class="btn present"><i class="ico show"></i><span>증거 보여 주기</span><kbd>N</kbd></button>
-            <button class="btn share"><i class="ico tell"></i>정보 주기</button>
-            <button class="btn open-lt"><i class="ico screen"></i>노트북<kbd>L</kbd></button>
+            <button class="btn present"><i class="ico show"></i><span><!--t:talk.present--></span><kbd>N</kbd></button>
+            <button class="btn share"><i class="ico tell"></i><!--t:talk.give--></button>
+            <button class="btn open-lt"><i class="ico screen"></i><!--t:keys.laptop--><kbd>L</kbd></button>
             <span class="ai" role="status"></span>
-            <button class="btn bye"><span>대화 끝내기</span><kbd>Esc</kbd></button>
+            <button class="btn bye"><span><!--t:talk.bye--></span><kbd>Esc</kbd></button>
           </div>
         </div>
       </div>
     </div>
 
     <!-- 수첩 = 추리 보드 (js/ui/notebook.js) -->
-    <div id="notebook" class="modal hidden" role="dialog" aria-label="수사 수첩">
+    <div id="notebook" class="modal hidden" role="dialog" data-t="aria-label:book.title">
       <div class="view"><div class="board">
         <canvas class="cork"></canvas><canvas class="under"></canvas>
         <ul class="people"></ul><ul class="testimonies"></ul><ul class="clues"></ul>
         <canvas class="over"></canvas>
       </div></div>
       <canvas class="rim"></canvas>
-      <div class="head"><b class="ticket">수사 수첩</b><span class="count"></span><span class="hint strip hidden"></span><i class="gap"></i><button class="btn far">멀리 보기<kbd>Z</kbd></button><button class="btn close">닫기<kbd>Esc</kbd></button></div>
+      <div class="head"><b class="ticket"><!--t:book.title--></b><span class="count"></span><span class="hint strip hidden"></span><i class="gap"></i><button class="btn far"><!--t:board.far--><kbd>Z</kbd></button><button class="btn close"><!--t:go.close--><kbd>Esc</kbd></button></div>
       <div class="read hidden"></div>
       <div class="foot"></div>
-      <div class="reader hidden"><div class="pages"></div><div class="acts"><button class="btn tie">실 잇기<kbd>T</kbd></button><button class="btn duo">나란히 보기<kbd>C</kbd></button><button class="btn back">놓기<kbd>Esc</kbd></button></div></div>
+      <div class="reader hidden"><div class="pages"></div><div class="acts"><button class="btn tie"><!--t:board.tie--><kbd>T</kbd></button><button class="btn duo"><!--t:board.beside--><kbd>C</kbd></button><button class="btn back"><!--t:board.drop--><kbd>Esc</kbd></button></div></div>
     </div>
 
     <!-- 노트북 -->
     <div id="laptop" class="modal hidden">
       <div class="win">
-        <div class="win-bar"><b class="ticket win-title">경찰 통합조회 · 브릿지페이 사내망</b><span class="left"></span><button class="btn close">닫기<kbd>Esc</kbd></button></div>
+        <div class="win-bar"><b class="ticket win-title"><!--t:laptop.title--></b><span class="left"></span><button class="btn close"><!--t:go.close--><kbd>Esc</kbd></button></div>
         <div class="screen">
-          <form class="searchbar"><input class="field" placeholder="검색어 (예: 주차, 출입, 난방)" autocomplete="off" aria-label="검색어"><button class="btn"><i class="ico lens"></i>검색<kbd>Enter</kbd></button></form>
+          <form class="searchbar"><input class="field" autocomplete="off" data-t="placeholder:laptop.ph;aria-label:laptop.query"><button class="btn"><i class="ico lens"></i><!--t:laptop.search--><kbd>Enter</kbd></button></form>
           <div class="trail"></div>
-          <div class="results scroll"><p class="muted">사람, 장소, 시각, 물건을 치면 회사 문서와 지금까지 들은 말에서 뜻이 가까운 것을 찾는다. 하루 열 번까지, 못 찾으면 줄지 않는다.<br>문서 속 <u>밑줄 낱말</u>과 관련 문서는 눌러서 따라간다. 이건 횟수를 쓰지 않는다.</p></div>
+          <div class="results scroll"><p class="muted"><!--h:laptop.intro--></p></div>
           <div class="doc scroll hidden"></div>
         </div>
       </div>
@@ -99,48 +99,48 @@
       <div class="menu"></div>
     </div>
     <div id="title" class="hidden">
-      <canvas width="640" height="360" role="img" aria-label="상장 전야"></canvas>
+      <canvas width="640" height="360" role="img" data-t="aria-label:case.ipo"></canvas>
       <div class="en">THE NIGHT BEFORE THE IPO</div>
-      <div class="sub">D-3 · 핀테크 상장 72시간 전, 재무이사가 죽었다</div>
+      <div class="sub"><!--t:ipo.tag--></div>
       <div class="menu"></div>
-      <div class="ticker"><span>BRIDGEPAY 브릿지페이 <b>▲312%</b> · 공모 청약 경쟁률 <b>1,200:1</b> · 코스닥 상장 <b>D-3</b> · 가입자 800만 · 재무이사 사망 <i>▼속보</i> · 회사 측 "상장 일정 변동 없다" · 서울 오늘 밤 영하 9도 · BRIDGEPAY 브릿지페이 <b>▲312%</b> · 공모 청약 경쟁률 <b>1,200:1</b> · 코스닥 상장 <b>D-3</b> · 가입자 800만 · 재무이사 사망 <i>▼속보</i> · 회사 측 "상장 일정 변동 없다" · 서울 오늘 밤 영하 9도 · </span></div>
+      <div class="ticker"><span><!--h:ipo.ticker--><!--h:ipo.ticker--></span></div>
       <div class="engine"></div>
     </div>
     <!-- 기억을 잃은 목격자 (js/witness/) -->
     <div id="whud" class="hidden">
       <div class="lead"></div>
       <div class="tools">
-        <button class="btn" data-w="recall">떠올리기 <kbd>R</kbd></button>
-        <button class="btn" data-w="book">수첩 <kbd>N</kbd></button>
-        <button class="btn" data-w="menu">메뉴 <kbd>Esc</kbd></button>
+        <button class="btn" data-w="recall"><!--t:keys.recall--> <kbd>R</kbd></button>
+        <button class="btn" data-w="book"><!--t:keys.book--> <kbd>N</kbd></button>
+        <button class="btn" data-w="menu"><!--t:hud.menu--> <kbd>Esc</kbd></button>
       </div>
     </div>
-    <div id="recall" class="modal hidden" role="dialog" aria-label="떠올리기">
+    <div id="recall" class="modal hidden" role="dialog" data-t="aria-label:keys.recall">
       <canvas width="640" height="360"></canvas>
       <p class="lead"></p>
       <p class="say" aria-live="polite"></p>
-      <form><input class="field bare" maxlength="30" placeholder="떠오르는 말 하나" autocomplete="off" aria-label="떠오르는 말"><div class="acts"><button class="btn">떠올린다<kbd>Enter</kbd></button><button type="button" class="btn bye">눈을 뜬다<kbd>Esc</kbd></button></div></form>
+      <form><input class="field bare" maxlength="30" autocomplete="off" data-t="placeholder:recall.ph;aria-label:recall.line"><div class="acts"><button class="btn"><!--t:recall.go--><kbd>Enter</kbd></button><button type="button" class="btn bye"><!--t:title.wake--><kbd>Esc</kbd></button></div></form>
     </div>
     <div id="reel" class="hidden" role="status"><div class="strip8"></div><b></b></div>
-    <div id="wbook" class="modal hidden" role="dialog" aria-label="기억 수첩">
-      <div class="top"><b class="ticket">기억 수첩</b><span class="count"></span><span class="ask"></span><button class="btn duo">나란히 보기<kbd>C</kbd></button><button class="btn close">덮기<kbd>Esc</kbd></button></div>
+    <div id="wbook" class="modal hidden" role="dialog" data-t="aria-label:book.mine">
+      <div class="top"><b class="ticket"><!--t:book.mine--></b><span class="count"></span><span class="ask"></span><button class="btn duo"><!--t:board.beside--><kbd>C</kbd></button><button class="btn close"><!--t:book.shut--><kbd>Esc</kbd></button></div>
       <div class="strip8"></div>
-      <div class="low"><div class="side"><div class="tabs"><button class="btn" data-tab="clue">모은 것</button><button class="btn" data-tab="said">들은 말</button></div><div class="things scroll"></div></div><div class="read"></div></div>
+      <div class="low"><div class="side" data-t="data-more:more"><div class="tabs"><button class="btn" data-tab="clue"><!--t:book.tab_clue--></button><button class="btn" data-tab="said"><!--t:book.tab_said--></button></div><div class="things scroll"></div></div><div class="read"></div></div>
     </div>
     <div id="film" class="hidden"><canvas width="640" height="360"></canvas><b></b><p></p></div>
-    <div id="wtitle" class="hidden"><canvas width="640" height="360"></canvas><p class="sub">어젯밤의 나를, 내가 의심한다.</p><div class="menu"></div></div>
+    <div id="wtitle" class="hidden"><canvas width="640" height="360"></canvas><p class="sub"><!--t:witness.tag--></p><div class="menu"></div></div>
 
     <div id="cases" class="hidden">
       <canvas width="640" height="360" aria-hidden="true"></canvas>
-      <h2>어떤 사건을 맡을까</h2>
-      <button class="back" type="button">뒤로 Esc</button>
+      <h2><!--t:cases.title--></h2>
+      <button class="back" type="button"><!--t:cases.back--></button>
       <div class="cards"></div>
       <div class="about">
         <p class="plot"></p>
-        <dl><dt>내 역할</dt><dd class="role"></dd><dt>게임 방법</dt><dd class="play"></dd><dt>내 기록</dt><dd class="mine"></dd></dl>
+        <dl><dt><!--t:cases.role--></dt><dd class="role"></dd><dt><!--t:cases.play--></dt><dd class="play"></dd><dt><!--t:cases.mine--></dt><dd class="mine"></dd></dl>
       </div>
-      <div class="acts"><button class="go" type="button"></button><button class="again" type="button">처음부터 다시</button></div>
-      <p class="keys">← → 사건 고르기 · Space 시작</p>
+      <div class="acts"><button class="go" type="button"></button><button class="again" type="button"><!--t:cases.again--></button></div>
+      <p class="keys"><!--t:cases.keys--></p>
     </div>
     <div id="closeup" class="hidden" role="status"><div class="pic"></div><small></small><b></b></div>
     <div id="bang" class="hidden" role="alert"></div>

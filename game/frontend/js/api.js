@@ -1,11 +1,12 @@
 // 서버 API와 공유 상태. 상태가 바뀌면 'state' 이벤트를 쏜다.
+import { SPEAK, tr } from './i18n.js';
 export const bus = new EventTarget();
 export const store = { sid: null, state: null, busy: false, seen: new Set() };   // seen: 이미 조사한 물건
 
 /** AI 가 지금 대답하고 있나 (backend/app/llm.py 의 Health). 바뀌면 'ai' 이벤트. 물어보기만 하고 AI 를 부르지는 않는다 */
 export const ai = { state: 'ready', model: null, why: null };
 export function setAi(a) { if (!a) return; Object.assign(ai, a); bus.dispatchEvent(new CustomEvent('ai', { detail: ai })); }
-export const askAi = () => fetch('/api/ai').then((r) => (r.ok ? r.json() : null)).then(setAi).catch(() => {});
+export const askAi = () => fetch('/api/ai', { headers: SPEAK }).then((r) => (r.ok ? r.json() : null)).then(setAi).catch(() => {});
 
 export function setState(s) {
   if (!s) return;
@@ -15,15 +16,15 @@ export function setState(s) {
 
 export class ApiError extends Error {
   constructor(status, detail) {
-    super(typeof detail === 'string' ? detail : detail?.message || '서버 오류');
+    super(typeof detail === 'string' ? detail : detail?.message || tr('net.error'));
     this.status = status;
     this.code = detail?.error;
   }
 }
 
-const LOST = '서버와 연결이 끊겼다. 잠시 뒤에 한 번 더 해 본다.';
+const LOST = tr('net.lost');
 /** fetch 와 같다. 서버에 닿지 못하면 브라우저의 영어 오류 대신 우리말 ApiError(status 0)를 던진다 */
-export async function reach(path, init) { try { return await fetch(path, init); } catch { throw new ApiError(0, LOST); } }
+export async function reach(path, init) { try { return await fetch(path, { headers: SPEAK, ...init }); } catch { throw new ApiError(0, LOST); } }
 /** 꼭 되어야 하는 부름 (새 판, 대본, 심문의 시작과 끝): 서버가 끊겨 있으면 알리고 돌아올 때까지 다시 해 본다. 서버가 안 된다고 답한 것은 그대로 던진다 */
 export async function insist(call) {
   for (;;) {
@@ -34,7 +35,7 @@ export async function insist(call) {
 async function post(path, body = {}) {
   const r = await reach(path, {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
+    headers: { 'Content-Type': 'application/json', ...SPEAK },
     body: JSON.stringify({ sid: store.sid, ...body }),
   });
   const j = await r.json().catch(() => ({}));

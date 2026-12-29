@@ -1,5 +1,6 @@
 // 떠올리기: 눈을 감고 낱말 하나를 친다. 화면 한가운데에 곧장 써지고 (검색창이 아니라 머릿속이다), 못 떠올리면 그 말이 흩어진다. 떠오르면 빛이 전부 가운데로 모인다.
 // 뜻이 가까운 기억일수록 가까이에서 밝게 빛난다 (서버의 벡터 검색 점수 그대로).
+import { LANG, tr } from '../i18n.js';
 import { store } from '../api.js';
 import { witness } from './api.js';
 import { book } from './book.js';
@@ -28,14 +29,14 @@ function frame(t) {
     const near = (1 - l.score) ** 0.75; const r = (64 + Math.max(0, full.length - 2) * 14 + near * FAR) * (1.6 - 0.6 * (1 - (1 - k) ** 3)) * (1 - pull ** 2); const x = CX + Math.cos(ANG[i]) * r; const y = CY + Math.sin(ANG[i]) * r * 0.55; const s = l.score;
     for (let d = 14; d < r - 10; d += 6) { g.fillStyle = s > 0.52 ? '#4b8a8b' : '#1b3444'; g.fillRect(Math.round(CX + Math.cos(ANG[i]) * (d + 30)), Math.round(CY + Math.sin(ANG[i]) * (d + 30) * 0.55), 1, 1); }
     glow(x, y, 10 + Math.round(s * 22), 0.25 + s * 0.55, s > 0.52 ? '#ffdf94' : '#3f7285'); g.fillStyle = s > 0.52 ? '#fffdf6' : '#8fb7c4'; g.fillRect(Math.round(x) - 1, Math.round(y) - 1, 3, 3);
-    g.font = '11.25px Galmuri14'; g.fillStyle = s > 0.52 ? '#ffdf94' : '#7f9fae'; if (!hit) g.fillText(l.name, Math.round(x), Math.round(y) + (s > 0.52 ? 20 + Math.round(s * 22) : 19));   // 밝은 빛에 이름이 묻히지 않게 빛 아래로 내린다
+    g.font = `11.25px ${LANG.font}`; g.fillStyle = s > 0.52 ? '#ffdf94' : '#7f9fae'; const half = g.measureText(l.name).width / 2 + 4; if (!hit) g.fillText(l.name, Math.round(Math.max(half, Math.min(W - half, x))), Math.round(y) + (s > 0.52 ? 20 + Math.round(s * 22) : 19));   // 밝은 빛에 이름이 묻히지 않게 빛 아래로 내린다
   });
   if (word && !gone) { g.font = BIG; g.fillStyle = '#fffdf6'; g.fillText(word, CX, CY); }
   if (gone) { const q = (t - gone) / 1300; if (q >= 1) { gone = 0; word = ''; root.classList.remove('spoke'); } else for (const b of bits) if (q < b.live) { g.fillStyle = q > b.live * 0.6 ? '#3f7285' : '#cfe3e8'; g.fillRect(Math.round(b.x + b.dx * q * q), Math.round(b.y + b.dy * q * q + q * 6), 1, 1); } }
   g.textAlign = 'left'; raf = requestAnimationFrame(frame);
 }
 
-const BIG = '22.5px Galmuri14';
+const BIG = `22.5px ${LANG.font}`;
 /** 친 말을 점으로 풀어 흩는다 */
 function scatter() {
   const c = document.createElement('canvas'); c.width = W; c.height = 60; const p = c.getContext('2d', { willReadFrequently: true }); p.font = BIG; p.textBaseline = 'middle'; p.textAlign = 'center'; p.fillText(word, CX, 30); const d = p.getImageData(0, 0, W, 60).data; bits = [];
@@ -64,12 +65,12 @@ const strip = document.getElementById('reel');
 function reel(id) {
   const s = store.state; const mine = s.clues.filter((c) => c.kind === 'memory').sort((a, b) => a.order - b.order || a.id.localeCompare(b.id)); const frames = [...mine, ...Array.from({ length: s.memories_total - mine.length }, () => null)];
   strip.querySelector('.strip8').replaceChildren(...frames.map((m) => { const d = document.createElement('span'); d.className = `frame${m ? '' : ' none'}${m?.id === id ? ' in' : ''}`; const i = document.createElement(m ? 'img' : 'i'); if (m) { i.src = thumb(m.art); i.alt = m.name; } else i.textContent = '?'; d.append(i); return d; }));
-  strip.querySelector('b').textContent = `기억 ${mine.length}/${s.memories_total} · ${mine.find((m) => m.id === id)?.name ?? ''}`; strip.className = ''; setTimeout(() => sfx.pin(), 420); setTimeout(() => { strip.className = 'bye'; }, 2600); setTimeout(() => { strip.className = 'hidden'; }, 3000);
+  strip.querySelector('b').textContent = tr('recall.strip', mine.length, s.memories_total, mine.find((m) => m.id === id)?.name ?? ''); strip.className = ''; setTimeout(() => sfx.pin(), 420); setTimeout(() => { strip.className = 'bye'; }, 2600); setTimeout(() => { strip.className = 'hidden'; }, 3000);
 }
 /** 기억이 되묻는다. 수첩에서 답이 되는 것을 골라야 열린다. 못 열었으면 떠올리기 화면으로 돌아온다 */
 async function why(t, r, me) {
   asking = true; await tell(r.lines, me); await wait(500); root.classList.add('hidden');
-  const c = await book.pick({ head: r.lines[0], label: '이거다', mixed: true }); let a = null;
+  const c = await book.pick({ head: r.lines[0], label: tr('recall.this'), mixed: true }); let a = null;
   if (c) try { a = await witness.recall(t, c.id); } catch (err) { sfx.deny(); toast(err.message, 'warn'); }
   root.classList.remove('hidden'); asking = false;
   if (a?.kind === 'memory') { asking = true; await tell([a.because], me); await wait(300); asking = false; return a; }

@@ -9,10 +9,11 @@
 // extras : 조연 (대본 대화) {id, x, y, row, flip, r(말 걸 수 있는 거리)}
 // fg     : 앞 레이어 조각 [x, y, w, h, 깊이] — 인물이 그 가구보다 위(뒤)에 서면 가려진다
 // spawn  : 어디서 왔느냐에 따라 서는 자리 {from: {x, y, facing}}
+import { tr } from './i18n.js';
 
 export const PLACES = {
   office: {
-    name: '브릿지페이 12층', bg: 'office_bg', fgKey: 'office_fg', tint: 0xc8cdf0,
+    name: tr('place.office'), bg: 'office_bg', fgKey: 'office_fg', tint: 0xc8cdf0,
     fg: [[0, 112, 320, 12, 122], [0, 74, 320, 6, 78]],
     blocks: [
       [0, 0, 320, 57],
@@ -31,18 +32,18 @@ export const PLACES = {
       [0, 177, 320, 180], [0, 0, 3, 180], [317, 0, 320, 180],
     ],
     spots: [
-      { id: 'body', x: 226, y: 72, r: 16, label: '시신' },
-      { id: 'phone', x: 267, y: 62, r: 18, label: '휴대폰' },
-      { id: 'trophy', x: 254, y: 79, r: 12, label: '트로피' },
-      { id: 'diary', x: 284, y: 60, r: 20, label: '다이어리' },
-      { id: 'cabinet', x: 227, y: 122, r: 18, label: '캐비닛' },
-      { id: 'sua_desk', x: 78, y: 112, r: 18, label: '재무팀 자리' },
-      { id: 'whiteboard', x: 160, y: 42, r: 20, label: '화이트보드' },
-      { id: 'clock', x: 199, y: 40, r: 30, label: '벽시계' },
-      { id: 'balloons', x: 197, y: 74, r: 16, label: '풍선' },
-      { id: 'server_door', x: 299, y: 132, r: 16, label: '서버실 문' },
+      { id: 'body', x: 226, y: 72, r: 16, label: tr('spot.body') },
+      { id: 'phone', x: 267, y: 62, r: 18, label: tr('spot.phone') },
+      { id: 'trophy', x: 254, y: 79, r: 12, label: tr('spot.trophy') },
+      { id: 'diary', x: 284, y: 60, r: 20, label: tr('spot.diary') },
+      { id: 'cabinet', x: 227, y: 122, r: 18, label: tr('spot.cabinet') },
+      { id: 'sua_desk', x: 78, y: 112, r: 18, label: tr('spot.sua_desk') },
+      { id: 'whiteboard', x: 160, y: 42, r: 20, label: tr('spot.whiteboard') },
+      { id: 'clock', x: 199, y: 40, r: 30, label: tr('spot.clock') },
+      { id: 'balloons', x: 197, y: 74, r: 16, label: tr('spot.balloons') },
+      { id: 'server_door', x: 299, y: 132, r: 16, label: tr('spot.server_door') },
     ],
-    exits: [{ to: 'lobby', x: 157, y: 160, r: 12, label: '1층 로비로 내려가기' }],
+    exits: [{ to: 'lobby', x: 157, y: 160, r: 12, label: tr('exit.office.lobby') }],
     npcs: [
       { id: 'sua', x: 106, y: 157, row: 'down', flip: false },
       { id: 'boss', x: 262, y: 150, row: 'side', flip: true },
@@ -53,7 +54,7 @@ export const PLACES = {
   },
 
   lobby: {
-    name: '1층 로비', bg: 'lobby_bg', fgKey: 'lobby_fg', tint: 0xc8cdf0,
+    name: tr('place.lobby'), bg: 'lobby_bg', fgKey: 'lobby_fg', tint: 0xc8cdf0,
     fg: [[36, 84, 92, 38, 121], [210, 40, 50, 44, 83], [294, 18, 22, 47, 63], [224, 126, 68, 21, 145], [290, 116, 26, 36, 151]],
     blocks: [
       [0, 0, 320, 62],
@@ -66,17 +67,17 @@ export const PLACES = {
     props: [[36, 86, 126, 94], [15, 149, 45, 155]],   // 경비원 의자, 불 켜진 입간판
     spots: [
       { id: 'l_cctv', x: 56, y: 124, r: 14, label: 'CCTV' },
-      { id: 'l_radio', x: 100, y: 124, r: 11, label: '라디오' },
-      { id: 'l_trash', x: 121, y: 125, r: 10, label: '휴지통' },
-      { id: 'l_mail', x: 92, y: 65, r: 13, label: '우편함' },
-      { id: 'l_logo', x: 160, y: 65, r: 22, label: '로고 벽' },
-      { id: 'l_wreath', x: 234, y: 88, r: 16, label: '화환' },
-      { id: 'l_stairs', x: 280, y: 65, r: 13, label: '비상계단 문' },
-      { id: 'l_vending', x: 305, y: 70, r: 12, label: '자판기' },
+      { id: 'l_radio', x: 100, y: 124, r: 11, label: tr('spot.l_radio') },
+      { id: 'l_trash', x: 121, y: 125, r: 10, label: tr('spot.l_trash') },
+      { id: 'l_mail', x: 92, y: 65, r: 13, label: tr('spot.l_mail') },
+      { id: 'l_logo', x: 160, y: 65, r: 22, label: tr('spot.l_logo') },
+      { id: 'l_wreath', x: 234, y: 88, r: 16, label: tr('spot.l_wreath') },
+      { id: 'l_stairs', x: 280, y: 65, r: 13, label: tr('spot.l_stairs') },
+      { id: 'l_vending', x: 305, y: 70, r: 12, label: tr('spot.l_vending') },
     ],
     exits: [
-      { to: 'office', x: 43, y: 65, r: 18, label: '12층 사무실로 올라가기' },
-      { to: 'gukbap', x: 160, y: 170, r: 14, label: '길 건너 국밥집으로 가기' },
+      { to: 'office', x: 43, y: 65, r: 18, label: tr('exit.lobby.office') },
+      { to: 'gukbap', x: 160, y: 170, r: 14, label: tr('exit.lobby.gukbap') },
     ],
     npcs: [],
     extras: [{ id: 'guard', x: 75, y: 90, row: 'down', flip: false, r: 34 }],
@@ -84,7 +85,7 @@ export const PLACES = {
   },
 
   gukbap: {
-    name: '24시 한우국밥', bg: 'gukbap_bg', fgKey: 'gukbap_fg', tint: 0xfff0dc,
+    name: tr('place.gukbap'), bg: 'gukbap_bg', fgKey: 'gukbap_fg', tint: 0xfff0dc,
     fg: [[228, 62, 50, 29, 90], [22, 90, 46, 30, 118], [102, 90, 46, 30, 118], [182, 90, 46, 30, 118],
       [22, 130, 46, 30, 158], [182, 130, 46, 30, 158], [294, 94, 22, 36, 129]],
     blocks: [
@@ -98,16 +99,16 @@ export const PLACES = {
     ],
     props: [[105, 144, 119, 156], [186, 164, 194, 171]],   // 난로, 우산꽂이
     spots: [
-      { id: 'g_pos', x: 242, y: 95, r: 10, label: '포스기' },
-      { id: 'g_coupon', x: 260, y: 95, r: 9, label: '쿠폰' },
-      { id: 'g_calendar', x: 221, y: 70, r: 11, label: '달력' },
+      { id: 'g_pos', x: 242, y: 95, r: 10, label: tr('spot.g_pos') },
+      { id: 'g_coupon', x: 260, y: 95, r: 9, label: tr('spot.g_coupon') },
+      { id: 'g_calendar', x: 221, y: 70, r: 11, label: tr('spot.g_calendar') },
       { id: 'g_tv', x: 192, y: 70, r: 13, label: 'TV' },
-      { id: 'g_menu', x: 136, y: 70, r: 18, label: '메뉴판' },
-      { id: 'g_toilet', x: 87, y: 70, r: 11, label: '화장실' },
-      { id: 'g_pot', x: 40, y: 70, r: 18, label: '육수 솥' },
-      { id: 'g_stairs', x: 292, y: 72, r: 14, label: '2층 계단' },
+      { id: 'g_menu', x: 136, y: 70, r: 18, label: tr('spot.g_menu') },
+      { id: 'g_toilet', x: 87, y: 70, r: 11, label: tr('spot.g_toilet') },
+      { id: 'g_pot', x: 40, y: 70, r: 18, label: tr('spot.g_pot') },
+      { id: 'g_stairs', x: 292, y: 72, r: 14, label: tr('spot.g_stairs') },
     ],
-    exits: [{ to: 'lobby', x: 160, y: 170, r: 14, label: '회사로 돌아가기' }],
+    exits: [{ to: 'lobby', x: 160, y: 170, r: 14, label: tr('exit.gukbap.lobby') }],
     npcs: [],
     extras: [
       { id: 'owner', x: 252, y: 70, row: 'down', flip: false, r: 30 },

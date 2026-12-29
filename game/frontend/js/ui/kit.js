@@ -3,6 +3,7 @@
 //  · 고르기: 방향키로 단추 사이를 옮겨 다니고, 고른 것 앞에 ▶ 가 선다. 화면마다 menu() 로 등록한다
 //  · 단추 소리: .btn 은 누를 때 '딸', 뗄 때 '깍'. 단추마다 따로 소리를 부르지 않는다
 //  · 도트 글씨: 큰 외침 글씨를 진짜 도트로 (letters)
+import { LANG } from '../i18n.js';
 import { sfx } from '../audio.js';
 
 // ------------------------------------------------------------------ 아이콘
@@ -56,7 +57,7 @@ export const ico = (name) => `<i class="ico ${name}"></i>`;
 // ------------------------------------------------------------------ 도트 글씨
 /** 글자를 도트로 찍어 테두리와 그림자를 두른 캔버스. k = 글자 도트 하나가 몇 칸인가, lean = 몇 줄마다 한 칸씩 눕히나 */
 export async function letters(text, { fill = '#fffdf6', edge = '#ff4d55', shade = '#04060f', k = 4, lean = 4 } = {}) {
-  const px = 12; const font = `bold ${px}px Galmuri11`;
+  const px = 12; const font = `bold ${px}px ${LANG.small}`;
   await document.fonts.load(font, text); const t = document.createElement('canvas').getContext('2d', { willReadFrequently: true }); t.font = font; const w = Math.ceil(t.measureText(text).width) + 2; const h = px + 3;
   t.canvas.width = w; t.canvas.height = h; t.font = font; t.textBaseline = 'alphabetic'; t.fillText(text, 1, px); const a = t.getImageData(0, 0, w, h).data; const on = (x, y) => a[(y * w + x) * 4 + 3] > 110;
   const c = document.createElement('canvas'); const slip = lean ? Math.floor(h / lean) : 0; const m = 2; c.width = (w + slip) * k + m * 6; c.height = h * k + m * 6; const g = c.getContext('2d');

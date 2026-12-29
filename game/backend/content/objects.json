@@ -1,193 +1,29 @@
 {
-  "body": {
-    "id": "body",
-    "name": "윤재경 이사",
-    "place": "office",
-    "clue": null,
-    "text": "뒤통수의 피가 검게 말랐다. 지갑은 그대로인데, 재킷 안주머니 안감이 뒤집혀 나와 있다. 손목의 운동 밴드는 꺼져 있다.\n검시관: \"밤사이요. 10시에 난방이 꺼져서, 더는 부검해 봐야 압니다.\""
-  },
-  "phone": {
-    "id": "phone",
-    "name": "피해자 휴대폰",
-    "place": "office",
-    "clue": null,
-    "text": "잠겨 있다. 화면에 '부재중 전화 2통. 서울중앙경찰서.' 내가 건 전화다.\n감식반: \"잠금은 내일 아침에나 풀려요.\""
-  },
-  "trophy": {
-    "id": "trophy",
-    "name": "크리스탈 트로피",
-    "place": "office",
-    "clue": "W1",
-    "text": "'예비심사 통과 기념. 강태오 · 윤재경.' 모서리에 피가 엉겼다. 깨진 조각을 맞춰 보니 손톱만 한 게 하나 없다.\n기념사진 찍느라 다들 만져서 지문은 수십 개다. 받침만 누가 말끔히 닦아 놨다."
-  },
-  "diary": {
-    "id": "diary",
-    "name": "다이어리",
-    "place": "office",
-    "clue": "T4",
-    "text": "어제 칸에 꾹 눌러 쓴 글씨. '강 대표, 오늘 밤 결판.' 뒷장까지 자국이 배었다.\n그 옆에 뚜껑 열린 만년필. 잉크가 말라 있다."
-  },
-  "cabinet": {
-    "id": "cabinet",
-    "name": "재무팀 캐비닛",
-    "place": "office",
-    "clue": null,
-    "text": "'재무팀 결재 서류'. 잠겨 있다. 열쇠는 윤 이사 서랍에 둔다는데, 서랍에 없다.\n캐비닛 위에 말라 죽은 화분 하나. 이름표는 '우상향이'."
-  },
-  "sua_desk": {
-    "id": "sua_desk",
-    "name": "재무팀 자리",
-    "place": "office",
-    "clue": null,
-    "text": "스탠드 하나가 밤새 켜져 있었다. 낡은 커피 캔을 연필꽂이로 쓰는 자리도 있다.\n내가 다가가자 백수아 대리가 먼저 서랍을 밀어 닫는다. 흰 봉투 모서리가 끼었다.",
-    "flag": "saw_drawer"
-  },
-  "whiteboard": {
-    "id": "whiteboard",
-    "name": "화이트보드",
-    "place": "office",
-    "clue": null,
-    "text": "'D-3'에 빨간 동그라미가 세 겹. 그 옆에 오래된 쪽지. '숫자는 끝자리까지. 시각은 분까지. 이름은 깨끗하게. — 윤'\n구석에는 재무팀 사진. 넷 다 목도리에 파묻혀 웃는다."
-  },
-  "clock": {
-    "id": "clock",
-    "name": "벽시계",
-    "place": "office",
-    "clue": null,
-    "text": "'밤 10시, 난방이 자동으로 꺼집니다.' 시계 밑에 붙은 안내다.\n그 아래 누가 볼펜으로 썼다. '저희도 좀 꺼 주세요.'"
-  },
-  "gate": {
-    "id": "gate",
-    "name": "출입 게이트",
-    "place": "office",
-    "clue": null,
-    "text": "12층 게이트. '밤 8시 이후 꺼짐.' 그 뒤로 누가 드나들었는지는 1층 게이트만 안다."
-  },
-  "balloons": {
-    "id": "balloons",
-    "name": "풍선",
-    "place": "office",
-    "clue": null,
-    "text": "'상장 축하' 풍선. 뒤에 지난달 내가 강의하러 왔다가 붙인 안내문이 가려 있다. 한 줄만 보인다.\n'이상하면 전화 주세요. 밤 12시까지 제가 직접 받습니다.' …그래서 나한테 걸었구나."
-  },
-  "server_door": {
-    "id": "server_door",
-    "name": "서버실 문틈",
-    "place": "office",
-    "clue": null,
-    "text": "빨간 헤드폰을 쓴 남자가 문틈으로 내다본다. 개발팀장 문지호.\n\"어젯밤요? 10시 반까지 서버 증설요.\" 문에 공지가 붙어 있다. '서버 증설, 화요일 18시에 끝. 문지호.'\n\"…뒷정리요. 그 뒤엔 집이요. 큰소리요? 여기 팬 소리 들리시죠. 불이 나도 몰라요.\"\n테이프 감은 상자를 발로 밀어 넣는다. 문을 닫다 말고 묻는다. \"여사님은 좀 어떠세요?\"\n대답하려는데 또 묻는다. \"…그 전화요. 녹음돼요?\""
-  },
-  "l_cctv": {
-    "id": "l_cctv",
-    "name": "CCTV 모니터",
-    "place": "lobby",
-    "clue": null,
-    "text": "화면 네 칸. 로비, 정문, 주차장 입구, 엘리베이터. 녹화본은 본사 보안업체가 갖고 있다.\n경비원: \"달라고 하면 하루는 걸려요. 저번에 우산 찾을 때도 그랬어요.\""
-  },
-  "l_radio": {
-    "id": "l_radio",
-    "name": "라디오",
-    "place": "lobby",
-    "clue": null,
-    "text": "'…코스닥 기대주 브릿지페이, 청약 경쟁률 1,200 대 1…' 경비원이 볼륨을 줄인다.\n\"저도 넣었어요. 한 주도 못 받았지만.\""
-  },
-  "l_trash": {
-    "id": "l_trash",
-    "name": "경비실 휴지통",
-    "place": "lobby",
-    "clue": "L1",
-    "text": "구겨진 즉석복권 다섯 장. 전부 꽝이다. 1등 칸만 유난히 세게 긁었다.\n밑에 깔린 편의점 영수증. 어젯밤 22:04."
-  },
-  "l_wreath": {
-    "id": "l_wreath",
-    "name": "축하 화환",
-    "place": "lobby",
-    "clue": null,
-    "text": "'祝 상장' 화환이 줄지어 서 있다. 리본 하나가 눈에 걸린다. '윤재경 이사님, 수고하셨습니다.'\n오늘 아침에 배달됐다. 아무도 못 치우고 있다."
-  },
-  "l_stairs": {
-    "id": "l_stairs",
-    "name": "비상계단 문",
-    "place": "lobby",
-    "clue": null,
-    "text": "'12층까지 걸으면 50칼로리!' 스티커가 붙은 철문이다.\n손잡이에 먼지가 앉았다. 아무도 안 걸은 모양이다."
-  },
-  "l_logo": {
-    "id": "l_logo",
-    "name": "로고 벽",
-    "place": "lobby",
-    "clue": null,
-    "text": "금색 BRIDGEPAY. 그 밑에 '모두의 지갑을 잇다'.\n월요일에 카메라가 올 높이까지만 닦아 놨다."
-  },
-  "l_vending": {
-    "id": "l_vending",
-    "name": "자판기",
-    "place": "lobby",
-    "clue": null,
-    "text": "캔커피는 품절. 코코아는 고장. 솔잎 음료만 꽉 차 있다.\n동전을 넣었다가 도로 뺐다."
-  },
-  "l_mail": {
-    "id": "l_mail",
-    "name": "우편함",
-    "place": "lobby",
-    "clue": null,
-    "text": "12층 칸에 같은 봉투가 세 통. '실사 보완 요청서.' 받는 사람은 전부 윤재경이다.\n한 통도 안 뜯었다."
-  },
-  "g_pos": {
-    "id": "g_pos",
-    "name": "계산대 포스기",
-    "place": "gukbap",
-    "clue": "G1",
-    "text": "사장이 포스기 화면을 돌려 준다. 어젯밤 2층 단체석, 4명.\n기계 옆에 쪽지. '외상 장부는 작년에 태웠음.'"
-  },
-  "g_calendar": {
-    "id": "g_calendar",
-    "name": "벽 달력",
-    "place": "gukbap",
-    "clue": null,
-    "flag": "cal_seen",
-    "text": "다음 주 월요일에 빨간 동그라미. '준호 대박 나는 날!!' 별도 다섯 개 그려 놨다."
-  },
-  "g_tv": {
-    "id": "g_tv",
-    "name": "벽걸이 TV",
-    "place": "gukbap",
-    "clue": null,
-    "text": "'상장 앞둔 핀테크 임원 사망. 회사 측 \"과로로 알고 있다\".'\n자막 위로 강태오 대표가 고개를 숙인다. 구두만 새것이다."
-  },
-  "g_menu": {
-    "id": "g_menu",
-    "name": "메뉴판",
-    "place": "gukbap",
-    "clue": null,
-    "text": "한우국밥 11,000. 내장탕 13,000. 수육 25,000.\n맨 밑에 매직 글씨. '외상 사절. 경찰도.'"
-  },
-  "g_pot": {
-    "id": "g_pot",
-    "name": "육수 솥",
-    "place": "gukbap",
-    "clue": null,
-    "text": "사람 하나 들어갈 만한 솥에서 김이 오른다. 앞에 서니까 언 손이 녹는다.\n\"이 국물이 우리 아들보다 나이가 많아.\""
-  },
-  "g_stairs": {
-    "id": "g_stairs",
-    "name": "2층 계단",
-    "place": "gukbap",
-    "clue": null,
-    "text": "2층 단체석으로 가는 계단. 밑에 분실물 바구니가 있다. 장갑 한 짝, 접는 우산, 목도리.\n쪽지. '한 달 지나면 사장 거.'"
-  },
-  "g_toilet": {
-    "id": "g_toilet",
-    "name": "화장실",
-    "place": "gukbap",
-    "clue": null,
-    "text": "세면대 하나, 거울 하나. 거울에 매직 글씨.\n'야근한 사람은 깍두기 더 가져가세요.'"
-  },
-  "g_coupon": {
-    "id": "g_coupon",
-    "name": "쿠폰 도장판",
-    "place": "gukbap",
-    "clue": null,
-    "text": "단골 쿠폰함. 문지호 세 개, 김다은 다섯 개, 백수아 아홉 개. 열 개면 수육이 공짜다.\n'대표님' 칸은 만들어만 놨다. 하나도 없다."
-  }
+  "body": {"id": "body", "name": "@", "place": "office", "clue": null, "text": "@"},
+  "phone": {"id": "phone", "name": "@", "place": "office", "clue": null, "text": "@"},
+  "trophy": {"id": "trophy", "name": "@", "place": "office", "clue": "W1", "text": "@"},
+  "diary": {"id": "diary", "name": "@", "place": "office", "clue": "T4", "text": "@"},
+  "cabinet": {"id": "cabinet", "name": "@", "place": "office", "clue": null, "text": "@"},
+  "sua_desk": {"id": "sua_desk", "name": "@", "place": "office", "clue": null, "text": "@", "flag": "saw_drawer"},
+  "whiteboard": {"id": "whiteboard", "name": "@", "place": "office", "clue": null, "text": "@"},
+  "clock": {"id": "clock", "name": "@", "place": "office", "clue": null, "text": "@"},
+  "gate": {"id": "gate", "name": "@", "place": "office", "clue": null, "text": "@"},
+  "balloons": {"id": "balloons", "name": "@", "place": "office", "clue": null, "text": "@"},
+  "server_door": {"id": "server_door", "name": "@", "place": "office", "clue": null, "text": "@"},
+  "l_cctv": {"id": "l_cctv", "name": "@", "place": "lobby", "clue": null, "text": "@"},
+  "l_radio": {"id": "l_radio", "name": "@", "place": "lobby", "clue": null, "text": "@"},
+  "l_trash": {"id": "l_trash", "name": "@", "place": "lobby", "clue": "L1", "text": "@"},
+  "l_wreath": {"id": "l_wreath", "name": "@", "place": "lobby", "clue": null, "text": "@"},
+  "l_stairs": {"id": "l_stairs", "name": "@", "place": "lobby", "clue": null, "text": "@"},
+  "l_logo": {"id": "l_logo", "name": "@", "place": "lobby", "clue": null, "text": "@"},
+  "l_vending": {"id": "l_vending", "name": "@", "place": "lobby", "clue": null, "text": "@"},
+  "l_mail": {"id": "l_mail", "name": "@", "place": "lobby", "clue": null, "text": "@"},
+  "g_pos": {"id": "g_pos", "name": "@", "place": "gukbap", "clue": "G1", "text": "@"},
+  "g_calendar": {"id": "g_calendar", "name": "@", "place": "gukbap", "clue": null, "flag": "cal_seen", "text": "@"},
+  "g_tv": {"id": "g_tv", "name": "@", "place": "gukbap", "clue": null, "text": "@"},
+  "g_menu": {"id": "g_menu", "name": "@", "place": "gukbap", "clue": null, "text": "@"},
+  "g_pot": {"id": "g_pot", "name": "@", "place": "gukbap", "clue": null, "text": "@"},
+  "g_stairs": {"id": "g_stairs", "name": "@", "place": "gukbap", "clue": null, "text": "@"},
+  "g_toilet": {"id": "g_toilet", "name": "@", "place": "gukbap", "clue": null, "text": "@"},
+  "g_coupon": {"id": "g_coupon", "name": "@", "place": "gukbap", "clue": null, "text": "@"}
 }

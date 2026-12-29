@@ -2,6 +2,7 @@
 // 환경설정 화면(js/ui/options.js)은 settings.set(이름, 값) 만 부르고, 쓰는 쪽은 on() 으로 바뀐 순간을 안다.
 const KEY = 'whiteout.settings';
 const DEFAULTS = {
+  lang: 'ko',      // 언어. 첫 화면의 LANGUAGE 쪽지에서 고른다 (js/i18n.js)
   volume: 1,       // 전체 음량 0~1
   bgm: 1,          // 배경음 음량 0~1 (0 = 끔)
   sfx: 1,          // 효과음 음량 0~1
@@ -28,6 +29,6 @@ export const settings = {
     (listeners[name] || []).forEach((fn) => fn(value));
   },
   on(name, fn) { (listeners[name] ||= []).push(fn); },
-  /** 전부 처음 값으로 */
-  reset() { for (const [name, value] of Object.entries(DEFAULTS)) settings.set(name, value); },
+  /** 전부 처음 값으로. 언어는 그대로 둔다: 갑자기 못 읽는 글이 되면 안 된다 */
+  reset() { for (const [name, value] of Object.entries(DEFAULTS)) if (name !== 'lang') settings.set(name, value); },
 };

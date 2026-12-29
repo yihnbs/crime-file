@@ -11,6 +11,7 @@ import uuid
 from fastapi import APIRouter, HTTPException
 from pydantic import BaseModel
 
+from .lang import tr
 from .state import GameState, Store
 
 AUTO = 0
@@ -48,7 +49,7 @@ def slot_routes(store: Store, cases: dict) -> APIRouter:
 
     def check(n: int) -> None:
         if not min(AUTOS.values()) <= n <= COUNT:
-            raise HTTPException(404, "그런 저장 칸은 없다")
+            raise HTTPException(404, tr("err.no_slot"))
 
     def find(n: int) -> tuple[int, dict, GameState] | None:
         """칸 하나. 0번은 가장 나중에 하던 자동 저장"""
@@ -71,7 +72,7 @@ def slot_routes(store: Store, cases: dict) -> APIRouter:
         check(n)
         s = store.load(req.sid)
         if not s:
-            raise HTTPException(404, "세션이 없습니다")
+            raise HTTPException(404, tr("err.session"))
         rows = store.slots()
         if n <= AUTO:
             n = AUTOS[case_of(s)]
@@ -100,7 +101,7 @@ def slot_routes(store: Store, cases: dict) -> APIRouter:
         check(n)
         got = find(n)
         if not got:
-            raise HTTPException(404, "저장된 판이 없다")
+            raise HTTPException(404, tr("err.no_save"))
         k, d, s = got
         return show(k, d, s if k <= AUTO else copy(s))
 

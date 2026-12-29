@@ -10,39 +10,30 @@
 범인을 짚을 때는 '거기 있었다'와 '왜 숨겼나'를 따로 증명한다 (final.json 의 grounds). 누구를 짚든 똑같이 묻는다.
 상태는 GameState 를 같이 쓴다: clues = 증거와 되찾은 기억(M1~M8), flags = 장(ch1~ch4), 들은 화제, 결말.
 """
-import json
 import re
 import uuid
 
 from fastapi import APIRouter, HTTPException
 from pydantic import BaseModel
 
-from .content import CONTENT_DIR, Content
-from .memory import Memory, _bigrams, cosine
+from .content import Content
+from .lang import BASE, PerLang, again, fill, packed, tr
+from .memory import Memory, cosine, grams, tag
 from .npc_agent import NpcAgent, Player
 from .rules import add_clue
 from .state import GameState, NpcState, Store, Testimony
 
-DIR = CONTENT_DIR / "witness"
 WORD_MODEL = "minishlab/potion-multilingual-128M"   # 짧은 한국어 낱말에 강한 모델. 상장 전야의 모델은 'ㅋㅋㅋ'도 '놓쳤다'와 0.96 이라고 한다
 HIT, NEAR = 0.52, 0.4             # 떠올랐다 / 흐릿하다 (0~1)
 SAME_TOPIC = 0.6                  # 직접 친 말이 화제와 이만큼 가까우면 대본으로 답한다
 MEMORY_IDS = ("M1", "M2", "M3", "M4", "M5", "M6", "M7", "M8")
-PLAYER = Player(game="기억을 잃은 목격자", me="한여름", me_ga="한여름이", natural="친한 사이나 병실에서 실제로 말하듯",
-                who="플레이어는 병실에서 깨어난 한여름(21, 여자 대학생)이다. 친구 정다인이 옥상에서 떨어져 죽던 밤의 기억을 잃었다.")
-# 지금 마음에 걸리는 것. 막혔을 때 갈 곳을 알려 준다. (끝났나, 글) 가운데 안 끝난 첫 줄이 나온다
-LEADS = {
-    1: [("BRUISE", "손등이 욱신거린다. 거울을 보자."), ("M1", "빗소리가 자꾸 들린다. 그날 어디에 있었지?")],
-    2: [("met", "세 사람이 나를 보는 눈이 다 다르다. 한 명씩 얘기해 보자."), ("M2", "도윤이 말로는 우리가 싸웠다고 한다."), ("M4", "내 휴대폰은 어디 있을까. 누군가에게 답장을 하고 있었는데.")],
-    3: [("M5", "내가 단추를 쥐고 있었다고 한다."), ("M3", "소매 끝에는 손이 있었을 거다.")],
-    4: [("FIGHT", "할머니가 그날 무슨 소리를 들었다고 했다."), ("NWA", "할머니가 들었다는 \"놔!\"가 자꾸 걸린다."), ("M6", "그 목소리. 다인이가 뭐라고 했지?"),
-        ("M7", "손을 놓는 기억은 앞이 잘려 있다."), ("BRUISE", "손등이 욱신거린다. 거울을 보자."), ("M8", "두 손으로 붙잡고 있었다. 그런데 왜 놓쳤지?"),
-        ("RESTORE", "형사가 다인이 휴대폰을 갖고 있다."), ("FOOT", "옥상에 누가 더 있었다. 그걸 뭘로 보여 줄 수 있을까. 놓친 게 없는지 둘러보자."), ("end", "형사에게 할 말이 생겼다.")],
-}
+PLAYER = Player("witness")
+# 지금 마음에 걸리는 것. 막혔을 때 갈 곳을 알려 준다. 안 끝난 첫 줄이 나온다 (글은 server.json 의 lead.<장>.<무엇>)
+LEADS = {1: ("BRUISE", "M1"), 2: ("met", "M2", "M4"), 3: ("M5", "M3"), 4: ("FIGHT", "NWA", "M6", "M7", "BRUISE", "M8", "RESTORE", "FOOT", "end")}
 
 
-def _read(name: str):
-    return json.loads((DIR / f"{name}.json").read_text(encoding="utf-8"))
+def _read(name: str, lang: str = BASE):
+    return fill(f"witness/{name}", lang)
 
 
 class Sid(BaseModel):
@@ -79,16 +70,11 @@ class WitnessMemory(Memory):
     def __init__(self, base: Memory, content: Content, mine: dict, scraps: list, embedder):
         self.content, self.embedder, self.client = content, embedder, base.client
         self.cues = [(k, c) for k, m in mine.items() for c in m["cues"]] + [(s["id"], c) for s in scraps for c in s["cues"]]
-        for nid in content.characters:       # 상장 전야의 순자와 서랍이 섞이지 않게 이름 앞에 w_ 를 붙인다 (_col)
-            texts = [m["text"] for m in content.characters[nid]["memories"]]
-            col = self._col(f"mem_{nid}")
-            col.delete(where={"sid": "*"})
-            col.upsert(ids=[f"seed_{i}" for i in range(len(texts))], documents=texts, embeddings=self.embedder.embed(texts),
-                       metadatas=[{"importance": m["importance"], "belief_align": m["belief_align"], "sid": "*", "gate": m.get("gate", "")}
-                                  for m in content.characters[nid]["memories"]])
-        if "w_me" in [c.name for c in self.client.list_collections()]:
-            self.client.delete_collection("w_me")
-        self.client.get_or_create_collection("w_me", metadata={"hnsw:space": "cosine"}, embedding_function=None).add(
+        self._seed_people()                  # 상장 전야의 순자와 서랍이 섞이지 않게 이름 앞에 w_ 를 붙인다 (_col)
+        self.shelf = "w_me" + tag(content.lang)
+        if self.shelf in [c.name for c in self.client.list_collections()]:
+            self.client.delete_collection(self.shelf)
+        self.client.get_or_create_collection(self.shelf, metadata={"hnsw:space": "cosine"}, embedding_function=None).add(
             ids=[str(i) for i in range(len(self.cues))], documents=[c for _, c in self.cues],
             embeddings=self.embedder.embed([c for _, c in self.cues]), metadatas=[{"mem": k} for k, _ in self.cues])
 
@@ -97,34 +83,49 @@ class WitnessMemory(Memory):
 
     def feel(self, text: str) -> list[tuple[str, float]]:
         """친 말과 가까운 기억들 [(id, 0~1)], 가까운 순. 뜻(벡터)과 글자가 겹치는 정도 중 큰 쪽을 쓴다."""
-        col = self.client.get_collection("w_me", embedding_function=None)
+        col = self.client.get_collection(self.shelf, embedding_function=None)
         res = col.query(query_embeddings=self.embedder.embed([text]), n_results=len(self.cues))
-        flat = text.replace(" ", "")
+        lex = self._same_letters if packed(self.content.lang) else self._same_words
         best: dict[str, float] = {}
         for doc, meta, dist in zip(res["documents"][0], res["metadatas"][0], res["distances"][0]):
-            cue = doc.replace(" ", "")
-            lex = 1.0 if cue == flat else 0.0
-            if not lex and len(cue) >= 2 and cue in flat:
-                lex = 0.7 + 0.25 * len(cue) / len(flat)
-            elif not lex and len(cue) == 1 and any(w[:1] == cue and len(w) <= 2 for w in text.split()):
-                lex = 0.8                     # '비가', '손이' 처럼 조사만 붙은 한 글자
-            elif not lex:
-                a, b = _bigrams(text), _bigrams(doc)
-                lex = 0.55 * len(a & b) / max(1, len(b))
-            best[meta["mem"]] = max(best.get(meta["mem"], 0.0), lex, 1.0 - dist)
+            best[meta["mem"]] = max(best.get(meta["mem"], 0.0), lex(text, doc), 1.0 - dist)
         return sorted(((k, round(min(1.0, v), 3)) for k, v in best.items()), key=lambda kv: -kv[1])
+
+    def _same_letters(self, text: str, doc: str) -> float:
+        flat, cue = text.replace(" ", ""), doc.replace(" ", "")
+        if cue == flat:
+            return 1.0
+        if len(cue) >= 2 and cue in flat:
+            return 0.7 + 0.25 * len(cue) / len(flat)
+        if len(cue) == 1 and any(w[:1] == cue and len(w) <= 2 for w in text.split()):
+            return 0.8                        # '비가', '손이' 처럼 조사만 붙은 한 글자
+        a, b = grams(text, "ko"), grams(doc, "ko")
+        return 0.55 * len(a & b) / max(1, len(b))
+
+    def _same_words(self, text: str, doc: str) -> float:
+        """영어처럼 낱말로 나뉘는 말. 끝소리(-ing, -s)와 the, my 같은 말은 빼고 견준다"""
+        def plain(t):
+            return " ".join(re.findall(r"[^\W_]+", t.lower().replace("’", "").replace("'", "")))
+        flat, cue = plain(text), plain(doc)
+        a, b = grams(text, self.content.lang), grams(doc, self.content.lang)
+        if flat == cue or (a and a == b):
+            return 1.0
+        if f" {cue} " in f" {flat} ":
+            return 0.7 + 0.25 * len(cue) / len(flat)
+        if len(b) == 1 and b <= a and len(a) <= 2:
+            return 0.8                        # 'the rain fell' 처럼 한 낱말에 말이 조금 붙은 것
+        return 0.55 * len(a & b) / max(1, len(b))
 
 
 class Witness:
-    def __init__(self, store: Store, base: Memory, llm, embedder=None, health=None):
-        self.cast, self.clues, self.mine = _read("cast"), _read("clues"), _read("memories")
-        self.scraps, self.spots, self.scenes, self.final = _read("scraps"), _read("spots"), _read("scenes"), _read("final")
-        both = self.clues | {k: {"name": f"기억: {m['name']}", "text": m["text"]} for k, m in self.mine.items()}
-        self.content = Content(characters=self.cast, clues=both, objects={}, docs=[], scenes=self.scenes)
+    def __init__(self, store: Store, base: Memory, llm, embedder=None, health=None, lang: str = BASE):
+        self.cast, self.clues, self.mine = _read("cast", lang), _read("clues", lang), _read("memories", lang)
+        self.scraps, self.spots, self.scenes, self.final = (_read(n, lang) for n in ("scraps", "spots", "scenes", "final"))
+        both = self.clues | {k: {"name": tr("w.memory", lang, name=m["name"]), "text": m["text"]} for k, m in self.mine.items()}
+        self.content = Content(characters=self.cast, clues=both, objects={}, docs=[], scenes=self.scenes, lang=lang)
         self.memory = WitnessMemory(base, self.content, self.mine, self.scraps, embedder or base.embedder)
         self.agent = NpcAgent(self.content, self.memory, llm, PLAYER, health)
         self.store = store
-        self.router = self._routes()
 
     # ------------------------------------------------------------------ 규칙
     def new(self) -> GameState:
@@ -159,7 +160,7 @@ class Witness:
         return key in s.clues
 
     def lead(self, s: GameState) -> str:
-        return next((text for key, text in LEADS[s.flags["chapter"]] if not self._done(s, key)), "")
+        return next((tr(f"lead.{s.flags['chapter']}.{key}") for key in LEADS[s.flags["chapter"]] if not self._done(s, key)), "")
 
     def advance(self, s: GameState) -> dict | None:
         """다음 장으로. 넘어갔으면 {type, n}"""
@@ -181,7 +182,7 @@ class Witness:
                 return {"id": c, "kind": "memory", "name": m["name"], "text": m["text"], "art": m["art"], "order": m["order"], "lines": m["lines"]}
             return {"id": c, "kind": "clue", **self.clues[c]}
         return {"sid": s.sid, "case": "witness", "chapter": s.flags["chapter"], "clues": [row(c) for c in s.clues], "memories_total": len(self.mine),
-                "testimonies": [t.model_dump() for t in s.testimonies], "lead": self.lead(s), "final": "M8" in s.clues, "ending": s.flags.get("ending"),
+                "testimonies": [t.model_dump() | {"text": again(t.text)} for t in s.testimonies], "lead": self.lead(s), "final": "M8" in s.clues, "ending": s.flags.get("ending"),
                 "stated": bool(s.flags.get("stated")), "stats": {**s.flags.get("stats", {}), "lies": sum(len(c["lies"]) for c in self.cast.values())},
                 "people": {k: {"name": c["name"], "role": c["role"], "here": k in self.present_here(s), "met": bool(s.flags["heard"].get(k)), "topics": self.topics(s, k),
                                "greeting": c["again"] if s.flags["heard"].get(k) else c["scripted"]["greeting"],
@@ -233,7 +234,7 @@ class Witness:
             self._testify(s, npc, topic or f"p_{present or 'said'}", script.get("testimony"), script.get("lie"))
             if add_clue(s, script.get("clue")):
                 out["clue"] = {"id": script["clue"], **self.clues[script["clue"]]}
-            s.npc[npc].history += [{"who": PLAYER.me, "text": text or (f"({self.content.clues[present]['name']} 보여 준다)" if present else f"({script['label']}에 대해 묻는다)")},
+            s.npc[npc].history += [{"who": PLAYER.me, "text": text or (tr("w.showed", name=self.content.clues[present]["name"]) if present else tr("w.asked", label=script["label"]))},
                                    {"who": ch["name"], "text": " ".join(t for _, t in script["lines"])}]
             s.npc[npc].history[:] = s.npc[npc].history[-12:]
             return out
@@ -247,14 +248,14 @@ class Witness:
         """가진 증거의 내용을 말로 댔으면 그 증거. 아직 안 깨진 거짓말에만 통한다. 없는 증거를 넘겨짚는 건 AI 가 받아넘긴다"""
         for clue, p in self.cast[npc]["present"].items():
             if p.get("say") and clue in s.clues and p.get("breaks") not in s.npc[npc].contradicted \
-                    and re.search(p["say"], text) and not (p.get("not") and re.search(p["not"], text)):
+                    and re.search(p["say"], text, re.I) and not (p.get("not") and re.search(p["not"], text, re.I)):
                 return clue
         return None
 
     def _cited(self, s: GameState, npc: str, text: str) -> dict | None:
         """다른 사람에게 들은 말을 옮겼나"""
         return next((c for c in self.cast[npc].get("cites", []) if c["breaks"] not in s.npc[npc].contradicted
-                     and self._past(s, c["after"]) and re.search(c["say"], text)), None)
+                     and self._past(s, c["after"]) and re.search(c["say"], text, re.I)), None)
 
     def _same_topic(self, s: GameState, npc: str, text: str) -> str | None:
         """직접 친 말이 아직 안 들은 화제를 묻는 것이면 그 화제. 이미 들은 얘기는 AI 가 이어서 답한다"""
@@ -262,9 +263,9 @@ class Witness:
         rows = [t for t in self.cast[npc]["topics"] if t["id"] in fresh]
         if not rows:
             return None
-        flat = text.replace(" ", "")
+        flat = text.replace(" ", "").lower()
         for t in rows:
-            if t["label"].replace(" ", "") in flat or (t.get("say") and re.search(t["say"], text)):
+            if t["label"].replace(" ", "").lower() in flat or (t.get("say") and re.search(t["say"], text, re.I)):
                 return t["id"]
         vecs = self.memory.embedder.embed([text] + [t["prompt"] for t in rows])
         best = max(range(len(rows)), key=lambda i: cosine(vecs[0], vecs[i + 1]))
@@ -273,20 +274,20 @@ class Witness:
     def recall(self, s: GameState, text: str, proof: str | None = None) -> dict:
         ranked = self.memory.feel(text)
         out = {"kind": "none", "lines": [], "trace": [
-            {"name": self.mine[k]["name"] if k in s.clues else "???" if k in self.mine else "조각", "score": v} for k, v in ranked[:4]]}
+            {"name": self.mine[k]["name"] if k in s.clues else "???" if k in self.mine else tr("w.scrap"), "score": v} for k, v in ranked[:4]]}
         top, score = ranked[0]
         # 한 낱말이 여러 기억에 걸리면 (손, 떨어지다) 지금 되찾을 수 있는 것부터
         ready = [(k, v) for k, v in ranked if k in self.mine and k not in s.clues and v >= HIT and all(self.has(s, n) for n in self.mine[k]["need"])]
         if ready and ready[0][1] >= score - 0.25:
             k = ready[0][0]
-            if (no := self.mine[k].get("not")) and re.search(no["say"], text):      # 아직 떠오를 수 없는 것까지 넘겨짚었다
+            if (no := self.mine[k].get("not")) and re.search(no["say"], text, re.I):      # 아직 떠오를 수 없는 것까지 넘겨짚었다
                 return out | {"kind": "miss", "lines": no["lines"]}
             if why := self.mine[k].get("why"):          # 낱말만으로는 안 열린다. 왜 그런지 증거로 먼저 짚어야 한다
                 if not proof:
                     return out | {"kind": "ask", "lines": why["q"]}
                 if proof not in why["proof"]:
                     self._count(s, "wrong")
-                    return out | {"kind": "miss", "lines": [why.get("near", {}).get(proof, "이걸로는 모르겠다. 다른 게 있다.")]}
+                    return out | {"kind": "miss", "lines": [why.get("near", {}).get(proof, tr("w.wrong"))]}
                 out["because"] = why["proof"][proof]
             add_clue(s, k)
             s.flags["blank"] = 0
@@ -294,17 +295,17 @@ class Witness:
         if score >= HIT and top in self.mine:
             m = self.mine[top]
             if top in s.clues:
-                return out | {"kind": "known", "id": top, "name": m["name"], "lines": [f"「{m['name']}」. 이건 벌써 떠올랐다."]}
-            if (early := m.get("early")) and not self.has(s, m["need"][0]) and re.search(early["say"], text):      # 너무 일찍 맞혔다
+                return out | {"kind": "known", "id": top, "name": m["name"], "lines": [tr("w.known", name=m["name"])]}
+            if (early := m.get("early")) and not self.has(s, m["need"][0]) and re.search(early["say"], text, re.I):      # 너무 일찍 맞혔다
                 return out | {"kind": "locked", "lines": early["lines"]}
             lack = next((n for n in m["need"] if not self.has(s, n)), None)
             if hint := m.get("wait", {}).get(lack):       # 짚은 건 맞는데 순서가 이르다. 틀렸다고 여기지 않게 그렇다고 말해 준다
                 return out | {"kind": "locked", "lines": [hint]}
-            return out | {"kind": "locked", "lines": ["…뭔가 있다. 아직 손이 닿지 않는다.", m["hint"]]}
+            return out | {"kind": "locked", "lines": [tr("w.locked"), m["hint"]]}
         if score >= HIT:
             return out | {"kind": "scrap", "lines": [next(x["text"] for x in self.scraps if x["id"] == top)]}
         s.flags["blank"] = s.flags.get("blank", 0) + 1
-        lines = ["흐릿하다. 거의 잡힐 것 같은데." if score >= NEAR else "아무것도 떠오르지 않는다."]
+        lines = [tr("w.near") if score >= NEAR else tr("w.none")]
         if s.flags["blank"] % 3 == 0 and self.lead(s):
             lines.append(self.lead(s))
         return out | {"kind": "near" if score >= NEAR else "none", "lines": lines}
@@ -341,7 +342,7 @@ class Witness:
         if req.culprit is None:
             return {"step": "culprit"}
         if req.culprit not in f["suspects"]:
-            raise HTTPException(400, "누구인지 골라야 한다")
+            raise HTTPException(400, tr("err.no_culprit"))
         for step in ("proof", "motive"):
             got = getattr(req, step)
             if got is None:
@@ -350,80 +351,81 @@ class Witness:
                 return weak(step, f["weak"][step].get(got, f["weak"][step][""]))
         return end("hold" if req.culprit == f["culprit"] else "visitor")
 
-    # ------------------------------------------------------------------ 주소
-    def _routes(self) -> APIRouter:
-        r = APIRouter(prefix="/api/w")
 
-        def load(sid: str) -> GameState:
-            s = self.store.load(sid)
-            if not s or s.flags.get("case") != "witness":
-                raise HTTPException(404, "세션이 없습니다")
-            return s
+def witness_routes(w: PerLang) -> APIRouter:
+    """w 는 언어마다 하나씩 있는 Witness. 부를 때마다 그 요청의 언어로 된 것이 대답한다."""
+    r = APIRouter(prefix="/api/w")
 
-        def done(s: GameState, out: dict) -> dict:
-            event = self.advance(s)
-            self.store.save(s)
-            return {**out, "event": event, "state": self.public(s)}
+    def load(sid: str) -> GameState:
+        s = w.store.load(sid)
+        if not s or s.flags.get("case") != "witness":
+            raise HTTPException(404, tr("err.session"))
+        return s
 
-        @r.post("/new")
-        def new():
-            s = self.new()
-            return done(s, {"sid": s.sid})
+    def done(s: GameState, out: dict) -> dict:
+        event = w.advance(s)
+        w.store.save(s)
+        return {**out, "event": event, "state": w.public(s)}
 
-        @r.get("/state")
-        def state(sid: str):
-            return {"state": self.public(load(sid))}
+    @r.post("/new")
+    def new():
+        s = w.new()
+        return done(s, {"sid": s.sid})
 
-        @r.get("/scene/{name}")
-        def scene(name: str):
-            if name not in self.scenes:
-                raise HTTPException(404)
-            return {"lines": self.scenes[name]}
+    @r.get("/state")
+    def state(sid: str):
+        return {"state": w.public(load(sid))}
 
-        @r.post("/look")
-        def look(req: LookReq):
-            s = load(req.sid)
-            if req.spot not in self.spots:
-                raise HTTPException(404, "그런 물건은 없다")
-            return done(s, self.look(s, req.spot))
+    @r.get("/scene/{name}")
+    def scene(name: str):
+        if name not in w.scenes:
+            raise HTTPException(404)
+        return {"lines": w.scenes[name]}
 
-        @r.post("/talk")
-        def talk(req: TalkReq):
-            s = load(req.sid)
-            if req.npc not in self.present_here(s):
-                raise HTTPException(404, "그런 사람은 없다")
-            if req.present and req.present not in s.clues:
-                raise HTTPException(400, "아직 모은 증거가 아니다")
-            if req.topic and req.topic not in {t["id"] for t in self.topics(s, req.npc)}:
-                raise HTTPException(400, "아직 물어볼 수 없는 화제다")
-            text = (req.text or "").strip()[:200]
-            if not (req.topic or req.present or text):
-                raise HTTPException(400, "할 말이 없다")
-            out = self.talk(s, req.npc, req.topic, text, req.present)
-            ai = {"ai": self.agent.health.public()}
-            if out.get("failed"):                     # 답을 못 들은 질문은 없던 일로 (저장하지 않는다)
-                return {**out, **ai, "event": None, "state": self.public(load(req.sid))}
-            return done(s, out | ai)
+    @r.post("/look")
+    def look(req: LookReq):
+        s = load(req.sid)
+        if req.spot not in w.spots:
+            raise HTTPException(404, tr("err.no_thing"))
+        return done(s, w.look(s, req.spot))
 
-        @r.post("/recall")
-        def recall(req: RecallReq):
-            s = load(req.sid)
-            text = req.text.strip()[:60]
-            if not text:
-                raise HTTPException(400, "떠오르는 말을 치세요")
-            if req.proof and req.proof not in s.clues:
-                raise HTTPException(400, "아직 모은 증거가 아니다")
-            return done(s, self.recall(s, text, req.proof))
+    @r.post("/talk")
+    def talk(req: TalkReq):
+        s = load(req.sid)
+        if req.npc not in w.present_here(s):
+            raise HTTPException(404, tr("err.no_person"))
+        if req.present and req.present not in s.clues:
+            raise HTTPException(400, tr("err.not_clue"))
+        if req.topic and req.topic not in {t["id"] for t in w.topics(s, req.npc)}:
+            raise HTTPException(400, tr("err.no_topic"))
+        text = (req.text or "").strip()[:200]
+        if not (req.topic or req.present or text):
+            raise HTTPException(400, tr("err.no_words"))
+        out = w.talk(s, req.npc, req.topic, text, req.present)
+        ai = {"ai": w.agent.health.public()}
+        if out.get("failed"):                     # 답을 못 들은 질문은 없던 일로 (저장하지 않는다)
+            return {**out, **ai, "event": None, "state": w.public(load(req.sid))}
+        return done(s, out | ai)
 
-        @r.get("/questions")
-        def questions(sid: str):
-            return {"ask": self.questions(load(sid)), "suspects": [{"id": k, "name": self.cast[k]["name"], "role": self.cast[k]["role"]} for k in self.final["suspects"]]}
+    @r.post("/recall")
+    def recall(req: RecallReq):
+        s = load(req.sid)
+        text = req.text.strip()[:60]
+        if not text:
+            raise HTTPException(400, tr("err.no_recall"))
+        if req.proof and req.proof not in s.clues:
+            raise HTTPException(400, tr("err.not_clue"))
+        return done(s, w.recall(s, text, req.proof))
 
-        @r.post("/finish")
-        def finish(req: FinishReq):
-            s = load(req.sid)
-            if "M8" not in s.clues and not req.confess:
-                raise HTTPException(409, "아직 할 말이 없다")
-            return done(s, self.finish(s, req))
+    @r.get("/questions")
+    def questions(sid: str):
+        return {"ask": w.questions(load(sid)), "suspects": [{"id": k, "name": w.cast[k]["name"], "role": w.cast[k]["role"]} for k in w.final["suspects"]]}
 
-        return r
+    @r.post("/finish")
+    def finish(req: FinishReq):
+        s = load(req.sid)
+        if "M8" not in s.clues and not req.confess:
+            raise HTTPException(409, tr("err.no_final"))
+        return done(s, w.finish(s, req))
+
+    return r

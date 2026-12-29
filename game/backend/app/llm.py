@@ -6,6 +6,8 @@ from typing import Literal
 import anthropic
 from pydantic import BaseModel
 
+from .lang import tr
+
 DEFAULT_MODEL = "claude-opus-5-5"
 
 
@@ -23,8 +25,7 @@ class LLMError(Exception):
     pass
 
 
-WHY = (("network", "인터넷이나 AI 서버에 닿지 못했다"), ("rate", "잠깐 요청이 너무 많았다"), ("api 401", "API 키가 맞지 않다"),
-       ("api 403", "이 키로는 쓸 수 없다"), ("api 400", "요청이 거절됐다 (잔액이나 모델 이름)"), ("api 5", "AI 서버가 바쁘다"))
+WHY = ("network", "rate", "api 401", "api 403", "api 400", "api 5")          # 까닭. 글은 server.json 의 ai.* 에 있다
 
 
 class Health:
@@ -43,10 +44,10 @@ class Health:
             self.state, self.why = "on", None
 
     def lost(self, e: Exception) -> None:
-        self.state, self.why = "lost", next((w for k, w in WHY if str(e).startswith(k)), "대답을 받지 못했다")
+        self.state, self.why = "lost", next((k for k in WHY if str(e).startswith(k)), "none")
 
     def public(self) -> dict:
-        return {"state": self.state, "model": self.model, "why": self.why}
+        return {"state": self.state, "model": self.model, "why": self.why and tr(f"ai.{self.why}")}
 
 
 @dataclass

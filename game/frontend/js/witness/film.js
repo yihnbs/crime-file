@@ -1,5 +1,6 @@
 // 기억이 돌아오는 화면: 640×360 도트 그림이 점 무늬로 떠오르고, 비가 내리고, 한 줄씩 말이 찍힌다. 결말 그림도 여기서 튼다.
 // 그림: assets/witness/ (design/art_v2/memories.py)
+import { LANG, tr } from '../i18n.js';
 import { sfx } from '../audio.js';
 import { voice } from '../voice.js';
 import { shake } from '../ui/fx.js';
@@ -46,7 +47,7 @@ function frame(t, last) {
 
 /** 휴대폰 화면: 위쪽은 비어 있고 내가 친 말만 있다 */
 function chat() {
-  g.font = '15px Galmuri14'; g.textBaseline = 'top'; g.fillStyle = '#33415e'; g.fillText('다인이', 262, 72);
+  g.font = `15px ${LANG.font}`; g.textBaseline = 'top'; g.fillStyle = '#33415e'; g.fillText(tr('film.phone'), 262, 72);
   if (!typed) return;
   const w = Math.ceil(g.measureText(typed).width) + 16; g.fillStyle = '#ffd95e'; g.fillRect(378 - w, 236, w, 26); g.fillRect(376, 240, 6, 6); g.fillStyle = '#141a33'; g.fillText(typed, 386 - w, 242);
 }
@@ -75,8 +76,8 @@ export async function film(id, lines, { name = '', keep = false } = {}) {
   const cuts = CUTS[id];
   for (let i = 0; i < lines.length; i++) {
     const c = cuts.find(([at]) => at === i); if (c) { await show(c[1], i || c[2] ? c[2] : undefined); if (!i) await wait(name ? 900 : 500); }
-    if (id === 'M4' && i === 1) (async () => { for (const n of [1, 2, 3, 4, 5, 6]) { await wait(230 / settings.get('textSpeed')); if (now?.name === 'm4') { typed = '내가 그랬어'.slice(0, n); sfx.key(); } } })();
-    if (id === 'M4' && i >= 2) typed = '내가 그랬어';
+    if (id === 'M4' && i === 1) (async () => { const msg = tr('film.msg'); for (let n = 1; n <= msg.length; n++) { await wait(1380 / msg.length / settings.get('textSpeed')); if (now?.name === 'm4') { typed = msg.slice(0, n); if (msg[n - 1] !== ' ') sfx.key(); } } })();
+    if (id === 'M4' && i >= 2) typed = tr('film.msg');
     await write(lines[i], null); await pressed();
   }
   if (!keep) closeFilm();

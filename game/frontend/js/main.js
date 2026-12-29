@@ -1,4 +1,5 @@
 // 전체 흐름: 메인 화면(이어하기 · 새로 시작 · 환경설정 · 끝내기) → 사건 고르기 → 그 사건의 첫 화면 → 오프닝 전화 → 도착 → 사무실 수사 → 부검 전화(반전 1) → 1일차 끝
+import { LANG, tr } from './i18n.js';
 import { ai, api, askAi, bus, store } from './api.js';
 import { unlock, sfx, bgm, stopBgm } from './audio.js';
 import { view, prepare, start, rest, enterInterro, leaveInterro } from './stage.js';
@@ -44,10 +45,10 @@ let saving = false;
 /** 저장 칸을 골라 저장한다. 게임 중 메뉴에서 불렀으면 끝나고 메뉴로 돌아간다 */
 async function saveNow() {
   if (!store.state || saving || slotsOpen() || optionsOpen() || logOpen()) return;
-  if (!pause.isOpen() && !calm()) { sfx.deny(); toast('지금은 저장 칸을 열 수 없다.', 'warn'); return; }
+  if (!pause.isOpen() && !calm()) { sfx.deny(); toast(tr('save.not_now'), 'warn'); return; }
   saving = true;
-  try { const n = await pickSlot({ saving: true }); if (n) { await saveTo(n); sfx.clue(); toast(`${n}번 칸에 저장했다. 첫 화면의 「이어하기」에서 꺼낸다.`, 'save'); } }
-  catch { sfx.deny(); toast('저장하지 못했다. 서버가 켜져 있는지 확인한다.', 'warn'); } finally { saving = false; }
+  try { const n = await pickSlot({ saving: true }); if (n) { await saveTo(n); sfx.clue(); toast(tr('save.done', n), 'save'); } }
+  catch { sfx.deny(); toast(tr('save.fail'), 'warn'); } finally { saving = false; }
 }
 /** 게임 중 메뉴 */
 function openMenu() { if (calm()) pause.open(saveNow); }
@@ -57,7 +58,7 @@ $('[data-menu]').addEventListener('click', openMenu);
 const aiNote = () => { $('#home .ai-note').textContent = AI_SAID[ai.state] ?? ''; }; bus.addEventListener('ai', aiNote);
 
 // 꼭 되어야 하는 부름이 서버를 기다리는 동안 (js/api.js 의 insist)
-bus.addEventListener('offline', () => toast('서버와 연결이 끊겼다. 다시 이어지면 계속된다.', 'warn'));
+bus.addEventListener('offline', () => toast(tr('net.offline'), 'warn'));
 
 // ------------------------------------------------------------------ 입력
 let guest = null;                 // 다른 사건을 하는 중이면 그 사건의 자판 처리
@@ -162,7 +163,7 @@ async function evening() {
 // ------------------------------------------------------------------ 밤: 하루 한 번 심문
 const SUSPECTS = ['sua', 'boss', 'sunja'];
 
-const pickSuspect = () => choose({ cls: 'interro-pick', title: '밤 · 심문실', lead: '오늘 밤, 한 명만 경찰서로 불러 조사할 수 있다. 누구를 데려갈까?', people: SUSPECTS.map((id) => ({ id, ...NPCS[id] })), skip: '오늘은 그냥 둔다' });
+const pickSuspect = () => choose({ cls: 'interro-pick', title: tr('night.title'), lead: tr('night.lead'), people: SUSPECTS.map((id) => ({ id, ...NPCS[id] })), skip: tr('night.skip') });
 
 async function night() {
   const going = store.state.interro;   // 심문하다가 껐으면 그 사람부터 이어서
@@ -179,7 +180,7 @@ async function night() {
   hide('#hud');
   bgm('interro');
   await openEyes();
-  await say([{ who: '나', text: `${NPCS[npc].name} 씨, 앉으세요. 녹음 시작합니다.`, portrait: null }]);
+  await say([{ who: tr('me'), text: tr('night.start', NPCS[npc].name), portrait: null }]);
   await talk(npc, { room: 'interrogation' });
   await api.interrogateEnd();
   stopBgm();
@@ -194,7 +195,7 @@ function endOfDay() {
   phase = 'end';
   hide('#hud');
   const s = store.state;
-  dayEnd({ title: '1일차 종료', sum: [['pin', `모은 증거 ${s.clues.length}개`], ['quill', `기록한 증언 ${s.testimonies.length}개`]], note: '2일차는 다음 업데이트에서 이어집니다.', acts: [['메인 화면으로', goHome], ['끝내기', quit]] });
+  dayEnd({ title: tr('day.end'), sum: [['pin', tr('sum.clues', s.clues.length)], ['quill', tr('sum.said', s.testimonies.length)]], note: tr('day.next'), acts: [[tr('go.home'), goHome], [tr('go.quit'), quit]] });
   bgm('lullaby');
 }
 
@@ -239,8 +240,8 @@ async function opening() {
 /** 고른 사건의 첫 화면. 시작하면 true, 다른 사건을 고르러 가면 false */
 async function caseTitle(id) {
   stopBgm(0.6);
-  if (id === 'witness') { if (await witnessTitle([{ id: 'go', label: '눈을 뜬다' }, { id: 'back', label: '다른 사건 고르기', esc: true }]) === 'go') return true; closeWitnessTitle(); return false; }
-  if (await titleScreen([{ id: 'go', label: '수사 시작' }, { id: 'back', label: '다른 사건 고르기', esc: true }]) === 'go') return true;
+  if (id === 'witness') { if (await witnessTitle([{ id: 'go', label: tr('title.wake') }, { id: 'back', label: tr('title.other'), esc: true }]) === 'go') return true; closeWitnessTitle(); return false; }
+  if (await titleScreen([{ id: 'go', label: tr('title.start') }, { id: 'back', label: tr('title.other'), esc: true }]) === 'go') return true;
   stopTitle(); hide('#title'); return false;
 }
 
@@ -249,18 +250,18 @@ async function menu() {
   let full; let auto = []; let old = null; let pick = null; let at = null;
   while (!pick) {
     ({ slots: full } = await slots()); auto = full.filter((d) => d.n <= 0); const top = auto[0] ?? full[0];              // 칸을 지우고 돌아왔을 수 있으니 매번 다시 읽는다
-    pick = await homeScreen([{ id: 'load', label: '이어하기', note: top ? `${CASE[top.case]} · ${about(top)}\n${clock(top.time)}` : '저장된 게임 없음', off: !top }, { id: 'new', label: '새로 시작' }, { id: 'options', label: '환경설정' }, { id: 'quit', label: '끝내기', ask: '한 번 더 누르면 게임을 끈다' }], at);
+    pick = await homeScreen([{ id: 'load', label: tr('home.load'), note: top ? (LANG.stretch > 1 ? `${CASE[top.case]}\n${about(top)} · ${clock(top.time)}` : `${CASE[top.case]} · ${about(top)}\n${clock(top.time)}`) : tr('home.none'), off: !top }, { id: 'new', label: tr('home.new') }, { id: 'options', label: tr('options.title') }, { id: 'quit', label: tr('go.quit'), ask: tr('home.quit_ask') }], at);
     at = pick;
     if (pick === 'options') { await openOptions(); pick = null; continue; }
     if (pick === 'quit') { await quit(); await new Promise(() => {}); }   // 꺼진 화면에서 다시 켜면 처음부터 새로 연다
     if (pick === 'load') {                                                                              // 직접 저장한 칸이 있으면 고르고, 자동 저장뿐이면 바로 이어 한다
       const n = full.length > 1 ? await pickSlot() : top.n;
       if (n === null) { pick = null; continue; }
-      try { old = await loadFrom(n); pick = old.case; break; } catch { sfx.deny(); toast('저장된 판을 불러오지 못했다.', 'warn'); pick = null; continue; }
+      try { old = await loadFrom(n); pick = old.case; break; } catch { sfx.deny(); toast(tr('save.load_fail'), 'warn'); pick = null; continue; }
     }
     do {
       closeHome(); bgm('maze'); const got = await chooseCase({ saves: Object.fromEntries(auto.map((d) => [d.case, d])) }); closeCases(); pick = got?.id ?? null;                 // 뒤로 가면 null: 다시 메인 화면
-      if (got?.old) { try { old = await loadFrom(got.old.n); break; } catch { sfx.deny(); toast('저장된 판을 불러오지 못했다.', 'warn'); pick = null; } }
+      if (got?.old) { try { old = await loadFrom(got.old.n); break; } catch { sfx.deny(); toast(tr('save.load_fail'), 'warn'); pick = null; } }
     } while (pick && !(await caseTitle(pick)));
   }
   stopBgm(1.5);
@@ -273,7 +274,7 @@ async function menu() {
 
 async function arrival() {
   const lines = await getScene('arrival');
-  await say(lines.map((l) => ({ ...l, portrait: l.portrait ?? (l.who === '나' ? 'det_think' : null) })));
+  await say(lines.map((l) => ({ ...l, portrait: l.portrait ?? (l.who === tr('me') ? 'det_think' : null) })));
 }
 
 /** 브라우저는 처음 누르기 전까지 소리를 막는다. 어디든 처음 누르는 순간 켠다 */
@@ -317,7 +318,7 @@ async function wake() {
   await openEyes();               // 천천히 눈을 뜨며 현장이 보인다
   phase = 'play';
   mood.dayBgm();
-  keysBar([['방향키 · 클릭', '걷기'], ['Space', '조사 · 대화'], ['N', '수첩'], ['L', '노트북']]);
+  keysBar([[tr('keys.move'), tr('keys.walk')], ['Space', tr('keys.act')], ['N', tr('keys.book')], ['L', tr('keys.laptop')]]);
 }
 
 main();

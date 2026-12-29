@@ -2,6 +2,7 @@
 // 그리는 방식과 상관없는 규칙은 전부 여기 있다. 2D(scenes/OfficeScene.js)와 3D(office3d/scene.js)는
 // 이 값을 읽어서 그리기만 하므로 두 맵의 결과가 늘 같다. 행동력·증거 같은 게임 규칙은 서버에 있다.
 // 좌표는 places.js 의 칸(320×180), 시간은 초.
+import { tr } from './i18n.js';
 import { bus, store } from './api.js';
 import { sfx } from './audio.js';
 import { heading } from './keys.js';
@@ -128,7 +129,7 @@ export class World {
   /** 이 장소에서 말 걸거나 조사하거나 나갈 수 있는 것 전부 {kind, id, label, x, y, r(닿는 거리)} */
   things() {
     const P = this.place; return [...this.cast.map((n) => ({ kind: n.kind, id: n.id, label: talkLabel(n.id), x: n.x, y: n.y, r: n.r })),
-      ...P.spots.map((s) => ({ kind: 'spot', id: s.id, label: `${s.label} ${store.seen.has(s.id) ? '다시 보기' : '조사하기'}`, x: s.x, y: s.y, r: s.r + REACH })), ...P.exits.map((e) => ({ kind: 'exit', id: e.to, label: e.label, x: e.x, y: e.y, r: e.r }))];
+      ...P.spots.map((s) => ({ kind: 'spot', id: s.id, label: `${s.label} ${store.seen.has(s.id) ? tr('world.again') : tr('world.look')}`, x: s.x, y: s.y, r: s.r + REACH })), ...P.exits.map((e) => ({ kind: 'exit', id: e.to, label: e.label, x: e.x, y: e.y, r: e.r }))];
   }
 
   // ---------------------------------------------------------------- 마우스로 걷기
@@ -174,7 +175,7 @@ export class World {
     const t = off ? null : this.hover ?? this.target; promptEl.classList.toggle('hidden', !t);
     const near = !!t && this.target?.id === t.id && this.target.kind === t.kind;
     if (t) {
-      const text = `${near ? 'Space' : '클릭'} · ${t.label}`; if (promptEl.textContent !== text) promptEl.textContent = text;
+      const text = `${near ? 'Space' : tr('world.click')} · ${t.label}`; if (promptEl.textContent !== text) promptEl.textContent = text;
       const [x, y] = v.where(t); promptEl.style.left = `${Math.max(0.12, Math.min(0.88, x)) * 100}%`; promptEl.style.top = `${y * 100}%`;
     }
     const person = t && (t.kind === 'npc' || t.kind === 'extra'); aimEl.classList.toggle('hidden', !person); if (person) place(aimEl, v.bounds(t));

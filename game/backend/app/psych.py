@@ -13,13 +13,10 @@ import re
 from typing import TYPE_CHECKING
 
 from .content import Content
+from .lang import tr
 
 if TYPE_CHECKING:
     from .state import GameState
-
-LEADING_NAME = re.compile(r"대표|강태오|사장")
-ABOUT_VOICE = re.compile(r"목소리|소리|고함|다투|싸우|누구")
-
 
 def init_psych(ch: dict) -> dict:
     p = ch.get("psych", {})
@@ -59,42 +56,43 @@ def appraise(content: Content, state: GameState, npc: str, player_text: str, pre
         notes.append(auth["note"])
         restrict = True
         force_emotion = "nervous" if "nervous" in ch["emotions"] else None
-        panel.append({"k": "권위 압박", "v": f"{_iga(content.characters[auth['by']]['name'])} 지켜봄"})
+        who = content.characters[auth["by"]]["name"]
+        panel.append({"k": tr("psych.authority"), "v": tr("psych.watched", name=who, name_ga=_iga(who))})
 
     # 심문실: 상황의 힘. 사람마다 다르게 작용한다
     interro = cfg.get("interrogation") if room == "interrogation" else None
     if room == "interrogation":
-        notes.append("지금은 경찰서 심문실. 형사와 단둘이, 머리 위 조명 하나 아래 앉아 있다. 녹음기가 돌아간다. 말이 짧고 조심스러워진다.")
+        notes.append(tr("psych.room.note"))
         ns.suspicion = clamp(ns.suspicion + 2)
         if interro:
             notes.append(interro["note"])
             ns.trust = clamp(ns.trust + interro.get("trust", 0))
             if "face" in ps and interro.get("face"):
                 ps["face"] = clamp(ps["face"] + interro["face"])
-        panel.append({"k": "심문실", "v": interro["label"] if interro else "압박"})
+        panel.append({"k": tr("psych.room"), "v": interro["label"] if interro else tr("psych.pressure")})
 
     # 오정보 효과
     con = cfg.get("contamination")
     if con:
         delta = 0
-        if player_text and ABOUT_VOICE.search(player_text):
-            delta += 15 if LEADING_NAME.search(player_text) else -5
+        if player_text and re.search(tr("psych.voice"), player_text, re.I):
+            delta += 15 if re.search(tr("psych.leading"), player_text, re.I) else -5
             if delta > 0 and interro:
                 delta += interro.get("suggestible", 0)   # 겁먹으면 유도 질문에 더 흔들린다
         if ns.trust >= 45 and player_text:
             delta -= 5
         ps["contamination"] = clamp(ps.get("contamination", con["init"]) + delta)
         if delta > 0:
-            notes.append("형사가 대표 얘기를 꺼내며 물으니, 역시 그 고함은 대표님 목소리였던 것 같다.")
-        panel.append({"k": "기억 오염도", "bar": ps["contamination"], "d": delta, "bad": True})
+            notes.append(tr("psych.led.note"))
+        panel.append({"k": tr("psych.contamination"), "bar": ps["contamination"], "d": delta, "bad": True})
 
     # 인상 관리
     if "face" in ps:
         if ps["face"] >= 50:
             if not present:
-                notes.append("체면 관리: 증거 없는 질문에는 여유 있게 웃으며 받아넘긴다. 감정을 드러내지 않는다.")
+                notes.append(tr("psych.face.up"))
         else:
-            notes.append("체면이 무너지는 중: 여유가 사라지고 짜증이나 식은땀이 말투에 묻어난다.")
+            notes.append(tr("psych.face.down"))
             force_emotion = force_emotion or ("sweat" if "sweat" in ch["emotions"] else None)
 
     # 상호성 / 신뢰 게임
@@ -106,19 +104,19 @@ def appraise(content: Content, state: GameState, npc: str, player_text: str, pre
             ns.trust = clamp(ns.trust + 12)
             if "contamination" in ps:
                 ps["contamination"] = clamp(ps["contamination"] - 10)
-            notes.append(f"형사가 먼저 정보를 나눠줬다({clue['name']}). 고마워서 기억나는 걸 하나라도 더 보태고 싶다.")
-            share_effect = "보답하려 함 (신뢰 +12)"
+            notes.append(tr("psych.repay.note", name=clue["name"]))
+            share_effect = tr("psych.repay")
         elif kind == "sell":
             ns.trust = clamp(ns.trust + 6)
             state.flags[f"{npc}_knows_{share['clue']}"] = True
-            notes.append(f"형사가 먼저 정보를 줬다({clue['name']}). 고맙다고 짧게 말한다. 더 캐묻지 않는다.")
-            share_effect = "고마워함 (신뢰 +6)"
+            notes.append(tr("psych.sell.note", name=clue["name"]))
+            share_effect = tr("psych.sell")
         elif kind == "deflect":
             if "face" in ps:
                 ps["face"] = clamp(ps["face"] + 5)
-            notes.append(f"형사가 정보를 흘렸다({clue['name']}). '그건 경찰 일이죠'라며 선을 긋는다. 형사의 패를 하나 알게 됐다.")
-            share_effect = "선을 그음 (체면 +5)"
-        panel.append({"k": "상호성", "v": share_effect})
+            notes.append(tr("psych.deflect.note", name=clue["name"]))
+            share_effect = tr("psych.deflect")
+        panel.append({"k": tr("psych.share"), "v": share_effect})
 
     return {"notes": notes, "panel": panel, "restrict": restrict, "force_emotion": force_emotion}
 
@@ -160,15 +158,16 @@ def panel_gauges(state: GameState, npc: str) -> list[dict]:
     ps = state.npc[npc].psych
     out = []
     if "face" in ps:
-        out.append({"k": "체면", "bar": ps["face"]})
+        out.append({"id": "face", "k": tr("psych.face"), "bar": ps["face"]})
     return out
 
 
-# 문장 끝: . ! ? (말줄임표 '...', '…'는 문장 끝으로 치지 않는다)
-SENTENCE_END = re.compile(r"(?<![.…])[.!?](?![.…])[\"'”’」)]*\s+")
+# 문장 끝: . ! ? 。 (말줄임표 '...', '…'는 문장 끝으로 치지 않는다. Mr. 나 a.m. 의 점도 아니다)
+SENTENCE_END = re.compile(r"(?<![.…])[.!?](?![.…])[\"'”’」)]*\s+|[。！？]+[\"'”’」』）]*\s*")
+NOT_END = re.compile(r"\b(Mr|Mrs|Ms|Dr|a\.m|p\.m)$")
 
 
 def limit_sentences(line: str, n: int = 3) -> str:
     text = line.strip()
-    ends = [m.end() for m in SENTENCE_END.finditer(text + " ")]
+    ends = [m.end() for m in SENTENCE_END.finditer(text + " ") if not NOT_END.search(text[:m.start()])]
     return text[:ends[n - 1]].strip() if len(ends) > n else text

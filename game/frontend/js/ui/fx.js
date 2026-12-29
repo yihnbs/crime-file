@@ -1,4 +1,5 @@
 // 작은 연출: 알림, 모순 쾅, 화면 흔들림.
+import { tr } from '../i18n.js';
 import { bgm, hush, sfx, stopBgm } from '../audio.js';
 import { settings } from '../settings.js';
 import { view } from '../stage.js';
@@ -22,11 +23,11 @@ export function toast(msg, kind = '') {
 /** 새 증거 알림. 이미 알린 것은 건너뛴다 → 부검처럼 여러 개가 한꺼번에 들어오면 수첩을 통째로 넘겨도 새것만 나온다.
  *  quiet: 알리지 않고 아는 것으로만 적어 둔다 (처음부터 수첩에 있던 증거) */
 const told = new Set();
-let first = true; export const INTO = () => { const t = first ? '수첩에 넣었다 · N 으로 꺼내 본다' : '수첩에 넣었다'; first = false; return t; };   // 처음 얻었을 때만 꺼내 보는 법을 같이 알려 준다
+let first = true; export const INTO = () => { const t = first ? tr('fx.kept_first') : tr('fx.kept'); first = false; return t; };   // 처음 얻었을 때만 꺼내 보는 법을 같이 알려 준다
 export function tellClues(clues, quiet = false) {
   const fresh = clues.filter((c) => !told.has(c.name)); fresh.forEach((c) => told.add(c.name)); if (quiet) return;
   if (fresh.length === 1) closeUp(notebook.picture(fresh[0].id), fresh[0].name, { note: INTO(), ms: 1700 });   // 하나면 눈앞에 들어 보이고, 여럿이면 줄로 알린다
-  else fresh.forEach((c) => toast(`수첩에 넣었다: ${c.name}`, 'clue'));
+  else fresh.forEach((c) => toast(tr('fx.kept_name', c.name), 'clue'));
 }
 
 export function shake() {
@@ -79,7 +80,7 @@ export function keysBar(list, ms = 7000) {
   }, 300);
 }
 
-const SHOUT = '모순 발견!'; const drawn = {};
+const SHOUT = tr('fx.clash'); const drawn = {};
 const shout = (text) => (drawn[text] ||= letters(text, { k: 3 }).then((c) => { c.style.setProperty('--w', c.width); return c; })); shout(SHOUT);   // 처음 외칠 때 늦지 않게 미리 찍어 둔다
 export function bang(text = SHOUT) {
   bangEl.setAttribute('aria-label', text); shout(text).then((c) => bangEl.replaceChildren(c));

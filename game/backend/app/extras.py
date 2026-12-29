@@ -47,9 +47,9 @@ def topics(content: Content, s: GameState, npc: str) -> list[dict]:
 
 def nearest(text: str, rows: list[dict], memory) -> str | None:
     """직접 친 말이 가리키는 화제. 이름이나 정해 둔 말(say)이 들어 있으면 그것, 아니면 뜻이 가장 가까운 것"""
-    flat = text.replace(" ", "")
+    flat = text.replace(" ", "").lower()
     for t in rows:
-        if t["label"].replace(" ", "") in flat or (t.get("say") and re.search(t["say"], text)):
+        if t["label"].replace(" ", "").lower() in flat or (t.get("say") and re.search(t["say"], text, re.I)):
             return t["id"]
     return memory.classify(text, [(t["id"], q) for t in rows for q in (t["label"], t.get("prompt")) if q], SAME)
 

@@ -1,6 +1,7 @@
 // 저장과 이어하기. 전부 서버 DB에 남는다 (backend/app/slots.py): 자동 저장은 사건마다 하나씩(번호가 0 이하), 1~5번은 직접 저장한 순간의 판.
 // 증거·증언·행동력은 서버가 행동마다 저장하고, 여기서는 화면 쪽 일(장소, 서 있던 자리, 이미 본 물건)을 같이 보낸다.
 // 저절로도 저장되므로 저장 버튼을 안 누르고 창을 닫아도 하던 데서 이어진다.
+import { SPEAK, tr } from './i18n.js';
 import { api, bus, store } from './api.js';
 import { view } from './stage.js';
 
@@ -9,8 +10,8 @@ let spot = null;                 // 낮에 마지막으로 서 있던 곳. 심�
 let sent = '';
 
 async function call(path, method = 'GET', body = null) {
-  const r = await fetch(`/api/slots${path}`, { method, keepalive: !!body, headers: { 'Content-Type': 'application/json' }, body });
-  if (!r.ok) throw new Error('저장 칸을 못 불러왔다'); return r.json();
+  const r = await fetch(`/api/slots${path}`, { method, keepalive: !!body, headers: { 'Content-Type': 'application/json', ...SPEAK }, body });
+  if (!r.ok) throw new Error(tr('save.slots_fail')); return r.json();
 }
 /** 지금 판에서 남길 것 */
 function shot() {
@@ -43,14 +44,14 @@ export const loadFrom = (n) => call(`/${n}/load`, 'POST', '{}');
 /** 저장된 판으로 돌아간다 */
 export function resume(d) { spot = d.spot && { ...d.spot, sid: d.sid }; store.seen = new Set(d.seen); api.resume(d.sid, d.state); }
 
-export const CASE = { ipo: '상장 전야', witness: '기억을 잃은 목격자' };
+export const CASE = { ipo: tr('case.ipo'), witness: tr('case.witness') };
 /** 어디까지 했나: 1일차 낮 · 증거 5 */
 export function about({ state: s }) {
-  if (s.case === 'witness') return `기억 ${s.clues.filter((c) => c.kind === 'memory').length}/8`;
-  const part = s.phase === 'day' ? '낮' : s.can_interrogate || s.interro ? '밤' : '끝';
-  return `${s.day}일차 ${part} · 증거 ${s.clues.length}`;
+  if (s.case === 'witness') return tr('save.witness', s.clues.filter((c) => c.kind === 'memory').length);
+  const part = s.phase === 'day' ? tr('save.day') : s.can_interrogate || s.interro ? tr('save.night') : tr('save.end');
+  return tr('save.ipo', s.day, part, s.clues.length);
 }
-export function clock(time) { const t = new Date(time); return `${t.getMonth() + 1}월 ${t.getDate()}일 ${String(t.getHours()).padStart(2, '0')}:${String(t.getMinutes()).padStart(2, '0')}`; }
+export function clock(time) { const d = new Date(time); return tr('save.clock', d.getMonth() + 1, d.getDate(), String(d.getHours()).padStart(2, '0'), String(d.getMinutes()).padStart(2, '0')); }
 
 ['state', 'witness'].forEach((n) => bus.addEventListener(n, () => keep(true)));
 setInterval(keep, 5000);

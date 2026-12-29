@@ -11,13 +11,14 @@ from pydantic import BaseModel
 
 from . import extras, rules
 from .content import Content, load_content
+from .lang import BASE, LangHeader, PerLang, again, tr
 from .llm import Health, get_llm
 from .memory import FastEmbedder, Memory
 from .npc_agent import NpcAgent
 from .search import Near, Said, is_free, is_open, related, search
 from .slots import slot_routes
 from .state import GameState, Store, new_state
-from .witness import WORD_MODEL, Witness
+from .witness import WORD_MODEL, Witness, witness_routes
 
 ROOT = Path(__file__).resolve().parents[2]          # game/
 BACKEND = ROOT / "backend"
@@ -81,12 +82,12 @@ def lead(content: Content, s: GameState) -> str:
         return ""
     left = [n for n in content.characters if not s.npc[n].history]
     if len(s.clues) < 2:
-        return "윤 이사는 이 방에서 죽었다. 현장부터 둘러보자."
+        return tr("ipo.lead.scene")
     if left:
-        return f"어젯밤 일을 아는 사람들이다. 아직 {len(left)}명에게는 묻지 않았다."
+        return tr("ipo.lead.people", n=len(left))
     if not any(n.contradicted for n in s.npc.values()) and not any(s.flags.get("xbroken", {}).values()):
-        return "들은 말을 다 믿을 수는 없다. 적어 둔 말과 모은 증거를 맞대 보자."
-    return "밤에는 한 명만 심문할 수 있다. 그 전에 더 물을 것이 있나."
+        return tr("ipo.lead.doubt")
+    return tr("ipo.lead.night")
 
 
 def public_state(content: Content, s: GameState) -> dict:
@@ -94,7 +95,7 @@ def public_state(content: Content, s: GameState) -> dict:
     return {
         "sid": s.sid, "day": s.day, "ap": s.ap, "searches_left": s.searches_left, "phase": s.phase,
         "clues": [{"id": c, **{k: content.clues[c][k] for k in ("name", "text")}} for c in s.clues],
-        "testimonies": [t.model_dump() for t in s.testimonies],
+        "testimonies": [t.model_dump() | {"text": again(t.text)} for t in s.testimonies],
         "npc": {nid: {"emotion": n.emotion, "trust": n.trust, "suspicion": n.suspicion,
                       "contradicted": n.contradicted}
                 for nid, n in s.npc.items()},
@@ -109,30 +110,37 @@ def public_state(content: Content, s: GameState) -> dict:
 
 
 def create_app(content: Content | None = None, store: Store | None = None, memory: Memory | None = None,
-               llm=None) -> FastAPI:
+               llm=None, words=None) -> FastAPI:
+    """words: 짧은 낱말에 강한 임베딩. 안 주면 memory 를 넘겨받았을 때(시험)는 그 임베딩을 같이 쓰고, 아니면 모델을 읽는다"""
     load_dotenv(ROOT / ".env")
-    content = content or load_content()
+    base = content or load_content()
     store = store or Store(BACKEND / "data" / "game.db")
-    words = None if memory else FastEmbedder(WORD_MODEL)       # 시험할 때는 넘겨받은 가짜 임베딩을 같이 쓴다
-    memory = memory or Memory(content, FastEmbedder(), path=str(BACKEND / "data" / "chroma"))
+    words = words or (memory.embedder if memory else FastEmbedder(WORD_MODEL))
+    first = memory or Memory(base, FastEmbedder(), path=str(BACKEND / "data" / "chroma"))
     llm = llm or get_llm()
     health = Health(llm)
-    agent = NpcAgent(content, memory, llm, health=health)
+    # 아래는 언어마다 하나씩이다. 모델과 DB 는 같이 쓰고, 글만 다르다. 한국어가 아닌 것은 처음 쓰일 때 만든다
+    content = PerLang(lambda l: base if l == BASE else load_content(l))
+    memory = PerLang(lambda l: first if l == BASE else Memory(content._get(), first.embedder, client=first.client))
+    agent = PerLang(lambda l: NpcAgent(content._get(), memory._get(), llm, health=health))
+    witness = PerLang(lambda l: Witness(store, first, llm, words, health, l))
+    said = PerLang(lambda l: Said(content._get(), first, words))       # 짧은 낱말에 강한 모델을 같이 쓴다
+    near = PerLang(lambda l: Near(content._get(), words))
+    for kit in (agent, witness, said, near):
+        kit._get()
     app = FastAPI(title="CRIME BOARD")
-    witness = Witness(store, memory, llm, words, health)
-    app.include_router(witness.router)      # 「기억을 잃은 목격자」
-    said = Said(content, memory, witness.memory.embedder)       # 짧은 낱말에 강한 모델을 같이 쓴다
-    near = Near(content, witness.memory.embedder)
-    app.include_router(slot_routes(store, {"ipo": (lambda s: public_state(content, s), memory), "witness": (witness.public, witness.memory)}))
+    app.add_middleware(LangHeader)
+    app.include_router(witness_routes(witness))      # 「기억을 잃은 목격자」
+    app.include_router(slot_routes(store, {"ipo": (lambda s: public_state(content, s), memory), "witness": (lambda s: witness.public(s), witness.memory)}))
 
     def load(sid: str) -> GameState:
         s = store.load(sid)
         if not s:
-            raise HTTPException(404, "세션이 없습니다")
+            raise HTTPException(404, tr("err.session"))
         return s
 
     def no_ap(kind: str):
-        raise HTTPException(409, {"error": "no_ap", "message": "오늘은 더 움직일 힘이 없다.", "kind": kind})
+        raise HTTPException(409, {"error": "no_ap", "message": tr("err.no_ap"), "kind": kind})
 
     @app.get("/api/ai")
     def ai():
@@ -154,7 +162,7 @@ def create_app(content: Content | None = None, store: Store | None = None, memor
     def investigate(req: InvestigateReq):
         s = load(req.sid)
         if req.object not in content.objects:
-            raise HTTPException(404, "그런 물건은 없다")
+            raise HTTPException(404, tr("err.no_thing"))
         obj = content.objects[req.object]
         if obj.get("clue") and obj["clue"] in s.clues:      # 이미 본 것은 공짜로 다시 본다
             res = {"text": obj["text"], "clue": None, "cost": 0}
@@ -173,18 +181,18 @@ def create_app(content: Content | None = None, store: Store | None = None, memor
     def talk(req: TalkReq):
         s = load(req.sid)
         if req.npc not in content.characters:
-            raise HTTPException(404, "그런 사람은 없다")
+            raise HTTPException(404, tr("err.no_person"))
         ch = content.characters[req.npc]
         for given in (req.present, req.share):
             if given and given.get("clue") not in s.clues:
-                raise HTTPException(400, "아직 모은 증거가 아니다")
+                raise HTTPException(400, tr("err.not_clue"))
         interro = req.room == "interrogation"
         if interro:
             if not s.interro or s.interro["npc"] != req.npc:
-                raise HTTPException(409, {"error": "no_interro", "message": "심문 중이 아니다."})
+                raise HTTPException(409, {"error": "no_interro", "message": tr("err.no_interro")})
             if req.text or req.choice or req.share or req.present:
                 if s.interro["left"] <= 0:
-                    raise HTTPException(409, {"error": "no_q", "message": "더 물을 시간이 없다."})
+                    raise HTTPException(409, {"error": "no_q", "message": tr("err.no_q")})
                 s.interro["left"] -= 1
         elif not req.present:
             sess = s.talk_session
@@ -217,15 +225,15 @@ def create_app(content: Content | None = None, store: Store | None = None, memor
         """조연과의 대본 대화. 행동력을 쓰지 않는다."""
         s = load(req.sid)
         if req.npc not in content.extras:
-            raise HTTPException(404, "그런 사람은 없다")
+            raise HTTPException(404, tr("err.no_person"))
         if req.present and req.present.get("clue") not in s.clues:
-            raise HTTPException(400, "아직 모은 증거가 아니다")
+            raise HTTPException(400, tr("err.not_clue"))
         text = (req.text or "").strip()[:200]
         topic = req.topic or (extras.guess(content, s, req.npc, text, witness.memory) if text else None)
         try:
             out = extras.talk(content, s, req.npc, topic=topic, present=req.present, text=text)
         except KeyError:
-            raise HTTPException(400, "아직 물어볼 수 없는 화제다")
+            raise HTTPException(400, tr("err.no_topic"))
         store.save(s)
         return {**out, "state": public_state(content, s)}
 
@@ -234,11 +242,11 @@ def create_app(content: Content | None = None, store: Store | None = None, memor
         """밤에 하루 한 번, 한 명을 심문실로 데려간다."""
         s = load(req.sid)
         if req.npc not in content.characters:
-            raise HTTPException(404, "그런 사람은 없다")
+            raise HTTPException(404, tr("err.no_person"))
         if s.phase != "evening":
-            raise HTTPException(409, {"error": "not_night", "message": "심문은 밤에만 할 수 있다."})
+            raise HTTPException(409, {"error": "not_night", "message": tr("err.not_night")})
         if str(s.day) in s.interrogated:
-            raise HTTPException(409, {"error": "done", "message": "오늘은 이미 심문했다."})
+            raise HTTPException(409, {"error": "done", "message": tr("err.done")})
         s.interrogated[str(s.day)] = req.npc
         s.interro = {"npc": req.npc, "left": INTERRO_QUESTIONS}
         rules.autopsy_report(s)
@@ -257,10 +265,10 @@ def create_app(content: Content | None = None, store: Store | None = None, memor
         s = load(req.sid)
         q = req.query.strip()
         if not q:
-            raise HTTPException(400, "검색어를 입력하세요")
+            raise HTTPException(400, tr("err.no_query"))
         free = is_free(content, s, q)
         if not free and s.searches_left <= 0:
-            raise HTTPException(409, {"error": "no_search", "message": "오늘 검색 횟수를 다 썼다."})
+            raise HTTPException(409, {"error": "no_search", "message": tr("err.no_search")})
         found, heard = search(content, memory, s, q, near), said.find(s, q)
         if (found or heard) and not free:             # 하나도 못 찾은 검색에는 횟수를 쓰지 않는다
             s.searches_left -= 1
@@ -273,7 +281,7 @@ def create_app(content: Content | None = None, store: Store | None = None, memor
         s = load(req.sid)
         d = content.doc(req.doc)
         if not d:
-            raise HTTPException(404, "문서가 없다")
+            raise HTTPException(404, tr("err.no_doc"))
         if not is_open(d, s):
             return {"doc": {k: d[k] for k in ("id", "title", "type", "date", "unlock")} | {"locked": True},
                     "clue": None, "related": [], "state": public_state(content, s)}
@@ -288,7 +296,7 @@ def create_app(content: Content | None = None, store: Store | None = None, memor
         s = load(req.sid)
         d = content.doc(req.doc)
         if not d or d.get("unlock") != "warrant":
-            raise HTTPException(400, "영장이 필요한 문서가 아니다")
+            raise HTTPException(400, tr("err.no_warrant"))
         if d["id"] not in s.warrants:
             try:
                 rules.spend(s, "warrant")

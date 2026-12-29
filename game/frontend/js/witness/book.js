@@ -1,4 +1,5 @@
 // 기억 수첩: 위는 그날 밤 순서로 늘어선 기억 여덟 칸, 아래는 모은 것과 들은 말. 사람에게 보여 줄 것을 고를 때도 쓴다.
+import { tr } from '../i18n.js';
 import { bus, store } from '../api.js';
 import { sfx } from '../audio.js';
 import { menu } from '../ui/kit.js';
@@ -17,15 +18,15 @@ list.addEventListener('scroll', more);
 
 function look(item) {
   at = item; root.querySelectorAll('.sel').forEach((e) => e.classList.remove('sel')); root.querySelector(`[data-id="${item?.id}"]`)?.classList.add('sel');
-  duo.disabled = !item && !held; duo.firstChild.textContent = held ? '나란히 보기 끝' : '나란히 보기'; read.classList.toggle('two', !!held); if (item && !seen.has(item.id)) { seen.add(item.id); root.querySelector(`[data-id="${item.id}"]`)?.classList.remove('new'); }
-  if (!item && !held) { read.replaceChildren(el('p', 'muted', choosing ? '하나 골라 보자.' : '아직 아무것도 없다.')); return; }
-  const right = item && item.id !== held?.id ? sheet(item, true) : held ? el('p', 'muted', '나란히 놓을 것을 고른다.') : null; read.replaceChildren(...(held ? [sheet(held, false)] : []), ...(right ? [right] : []));
+  duo.disabled = !item && !held; duo.firstChild.textContent = held ? tr('book.beside_end') : tr('board.beside'); read.classList.toggle('two', !!held); if (item && !seen.has(item.id)) { seen.add(item.id); root.querySelector(`[data-id="${item.id}"]`)?.classList.remove('new'); }
+  if (!item && !held) { read.replaceChildren(el('p', 'muted', choosing ? tr('book.choose') : tr('book.empty'))); return; }
+  const right = item && item.id !== held?.id ? sheet(item, true) : held ? el('p', 'muted', tr('book.beside_what')) : null; read.replaceChildren(...(held ? [sheet(held, false)] : []), ...(right ? [right] : []));
 }
 /** 한 장: 그림, 이름, 글. act 면 할 수 있는 일(보여 준다 · 다시 떠올린다)도 붙인다 */
 function sheet(item, act) {
   const d = el('div', item.text.split('\n').length > 4 ? 'view long' : 'view'); d.append(item.kind ? picture(item.id) : face(item.npc), el('b', '', item.name), el('p', '', item.kind ? item.text : `"${item.text}"`)); if (!act) return d;
-  if (choosing && item.kind) { const b = el('button', 'btn use', choosing.label); b.onclick = () => use(item); d.append(b); } else if (choosing) d.append(el('p', 'muted', '들은 말은 내밀 수 없다. 읽어 보기만 한다.'));
-  else if (item.kind === 'memory') { const b = el('button', 'btn use', '다시 떠올린다'); b.onclick = async () => { playing = true; await film(item.id, item.lines, { name: item.name }); playing = false; }; d.append(b); }
+  if (choosing && item.kind) { const b = el('button', 'btn use', choosing.label); b.onclick = () => use(item); d.append(b); } else if (choosing) d.append(el('p', 'muted', tr('book.no_said')));
+  else if (item.kind === 'memory') { const b = el('button', 'btn use', tr('book.replay')); b.onclick = async () => { playing = true; await film(item.id, item.lines, { name: item.name }); playing = false; }; d.append(b); }
   return d;
 }
 function pair() { if (held) held = null; else if (at) held = at; else return; sfx.tick(); look(at); }
@@ -37,14 +38,14 @@ function render() {
   const s = store.state; const mine = s.clues.filter((c) => c.kind === 'memory').sort((a, b) => a.order - b.order || a.id.localeCompare(b.id));
   strip.replaceChildren(...mine.map((m) => { const b = el('button', `frame${fresh(m.id)}`); b.type = 'button'; b.dataset.id = m.id; const im = el('img'); im.src = thumb(m.art); im.alt = ''; b.append(im, el('span', '', m.name)); b.onclick = () => (at?.id === m.id && choosing ? use(m) : look(m)); return b; }),
     ...Array.from({ length: s.memories_total - mine.length }, () => { const b = el('span', 'frame none'); b.append(el('i', '', '?')); return b; }));
-  root.querySelector('.count').textContent = `기억 ${mine.length}/${s.memories_total}`;
+  root.querySelector('.count').textContent = tr('book.count', mine.length, s.memories_total);
   tabs.forEach((t) => { t.classList.toggle('on', t.dataset.tab === tab); t.classList.toggle('new', !choosing && (t.dataset.tab === 'said' ? s.testimonies : s.clues.filter((c) => c.kind === 'clue')).some((c) => !seen.has(c.id)) && t.dataset.tab !== tab); });
   const rows = tab === 'clue' ? s.clues.filter((c) => c.kind === 'clue' && (!filter || filter(c))) : [];
   if (choosing?.mixed) rows.sort((a, b) => a.name.localeCompare(b.name, 'ko'));
   if (tab === 'clue') list.replaceChildren(...rows.map((c) => { const b = el('button', `btn thing${fresh(c.id)}`, c.name); b.type = 'button'; b.dataset.id = c.id; b.onclick = () => (at?.id === c.id && choosing ? use(c) : look(c)); return b; }));
-  else list.replaceChildren(...s.testimonies.map((t) => { const b = el('button', `btn thing told${t.lie_id && s.people[t.npc].contradicted.includes(t.lie_id) ? ' broken' : ''}${fresh(t.id)}`); const say = el('span', '', ''); say.append(el('small', '', s.people[t.npc].name), el('em', '', t.text)); b.append(face(t.npc), say); b.type = 'button'; b.dataset.id = t.id; b.onclick = () => look({ id: t.id, npc: t.npc, name: `${s.people[t.npc].name}의 말`, text: t.text }); return b; }));
+  else list.replaceChildren(...s.testimonies.map((v) => { const b = el('button', `btn thing told${v.lie_id && s.people[v.npc].contradicted.includes(v.lie_id) ? ' broken' : ''}${fresh(v.id)}`); const say = el('span', '', ''); say.append(el('small', '', s.people[v.npc].name), el('em', '', v.text)); b.append(face(v.npc), say); b.type = 'button'; b.dataset.id = v.id; b.onclick = () => look({ id: v.id, npc: v.npc, name: tr('book.words_of', s.people[v.npc].name), text: v.text }); return b; }));
   head.textContent = choosing?.head ?? '';
-  if (!list.children.length) list.append(el('p', 'muted', tab === 'clue' ? '모은 것이 없다.' : '들은 말이 없다.'));
+  if (!list.children.length) list.append(el('p', 'muted', tab === 'clue' ? tr('book.no_clue') : tr('book.no_said_yet')));
   list.scrollTop = 0; more();
 }
 function show() { root.classList.remove('hidden'); document.getElementById('toast').replaceChildren(); sfx.lift(); render(); look(choosing ? null : tab === 'clue' ? store.state.clues.filter((c) => c.kind === 'clue').at(-1) ?? store.state.clues.at(-1) : null); }
@@ -60,5 +61,5 @@ export const book = {
   isOpen: () => !root.classList.contains('hidden'),
   toggle() { if (this.isOpen()) close(); else { choosing = null; show(); } }, close,
   /** 하나를 고른다. {id, name} 또는 null. mixed = 얻은 순서로 답이 짐작되지 않게 이름순으로 */
-  pick({ head: h, label = '이걸 보여 준다', mixed = false }) { return new Promise((done) => { choosing = { done, head: h, label, mixed }; tab = 'clue'; show(); }); },
+  pick({ head: h, label = tr('book.show'), mixed = false }) { return new Promise((done) => { choosing = { done, head: h, label, mixed }; tab = 'clue'; show(); }); },
 };

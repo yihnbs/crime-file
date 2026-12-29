@@ -1,5 +1,6 @@
 // 증거 사진 속 물건. 이름에 든 흔한 낱말로 고른다 → 어느 사건에나 쓴다. 모르는 물건이면 null (그때는 현장 배경에서 오려 낸다, board_art.js)
 // 도트 한 칸 = 사진 도트 두 점. 물건은 가운데(x) 바닥(y)에 놓이고, 뒤에는 플래시가 닿은 천과 눈금자가 깔린다
+import { re } from '../i18n.js';
 const C = { k: '#0a0e20', n: '#22315f', d: '#56639a', b: '#8ea8e2', B: '#cfd6e8', w: '#fffdf6', i: '#f1ede2', s: '#cfc7b4', g: '#a89f8d', G: '#7d8cb8', o: '#b9824a', O: '#7c5330', y: '#ffe9a8', r: '#a8263f' };
 /** 다각형을 도트로 (번지는 가장자리 없이) */
 const poly = (g, color, pts) => {
@@ -22,7 +23,7 @@ const DRAW = {
   knife(g, r, x, y) { poly(g, 'B', [[x - 26, y - 11], [x - 18, y - 17], [x + 7, y - 17], [x + 7, y - 9], [x - 20, y - 9]]); poly(g, 'G', [[x - 26, y - 11], [x + 7, y - 12], [x + 7, y - 9], [x - 20, y - 9]]); r('w', x - 17, y - 17, 23); r('k', x + 7, y - 18, 3, 11); r('O', x + 10, y - 17, 17, 8); r('o', x + 10, y - 17, 17, 2); for (const k of [13, 18, 23]) r('y', x + k, y - 13); },
   cup(g, r, x, y) { r('k', x - 10, y - 22, 20, 22); r('i', x - 9, y - 21, 18, 20); r('w', x - 9, y - 21, 3, 20); r('s', x + 5, y - 21, 4, 20); r('O', x - 7, y - 20, 14, 2); r('k', x + 10, y - 17, 6, 2); r('k', x + 14, y - 15, 2, 7); r('k', x + 10, y - 8, 6, 2); r('n', x - 5, y - 13, 9, 5); },
 };
-const KNOWN = [['trophy', /트로피|상패/], ['ticket', /복권|티켓|승차권|입장권/], ['phone', /휴대폰|핸드폰|휴대전화/], ['knife', /칼/], ['key', /열쇠/], ['cup', /컵|커피|찻잔/]];
+const KNOWN = [['trophy', re('re.trophy')], ['ticket', re('re.ticket')], ['phone', re('re.phone')], ['knife', re('re.knife')], ['key', re('re.key')], ['cup', re('re.cup')]];
 const B = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
 
 /** 이름에 맞는 물건 사진 (w×h 도트). 모르면 null */
@@ -31,5 +32,5 @@ export function thing(name, w, h) {
   const c = document.createElement('canvas'); c.width = w; c.height = h; const g = c.getContext('2d'); const r = (k, a, b, p = 1, q = 1) => { g.fillStyle = C[k]; g.fillRect(a, b, p, q); };
   for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) { const v = 2.6 - Math.hypot((i - x) / 26, (j - h * 0.55) / 20) * 1.5 + B[(j & 3) * 4 + (i & 3)] / 16; g.fillStyle = ['#0f1736', '#1b2752', '#2f3f78'][Math.max(0, Math.min(2, v | 0))]; g.fillRect(i, j, 1, 1); }
   for (let i = 3; i < w - 3; i++) r((i >> 2) % 2 ? 'i' : 'k', i, h - 3, 1, 2);
-  g.fillStyle = 'rgba(4,6,15,.55)'; g.fillRect(x - 15, y - 1, 32, 2); DRAW[kind](g, r, x, y, /깨진|부서진|조각/.test(name)); return c;
+  g.fillStyle = 'rgba(4,6,15,.55)'; g.fillRect(x - 15, y - 1, 32, 2); DRAW[kind](g, r, x, y, re('re.broken').test(name)); return c;
 }

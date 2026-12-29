@@ -1,10 +1,11 @@
 // AI 패널: 플레이 중에는 감정·행동·게이지·기억 검색 건수만 보여 준다 (속마음·비밀은 안 보임).
+import { tr } from '../i18n.js';
 import { ai, bus } from '../api.js';
 
 /** AI 가 지금 어떤지, 화면에 적는 말 */
-export const AI_SAID = { off: 'AI 꺼짐 · 인물이 정해진 대본으로 답한다', lost: 'AI 연결 끊김 · 다시 말을 걸면 또 이어 본다' };
-const MOOD = { normal: '평온', nervous: '초조', worried: '걱정', angry: '화남', shocked: '놀람', sad: '슬픔', sweat: '진땀' };
-const LIVE = { off: '꺼짐', ready: '대기 중', on: '연결됨', lost: '끊김' };
+export const AI_SAID = { off: tr('panel.off_note'), lost: tr('panel.lost_note') };
+const MOOD = { normal: tr('mood.normal'), nervous: tr('mood.nervous'), worried: tr('mood.worried'), angry: tr('mood.angry'), shocked: tr('mood.shocked'), sad: tr('mood.sad'), sweat: tr('mood.sweat') };
+const LIVE = { off: tr('live.off'), ready: tr('live.ready'), on: tr('live.on'), lost: tr('live.lost') };
 const el = document.getElementById('panel'); const live = el.querySelector('.live');
 const body = el.querySelector('.panel-body');
 const steps = [...el.querySelectorAll('.flow span')];
@@ -17,7 +18,7 @@ function delta(v) {
 const gauge = (v, cls = '') => `<div class="gauge ${cls}"><i style="--v:${v}"></i></div>`;
 function mindRow(r) {
   if (r.bar !== undefined) {
-    const cls = r.bad ? 'bad' : r.k === '체면' ? 'face' : '';
+    const cls = r.bad ? 'bad' : r.id === 'face' ? 'face' : '';
     return `<div class="prow mind"><span>${r.k}</span>${gauge(r.bar, cls)}<span>${r.bar} ${delta(r.d)}</span></div>`;
   }
   return `<div class="prow mind"><span>${r.k}</span><span>${r.v}</span></div>`;
@@ -27,17 +28,17 @@ function mindRow(r) {
 let used = false; const P = (text) => Object.assign(document.createElement('p'), { textContent: text });
 function status() {
   live.textContent = LIVE[ai.state]; live.className = `live ${ai.state}`; el.querySelector('.flow').classList.toggle('idle', ai.state === 'off'); if (used) return;
-  body.replaceChildren(P(ai.state === 'off' ? 'AI 키가 없어서 인물이 정해진 대본으로 답한다. 직접 친 말은 가장 가까운 이야깃거리로 알아듣는다.' : ai.state === 'lost' ? `AI 에 닿지 못했다: ${ai.why ?? '까닭을 모른다'}.` : '인물에게 말을 걸면, AI 가 무엇을 떠올리고 어떻게 대답을 골랐는지 여기 보인다.'), ...(ai.state !== 'off' && ai.model ? [P(ai.model)] : []));
+  body.replaceChildren(P(ai.state === 'off' ? tr('panel.no_key') : ai.state === 'lost' ? tr('panel.cannot', ai.why ?? tr('panel.why_unknown')) : tr('panel.empty')), ...(ai.state !== 'off' && ai.model ? [P(ai.model)] : []));
 }
 bus.addEventListener('ai', status); status();
-const ENGINE = (e) => (/^mock/.test(e) ? '대본' : e.replace(/^claude/, 'Claude'));
+const ENGINE = (e) => (/^mock/.test(e) ? tr('panel.script') : e.replace(/^claude/, 'Claude'));
 
 export const panel = {
   isOpen: () => !el.classList.contains('hidden'),
   /** 떠올리기: 친 말과 가까운 기억들 (벡터 검색 결과) */
   trace(word, rows) {
     used = true;
-    const p = document.createElement('div'); p.className = 'prow'; p.innerHTML = '<b></b><span>기억 검색 (VectorDB)</span>'; p.firstChild.textContent = word;
+    const p = document.createElement('div'); p.className = 'prow'; p.innerHTML = `<b></b><span>${tr('panel.trace')}</span>`; p.firstChild.textContent = word;
     body.innerHTML = rows.map((r) => `<div class="prow"><span>${r.name}</span>${gauge(Math.round(r.score * 100))}<span>${r.score.toFixed(2)}</span></div>`).join(''); body.prepend(p);
   },
   toggle() { el.classList.toggle('hidden'); },
@@ -50,12 +51,12 @@ export const panel = {
     });
     body.innerHTML = `
       <div class="prow"><b>${p.npc}</b><span>${ENGINE(p.engine)}</span></div>
-      <div class="prow"><span>감정</span><span>${MOOD[p.emotion] ?? p.emotion}</span></div>
-      <div class="prow"><span>행동</span><span>${p.action}</span></div>
-      <div class="prow"><span>신뢰</span>${gauge(p.trust)}<span>${p.trust} ${delta(p.trust_delta)}</span></div>
-      <div class="prow"><span>경계</span>${gauge(p.suspicion, 'sus')}<span>${p.suspicion} ${delta(p.suspicion_delta)}</span></div>
+      <div class="prow"><span>${tr('panel.emotion')}</span><span>${MOOD[p.emotion] ?? p.emotion}</span></div>
+      <div class="prow"><span>${tr('panel.action')}</span><span>${p.action}</span></div>
+      <div class="prow"><span>${tr('panel.trust')}</span>${gauge(p.trust)}<span>${p.trust} ${delta(p.trust_delta)}</span></div>
+      <div class="prow"><span>${tr('panel.guard')}</span>${gauge(p.suspicion, 'sus')}<span>${p.suspicion} ${delta(p.suspicion_delta)}</span></div>
       ${(p.mind || []).map(mindRow).join('')}
-      <div class="prow"><span>떠올린 기억 (VectorDB)</span><span>${p.memories_used}건</span></div>
-      <div class="prow"><span>비밀 누설 검증 재시도</span><span>${p.retries}회</span></div>`;
+      <div class="prow"><span>${tr('panel.memories')}</span><span>${tr('panel.count', p.memories_used)}</span></div>
+      <div class="prow"><span>${tr('panel.retries')}</span><span>${tr('panel.times', p.retries)}</span></div>`;
   },
 };

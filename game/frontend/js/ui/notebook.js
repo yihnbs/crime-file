@@ -4,6 +4,7 @@
 //    증언과 증거를 이어 두면 들이밀 때 그 증거가 먼저 골라져 있다
 //  · 들이밀어서 정말 모순이었던 증언과 증거의 실은 팽팽하게 남는다 (proven)
 // 들이밀기 때는 '증언 → 증거' 순서로 고른다. 규칙은 board_plan.js, 그림은 board_art.js.
+import { tr } from '../i18n.js';
 import { store } from '../api.js';
 import { sfx } from '../audio.js';
 import { Quake } from '../lens.js';
@@ -80,7 +81,7 @@ function render() {
     const list = LIST[card.type]; const i = order[card.type]++; if (list.children[i] !== c.li) list.insertBefore(c.li, list.children[i] ?? null);
   }
   if (!live.has(sel)) sel = null;
-  mark(); save(); $('.count').textContent = `증거 ${store.state.clues.length} · 증언 ${store.state.testimonies.length}`;
+  mark(); save(); $('.count').textContent = tr('board.count', store.state.clues.length, store.state.testimonies.length);
   if (fresh.length) nail(fresh); draw();
 }
 
@@ -97,12 +98,12 @@ function mark() {
   for (const [k, c] of live) for (const [name, on] of [['sel', k === sel], ['pick', !!picking && can(c.card)], ['kin', !!kin?.has(k)], ['wait', waiting.has(k)], ['fresh', !picking && c.card.type !== 'person' && !note.read.includes(k)], ['base', k === duo]]) c.li.classList.toggle(name, on);
   const top = (picking && peek) || sel; const c = live.get(top)?.card; const shown = c && !tie && !reading() && (picking ? peek || can(c) : zoom < 1 && (c.text || duo)); read.classList.toggle('hidden', !shown);   // 멀리서는 카드 글씨가 작으니 고른 카드의 글을 아래에 크게
   if (shown) { const u = unit() * zoom; read.classList.toggle('up', middle(live.get(top))[1] * u - view.scrollTop > view.clientHeight * 0.55); }   // 고른 카드를 덮지 않게 반대쪽에
-  if (shown) read.replaceChildren(tag('b', c.type === 'say' ? `${c.name}의 증언` : c.name), tag('p', c.type === 'say' ? `"${c.text}"` : c.text || c.sub));
-  foot.replaceChildren(tag('span', c && !picking ? (c.type === 'say' ? `${c.name}의 증언` : c.name) : ''), ...keysNow().flatMap(([k, t]) => [tag('kbd', k), tag('em', t)]));
+  if (shown) read.replaceChildren(tag('b', c.type === 'say' ? tr('board.said_by', c.name) : c.name), tag('p', c.type === 'say' ? `"${c.text}"` : c.text || c.sub));
+  foot.replaceChildren(tag('span', c && !picking ? (c.type === 'say' ? tr('board.said_by', c.name) : c.name) : ''), ...keysNow().flatMap(([k, t]) => [tag('kbd', k), tag('em', t)]));
 }
-const keysNow = () => (duo ? [['방향키', '고르기'], ['Space', '나란히 보기'], ['Esc', '그만두기']] : tie ? [['방향키', '이을 카드'], ['Space', '꽂기'], ['Esc', '놓기']] : picking ? [['방향키', '고르기'], ['Space', '내밀기'], ['Esc', '그만두기']]
-  : [['방향키', '고르기'], ['Space', '읽기'], ['T', '실 잇기'], ['C', '나란히 보기'], ...(threadOf(sel) ? [['M', '실에 적기']] : []), ['Z', FAR()]]);
-const FAR = () => (zoom === ZOOM.at(-1) ? '가까이 보기' : '멀리 보기'); const further = () => ZOOM[(ZOOM.indexOf(zoom) + 1) % ZOOM.length];
+const keysNow = () => (duo ? [[tr('keys.arrows'), tr('keys.pick')], ['Space', tr('board.beside')], ['Esc', tr('keys.quit')]] : tie ? [[tr('keys.arrows'), tr('board.to_tie')], ['Space', tr('board.pin')], ['Esc', tr('board.drop')]] : picking ? [[tr('keys.arrows'), tr('keys.pick')], ['Space', tr('board.hold')], ['Esc', tr('keys.quit')]]
+  : [[tr('keys.arrows'), tr('keys.pick')], ['Space', tr('keys.read')], ['T', tr('board.tie')], ['C', tr('board.beside')], ...(threadOf(sel) ? [['M', tr('board.note')]] : []), ['Z', FAR()]]);
+const FAR = () => (zoom === ZOOM.at(-1) ? tr('board.near') : tr('board.far')); const further = () => ZOOM[(ZOOM.indexOf(zoom) + 1) % ZOOM.length];
 
 // ------------------------------------------------------------------ 보는 자리
 const size = () => [view.clientWidth, view.clientHeight];
@@ -167,7 +168,7 @@ function tags(busy) {
   while (LABEL.children.length > list.length) LABEL.lastChild.remove(); while (LABEL.children.length < list.length) LABEL.append(tag('li', ''));
   list.forEach((l, i) => { const e = LABEL.children[i]; const [p, q] = l.map(pinOf); e.textContent = note.words[wordKey(l)]; e.pair = l; e.style.setProperty('--x', (p[0] + q[0]) / 2); e.style.setProperty('--y', (p[1] + q[1]) / 2 + rest(p, q)); });
 }
-const memo = document.createElement('form'); memo.className = 'jot hidden'; memo.innerHTML = '<label>왜 이었나</label><input class="field" maxlength="24" autocomplete="off" placeholder="한 줄 적어 둔다 (안 적어도 된다)" aria-label="실에 적을 말"><button class="btn">적기<kbd>Enter</kbd></button>'; el.append(memo);
+const memo = document.createElement('form'); memo.className = 'jot hidden'; memo.innerHTML = `<label>${tr('board.why')}</label><input class="field" maxlength="24" autocomplete="off" placeholder="${tr('board.why_ph')}" aria-label="${tr('board.why_label')}"><button class="btn">${tr('board.write')}<kbd>Enter</kbd></button>`; el.append(memo);
 let jotting = null; const jot = memo.querySelector('input');
 function write(l) { if (!l) return; jotting = l; jot.value = note.words[wordKey(l)] ?? ''; memo.classList.remove('hidden'); foot.classList.add('hidden'); jot.focus({ preventScroll: true }); }
 function wrote(keep) { if (!jotting) return; const k = wordKey(jotting); const v = jot.value.trim(); if (keep) { if (v) note.words[k] = v; else delete note.words[k]; save(); if (v) sfx.pin(); } jotting = null; jot.blur(); memo.classList.add('hidden'); foot.classList.remove('hidden'); mark(); draw(); }
@@ -197,11 +198,11 @@ const reading = () => !reader.classList.contains('hidden');
 /** 종이 한 장을 크게. wide: 종이 폭 */
 function sheet(key, wide) {
   const { card } = live.get(key); const page = tag('div', '', 'page'); const box = tag('div', '', 'in'); page.append(box); page.style.setProperty('--pw', wide);
-  const line = (t, cls) => box.append(tag('p', t, cls)); box.append(tag('h4', card.type === 'say' ? `${card.name}의 증언` : card.name));
+  const line = (t, cls) => box.append(tag('p', t, cls)); box.append(tag('h4', card.type === 'say' ? tr('board.said_by', card.name) : card.name));
   if (card.type === 'person') {
     line(card.sub, 'sub'); const said = cards.filter((v) => v.npc === card.id); const seen = links.filter(([a, b]) => b === key && a[0] === 'c').map(([a]) => live.get(a).card.name);
-    for (const t of said) line(`"${t.text}"`, t.broken ? 'lie' : 'quote'); if (seen.length) line(`이름이 나온 증거: ${seen.join(', ')}`, 'sub'); if (!said.length && !seen.length) line('아직 아는 것이 없다.', 'sub');
-  } else if (card.type === 'say') { line(`"${card.text}"`, card.broken ? 'lie' : 'quote'); if (card.broken) line('거짓말로 드러났다.', 'sub'); } else line(card.text);
+    for (const t of said) line(`"${t.text}"`, t.broken ? 'lie' : 'quote'); if (seen.length) line(tr('board.named', seen.join(', ')), 'sub'); if (!said.length && !seen.length) line(tr('board.nothing'), 'sub');
+  } else if (card.type === 'say') { line(`"${card.text}"`, card.broken ? 'lie' : 'quote'); if (card.broken) line(tr('board.broken'), 'sub'); } else line(card.text);
   const pic = !!PHOTO[card.kind]; page.classList.toggle('with-pic', pic); $('.pages').append(page);
   const h = Math.max(pic ? 112 : 70, Math.ceil(box.offsetHeight / unit())); const cv = paper(card.kind === 'face' ? 'photo' : card.kind, wide, h, card.key); page.style.setProperty('--h', h); page.prepend(cv); if (pic) photo(cv, card, [14, 16, 92, 78]).catch(() => {});
   if (!note.read.includes(key)) { note.read.push(key); save(); }
@@ -218,10 +219,10 @@ function endBeside(key) { const a = duo; duo = null; setHint(); if (key && key !
 
 // ------------------------------------------------------------------ 들이밀기
 function setHint() {
-  hint.classList.toggle('hidden', !picking && !tie && !duo); $('.count').classList.toggle('hidden', !!(picking || tie || duo)); if (duo) { hint.textContent = '무엇과 나란히 놓고 볼까?'; return; }
-  if (tie) { hint.textContent = '어느 카드에 이을까? 이미 이은 카드를 고르면 실을 뗀다.'; return; }
+  hint.classList.toggle('hidden', !picking && !tie && !duo); $('.count').classList.toggle('hidden', !!(picking || tie || duo)); if (duo) { hint.textContent = tr('board.beside_what'); return; }
+  if (tie) { hint.textContent = tr('board.tie_what'); return; }
   if (!picking) return; const who = nameOf(store.state, picking.npc);
-  hint.textContent = picking.step === 'testimony' ? `① ${who}의 어느 증언이 이상해?` : picking.mode === 'share' ? `${who}에게 어떤 정보를 먼저 알려줄까? 상대가 어떻게 쓸지는 몰라.` : '② 무엇으로 반박할까?';
+  hint.textContent = picking.step === 'testimony' ? tr('board.which_say', who) : picking.mode === 'share' ? tr('board.which_tell', who) : tr('board.which_clue');
 }
 function take(key) {
   const { card } = live.get(key);

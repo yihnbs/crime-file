@@ -1,28 +1,29 @@
 // 사건 고르기: 메인 화면에서 '새로 시작'을 누르면 나온다. 도트 그림 카드가 나란히 서고, 고른 사건이 조금 넓어지고 환해지며 움직인다. 나머지도 무슨 사건인지는 읽힌다.
 // 그림은 240×160 도트 (design/art_v2/cases.py 가 만든다). 화면 전체는 640×360 칸이고 여기서는 눈, 눈꺼풀, 깜빡임만 그린다.
 // 사건을 더하려면 CASES 에 한 칸을 넣고 assets/cases/<id>.png 를 두면 된다. open: true 인 것만 시작할 수 있다.
+import { tr } from '../i18n.js';
 import { sfx } from '../audio.js';
 import { about, clock } from '../save.js';
 import { ico } from './kit.js';
 
 const CASES = [
   {
-    id: 'ipo', name: '상장 전야', kind: '살인 수사', open: true, art: ['ipo', 'ipo_b'],
-    plot: '밤 11시 40분, 모르는 번호로 전화가 왔다. "장부가 조작됐습니다." 다음 날 아침, 전화를 건 재무이사가 회사에서 죽은 채 발견됐다.',
-    role: '형사. 죽은 사람이 마지막으로 전화한 상대다.',
-    play: '현장을 뒤지고, 사람마다 다른 말에서 거짓말을 찾는다.',
+    id: 'ipo', name: tr('case.ipo'), kind: tr('ipo.kind'), open: true, art: ['ipo', 'ipo_b'],
+    plot: tr('ipo.plot'),
+    role: tr('ipo.role'),
+    play: tr('ipo.play'),
   },
   {
-    id: 'witness', name: '기억을 잃은 목격자', kind: '기억 추적', open: true, art: ['witness'],
-    plot: '어젯밤 친구가 옥상에서 떨어져 죽었다. 병실에서 눈을 뜬 나는 유일한 목격자다. 그런데 떠오르는 기억마다 나를 범인으로 가리킨다.',
-    role: '한여름, 스물한 살. 그날 밤의 기억을 잃었다.',
-    play: '떠오르는 말을 직접 치면 기억이 돌아온다. 같은 기억도 앞뒤를 알면 뜻이 바뀐다.',
+    id: 'witness', name: tr('case.witness'), kind: tr('witness.kind'), open: true, art: ['witness'],
+    plot: tr('witness.plot'),
+    role: tr('witness.role'),
+    play: tr('witness.play'),
   },
   {
-    id: 'village', name: '수상한 마을', kind: '잠입과 탈출', open: false, art: ['village', 'village_b'],
-    plot: '버스에서 잠들어 종점까지 왔다. 처음 보는 마을 사람들이 웃으며 밥을 차려 준다. 그런데 그날 밤 전화를 걸자, 창밖에서 벨이 울렸다.',
-    role: '유소담, 스물다섯 살. 처음으로 혼자 여행을 떠났다.',
-    play: '내가 한 말이 마을을 돌아다닌다. 누구에게 무엇을 말할지 직접 정한다.',
+    id: 'village', name: tr('case.village'), kind: tr('village.kind'), open: false, art: ['village', 'village_b'],
+    plot: tr('village.plot'),
+    role: tr('village.role'),
+    play: tr('village.play'),
   },
 ];
 
@@ -85,7 +86,7 @@ const GLOW = { ipo: '#1b2850', witness: '#123f45', village: '#4a2236' };
 let at = 0; let since = 0; let raf = 0; let width = [];
 const cards = CASES.map((c) => {
   const b = document.createElement('button'); b.type = 'button'; b.className = `case${c.open ? '' : ' soon'}`;
-  b.append(Object.assign(document.createElement('b'), { textContent: c.name }), Object.assign(document.createElement('small'), { innerHTML: c.open ? c.kind : `${ico('lock')}만드는 중` })); return b;
+  b.append(Object.assign(document.createElement('b'), { textContent: c.name }), Object.assign(document.createElement('small'), { innerHTML: c.open ? c.kind : `${ico('lock')}${tr('cases.making')}` })); return b;
 });
 root.querySelector('.cards').append(...cards);
 
@@ -115,15 +116,15 @@ export async function chooseCase({ saves = {} } = {}) {
   let sure = false; let down = false; let low = 0;      // down: 아래층(단추)에 있는가 · low: 두 단추 가운데 어느 쪽 (0 이어서 · 1 처음부터)
   const old = () => (CASES[at].open ? saves[CASES[at].id] : null);
   const draw = () => {
-    const c = CASES[at]; go.textContent = !c.open ? '아직 만드는 중' : old() ? '이어서 하기' : '이 사건 맡기'; go.className = `go${c.open ? '' : ' soon'}${down && !low ? ' on' : ''}`;
-    again.classList.toggle('hidden', !old()); again.classList.toggle('on', down && !!low); root.classList.toggle('up', !down); again.classList.toggle('sure', sure); again.textContent = sure ? '기록이 지워진다. 한 번 더' : '처음부터 다시';
-    keys.textContent = down ? `${old() ? '← → 고르기 · ' : ''}↑ 다른 사건 · Space 시작` : `← → 사건 고르기${!c.open ? '' : old() ? ' · ↓ 이어서 할지 고르기' : ' · Space 시작'}`;
+    const c = CASES[at]; go.textContent = !c.open ? tr('cases.soon') : old() ? tr('cases.resume') : tr('cases.take'); go.className = `go${c.open ? '' : ' soon'}${down && !low ? ' on' : ''}`;
+    again.classList.toggle('hidden', !old()); again.classList.toggle('on', down && !!low); root.classList.toggle('up', !down); again.classList.toggle('sure', sure); again.textContent = sure ? tr('cases.sure') : tr('cases.again');
+    keys.textContent = down ? tr(old() ? 'cases.keys_down_old' : 'cases.keys_down') : tr(!c.open ? 'cases.keys_soon' : old() ? 'cases.keys_old' : 'cases.keys');
   };
   const mark = (i) => {
     at = i; since = performance.now(); sure = down = false; low = 0; const c = CASES[i]; const d = old();
     cards.forEach((b, k) => { b.classList.toggle('on', k === i); b.setAttribute('aria-pressed', k === i); });
     root.querySelector('.plot').textContent = c.plot; root.querySelector('.role').textContent = c.role; root.querySelector('.play').textContent = c.play;
-    root.querySelector('.mine').textContent = !c.open ? '아직 할 수 없다' : d ? `${about(d)} · ${clock(d.time)}` : '없음 · 처음이면 25분쯤 걸린다'; draw();
+    root.querySelector('.mine').textContent = !c.open ? tr('cases.cannot') : d ? `${about(d)} · ${clock(d.time)}` : tr('cases.none'); draw();
   };
   mark(Math.max(0, CASES.findIndex((c) => c.id === Object.values(saves)[0]?.case))); width = CASES.map((_, i) => (i === at ? OPEN : SLIM));
   root.classList.remove('hidden'); cancelAnimationFrame(raf); raf = requestAnimationFrame((n) => frame(n, n));

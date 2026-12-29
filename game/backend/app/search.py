@@ -3,7 +3,8 @@ import re
 from difflib import SequenceMatcher
 
 from .content import Content
-from .memory import Memory, _bigrams, cosine
+from .lang import again, packed, tr
+from .memory import Memory, cosine, grams, tag
 from .state import GameState
 
 TOP_K = 6
@@ -23,7 +24,7 @@ def brief(d: dict, state: GameState) -> dict:
     opened = is_open(d, state)
     return {"id": d["id"], "title": d["title"], "type": d["type"], "date": d.get("date"),
             "locked": not opened, "unlock": None if opened else d["unlock"], "kept": bool(opened and d.get("clue") in state.clues),
-            "snippet": d["body"].split("\n")[0][:60] if opened else "🔒 열람 권한이 필요합니다"}
+            "snippet": d["body"].split("\n")[0][:60 if packed() else 110] if opened else tr("search.locked")}
 
 
 def related(content: Content, state: GameState, doc: dict) -> list[dict]:
@@ -67,21 +68,30 @@ class Near:
 
     def __init__(self, content: Content, embedder):
         self.embedder = embedder
-        self.text = {d["id"]: f'{d["title"]}\n{d["body"]}'.replace(" ", "") for d in content.docs if not d.get("deep")}
+        self.tight = packed(content.lang)
+        self.text = {d["id"]: self._flat(f'{d["title"]}\n{d["body"]}') for d in content.docs if not d.get("deep")}
         rows = [(d["id"], line) for d in content.docs if not d.get("deep") for line in (d["title"], *d["body"].split("\n")) if line.strip()]
         self.rows = list(zip([i for i, _ in rows], embedder.embed([line for _, line in rows])))
-        self.words = sorted({g["q"] for g in content.glossary} | {"주차", "출입", "난방"})
+        self.words = sorted({g["q"] for g in content.glossary} | set(tr("search.words.list", content.lang)))
+
+    def _flat(self, text: str) -> str:
+        return text.replace(" ", "") if self.tight else text.lower()
 
     def docs(self, query: str) -> set[str]:
-        words = [w for w in query.split() if len(w) > 1] or [query.replace(" ", "")]
+        if self.tight:
+            words = [w for w in query.split() if len(w) > 1] or [query.replace(" ", "")]
+            same = {i for i, t in self.text.items() if any(w in t for w in words)}
+        else:                                      # 영어는 낱말이 시작하는 자리에서만. 'car' 가 'card' 는 몰라도 'scar' 에 걸리면 안 된다
+            stems = grams(query, "en")
+            same = {i for i, t in self.text.items() if any(re.search(rf"\b{re.escape(w)}", t) for w in stems)}
         v = self.embedder.embed([query])[0]
-        return {i for i, t in self.text.items() if any(w in t for w in words)} | {i for i, line in self.rows if cosine(v, line) >= self.LINE}
+        return same | {i for i, line in self.rows if cosine(v, line) >= self.LINE}
 
     def meant(self, query: str) -> str | None:
         """잘못 친 말이면 그 말. 문서 속 밑줄 낱말 가운데 자모가 거의 같은 것"""
-        q = _jamo(query.replace(" ", ""))
-        score, word = max((SequenceMatcher(None, q, _jamo(w), autojunk=False).ratio(), w) for w in self.words)
-        return word if score >= self.TYPO and word != query else None
+        q = _jamo(query.replace(" ", "").lower())
+        score, word = max((SequenceMatcher(None, q, _jamo(w.replace(" ", "").lower()), autojunk=False).ratio(), w) for w in self.words)
+        return word if score >= self.TYPO and word.lower() != query.lower() else None
 
 
 class Said:
@@ -95,13 +105,14 @@ class Said:
     def __init__(self, content: Content, memory: Memory, embedder):
         self.people = content.characters | content.extras
         self.client, self.embedder = memory.client, embedder
-        if "said" in [c.name for c in self.client.list_collections()]:
-            self.client.delete_collection("said")          # 임베딩 모델이 바뀌어도 늘 맞게
+        self.lang, self.shelf = content.lang, "said" + tag(content.lang)
+        if self.shelf in [c.name for c in self.client.list_collections()]:
+            self.client.delete_collection(self.shelf)         # 임베딩 모델이 바뀌어도 늘 맞게
 
     def find(self, state: GameState, query: str) -> list[dict]:
-        if not state.testimonies or not re.search(r"[가-힣A-Za-z0-9]", query):          # 'ㅁㄴㅇㄹ' 은 말이 아니다
+        if not state.testimonies or not re.search(r"[^\W_ㄱ-ㅎㅏ-ㅣ]", query):          # 'ㅁㄴㅇㄹ' 은 말이 아니다
             return []
-        col = self.client.get_or_create_collection("said", metadata={"hnsw:space": "cosine"}, embedding_function=None)
+        col = self.client.get_or_create_collection(self.shelf, metadata={"hnsw:space": "cosine"}, embedding_function=None)
         rows = {f"{state.sid}:{t.npc}:{t.id}": t for t in state.testimonies}
         there = set(col.get(ids=list(rows), include=[])["ids"])
         new = {k: self._line(t) for k, t in rows.items() if k not in there}
@@ -109,13 +120,13 @@ class Said:
             col.add(ids=list(new), documents=list(new.values()), embeddings=self.embedder.embed(list(new.values())),
                     metadatas=[{"sid": state.sid}] * len(new))
         res = col.query(query_embeddings=self.embedder.embed([query]), n_results=len(rows), where={"sid": state.sid})
-        want, hits = _bigrams(query), []
+        want, hits = grams(query, self.lang), []
         for i, line, dist in zip(res["ids"][0], res["documents"][0], res["distances"][0]):
             if i in rows:
-                same = len(want & _bigrams(line)) / max(1, len(want))
+                same = len(want & grams(line, self.lang)) / max(1, len(want))
                 hits.append((1.0 - dist + 0.3 * same, i))
-        return [{"id": rows[i].id, "npc": rows[i].npc, "name": self.people[rows[i].npc]["name"], "text": rows[i].text}
+        return [{"id": rows[i].id, "npc": rows[i].npc, "name": self.people[rows[i].npc]["name"], "text": again(rows[i].text)}
                 for score, i in sorted(hits, reverse=True)[:self.TOP] if score >= self.NEAR]
 
     def _line(self, t) -> str:
-        return f"{self.people[t.npc]['name']}: {t.text}"         # 이름으로도 찾게. 직업까지 넣으면 '퇴근'에 '야간 미화원'이 딸려 온다
+        return f"{self.people[t.npc]['name']}: {again(t.text)}"         # 이름으로도 찾게. 직업까지 넣으면 '퇴근'에 '야간 미화원'이 딸려 온다
