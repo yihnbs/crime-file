@@ -54,12 +54,11 @@ export default class OfficeScene extends Phaser.Scene {
     this.cam = new Cam2D(this.cameras.main, ZOOM, [320, 180]); this.cam.jump(this.world.me); hold(this, false); this.corpse = null;
     this.add.rectangle(160, 90, 322, 182).setStrokeStyle(1, 0x2e2840).setDepth(3000);   // 액자 테두리
     const P = this.P;
-    const K = P.fine ?? 1;           // 배경 그림이 맵 한 칸을 도트 몇 개로 그렸나. 3 이면 인물 도트와 크기가 같다
-    this.add.image(0, 0, P.bg).setOrigin(0).setScale(1 / K).setDepth(-1000);
+    this.add.image(0, 0, P.bg).setOrigin(0).setDepth(-1000);
     // 앞 레이어(책상, 계산대 …)는 조각마다 자기 바닥 y 를 깊이로 쓴다.
     // 맨 앞에 두면 키 큰 인물이 책상 앞에 섰을 때 모서리가 몸을 가로질러 '책상을 뚫은' 것처럼 보인다.
-    for (const [x, y, w, h, d] of P.fg) this.add.image(0, 0, P.fgKey).setOrigin(0).setScale(1 / K).setCrop(x * K, y * K, w * K, h * K).setDepth(d);
-    for (const [key, depth, on] of P.decals ?? []) if (on()) this.add.image(0, 0, key).setOrigin(0).setScale(1 / K).setDepth(depth);      // 이야기가 나아가면 생기는 것 (발자국, 보온병)
+    for (const [x, y, w, h, d] of P.fg) this.add.image(0, 0, P.fgKey).setOrigin(0).setCrop(x, y, w, h).setDepth(d);
+    for (const [key, depth, on] of P.decals ?? []) if (on()) this.add.image(0, 0, key).setOrigin(0).setDepth(depth);      // 이야기가 나아가면 생기는 것 (발자국, 보온병)
     if (this.placeId === 'office') { this.drawBody(); this.ambient(); } else this.ambientPlace();
 
     this.sprites = this.world.people.map((p) => {
@@ -126,15 +125,14 @@ export default class OfficeScene extends Phaser.Scene {
       const tv = this.add.rectangle(178, 10, 29, 17, 0xffffff).setOrigin(0).setDepth(-900).setAlpha(0);
       this.time.addEvent({ delay: 700, loop: true, callback: () => tv.setAlpha(Math.random() < 0.35 ? 0.08 : 0) });
     } else if (P.rain) {
-      const K = P.fine ?? 1;
       for (const [x, y, w, h] of P.rain) {                      // 창밖의 비
         for (let i = 0; i < w / 3; i++) {
-          const d = this.add.rectangle(x + Math.random() * w, y, 1 / K, K > 1 ? 2.4 : 3, K > 1 ? 0xfffbea : 0x9fc4ec).setOrigin(0).setDepth(-900).setAlpha(K > 1 ? 1 : 0.5);
+          const d = this.add.rectangle(x + Math.random() * w, y, 1, 3, 0x9fc4ec).setOrigin(0).setDepth(-900).setAlpha(0.5);
           this.tweens.add({ targets: d, y: y + h - 3, duration: 380 + Math.random() * 260, repeat: -1, delay: Math.random() * 600, onRepeat: () => { d.x = x + Math.random() * w; } });
         }
       }
       for (const [x, y, w] of P.pulse ?? []) {                  // 심박 모니터를 지나는 점
-        const d = this.add.rectangle(x, y, 2 / Math.min(K, 2), 2 / Math.min(K, 2), 0xd9fff0).setOrigin(0).setDepth(99.5); this.tweens.add({ targets: d, x: x + w, duration: 1500, repeat: -1 });
+        const d = this.add.rectangle(x, y, 2, 2, 0xd9fff0).setOrigin(0).setDepth(99.5); this.tweens.add({ targets: d, x: x + w, duration: 1500, repeat: -1 });
       }
     } else if (this.placeId === 'lobby') {
       const exitL = this.add.rectangle(272, 12, 17, 7, 0x5cff9e).setOrigin(0).setDepth(-900).setAlpha(0);
@@ -174,7 +172,7 @@ export default class OfficeScene extends Phaser.Scene {
 
   /** 조사할 물건의 테두리를 빛낸다 */
   shine({ id, power }) {
-    if (this.glow?.id !== id) { this.glow?.img.destroy(); this.glow?.dots.destroy(); const pair = id && glowImage(this, id, this.P.fine ?? 1); this.glow = pair ? { id, img: pair[0], dots: pair[1] } : null; }
+    if (this.glow?.id !== id) { this.glow?.img.destroy(); this.glow?.dots.destroy(); const pair = id && glowImage(this, id); this.glow = pair ? { id, img: pair[0], dots: pair[1] } : null; }
     this.glow?.img.setAlpha(power * 0.8); this.glow?.dots.setAlpha(power * 0.6).setDepth(this.world.me.y + 0.1);   // 형사 몸에 가려진 테두리는 점선으로 비친다
   }
 

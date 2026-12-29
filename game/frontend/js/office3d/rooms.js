@@ -12,8 +12,6 @@ import { rng } from './paint.js';
 import { buildLobby, ANCHOR as LOBBY_ANCHOR, LOOK as LOBBY_LOOK } from './lobby.js';
 import { buildHall, ANCHOR as HALL_ANCHOR, LOOK as HALL_LOOK, LIFE as HALL_LIFE } from './hall.js';
 import { buildWard, ANCHOR as WARD_ANCHOR, LOOK as WARD_LOOK, LIFE as WARD_LIFE } from './ward.js';
-import { buildWardA, LOOK_A, LIFE_A } from './ward_a.js';
-import { draft } from '../draft.js';
 import { buildGukbap, ANCHOR as GUKBAP_ANCHOR, LOOK as GUKBAP_LOOK, LIFE as GUKBAP_LIFE } from './gukbap.js';
 
 const office = {
@@ -29,7 +27,6 @@ const lobby = { look: LOBBY_LOOK, anchor: LOBBY_ANCHOR, cast: ['det', 'guard'], 
 
 const gukbap = { look: GUKBAP_LOOK, anchor: GUKBAP_ANCHOR, cast: ['det', 'owner', 'kim'], build: buildGukbap, ...GUKBAP_LIFE };
 const ward = { look: WARD_LOOK, anchor: WARD_ANCHOR, cast: ['yeoreum', 'det', 'sunja', 'sera', 'mansu'], build: buildWard, ...WARD_LIFE };
-if (draft === 'a') Object.assign(ward, { look: LOOK_A, build: buildWardA, ...LIFE_A });
 const hall = { look: HALL_LOOK, anchor: HALL_ANCHOR, cast: ['yeoreum', 'det', 'doyun', 'sera'], build: buildHall, ...HALL_LIFE };
 
 export const ROOMS = { office, lobby, gukbap, ward, hall };
