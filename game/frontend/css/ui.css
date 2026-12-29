@@ -35,13 +35,14 @@
 @keyframes rise { from { transform: translateY(100%); } }
 
 /* ---------- 대화창 ---------- */
-#dialog { position: absolute; inset: 0; pointer-events: none; }
+/* --side = 창 양옆의 빈칸, --tall = 얼굴 그림의 높이. 창은 가운데에 모은다. 글자가 가장 큰 단계(.big)에서만 화면 폭을 다 쓴다 */
+#dialog { position: absolute; inset: 0; pointer-events: none; --side: 57; --tall: 112; } #stage.t-mid #dialog { --tall: 118; } #stage.t-large #dialog { --side: 33; --tall: 126; } #stage.big #dialog { --side: 9; --tall: 134; }
 /* 얼굴: 흉상 도트 하나가 화면 도트 한 칸 (js/ui/dialog.js setPortrait) */
-#dialog .portrait { position: absolute; left: calc(9 * var(--u)); bottom: calc(9 * var(--u)); width: calc(126 * var(--u)); height: calc(134 * var(--u)); background: var(--backdrop) 0 0 / calc(4 * var(--u)) 100%; image-rendering: pixelated; animation: pop .15s steps(3); }
+#dialog .portrait { position: absolute; left: calc(var(--side) * var(--u)); bottom: calc(9 * var(--u)); width: calc(126 * var(--u)); height: calc(var(--tall) * var(--u)); background: var(--backdrop) 0 0 / calc(4 * var(--u)) 100%; image-rendering: pixelated; animation: pop .15s steps(3); }
 #dialog .portrait::before { content: ''; position: absolute; inset: 0; background: var(--bust) calc(((126 - var(--bw)) / 2 - var(--f) * var(--bw)) * var(--u)) 0 / calc(4 * var(--bw) * var(--u)) calc(var(--bh) * var(--u)) no-repeat; image-rendering: pixelated; }
 @keyframes pop { from { transform: translateY(calc(8 * var(--u))); opacity: 0; } }
-#dialog .box { position: absolute; left: calc(26 * var(--u)); right: calc(26 * var(--u)); bottom: calc(9 * var(--u)); min-height: calc(66 * var(--u)); pointer-events: auto; padding: calc(9 * var(--u)) calc(14 * var(--u)) calc(6 * var(--u)); color: var(--light); }
-#dialog.with-portrait .box { left: calc(135 * var(--u)); right: calc(9 * var(--u)); min-height: calc(134 * var(--u)); }
+#dialog .box { position: absolute; left: calc((var(--side) + 17) * var(--u)); right: calc((var(--side) + 17) * var(--u)); bottom: calc(9 * var(--u)); min-height: calc(66 * var(--u)); pointer-events: auto; padding: calc(9 * var(--u)) calc(14 * var(--u)) calc(6 * var(--u)); color: var(--light); }
+#dialog.with-portrait .box { left: calc((var(--side) + 126) * var(--u)); right: calc(var(--side) * var(--u)); min-height: calc(var(--tall) * var(--u)); }
 #dialog.with-portrait:has(.talk.hidden) .box { min-height: calc(66 * var(--u)); }
 #dialog .name { font: var(--t) / 1 var(--font-title); color: var(--sky); margin-bottom: calc(5 * var(--u)); min-height: var(--t); }
 #dialog .left { position: absolute; top: calc(10 * var(--u)); right: calc(14 * var(--u)); color: var(--slate); font: var(--s) / 1 var(--font-small); white-space: nowrap; }
@@ -53,13 +54,13 @@
 #dialog.thinking .text::after { content: ''; display: inline-block; vertical-align: calc(1 * var(--u)); height: calc(3 * var(--u)); background: repeating-linear-gradient(90deg, var(--pale) 0 calc(3 * var(--u)), transparent 0 calc(8 * var(--u))); animation: mull 1.2s steps(4) infinite; }
 @keyframes mull { from { width: 0; } to { width: calc(32 * var(--u)); } }
 
-/* 내 차례: 왼쪽에 내 얼굴, 오른쪽에 내가 할 수 있는 말. 물어볼 이야기 → 직접 치는 말(가장 크게) → 그 밖에 할 수 있는 일 */
-#dialog .talk { margin-top: calc(2 * var(--u)); padding-top: calc(4 * var(--u)); display: grid; grid-template: 'me choices' auto 'me free' auto 'row row' auto / calc(48 * var(--u)) 1fr; background: linear-gradient(var(--blue) 0 0) 0 0 / 100% calc(1 * var(--u)) no-repeat; }
-#dialog .ask-open { grid-area: me; align-self: end; width: calc(44 * var(--u)); height: calc(43 * var(--u)); padding: 0; border: 0; outline: 0; cursor: text; image-rendering: pixelated; background: var(--me) calc(-8 * var(--u)) calc(-4 * var(--u)) / calc(180 * var(--u)) calc(255 * var(--u)) no-repeat; }
+/* 내 차례: 왼쪽에 내 얼굴, 오른쪽에 내가 할 수 있는 말. 물어볼 이야기 → 직접 치는 말 → 그 밖에 할 수 있는 일 */
+#dialog .talk { margin-top: calc(2 * var(--u)); padding-top: calc(4 * var(--u)); display: grid; grid-template: 'me choices' auto 'me free' auto 'row row' auto / calc(34 * var(--u)) 1fr; background: linear-gradient(var(--blue) 0 0) 0 0 / 100% calc(1 * var(--u)) no-repeat; }
+#dialog .ask-open { grid-area: me; align-self: end; width: calc(30 * var(--u)); height: calc(28 * var(--u)); padding: 0; border: 0; outline: 0; cursor: text; image-rendering: pixelated; background: var(--me) calc(-5 * var(--u)) calc(-2.7 * var(--u)) / calc(120 * var(--u)) calc(170 * var(--u)) no-repeat; }
 #dialog .choices { grid-area: choices; align-self: end; padding-bottom: calc(2 * var(--u)); } #dialog .row { grid-area: row; padding-top: calc(3 * var(--u)); align-items: center; column-gap: calc(11 * var(--u)) !important; }
 #dialog .choices, #dialog .row { display: flex; gap: calc(1 * var(--u)) calc(13 * var(--u)); flex-wrap: wrap; } #dialog .bye { margin-left: auto; }
 #dialog .choices { color: var(--light); } #dialog .choices .btn:not(.cur, .heard) { color: var(--ivory); }
-#dialog .free { grid-area: free; display: flex; align-items: stretch; background: var(--deep); box-shadow: inset 0 calc(-1 * var(--u)) 0 var(--sky); } #dialog .free .field { flex: 1; background: none; box-shadow: none; font: var(--T) / 1.2 var(--font); padding: calc(6 * var(--u)) calc(6 * var(--u)) calc(5 * var(--u)) calc(11 * var(--u)); } #dialog .free .send { padding-inline: calc(9 * var(--u)); }
+#dialog .free { grid-area: free; display: flex; align-items: stretch; background: var(--deep); box-shadow: inset 0 calc(-1 * var(--u)) 0 var(--sky); } #dialog .free .field { flex: 1; background: none; box-shadow: none; font: var(--b) / 1.2 var(--font); padding: calc(5 * var(--u)) calc(6 * var(--u)) calc(4 * var(--u)) calc(11 * var(--u)); } #dialog .free .send { padding-inline: calc(9 * var(--u)); }
 #dialog .free:has(.cur) { box-shadow: inset 0 calc(-2 * var(--u)) 0 var(--lamp); } #dialog .free:has(.field:not(:placeholder-shown)) .send { color: var(--lamp); } #dialog .free:has(:disabled) { opacity: .45; }
 /* 말을 치는 동안에는 나머지가 물러난다. 스쳐 가는 마우스에도 밝아지지 않는다 */
 #dialog .talk:has(.field:not(:placeholder-shown)) :is(.choices, .row) .btn:not(:hover) { color: #6a78ac; } #dialog .talk:has(.field:not(:placeholder-shown)) :is(.choices, .row) .btn:hover { color: var(--pale); }
@@ -244,6 +245,10 @@
 @keyframes ticker { to { transform: translateX(-100%); } }
 #title .engine { position: absolute; right: 1cqw; bottom: 3.2cqw; font-family: var(--font-small); font-size: 1.40625cqw; color: #7f97cc; opacity: .6; }
 
-/* ---------------------------------------------------------------- 글자 크게 (환경설정 · 작은 창): 읽는 글만 한 단계 키운다. 크기는 도트 글씨가 딱 맞는 칸 수 */
+/* ---------------------------------------------------------------- 글자 크기 (환경설정). t-small · t-mid · t-large(css/kit.css 의 크기 그대로) · big. 수첩의 보드는 카드 크기가 정해져 있어 그대로 둔다 */
+#stage.t-small { --dot: 8.25; --dot-small: 7.5; --dot-title: 8.25; --dot-big: 11.25; }
+#stage.t-mid { --dot: 9.75; --dot-small: 8.25; --dot-title: 9.75; --dot-big: 13; }
+#stage:is(.t-small, .t-mid) #notebook .board { --dot: 11.25; --dot-small: 9; --dot-title: 11.25; --dot-big: 15; }
+/* ---------------------------------------------------------------- 가장 크게 (작은 창에서 '크게'): 읽는 글만 한 단계 키운다. 크기는 도트 글씨가 딱 맞는 칸 수 */
 #stage.big :is(#dialog, #prompt, #toast, #closeup, #laptop, #panel, #hud, #whud, #keys, #log, #recall, #film, #home .ai-note, #notebook .read, #notebook .foot, #wbook .low) { --b: calc(15 * var(--u)); --s: calc(12 * var(--u)); --t: calc(15 * var(--u)); }
 #stage.big #laptop .ln.msg { grid-template-columns: calc(44 * var(--u)) calc(54 * var(--u)) 1fr; } #stage.big #notebook .foot { --s: calc(11 * var(--u)); } #stage.big #dialog .text { line-height: 1.35; } #stage.big #panel { width: calc(224 * var(--u)); }

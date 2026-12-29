@@ -18,7 +18,7 @@ const ROWS = [
   { k: 'shake', name: '화면 흔들림', pick: [[0, '끔'], [0.5, '약하게'], [1, '보통']] },
   { k: 'map', name: '장소 그림', pick: [['3d', '입체'], ['2d', '평면 (느린 컴퓨터용)']] },
   '글',
-  { k: 'textSize', name: '글자 크기', pick: [['auto', '창 크기에 맞춘다'], ['mid', '보통'], ['big', '크게']] },
+  { k: 'textSize', name: '글자 크기', pick: [['small', '작게'], ['mid', '중간'], ['big', '크게']] },
   { k: 'textSpeed', name: '글자 속도', pick: [[0.6, '느리게'], [1, '보통'], [2, '빠르게'], [99, '한 번에']] },
 ];
 const KEYS = [
@@ -87,8 +87,9 @@ function draw() {
 }
 for (const o of ROWS) if (o.k && o.k !== 'full') settings.on(o.k, draw);
 document.addEventListener('fullscreenchange', draw);
-/** 글자 크기: 자동이면 화면 폭이 1100 보다 좁을 때 크게 */
-const stage = document.getElementById('stage'); const fitText = () => { const v = settings.get('textSize'); stage.classList.toggle('big', v === 'big' || (v === 'auto' && stage.clientWidth < 1100)); };
+/** 글자 크기 네 단계 (css/ui.css 의 t-small · t-mid · 그대로 · big). 화면 폭이 1100 보다 좁으면 읽히도록 한 단계씩 올린다 */
+const stage = document.getElementById('stage'); const LEVEL = ['t-small', 't-mid', 't-large', 'big'];
+const fitText = () => { const n = ['small', 'mid', 'big'].indexOf(settings.get('textSize')) + (stage.clientWidth < 1100 ? 1 : 0); LEVEL.forEach((c, i) => stage.classList.toggle(c, i === n)); };
 new ResizeObserver(fitText).observe(stage); settings.on('textSize', fitText);
 
 let done = null; let first = null;
