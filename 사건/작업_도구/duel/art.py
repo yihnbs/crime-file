@@ -11,6 +11,7 @@ for y in range(im.height):
         if not a: continue
         h, s, v = colorsys.rgb_to_hsv(r / 255, g / 255, b / 255)
         if 0.5 < h < 0.68 and s > 0.18 and y > 70: h, s, v = 0.36, s * .55, v * .8           # 청재킷 → 국방색 점퍼
+        elif y < 40 and (0.5 < h < 0.75 or s < .22): h, s, v = 0.07, .45, min(.62, v * 1.15)     # 푸른 머리 광택 → 밝은 갈색 (안 바꾸면 회색 얼룩으로 남는다)
         elif y < 75 and v < .36: h, s, v = 0.07, .5, min(1, v * 1.7)                           # 검은 머리 → 갈색
         r, g, b = (int(c * 255) for c in colorsys.hsv_to_rgb(h, s, v)); px[x, y] = (r, g, b, a)
 im.save(A + 'bust_rookie.png'); print(im.size)
