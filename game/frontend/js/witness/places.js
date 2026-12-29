@@ -1,6 +1,7 @@
 // 「기억을 잃은 목격자」의 병실과 복도. 칸의 뜻은 js/places.js 와 같다. 그림: design/art_v2/ward.py (가구를 옮기면 같이 옮긴다)
 import { tr } from '../i18n.js';
 import { PLACES } from '../places.js';
+import { draft } from '../draft.js';
 
 let chapter = 1;
 const at = (id, x, y, flip = false, row = 'side') => ({ id, x, y, row, flip });
@@ -60,5 +61,11 @@ Object.assign(PLACES, {
     exits: [{ to: 'ward', x: 36, y: 62, r: 16, label: tr('exit.hall.ward') }], npcs: [], extras: [],
     spawn: { _: { x: 36, y: 72, facing: 'down' }, ward: { x: 36, y: 72, facing: 'down' } },
   },
+});
+// 시안 B: 2D 병실을 인물과 같은 도트 크기로 새로 그린 것 (design/art_v2/ward_b.py). 막힌 칸은 3D 맵과 똑같이 휠체어·보호자 침대까지 친다
+if (draft === 'b') Object.assign(PLACES.ward, {
+  bg: 'ward_b_bg', fgKey: 'ward_b_fg', fine: 3, blocks: [...PLACES.ward.blocks, ...PLACES.ward.props], props: [], tint: 0xf2f6fa,
+  fg: [[9, 22, 19, 74, 95], [28, 38, 46, 70, 105], [74, 58, 24, 43, 99], [224, 38, 46, 70, 105], [270, 60, 20, 40, 99], [134, 111, 48, 25, 127], [18, 131, 26, 32, 160], [236, 140, 66, 26, 164]],
+  decals: [['ward_b_food', 127.1, PLACES.ward.decals[0][2]]], rain: [[120.4, 7.4, 35, 34], [159.4, 7.4, 14, 34], [174, 7.4, 19, 19]], pulse: [[76, 67, 13]],
 });
 seat(1);

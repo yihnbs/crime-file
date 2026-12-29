@@ -6,9 +6,11 @@ export const H = 360;
 
 export class Rig {
   /** yaw: 좌우 회전(도, +면 카메라가 오른쪽), pitch: 내려다보는 각(도), ppu: 월드 1단위 = 화면 몇 픽셀 */
-  constructor({ yaw, pitch, ppu, target }) {
+  constructor({ yaw, pitch, ppu, target, toon = null }) {
     const t = THREE.MathUtils.degToRad(yaw); const p = THREE.MathUtils.degToRad(pitch);
     this.yaw = t; this.pitch = p; this.ppu = ppu;
+    this.fine = toon ? 2 : 1;            // 방을 640×360 의 몇 배로 촘촘하게 그리나. 2 면 방의 도트가 인물 도트와 같은 크기다
+    this.toon = toon;                    // 도트식 채색: 빛을 단계로 끊고 무늬에서 자잘한 점을 뺀다 (LOOK 의 toon)
     this.right = new THREE.Vector3(Math.cos(t), 0, -Math.sin(t));
     this.up = new THREE.Vector3(-Math.sin(t) * Math.sin(p), Math.cos(p), -Math.cos(t) * Math.sin(p));
     this.back = new THREE.Vector3(Math.sin(t) * Math.cos(p), Math.sin(p), Math.cos(t) * Math.cos(p));   // 방 → 카메라 방향

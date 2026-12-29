@@ -11,10 +11,10 @@ import { shade } from './paint.js';
  *   holes  뒷벽에 뚫을 창 [[x0, x1], …] · sill 창의 [아래, 위] 높이
  *   more   껍데기에 붙어서 창 모양 그림자를 같이 만드는 것들 (창틀, 블라인드)
  */
-export function shell(k, { floor, wall, base = '#878da6', skirt = '#4c546d', holes = [], sill = [12, 52], under = '#343c58', edge = '#6b748e/metal', more } = {}) {
+export function shell(k, { floor, wall, base = '#878da6', skirt = '#4c546d', holes = [], sill = [12, 52], slab = ART.slab, under = '#343c58', edge = '#6b748e/metal', more } = {}) {
   const art = wall || ((y, h) => ART.wall(y, h, base)); const top = `${shade(base, -0.12)}/plain`; const side = `${shade(base, -0.18)}/plain`;
   k.part('shell', () => {
-    k.box(-4, -9, 53, 328, 9, 130, { f: ART.slab, l: ART.slab, r: ART.slab, t: null, b: null });
+    k.box(-4, -9, 53, 328, 9, 130, { f: slab, l: slab, r: slab, t: null, b: null });
     k.quad([-4, -0.05, 183], [324, -0.05, 183], [324, -0.05, 53], [-4, -0.05, 53], null, under);   // 줄마다 밀릴 때 벽과의 틈으로 어둠이 새지 않게 받친다
     k.floor(0, 57, 320, 180, 0.01, k.atlas.face(floor, 320, 123, 't'));
     k.box(-4, -0.4, 180, 328, 0.8, 3, edge);

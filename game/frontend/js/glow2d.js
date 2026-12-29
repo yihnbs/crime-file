@@ -61,17 +61,17 @@ function inside(s, x, y) {
   return odd;
 }
 
-/** 빛 그림 두 장. [테두리 한 칸 + 바깥으로 번지는 한 칸 + 안쪽은 아주 살짝 밝게, 인물 위에 얹을 점선 테두리]. 처음 쓸 때 한 번만 만든다 */
-export function glowImage(scene, id) {
+/** 빛 그림 두 장. [테두리 한 칸 + 바깥으로 번지는 한 칸 + 안쪽은 아주 살짝 밝게, 인물 위에 얹을 점선 테두리]. 처음 쓸 때 한 번만 만든다. K: 배경이 맵 한 칸을 도트 몇 개로 그렸나 (테두리도 그 굵기로) */
+export function glowImage(scene, id, K = 1) {
   const s = SHAPES[id]; const b = boundsOf(id); if (!b) return null;
-  const key = `glow_${id}`; const dots = `${key}_dots`; const PAD = 2; const w = b.w + PAD * 2; const h = b.h + PAD * 2;
+  const key = `glow_${id}${K > 1 ? K : ''}`; const dots = `${key}_dots`; const PAD = 2; const w = b.w * K + PAD * 2; const h = b.h * K + PAD * 2;
   if (!scene.textures.exists(key)) {
     const paint = (name, at) => { const t = scene.textures.createCanvas(name, w, h); const g = t.getContext(); const d = g.createImageData(w, h); for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) d.data.set([...RIM, Math.round(at(i, j) * 255)], (j * w + i) * 4); g.putImageData(d, 0, 0); t.refresh(); };
-    const on = (i, j) => inside(s, b.x - PAD + i, b.y - PAD + j);
+    const on = (i, j) => (K > 1 ? inside(s, b.x + Math.floor((i - PAD) / K), b.y + Math.floor((j - PAD) / K)) : inside(s, b.x - PAD + i, b.y - PAD + j));
     const near = (i, j, n) => { for (let a = -n; a <= n; a++) for (let c = -n; c <= n; c++) if (Math.abs(a) + Math.abs(c) <= n && on(i + a, j + c)) return true; return false; };
     paint(key, (i, j) => (on(i, j) ? 0.1 : near(i, j, 1) ? 0.95 : near(i, j, 2) ? 0.28 : 0));
     paint(dots, (i, j) => ((i + j) % 2 === 0 && !on(i, j) && near(i, j, 1) ? 1 : 0));
   }
-  const put = (k) => scene.add.image(b.x - PAD, b.y - PAD, k).setOrigin(0);
+  const put = (k) => scene.add.image(b.x - PAD / K, b.y - PAD / K, k).setOrigin(0).setScale(1 / K);
   return [put(key).setDepth(s.z ?? -950), put(dots)];
 }

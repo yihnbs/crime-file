@@ -62,7 +62,7 @@ class Rooms3D {
   async open(world) {
     const set = await this.build(world.id); await set.enter(world);
     if (this.set && this.set !== set) this.set.sleep();
-    this.set = set; this.world = world; this.sway = set.sway; this.pipe.grade(set.look.grade); this.pipe.palette(set.look.palette ?? null);
+    this.set = set; this.world = world; this.sway = set.sway; this.pipe.fine(set.rig.fine, set.look.toon); this.pipe.grade(set.look.grade); this.pipe.palette(set.look.palette ?? null);
     this.sway.jump(world.me.x); this.quake = null; this.pipe.push(0, 0); this.lens.reset(); this.pipe.look(...this.lens.now); this.frozen = false; this.thin.reset(); this.dark.reset(); this.dim(0);
     const me = set.actors[world.me.id];
     if (!set.warm) { set.warm = true; set.mark(set.spots[0]); me.fade(1); this.dirty = true; this.draw(); }   // 나중에 쓸 재질을 미리 한 번 써 둔다. 처음 다가갔을 때 덜컥하지 않게
