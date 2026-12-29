@@ -1,0 +1,8 @@
+// 상장 전야 1일차: 서성이는 사람들에게 다가가 말을 걸 수 있는가. node w_ipo.mjs <저장폴더>
+import { begin, goTo, sleep, dialogOpen } from './proto_game.mjs';
+const out = process.argv[2]; let bad = 0; const { browser, page, errors } = await begin(); const shot = (n) => page.screenshot({ path: `${out}/${n}.png` });
+const over = async () => { for (let i = 0; i < 200; i++) { if (!(await dialogOpen(page))) return true; const m = await page.evaluate(() => !document.querySelector('#dialog .talk').classList.contains('hidden')); if (m) await page.click('#dialog .bye').catch(() => {}); else await page.keyboard.press('Space'); await sleep(90); } return false; };
+const meet = async (t) => { const r = await goTo(page, t); if (r.ok) { await page.keyboard.press('Space'); await sleep(900); } const open = r.ok && await dialogOpen(page); if (!open) bad++; console.log(open ? '통과' : '*** 실패', t, open ? '' : JSON.stringify(r)); if (open) await over(); await sleep(500); };
+const pass = async (to) => { const r = await goTo(page, `exit:${to}`); await page.keyboard.press('Space'); await page.waitForFunction(async (t) => (await import('/js/stage.js')).view()?.world?.id === t, to, { timeout: 8000 }).catch(() => { bad++; console.log('*** 실패 문', to, JSON.stringify(r)); }); await sleep(1500); };
+await over(); await sleep(3000); await shot('사무실'); for (const t of ['npc:sua', 'npc:sunja', 'npc:boss']) await meet(t); await pass('lobby'); await shot('로비'); await meet('extra:guard'); await pass('gukbap'); await shot('국밥집'); await meet('extra:owner'); await meet('extra:kim');
+console.log(`끝 · 실패 ${bad} · 에러 ${errors.length} ${JSON.stringify(errors.slice(0, 3))}`); await browser.close();

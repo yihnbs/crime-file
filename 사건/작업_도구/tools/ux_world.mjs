@@ -1,0 +1,10 @@
+import { boot, put, sleep } from './ux_lib.mjs';
+const [U, out] = process.argv.slice(2); const b = await boot(U); const { page, ev } = b; const shot = (n) => page.screenshot({ path: `${out}/${n}.png` }); const say = (...a) => console.log(...a);
+const pr = () => ev(() => document.getElementById('prompt').classList.contains('hidden') ? null : document.getElementById('prompt').textContent);
+const me = () => ev(async () => { const w = (await import('/js/stage.js')).view().world; return [Math.round(w.me.x), Math.round(w.me.y), w.id, w.target?.id]; });
+const mid = (id) => ev(async (id) => { const v = (await import('/js/stage.js')).view(); const t = v.world.things().find((t) => t.id === id); const q = v.bounds(t); const r = document.getElementById('game').getBoundingClientRect(); return [r.x + (q[0] + q[2]) / 2 * r.width, r.y + (q[1] + q[3]) / 2 * r.height, q.map((n) => +n.toFixed(3))]; }, id);
+const run = async (ids, place) => { for (const id of ids) { const m = await mid(id); await page.mouse.move(m[0] - 5, m[1]); await page.mouse.move(m[0], m[1]); await sleep(120); const h = await pr(); await page.mouse.click(m[0], m[1]); const t0 = Date.now(); let got = null; while (Date.now() - t0 < 7000) { got = await ev(() => { const d = document.getElementById('dialog'); return d.classList.contains('hidden') ? null : d.querySelector('.name').textContent || '(글)'; }); if (got) break; await sleep(60); } say(place, id, '| 가리킴:', h, '| 도착:', got, (await me()).join(','), `${Date.now() - t0}ms`); if (got) { const r = await b.mash(); if (r === 'menu') { await page.click('#dialog .bye'); await sleep(700); } } await sleep(500); } };
+await b.wit({ place: 'ward', x: 101, y: 80, row: 'up', flip: false }); await sleep(300); await shot('w1'); 
+await run(['w_locker', 'w_window', 'sunja', 'det', 'w_hand', 'w_charger', 'w_monitor'], '병실'); await shot('w2');
+await b.ipo(); await shot('o1'); await run(['sua', 'boss', 'sunja', 'server_door', 'phone', 'body', 'cabinet', 'whiteboard'], '사무실'); await put(page, 120, 158, 'side', true, 400); await shot('o2');
+say(b.errors.slice(0, 4)); await b.browser.close();
