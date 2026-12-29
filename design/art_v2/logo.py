@@ -1,9 +1,6 @@
-"""첫 화면 로고 「크라임 파일」: 폴리스 라인을 두 줄 친 글자. → game/frontend/assets/home/
+"""첫 화면 로고 「크라임 파일」의 글자. → game/frontend/assets/home/logo.png
 
-세 장이 같은 크기라 같은 자리에 차례로 겹치면 된다. 따로 있어야 테이프가 붙는 움직임을 만들 수 있다 (js/ui/home.js)
-tape_back.png   글자 뒤를 지나가는 테이프
-logo.png        글자 (home.py 와 같은 획, 한 칸 = 3px. 낡은 칠 얼룩은 1px)
-tape_front.png  글자 앞을 지나가는 테이프. 글씨는 한 자씩 똑바로 찍어서 끊기지 않는다
+home.py 와 같은 획, 한 칸 = 3px. 낡은 칠 얼룩은 1px. 로고 뒤와 앞을 지나는 테이프(tape_back · tape_front)는 같은 크기로 lines.py 가 만든다
 
 python logo.py [저장 폴더]
 """
@@ -11,17 +8,13 @@ import sys
 from pathlib import Path
 
 import numpy as np
-from PIL import Image, ImageDraw, ImageFont
+from PIL import Image
 
-from title import ASSETS, HERE, rgb
+from title import ASSETS, rgb
 
 W, H = 318, 226
 X0, Y0 = 30, 6                                                        # 글자가 시작하는 자리
 GAP = 9                                                               # 두 줄 사이 (칸)
-BACK = dict(p=(14, 191), q=(306, 41), wd=17, sag=3, seed=4, dim=.74)    # 테이프의 양 끝, 폭, 처짐
-FRONT = dict(p=(10, 101), q=(308, 133), wd=20, sag=3, seed=7, dim=1.)
-YELLOW = ['#9a6a24', '#b98228', '#cf972d', '#dba636', '#e2b043']       # 광을 뺀 비닐
-K11 = ImageFont.truetype(str(HERE / 'fonts' / 'Galmuri11.ttf'), 12)
 yy, xx = np.mgrid[0:H, 0:W]
 
 
@@ -86,32 +79,9 @@ def letters():
     return L.image()
 
 
-def tape(words, p, q, wd, sag, seed, dim):
-    """words = [(왼쪽 x, 글)]. '/' 는 빗금"""
-    f = lambda x: p[1] + (q[1] - p[1]) * (x - p[0]) / (q[0] - p[0]) + sag * 4 * ((x - p[0]) / (q[0] - p[0])) * (1 - (x - p[0]) / (q[0] - p[0]))
-    tear = np.random.default_rng(seed).integers(0, 5, (2, H // 2 + 1)).repeat(2, 1); mid = np.round(f(xx[0])).astype(int); half = wd // 2
-    v = yy - mid[None]; m = (np.abs(v) <= half) & (xx >= p[0] + tear[0][:H, None]) & (xx <= q[0] - tear[1][:H, None])
-    shade = .66 + .16 * (noise(15, 4, seed) - .5) * 2 + .1 * np.sin((xx + v * .7) / 11 + seed) - .1 * v / half            # 잔주름만
-    c = paint(np.clip(shade, 0, .999), YELLOW); c[v == -half] = c[v == -half] * .55 + np.array(rgb('#f0c868')) * .45; c[v >= half - 1] *= .78
-    L = Layer(); o = grow(m); L.shadow(move(o, -2, 5) & ~o, .5); L.put(o, '#120c18'); L.put(m, c * dim)
-    ink = Image.new('1', (W, H)); d = ImageDraw.Draw(ink); d.fontmode = '1'
-    for x, s in words:
-        for ch in s:
-            n = 12 if ch == '/' else round(d.textlength(ch, font=K11)); y = int(mid[min(W - 1, x + n // 2)])
-            if ch == '/':
-                for j in range(-5, 6): d.line((x + 5 - j // 2, y + j, x + 8 - j // 2, y + j), fill=1)
-            else:
-                b = K11.getmask(ch, mode='1').getbbox() if ch != ' ' else None
-                if b: d.text((x, y - 6), ch, font=K11, fill=1); d.text((x + 1, y - 6), ch, font=K11, fill=1) if ord(ch) < 999 else None
-            x += n + (1 if ord(ch) < 999 and ch not in ' /' else 0)
-    L.put(np.array(ink) & m, '#1c1524'); return L.image()
-
-
 def main():
     out = Path(sys.argv[1]) if len(sys.argv) > 1 else ASSETS / 'home'; out.mkdir(parents=True, exist_ok=True)
-    tape([(264, '수사중')], **BACK).save(out / 'tape_back.png'); letters().save(out / 'logo.png')
-    tape([(24, '출입금지'), (83, '/'), (108, 'CRIME FILE'), (200, '/'), (224, '출입금지'), (284, '/')], **FRONT).save(out / 'tape_front.png')
-    print((W, H), sum((out / f'{n}.png').stat().st_size for n in ('tape_back', 'logo', 'tape_front')) // 1024, 'KB')
+    letters().save(out / 'logo.png'); print((W, H), (out / 'logo.png').stat().st_size // 1024, 'KB')
 
 
 if __name__ == '__main__':

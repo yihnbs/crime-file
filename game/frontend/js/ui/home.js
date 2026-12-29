@@ -1,6 +1,6 @@
 // 메인 화면 「크라임 파일」: 게임을 켜면 처음 나온다. 어두운 방의 수사 보드. 전등이 가끔 깜빡이고, 밖을 지나는 경찰차 불빛이 벽을 훑는다.
-// 그림은 640×360 도트 (design/art_v2/home.py, 로고는 logo.py 가 만든다)
-import { audible, sfx, bgm } from '../audio.js';
+// 그림은 640×360 도트 (design/art_v2/home.py, 로고는 logo.py, 켤 때 나오는 테이프는 lines.py 가 만든다)
+import { sfx, bgm } from '../audio.js';
 
 const W = 640; const H = 360;
 const root = document.getElementById('home');
@@ -11,8 +11,10 @@ const LOGO = [-20, 2];                                             // 로고 세
 const VILLAGE = [319, 201, 64, 58, 134, 92];                       // 보드에 꽂힌 마을 사진: 자리 x, y, 원본에서 자를 곳 x, y, w, h (home.py 의 PHOTOS)
 
 const A = {}; const sweep = {};
+const load = async (n, f) => { const im = new Image(); im.src = `assets/${f}.png`; await im.decode(); A[n] = im; };
+const lines = (async () => { const l = await (await fetch('assets/home/lines.json')).json(); await Promise.all(l.map((_, i) => load(`line${i}`, `home/line_${i}`))); return l; })().catch((e) => { console.warn('테이프 그림을 못 불러왔다', e); return []; });
 const ready = (async () => {
-  await Promise.all([['wall', 'home/wall'], ['logo', 'home/logo'], ['back', 'home/tape_back'], ['front', 'home/tape_front'], ['dim', 'home/dim'], ['grin', 'cases/village_b']].map(async ([n, f]) => { const im = new Image(); im.src = `assets/${f}.png`; await im.decode(); A[n] = im; }));
+  await Promise.all([['wall', 'home/wall'], ['logo', 'home/logo'], ['back', 'home/tape_back'], ['front', 'home/tape_front'], ['dim', 'home/dim'], ['grin', 'cases/village_b']].map(([n, f]) => load(n, f)));
   // 경찰차 불빛: 로고 뒤 벽에서 옅어지는 점 무늬를 세기마다 미리 찍어 둔다
   for (const [name, color] of [['red', '#c22a3c'], ['blue', '#2f56c8']]) {
     sweep[name] = [0.2, 0.32, 0.44].map((k) => {
@@ -26,11 +28,10 @@ const ready = (async () => {
 const dust = Array.from({ length: 26 }, () => ({ x: 270 + Math.random() * 350, y: Math.random() * H, v: 2 + Math.random() * 4, p: Math.random() * 6 }));
 let raf = 0; let t = 0; let showing = false;
 
-// ---------------------------------------------------------------- 켤 때 한 번: 까만 화면 가운데에 글자가 떠오르고, 폴리스 라인 두 줄이 지이익 붙는다. 그다음 로고가 제자리로 가면서 방이 보인다. 아무 키나 누르면 건너뛴다
-const RISE = [0.3, 0.95]; const MOVE = [3.05, 3.8]; const ROOM = [3.2, 4];      // 초
-// 테이프가 붙는 길. 양 끝과 처짐은 logo.py 의 BACK · FRONT 와 같다. 뒤 테이프는 오른쪽에서, 앞 테이프는 왼쪽에서 온다
-const TAPES = [{ n: 'back', at: [1.15, 1.65], from: [306, 41], to: [14, 191] }, { n: 'front', at: [1.95, 2.55], from: [10, 101], to: [308, 133] }];
-const SAG = 3; const ROLL = 15;                                                  // 처짐 · 테이프 뭉치의 반지름
+// ---------------------------------------------------------------- 켤 때 한 번: 「시작하려면 엔터를 누르세요」 → 폴리스 라인이 화면을 가득 막는다 → 가운데가 찢어지고 수사 보드가 드러난다. 아무 키나 누르면 건너뛴다
+// 테이프마다 [붙기 시작, 다 붙음] (초). 처음 두 줄은 천천히, 갈수록 몰아친다. 마지막이 게임 이름
+const STICK = [[0.3, 0.62], [0.72, 1.0], [1.08, 1.3], [1.34, 1.53], [1.53, 1.7], [1.68, 1.84], [1.81, 1.96], [1.93, 2.07], [2.04, 2.17], [2.14, 2.27], [2.45, 2.72]];
+const RIP = 3.25; const DONE = 3.95;                                             // 멈춰 있다가 찢어진다 · 끝
 const part = (s, [a, b]) => Math.min(1, Math.max(0, (s - a) / (b - a)));
 const sheet = () => { const c = document.createElement('canvas'); c.width = W; c.height = H; return c.getContext('2d'); };
 const d2 = sheet(); const HOLE = {};
@@ -43,23 +44,32 @@ function sift(im, k) {
   return d2.canvas;
 }
 /** 굴러가는 테이프 뭉치 (도트로 찍은 동그라미) */
-function roll(cx, cy, spin) {
-  for (let y = -ROLL - 1; y <= ROLL + 1; y++) for (let x = -ROLL - 1; x <= ROLL + 1; x++) {
-    const r = Math.hypot(x, y); if (r > ROLL + 0.8 || r < 5) continue;
+function roll(cx, cy, big, spin) {
+  for (let y = -big - 1; y <= big + 1; y++) for (let x = -big - 1; x <= big + 1; x++) {
+    const r = Math.hypot(x, y); if (r > big + 0.8 || r < big / 3) continue;
     const a = Math.atan2(y, x) - spin; const mark = Math.cos(a * 3) > 0.86;      // 도는 게 보이도록 무늬 세 줄
-    g.fillStyle = r > ROLL - 0.4 || r < 6 ? '#120c18' : r < 8 ? '#6b4a34' : mark ? '#9a6a24' : (r | 0) % 3 ? '#cf972d' : '#b98228'; g.fillRect(cx + x, cy + y, 1, 1);
+    g.fillStyle = r > big - 0.4 || r < big / 3 + 1 ? '#120c18' : r < big / 2 ? '#6b4a34' : mark ? '#a87f0e' : (r | 0) % 3 ? '#efc21c' : '#d3a514'; g.fillRect(cx + x, cy + y, 1, 1);
   }
 }
-/** 테이프 한 줄. 붙은 데까지만 보이고, 끝에 뭉치가 달려 있다. 다 붙으면 뭉치는 뜯겨서 화면 밖으로 굴러간다 */
-function stick(tape, s, x0, y0) {
-  const [a, b] = tape.at; if (s < a) return; const im = A[tape.n]; const { from, to } = tape; const way = Math.sign(to[0] - from[0]);
-  const k = (s - a) / (b - a); const p = k < 1 ? k ** 1.25 : k * 1.25 - 0.25; const x = from[0] + (to[0] - from[0]) * p; const q = Math.min(1, p);
-  const w = way > 0 ? Math.min(im.width, Math.round(x)) : im.width; const l = way > 0 ? 0 : Math.max(0, Math.round(x)); const jolt = k < 1 ? Math.round(Math.sin(s * 170)) : 0;
-  if (w > l) g.drawImage(im, l, 0, w - l, im.height, x0 + l, y0 + (k < 1 && Math.abs(jolt) ? jolt : 0), w - l, im.height);
-  const fall = Math.max(0, k - 1); if (fall < 2.5) roll(Math.round(x0 + x), Math.round(y0 + from[1] + (to[1] - from[1]) * p + SAG * 4 * q * (1 - q) + fall * fall * 90), way * p * 16);
+/** 테이프 한 줄을 k(0~1)만큼. 짝수는 왼쪽에서, 홀수는 오른쪽에서 온다. 끝에 뭉치가 달려 있다 */
+function stick(l, im, i, k) {
+  if (k >= 1) { g.drawImage(im, 0, l.top); return; }
+  const p = k ** 1.2; const big = Math.round(Math.min(34, l.wide * 0.5)); const run = Math.round(p * (W + big * 2)) - big; const x = i % 2 ? W - run : run; const q = Math.min(1, Math.max(0, x / W));
+  const n = Math.min(W, Math.max(0, run)); if (n) g.drawImage(im, i % 2 ? W - n : 0, 0, n, im.height, i % 2 ? W - n : 0, l.top + Math.round(Math.sin(k * 60)), n, im.height);
+  roll(x, Math.round(l.y0 + (l.y1 - l.y0) * q), big, (i % 2 ? -1 : 1) * p * 20);
+}
+/** 찢어진 두 조각. 찢긴 자리는 들쭉날쭉하고 줄마다 다르다 */
+function halves(im, i) {
+  const at = W / 2 + ((i * 71) % 130) - 65; const h = im.height;
+  const cut = Array.from({ length: Math.ceil(h / 2) }, (_, y) => at + Math.round(Math.sin(y * 0.55 + i) * 7 + ((y * 37 + i * 13) % 9)));
+  return [0, 1].map((side) => { const c = document.createElement('canvas'); c.width = W; c.height = h; const p = c.getContext('2d'); cut.forEach((x, y) => (side ? p.drawImage(im, x, y * 2, W - x, 2, x, y * 2, W - x, 2) : p.drawImage(im, 0, y * 2, x, 2, 0, y * 2, x, 2))); return c; });
+}
+/** 화면 끝에 붙은 채로 툭 늘어지며 떨어진다 */
+function drop(l, two, k) {
+  const e = k * k; two.forEach((c, side) => { const d = side ? -1 : 1; const px = side ? W : 0; const py = side ? l.y1 : l.y0; g.save(); g.translate(px - d * 220 * e, py + 170 * e); g.rotate(d * 1.2 * e); g.drawImage(c, -px, l.top - py); g.restore(); });
 }
 let boot = true; let opened;
-/** 로고 화면이 끝나면 풀린다. 무거운 준비는 그 뒤에 한다 */
+/** 켤 때 나오는 화면이 끝나면 풀린다. 무거운 준비는 그 뒤에 한다 */
 export const settled = new Promise((r) => { opened = r; });
 const bare = (e) => ['Meta', 'Control', 'Alt', 'Shift'].includes(e.key) || e.metaKey || e.ctrlKey;
 /** 누를 때까지 기다린다. 누른 것은 메뉴로 넘어가지 않는다 */
@@ -69,23 +79,29 @@ function press(then) {
   document.addEventListener('keydown', key, true); root.addEventListener('pointerdown', go); return off;
 }
 async function splash() {
-  boot = false; if (!['wall', 'logo', 'back', 'front'].every((n) => A[n])) { opened(); return; }
-  g.fillStyle = '#04050d'; g.fillRect(0, 0, W, H); root.classList.add('intro');
-  if (!(await audible())) {                                                      // 소리가 막혀 있으면 한 번 누르게 한다. 그래야 테이프 소리가 난다
-    const p = Object.assign(document.createElement('p'), { className: 'gate', textContent: '아무 키나 누르세요' }); root.append(p); await new Promise((r) => { press(r); }); p.remove();
-  }
-  const from = [Math.round((W - A.logo.width) / 2), Math.round((H - A.logo.height) / 2)]; const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  boot = false; const L = await lines; if (!A.wall || L.length !== STICK.length) { opened(); return; }
+  g.imageSmoothingEnabled = false; const black = () => { g.fillStyle = '#04050d'; g.fillRect(0, 0, W, H); }; black(); root.classList.add('intro');
+  const ims = L.map((_, i) => A[`line${i}`]); const torn = ims.map(halves); const last = L.length - 1; const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const room = sheet(); room.drawImage(A.wall, 0, 0); for (const n of ['back', 'logo', 'front']) if (A[n]) room.drawImage(A[n], ...LOGO);
+  // 먼저 한 번 누르게 한다. 브라우저는 누르기 전까지 소리를 막는다
+  const p = Object.assign(document.createElement('p'), { className: 'gate', textContent: '시작하려면 엔터를 누르세요' }); root.append(p); await new Promise((r) => { press(r); }); p.remove(); sfx.press();
   await new Promise((done) => {
-    let s = 0; let id = 0; const heard = new Set();
+    let s = 0; let id = 0; let heard = 0; let ripped = false;
     const end = () => { cancelAnimationFrame(id); off(); done(); }; const off = press(end);
-    const step = (now, last) => {
-      s += Math.min(0.05, (now - last) / 1000); if (s >= ROOM[1]) { end(); return; }
-      g.fillStyle = '#04050d'; g.fillRect(0, 0, W, H);
-      const room = part(s, ROOM); if (room > 0) g.drawImage(sift(A.wall, room), 0, 0);
-      const m = part(s, MOVE); const e = calm ? Math.round(m) : m < 0.5 ? 4 * m ** 3 : 1 - (2 - 2 * m) ** 3 / 2; let [x, y] = from.map((v, i) => Math.round(v + (LOGO[i] - v) * e));
-      for (const t of TAPES) { if (s >= t.at[0] && !heard.has(t)) { heard.add(t); sfx.tape(t.at[1] - t.at[0]); } const hit = s - t.at[1]; if (!calm && hit > 0 && hit < 0.14) y += hit < 0.07 ? 2 : -1; }      // 다 붙는 순간 로고가 툭 흔들린다
-      const tape = (t) => { if (calm) { if (s >= t.at[0]) g.drawImage(A[t.n], x, y); } else stick(t, s, x, y); };
-      tape(TAPES[0]); if (s > RISE[0]) g.drawImage(sift(A.logo, part(s, RISE)), x, y); tape(TAPES[1]);
+    const step = (now, before) => {
+      s += Math.min(0.05, (now - before) / 1000); if (s >= DONE) { end(); return; }
+      if (!ripped && s >= RIP) { ripped = true; sfx.rip(); }
+      black(); const fade = part(s, [RIP, RIP + 0.3]); if (fade > 0) g.drawImage(sift(room.canvas, fade), 0, 0);
+      if (calm) {                                                                // 움직임 줄이기: 이름이 적힌 한 줄만 나왔다가 사라진다
+        const k = Math.min(part(s, [0.3, 0.7]), 1 - fade); if (k > 0) { if (!heard) { heard = 1; sfx.tape(0.3); } const c = sheet(); c.drawImage(ims[last], 0, L[last].top); g.drawImage(sift(c.canvas, k), 0, 0); }
+      } else {
+        const hit = s - STICK[last][1]; g.save(); if (hit > 0 && hit < 0.16) g.translate(0, hit < 0.05 ? 4 : hit < 0.1 ? -2 : 1);      // 마지막 줄이 붙는 순간 화면이 쿵
+        L.forEach((l, i) => {
+          if (s < STICK[i][0]) return; if (heard <= i) { heard = i + 1; sfx.tape(STICK[i][1] - STICK[i][0]); }
+          const k = part(s, [RIP + (last - i) * 0.012, DONE - 0.12 + (last - i) * 0.012]); if (k > 0) drop(l, torn[i], k); else stick(l, ims[i], i, part(s, STICK[i]));
+        });
+        g.restore();
+      }
       id = requestAnimationFrame((n) => step(n, now));
     };
     id = requestAnimationFrame((n) => step(n, n));

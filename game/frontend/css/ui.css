@@ -211,7 +211,7 @@
 #home.on { opacity: 1; }
 /* 켤 때의 로고 화면: 그림만 보이고 메뉴는 끝난 뒤에 뜬다 */
 #home.intro { opacity: 1; transition: none; } #home :is(.menu, .ai-note) { transition: opacity .4s steps(5); } #home.intro :is(.menu, .ai-note) { opacity: 0; }
-#home .gate { position: absolute; inset: auto 0 46%; margin: 0; text-align: center; font: var(--b) / 1.2 var(--font); color: var(--slate); animation: gate 1.4s steps(1) infinite; } @keyframes gate { 60% { opacity: .25; } }
+#home .gate { position: absolute; inset: auto 0 46%; margin: 0; text-align: center; font: calc(18 * var(--u)) / 1.2 var(--font-small); color: var(--pale); animation: gate 1.4s steps(1) infinite; } @keyframes gate { 60% { opacity: .25; } }
 #home canvas { position: absolute; inset: 0; width: 100%; height: 100%; image-rendering: pixelated; }
 #home .menu { position: absolute; left: 2.6%; top: 64%; display: flex; flex-direction: column; align-items: flex-start; gap: calc(6 * var(--u)); }
 #home .menu .start { display: flex; align-items: center; font: calc(18 * var(--u)) / 1.2 var(--font-small); text-shadow: calc(1 * var(--u)) calc(1 * var(--u)) 0 #04050d; } #home .menu .start i { margin-right: calc(4 * var(--u)); } #home .menu .start small { font: var(--s) / 1.25 var(--font-small); margin-left: calc(9 * var(--u)); white-space: pre; text-align: left; display: none; } #home .menu .start.on small { display: block; }
