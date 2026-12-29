@@ -73,17 +73,17 @@ let digging = false;
 function watch() {
   const d = store.state?.detective; if (!d || !playing) return;
   if (d.due && !digging) {
-    digging = true; const sid = store.sid;
+    digging = true; store.digging = 'det'; const sid = store.sid;
     witness.investigate().then((r) => {
       if (!r) return; panel.dug(r.now);
       if (r.now.stance !== r.was.stance && playing) toast(tr(`det.look.${r.now.stance}`), 'place');
-    }).catch(() => {}).finally(() => { digging = false; if (store.sid === sid) watch(); });
+    }).catch(() => {}).finally(() => { digging = false; store.digging = null; if (store.sid === sid) watch(); });
   } else if (d.ask) wait(700).then(() => { if (free() && store.state.detective?.ask && PLACES[view()?.world?.id]?.npcs.some((n) => n.id === 'det')) act(confront); });
 }
 /** 형사가 먼저 말을 건다. 그대로라고 하거나, 고쳐 말하거나, 직접 치거나, 증거를 내밀 수 있다. 그냥 나가면 대답을 피한 것이 된다 */
 async function confront() {
   const p = cast().det; let told = false;
-  store.busy = true; view().face('det'); sfx.steps(); await wait(500);
+  store.busy = true; sfx.steps(); await view().world.approach('det'); view().face('det'); await wait(250);
   const r = await converse({
     id: 'det', name: p.name, greeting: store.state.detective.ask, picture, pick: () => book.pick({ head: tr('final.show', p.name) }),
     topics: () => ['fix', 'stand'].map((id) => ({ id, label: tr(`det.${id}`), heard: false })),
