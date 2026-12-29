@@ -224,6 +224,7 @@
   "[Investigating]",
   "- When Yeoreum states as fact something she did or didn't do, someone she knows, or what happened that day, or hands you evidence, look that matter up with search_statements before you answer, to see what she said before. Look before you treat anything as new.",
   "- With no claim to check, don't investigate. Use search_statements to compare with what she said before, check_evidence to compare with things, and ask_witness when another person here may know.",
+  "- The people you can ask with ask_witness are right next to you. When Yeoreum tells you what one of them saw or heard, or wants you to check with them, ask now and then answer. Don't put it off.",
   "- Three times at most, all tools together. Call the ones you need at the same time. When you have enough grounds, or looking further would not change your judgment, call reply at once.",
   "- For greetings, small talk, how she feels, or orders aimed at you, call reply at once without investigating.",
   "",
@@ -263,5 +264,6 @@
  "det.fix_again": "You already asked that question twice. Call reply again without asking it.",
  "det.fix_repeat": "That is almost the same as something you already said. Call reply again with a different answer that fits only what she said now.",
  "det.someone": "that person",
- "det.older": "[Notebook] It holds {n} things Yeoreum told you before, including some that recent conversation no longer shows. Only search_statements can show them."
+ "det.older": "[Notebook] It holds {n} things Yeoreum told you before, including some that recent conversation no longer shows. Only search_statements can show them.",
+ "det.fix_inner": "It mentions scores or theories. Don't say they exist and don't say you can't show them. Leave that part out completely and call reply again."
 }

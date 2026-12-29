@@ -333,8 +333,10 @@ class Talk(Desk):
               question: str, question_again: bool, left_answered: bool, **say) -> str | None:
         """대답을 받아들인다. 받아들일 수 없으면 까닭을 돌려준다"""
         line, why, question = limit_sentences(line), why.strip()[:160], question.strip()
-        if not line or self.bares(line) or re.search(self.w.case["inner"]["say"], line, re.I):
+        if not line or self.bares(line):
             return tr("det.fix_leak")
+        if re.search(self.w.case["inner"]["say"], line, re.I):
+            return tr("det.fix_inner")
         if self.misquotes(line):
             return tr("det.fix_quote")
         clash = self.clashes(line, clash_words, clash_with)
