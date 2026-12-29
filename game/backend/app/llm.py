@@ -21,6 +21,16 @@ class NpcReply(BaseModel):
     thought: str
 
 
+class Verdict(BaseModel):
+    """직접 쓴 까닭이 정해 둔 정답과 뜻이 같은가 (app/duel.py)"""
+    verdict: Literal["right", "near", "wrong"]
+
+
+class Pick(BaseModel):
+    """여러 갈래 가운데 하나의 id"""
+    pick: str
+
+
 class LLMError(Exception):
     pass
 
@@ -69,7 +79,7 @@ class ClaudeLLM:
         self.model = model or os.getenv("WHITEOUT_MODEL") or DEFAULT_MODEL
         self.client = anthropic.Anthropic(timeout=30.0, max_retries=1)     # 기본값은 10분이라 끊기면 게임이 멈춘 것처럼 보인다
 
-    def reply(self, spec: TurnSpec) -> NpcReply:
+    def _ask(self, system: str, prompt: str, shape: type[BaseModel], max_tokens: int):
         # 서버 쪽 거절 대체(fallbacks)는 Opus/Sonnet/Fable만 된다. Haiku는 빼고 보낸다.
         extra = {}
         if not self.model.startswith("claude-haiku"):
@@ -77,12 +87,12 @@ class ClaudeLLM:
         try:
             resp = self.client.beta.messages.parse(
                 model=self.model,
-                max_tokens=4000,
+                max_tokens=max_tokens,
                 **extra,
                 output_config={"effort": "low"},
-                system=[{"type": "text", "text": spec.system, "cache_control": {"type": "ephemeral"}}],
-                messages=[{"role": "user", "content": spec.prompt}],
-                output_format=NpcReply,
+                system=[{"type": "text", "text": system, "cache_control": {"type": "ephemeral"}}],
+                messages=[{"role": "user", "content": prompt}],
+                output_format=shape,
             )
         except anthropic.APIConnectionError as e:
             raise LLMError(f"network: {e}") from e
@@ -95,6 +105,13 @@ class ClaudeLLM:
         if resp.parsed_output is None:
             raise LLMError(f"no parsed output (stop_reason={resp.stop_reason})")
         return resp.parsed_output
+
+    def reply(self, spec: TurnSpec) -> NpcReply:
+        return self._ask(spec.system, spec.prompt, NpcReply, 4000)
+
+    def choose(self, system: str, prompt: str, shape: type[BaseModel]):
+        """글을 짓지 않고 정해 둔 것 가운데 하나를 고르게 한다 (Verdict, Pick)"""
+        return self._ask(system, prompt, shape, 2000)
 
 
 class MockLLM:

@@ -11,6 +11,7 @@ from pydantic import BaseModel
 
 from . import extras, rules
 from .content import Content, load_content
+from .duel import duel_routes
 from .lang import BASE, LangHeader, PerLang, again, tr
 from .llm import Health, get_llm
 from .memory import FastEmbedder, Memory
@@ -131,6 +132,7 @@ def create_app(content: Content | None = None, store: Store | None = None, memor
     app = FastAPI(title="CRIME BOARD")
     app.add_middleware(LangHeader)
     app.include_router(witness_routes(witness))      # 「기억을 잃은 목격자」
+    app.include_router(duel_routes(witness))         # 밤 병실의 증언 대결
     app.include_router(slot_routes(store, {"ipo": (lambda s: public_state(content, s), memory), "witness": (lambda s: witness.public(s), witness.memory)}))
 
     def load(sid: str) -> GameState:

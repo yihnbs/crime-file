@@ -1,0 +1,1387 @@
+{
+ "npc": "mansu",
+ "max": 5,
+ "ease": 2,
+ "people": {
+  "wife": "@",
+  "rookie": "@"
+ },
+ "clues": [
+  "BRUISE",
+  "FOOT",
+  "CLOTHES",
+  "GATE",
+  "RESTORE",
+  "RAIL"
+ ],
+ "items": {
+  "CALL": {
+   "name": "@",
+   "text": "@"
+  },
+  "WHERE": {
+   "name": "@",
+   "text": "@"
+  },
+  "LOAN": {
+   "name": "@",
+   "text": "@"
+  },
+  "BAG": {
+   "name": "@",
+   "text": "@"
+  },
+  "TOOLBOX": {
+   "name": "@",
+   "text": "@"
+  }
+ },
+ "told": [
+  {
+   "id": "T_ROOM",
+   "npc": "doyun",
+   "text": "@"
+  },
+  {
+   "id": "T_BREATH",
+   "npc": "doyun",
+   "text": "@"
+  },
+  {
+   "id": "T_BEG",
+   "npc": "sera",
+   "text": "@"
+  },
+  {
+   "id": "T_PHONE",
+   "npc": "sera",
+   "text": "@"
+  },
+  {
+   "id": "T_NWA",
+   "npc": "sunja",
+   "text": "@"
+  },
+  {
+   "id": "T_FOUR",
+   "npc": "sunja",
+   "text": "@"
+  },
+  {
+   "id": "T_WIFE",
+   "npc": "wife",
+   "text": "@"
+  }
+ ],
+ "intro": [
+  {
+   "who": "",
+   "face": 0,
+   "text": "@"
+  },
+  {
+   "who": "mansu",
+   "face": 0,
+   "text": "@"
+  },
+  {
+   "who": "me",
+   "face": 0,
+   "text": "@"
+  },
+  {
+   "who": "mansu",
+   "face": 1,
+   "text": "@"
+  },
+  {
+   "who": "",
+   "face": 0,
+   "text": "@"
+  },
+  {
+   "who": "rookie",
+   "face": 0,
+   "text": "@"
+  }
+ ],
+ "full": [
+  {
+   "who": "mansu",
+   "face": 0,
+   "text": "@"
+  },
+  {
+   "who": "",
+   "face": 0,
+   "text": "@"
+  },
+  {
+   "who": "det",
+   "face": 0,
+   "text": "@"
+  }
+ ],
+ "again": [
+  {
+   "who": "mansu",
+   "face": 0,
+   "text": "@"
+  }
+ ],
+ "twice": [
+  {
+   "who": "mansu",
+   "face": 0,
+   "text": "@"
+  }
+ ],
+ "always": [
+  {
+   "with": [
+    "M8"
+   ],
+   "kind": "near",
+   "lines": [
+    {
+     "who": "mansu",
+     "face": 0,
+     "text": "@"
+    },
+    {
+     "who": "mansu",
+     "face": 1,
+     "text": "@"
+    }
+   ]
+  },
+  {
+   "with": [
+    "M7"
+   ],
+   "kind": "near",
+   "lines": [
+    {
+     "who": "mansu",
+     "face": 1,
+     "text": "@"
+    },
+    {
+     "who": "mansu",
+     "face": 3,
+     "text": "@"
+    }
+   ]
+  },
+  {
+   "with": [
+    "BRUISE"
+   ],
+   "kind": "near",
+   "lines": [
+    {
+     "who": "mansu",
+     "face": 2,
+     "text": "@"
+    },
+    {
+     "who": "mansu",
+     "face": 1,
+     "text": "@"
+    }
+   ]
+  },
+  {
+   "with": [
+    "FOOT"
+   ],
+   "kind": "near",
+   "lines": [
+    {
+     "who": "mansu",
+     "face": 1,
+     "text": "@"
+    }
+   ]
+  },
+  {
+   "with": [
+    "T_PHONE"
+   ],
+   "kind": "near",
+   "lines": [
+    {
+     "who": "mansu",
+     "face": 1,
+     "text": "@"
+    }
+   ]
+  },
+  {
+   "with": [
+    "T_FOUR"
+   ],
+   "kind": "near",
+   "lines": [
+    {
+     "who": "mansu",
+     "face": 2,
+     "text": "@"
+    },
+    {
+     "who": "mansu",
+     "face": 1,
+     "text": "@"
+    }
+   ]
+  },
+  {
+   "with": [
+    "GATE"
+   ],
+   "kind": "wrong",
+   "lines": [
+    {
+     "who": "mansu",
+     "face": 0,
+     "text": "@"
+    }
+   ]
+  }
+ ],
+ "wrong": [
+  [
+   {
+    "who": "mansu",
+    "face": 0,
+    "text": "@"
+   }
+  ],
+  [
+   {
+    "who": "mansu",
+    "face": 1,
+    "text": "@"
+   }
+  ],
+  [
+   {
+    "who": "mansu",
+    "face": 0,
+    "text": "@"
+   }
+  ],
+  [
+   {
+    "who": "mansu",
+    "face": 1,
+    "text": "@"
+   }
+  ]
+ ],
+ "rounds": [
+  {
+   "id": "where",
+   "title": "@",
+   "lack": "@",
+   "lines": [
+    {
+     "id": "room",
+     "face": 0,
+     "text": "@",
+     "press": [
+      {
+       "who": "me",
+       "face": 0,
+       "text": "@"
+      },
+      {
+       "who": "mansu",
+       "face": 1,
+       "text": "@"
+      }
+     ]
+    },
+    {
+     "id": "record",
+     "face": 0,
+     "text": "@",
+     "press": [
+      {
+       "who": "me",
+       "face": 0,
+       "text": "@"
+      },
+      {
+       "who": "mansu",
+       "face": 1,
+       "text": "@"
+      }
+     ],
+     "opens": "ear"
+    },
+    {
+     "id": "ear",
+     "face": 1,
+     "after": "ear",
+     "text": "@",
+     "press": [
+      {
+       "who": "me",
+       "face": 0,
+       "text": "@"
+      },
+      {
+       "who": "mansu",
+       "face": 1,
+       "text": "@"
+      }
+     ]
+    },
+    {
+     "id": "last",
+     "face": 0,
+     "text": "@",
+     "press": [
+      {
+       "who": "me",
+       "face": 0,
+       "text": "@"
+      },
+      {
+       "who": "mansu",
+       "face": 1,
+       "text": "@"
+      }
+     ]
+    },
+    {
+     "id": "fell",
+     "face": 2,
+     "text": "@",
+     "press": [
+      {
+       "who": "me",
+       "face": 0,
+       "text": "@"
+      },
+      {
+       "who": "mansu",
+       "face": 2,
+       "text": "@"
+      }
+     ]
+    }
+   ],
+   "answers": [
+    {
+     "with": [
+      "T_ROOM"
+     ],
+     "on": [
+      "room",
+      "record",
+      "ear",
+      "last"
+     ],
+     "kind": "break",
+     "lines": [
+      {
+       "who": "me",
+       "face": 0,
+       "text": "@"
+      }
+     ]
+    },
+    {
+     "with": [
+      "T_WIFE"
+     ],
+     "on": [
+      "room",
+      "record",
+      "ear"
+     ],
+     "kind": "break",
+     "lines": [
+      {
+       "who": "me",
+       "face": 0,
+       "text": "@"
+      }
+     ]
+    },
+    {
+     "with": [
+      "T_BREATH"
+     ],
+     "on": [
+      "room",
+      "ear",
+      "last"
+     ],
+     "kind": "break",
+     "lines": [
+      {
+       "who": "me",
+       "face": 0,
+       "text": "@"
+      }
+     ]
+    },
+    {
+     "with": [
+      "T_BEG"
+     ],
+     "kind": "near",
+     "lines": [
+      {
+       "who": "mansu",
+       "face": 1,
+       "text": "@"
+      }
+     ]
+    },
+    {
+     "with": [
+      "WHERE"
+     ],
+     "kind": "near",
+     "lines": [
+      {
+       "who": "mansu",
+       "face": 0,
+       "text": "@"
+      }
+     ]
+    },
+    {
+     "with": [
+      "CALL"
+     ],
+     "kind": "wrong",
+     "lines": [
+      {
+       "who": "mansu",
+       "face": 0,
+       "text": "@"
+      }
+     ]
+    },
+    {
+     "with": [
+      "BAG"
+     ],
+     "kind": "near",
+     "lines": [
+      {
+       "who": "mansu",
+       "face": 0,
+       "text": "@"
+      }
+     ]
+    },
+    {
+     "with": [
+      "RESTORE",
+      "RAIL",
+      "TOOLBOX"
+     ],
+     "kind": "wrong",
+     "lines": [
+      {
+       "who": "mansu",
+       "face": 1,
+       "text": "@"
+      }
+     ]
+    }
+   ],
+   "broken": [
+    {
+     "who": "mansu",
+     "face": 3,
+     "text": "……."
+    },
+    {
+     "who": "mansu",
+     "face": 1,
+     "text": "@"
+    },
+    {
+     "who": "me",
+     "face": 0,
+     "text": "@"
+    },
+    {
+     "who": "mansu",
+     "face": 2,
+     "text": "@"
+    }
+   ],
+   "tracks": [
+    {
+     "id": "room",
+     "on": [
+      "room",
+      "record",
+      "ear"
+     ],
+     "needs": [
+      "T_ROOM"
+     ],
+     "hints": [
+      "@",
+      "@",
+      "@"
+     ]
+    },
+    {
+     "id": "call",
+     "on": [
+      "record",
+      "ear"
+     ],
+     "needs": [
+      "T_WIFE"
+     ],
+     "hints": [
+      "@",
+      "@",
+      "@"
+     ]
+    },
+    {
+     "id": "last",
+     "on": [
+      "last"
+     ],
+     "needs": [
+      "T_BREATH"
+     ],
+     "hints": [
+      "@",
+      "@",
+      "@"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "roof",
+   "title": "@",
+   "lack": "@",
+   "lines": [
+    {
+     "id": "round",
+     "face": 0,
+     "text": "@",
+     "press": [
+      {
+       "who": "me",
+       "face": 0,
+       "text": "@"
+      },
+      {
+       "who": "mansu",
+       "face": 1,
+       "text": "@"
+      }
+     ]
+    },
+    {
+     "id": "told",
+     "face": 0,
+     "text": "@",
+     "press": [
+      {
+       "who": "me",
+       "face": 0,
+       "text": "@"
+      },
+      {
+       "who": "mansu",
+       "face": 1,
+       "text": "@"
+      }
+     ]
+    },
+    {
+     "id": "fine",
+     "face": 0,
+     "text": "@",
+     "press": [
+      {
+       "who": "me",
+       "face": 0,
+       "text": "@"
+      },
+      {
+       "who": "mansu",
+       "face": 3,
+       "text": "@"
+      }
+     ]
+    },
+    {
+     "id": "touch",
+     "face": 0,
+     "text": "@",
+     "press": [
+      {
+       "who": "me",
+       "face": 0,
+       "text": "@"
+      },
+      {
+       "who": "mansu",
+       "face": 1,
+       "text": "@"
+      }
+     ],
+     "opens": "screws"
+    },
+    {
+     "id": "screws",
+     "face": 1,
+     "after": "screws",
+     "text": "@",
+     "press": [
+      {
+       "who": "me",
+       "face": 0,
+       "text": "@"
+      },
+      {
+       "who": "mansu",
+       "face": 1,
+       "text": "@"
+      }
+     ]
+    }
+   ],
+   "answers": [
+    {
+     "with": [
+      "T_BEG"
+     ],
+     "on": [
+      "round",
+      "told"
+     ],
+     "kind": "break",
+     "lines": [
+      {
+       "who": "me",
+       "face": 0,
+       "text": "@"
+      }
+     ]
+    },
+    {
+     "with": [
+      "RESTORE"
+     ],
+     "on": [
+      "fine"
+     ],
+     "kind": "break",
+     "lines": [
+      {
+       "who": "me",
+       "face": 0,
+       "text": "@"
+      }
+     ]
+    },
+    {
+     "with": [
+      "RAIL"
+     ],
+     "on": [
+      "fine",
+      "touch",
+      "screws"
+     ],
+     "kind": "break",
+     "lines": [
+      {
+       "who": "me",
+       "face": 0,
+       "text": "@"
+      }
+     ]
+    },
+    {
+     "with": [
+      "TOOLBOX"
+     ],
+     "on": [
+      "touch",
+      "screws"
+     ],
+     "kind": "break",
+     "lines": [
+      {
+       "who": "me",
+       "face": 0,
+       "text": "@"
+      }
+     ]
+    },
+    {
+     "with": [
+      "BAG"
+     ],
+     "on": [
+      "fine",
+      "touch"
+     ],
+     "kind": "break",
+     "lines": [
+      {
+       "who": "me",
+       "face": 0,
+       "text": "@"
+      }
+     ]
+    },
+    {
+     "with": [
+      "BAG"
+     ],
+     "on": [
+      "screws"
+     ],
+     "kind": "near",
+     "lines": [
+      {
+       "who": "mansu",
+       "face": 0,
+       "text": "@"
+      }
+     ]
+    },
+    {
+     "with": [
+      "TOOLBOX"
+     ],
+     "on": [
+      "fine"
+     ],
+     "kind": "near",
+     "lines": [
+      {
+       "who": "mansu",
+       "face": 1,
+       "text": "@"
+      }
+     ]
+    },
+    {
+     "with": [
+      "RESTORE"
+     ],
+     "kind": "near",
+     "lines": [
+      {
+       "who": "mansu",
+       "face": 1,
+       "text": "@"
+      }
+     ]
+    },
+    {
+     "with": [
+      "T_BEG"
+     ],
+     "kind": "near",
+     "lines": [
+      {
+       "who": "mansu",
+       "face": 1,
+       "text": "@"
+      },
+      {
+       "who": "mansu",
+       "face": 0,
+       "text": "@"
+      }
+     ]
+    },
+    {
+     "with": [
+      "T_NWA",
+      "LOAN"
+     ],
+     "kind": "near",
+     "lines": [
+      {
+       "who": "mansu",
+       "face": 2,
+       "text": "@"
+      }
+     ]
+    },
+    {
+     "with": [
+      "T_ROOM",
+      "T_WIFE",
+      "T_BREATH",
+      "WHERE"
+     ],
+     "kind": "near",
+     "lines": [
+      {
+       "who": "mansu",
+       "face": 1,
+       "text": "@"
+      }
+     ]
+    }
+   ],
+   "broken": [
+    {
+     "who": "mansu",
+     "face": 3,
+     "text": "……."
+    },
+    {
+     "who": "mansu",
+     "face": 2,
+     "text": "@"
+    },
+    {
+     "who": "mansu",
+     "face": 2,
+     "text": "@"
+    },
+    {
+     "who": "me",
+     "face": 0,
+     "text": "@"
+    },
+    {
+     "who": "mansu",
+     "face": 2,
+     "text": "@"
+    },
+    {
+     "who": "",
+     "face": 0,
+     "text": "@"
+    }
+   ],
+   "tracks": [
+    {
+     "id": "beg",
+     "on": [
+      "round",
+      "told"
+     ],
+     "needs": [
+      "T_BEG"
+     ],
+     "hints": [
+      "@",
+      "@",
+      "@"
+     ]
+    },
+    {
+     "id": "text",
+     "on": [
+      "fine"
+     ],
+     "needs": [
+      "RESTORE"
+     ],
+     "hints": [
+      "@",
+      "@",
+      "@"
+     ]
+    },
+    {
+     "id": "screw",
+     "on": [
+      "touch",
+      "screws"
+     ],
+     "needs": [
+      "RAIL",
+      "TOOLBOX"
+     ],
+     "hints": [
+      "@",
+      "@",
+      "@"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "door",
+   "title": "@",
+   "lack": "@",
+   "lines": [
+    {
+     "id": "push",
+     "face": 2,
+     "text": "@",
+     "press": [
+      {
+       "who": "me",
+       "face": 0,
+       "text": "@"
+      },
+      {
+       "who": "mansu",
+       "face": 2,
+       "text": "@"
+      }
+     ]
+    },
+    {
+     "id": "door",
+     "face": 2,
+     "text": "@",
+     "press": [
+      {
+       "who": "me",
+       "face": 0,
+       "text": "@"
+      },
+      {
+       "who": "mansu",
+       "face": 1,
+       "text": "@"
+      }
+     ],
+     "opens": "never"
+    },
+    {
+     "id": "never",
+     "face": 1,
+     "after": "never",
+     "text": "@",
+     "press": [
+      {
+       "who": "me",
+       "face": 0,
+       "text": "@"
+      },
+      {
+       "who": "mansu",
+       "face": 1,
+       "text": "@"
+      }
+     ]
+    },
+    {
+     "id": "dark",
+     "face": 1,
+     "gone": "saw",
+     "text": "@",
+     "press": [
+      {
+       "who": "me",
+       "face": 0,
+       "text": "@"
+      },
+      {
+       "who": "mansu",
+       "face": 1,
+       "text": "@"
+      }
+     ]
+    },
+    {
+     "id": "saw",
+     "face": 2,
+     "after": "saw",
+     "text": "@",
+     "press": [
+      {
+       "who": "me",
+       "face": 0,
+       "text": "@"
+      },
+      {
+       "who": "mansu",
+       "face": 2,
+       "text": "@"
+      }
+     ]
+    },
+    {
+     "id": "end",
+     "face": 2,
+     "text": "@",
+     "press": [
+      {
+       "who": "me",
+       "face": 0,
+       "text": "@"
+      },
+      {
+       "who": "mansu",
+       "face": 1,
+       "text": "@"
+      }
+     ]
+    }
+   ],
+   "answers": [
+    {
+     "with": [
+      "BRUISE"
+     ],
+     "on": [
+      "never",
+      "dark",
+      "saw",
+      "end"
+     ],
+     "kind": "why",
+     "lines": [
+      {
+       "who": "mansu",
+       "face": 1,
+       "text": "@"
+      }
+     ]
+    },
+    {
+     "with": [
+      "FOOT"
+     ],
+     "on": [
+      "never",
+      "dark",
+      "saw",
+      "end"
+     ],
+     "kind": "why",
+     "lines": [
+      {
+       "who": "mansu",
+       "face": 1,
+       "text": "@"
+      }
+     ]
+    },
+    {
+     "with": [
+      "BRUISE",
+      "FOOT"
+     ],
+     "on": [
+      "door"
+     ],
+     "kind": "near",
+     "lines": [
+      {
+       "who": "mansu",
+       "face": 1,
+       "text": "@"
+      }
+     ]
+    },
+    {
+     "with": [
+      "M7"
+     ],
+     "on": [
+      "dark"
+     ],
+     "kind": "turn",
+     "opens": "saw",
+     "lines": [
+      {
+       "who": "mansu",
+       "face": 1,
+       "text": "@"
+      },
+      {
+       "who": "me",
+       "face": 0,
+       "text": "@"
+      },
+      {
+       "who": "mansu",
+       "face": 3,
+       "text": "……."
+      }
+     ]
+    },
+    {
+     "with": [
+      "T_NWA",
+      "LOAN"
+     ],
+     "on": [
+      "dark"
+     ],
+     "kind": "turn",
+     "opens": "saw",
+     "lines": [
+      {
+       "who": "me",
+       "face": 0,
+       "text": "@"
+      },
+      {
+       "who": "mansu",
+       "face": 3,
+       "text": "……."
+      }
+     ]
+    },
+    {
+     "with": [
+      "M7"
+     ],
+     "kind": "near",
+     "lines": [
+      {
+       "who": "mansu",
+       "face": 2,
+       "text": "@"
+      }
+     ]
+    },
+    {
+     "with": [
+      "T_NWA",
+      "LOAN"
+     ],
+     "kind": "near",
+     "lines": [
+      {
+       "who": "mansu",
+       "face": 2,
+       "text": "@"
+      }
+     ]
+    },
+    {
+     "with": [
+      "CLOTHES"
+     ],
+     "kind": "near",
+     "lines": [
+      {
+       "who": "mansu",
+       "face": 2,
+       "text": "@"
+      }
+     ]
+    },
+    {
+     "with": [
+      "RAIL",
+      "RESTORE",
+      "BAG",
+      "TOOLBOX"
+     ],
+     "kind": "near",
+     "lines": [
+      {
+       "who": "mansu",
+       "face": 2,
+       "text": "@"
+      }
+     ]
+    },
+    {
+     "with": [
+      "T_BREATH"
+     ],
+     "kind": "near",
+     "lines": [
+      {
+       "who": "mansu",
+       "face": 1,
+       "text": "@"
+      }
+     ]
+    },
+    {
+     "with": [
+      "T_BEG"
+     ],
+     "kind": "near",
+     "lines": [
+      {
+       "who": "mansu",
+       "face": 2,
+       "text": "@"
+      }
+     ]
+    }
+   ],
+   "tracks": [
+    {
+     "id": "step",
+     "on": [
+      "door",
+      "never",
+      "saw",
+      "end"
+     ],
+     "needs": [
+      "BRUISE",
+      "FOOT"
+     ],
+     "hints": [
+      "@",
+      "@",
+      "@"
+     ]
+    },
+    {
+     "id": "voice",
+     "on": [
+      "dark"
+     ],
+     "until": "saw",
+     "needs": [
+      "T_NWA",
+      "LOAN",
+      "M7"
+     ],
+     "hints": [
+      "@",
+      "@",
+      "@"
+     ]
+    }
+   ],
+   "why": {
+    "ask": [
+     {
+      "who": "det",
+      "face": 0,
+      "text": "@"
+     }
+    ],
+    "truth": "@",
+    "parts": [
+     "@",
+     "@"
+    ],
+    "near": [
+     {
+      "who": "mansu",
+      "face": 2,
+      "text": "@"
+     },
+     {
+      "who": "det",
+      "face": 0,
+      "text": "@"
+     }
+    ],
+    "wrong": [
+     {
+      "who": "mansu",
+      "face": 0,
+      "text": "@"
+     }
+    ],
+    "cards": [
+     {
+      "id": "rail",
+      "text": "@"
+     },
+     {
+      "id": "sole",
+      "ok": true,
+      "text": "@"
+     },
+     {
+      "id": "days",
+      "text": "@"
+     },
+     {
+      "id": "food",
+      "text": "@"
+     }
+    ],
+    "hints": [
+     "@",
+     "@",
+     "@"
+    ]
+   }
+  }
+ ],
+ "finale": [
+  {
+   "who": "mansu",
+   "face": 3,
+   "text": "……."
+  },
+  {
+   "who": "det",
+   "face": 0,
+   "text": "@"
+  },
+  {
+   "who": "mansu",
+   "face": 1,
+   "text": "@"
+  },
+  {
+   "who": "",
+   "face": 0,
+   "text": "@"
+  },
+  {
+   "who": "mansu",
+   "face": 2,
+   "text": "@"
+  },
+  {
+   "who": "mansu",
+   "face": 2,
+   "text": "@"
+  },
+  {
+   "who": "mansu",
+   "face": 2,
+   "text": "@"
+  },
+  {
+   "who": "mansu",
+   "face": 2,
+   "text": "@"
+  },
+  {
+   "who": "",
+   "face": 0,
+   "text": "@"
+  },
+  {
+   "who": "me",
+   "face": 0,
+   "text": "@"
+  },
+  {
+   "who": "mansu",
+   "face": 1,
+   "text": "@"
+  },
+  {
+   "who": "me",
+   "face": 0,
+   "text": "@"
+  },
+  {
+   "who": "",
+   "face": 0,
+   "text": "@"
+  }
+ ]
+}
