@@ -1,7 +1,5 @@
-"""로고 「CRIME BOARD」의 글자. → game/frontend/assets/home/
+"""첫 화면 로고 「CRIME BOARD」. → game/frontend/assets/home/logo.png
 
-logo.png    첫 화면에 걸리는 두 줄. 뒤와 앞을 지나는 테이프(tape_back · tape_front)는 같은 크기로 tape.py 가 만든다
-intro.png   켤 때 까만 화면에 켜지는 한 줄
 한 칸 = 3px. 낡은 칠 얼룩은 1px
 
 python logo.py [저장 폴더]
@@ -17,7 +15,7 @@ from title import ASSETS, rgb
 W, H = 318, 226
 NAME = 'CRIME BOARD'
 X0, Y0 = 30, 6                                                        # 글자가 시작하는 자리
-GAP = 9                                                               # 두 줄 사이 (칸)
+GAP = 4                                                               # 두 줄 사이 (칸)
 yy, xx = np.mgrid[0:H, 0:W]
 
 
@@ -89,12 +87,11 @@ class Layer:
     def image(s): return Image.fromarray(np.dstack([s.c, s.a]).clip(0, 255).astype('uint8'), 'RGBA')
 
 
-def letters(rows, bare=False):
-    """bare = 그림자와 검은 테두리 없이 (까만 화면에 뜨는 것)"""
+def letters(rows):
     m = np.zeros((H, W), bool); k = np.kron(cells(rows), np.ones((3, 3), bool)); m[Y0:Y0 + k.shape[0], X0:X0 + k.shape[1]] = k
     L = Layer(); side = np.zeros_like(m)
     for i in range(1, 7): side |= move(m, 0, i)
-    full = grow(m | side); bare or (L.shadow(move(full, -3, 5) & ~full), L.put(full, '#07060f')); L.put(side, '#5a1630'); L.put(move(m, 0, 1) | move(m, 0, 2), '#8e2438')
+    full = grow(m | side); L.shadow(move(full, -3, 5) & ~full); L.put(full, '#07060f'); L.put(side, '#5a1630'); L.put(move(m, 0, 1) | move(m, 0, 2), '#8e2438')
     up = np.zeros((H, W)); run = np.zeros(W)
     for y in range(H): run = np.where(m[y], run + 1, 0); up[y] = run
     v = .64 + .1 * (xx - 80) / 240 - .02 * np.minimum(up, 9) + .3 * (up <= 2) + .34 * (noise(36 * W // 318, 27 * H // 226, 3) - .5) + .22 * (noise(95 * W // 318, 70 * H // 226, 5) - .5)
@@ -103,11 +100,8 @@ def letters(rows, bare=False):
 
 
 def main():
-    global W, H, yy, xx
     out = Path(sys.argv[1]) if len(sys.argv) > 1 else ASSETS / 'home'; out.mkdir(parents=True, exist_ok=True)
     letters(NAME.split()).save(out / 'logo.png')
-    W, H = 640, 110; yy, xx = np.mgrid[0:H, 0:W]; one = letters([NAME], True); box = one.getbbox(); one.crop((box[0], 0, box[2], H)).save(out / 'intro.png')
-    print(one.crop(box).size)
 
 
 if __name__ == '__main__':
