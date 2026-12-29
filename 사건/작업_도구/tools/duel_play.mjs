@@ -17,7 +17,7 @@ await p.goto(`http://127.0.0.1:${port}/?duel=mansu`); await p.waitForSelector('.
 await run('1intro'); await shot('2say'); log(await words());
 await to(1); await p.keyboard.press('KeyQ'); await run('3press'); log('goto', await words()); await shot('4new');
 await show(0, 'GATE', false); log('wrong pips', await pips()); await show(0, 'GATE', false); log('same pips', await pips()); await shot('5wrong');
-await p.keyboard.press('KeyH'); await run('6hint');
+await p.keyboard.press('KeyH'); await p.waitForSelector('#duel .paper:not(.hidden)'); await p.waitForTimeout(250); await shot('6hint'); await p.keyboard.press('Enter'); await run();
 const four = ['SCREW', 'CLOTHES', 'KEY', 'MSG', 'FOUND', 'SLEEVE', 'BUTTON']; 
 for (const l of [0, 1, 2, 3, 4]) { if ((await pips()) === 0) break; if (await p.locator('.end').count()) break; await show(l, 'GATE', false); log('pips', await pips(), await p.locator('#duel .round').innerText()); }
 log('after full pips', await pips()); await shot('7again');
