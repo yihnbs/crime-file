@@ -507,5 +507,8 @@
  "board.updated": "수첩에 새로 적었다: {0}",
  "title.arrive": "버스에서 내린다",
  "village.tag": "나가는 버스는 월요일 아침에 온다.",
- "title.plot": "줄거리 보기"
+ "title.plot": "줄거리 보기",
+ "news.bug": "속보",
+ "news.head": "핀테크 회사 재무이사, 사무실서 숨진 채 발견",
+ "news.sub": "브릿지페이, 상장 사흘 앞두고 · 경찰 \"경위 조사 중\""
 }

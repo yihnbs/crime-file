@@ -16,6 +16,7 @@ import { homeScreen, homeSound, closeHome, settled } from './ui/home.js';
 import { titleScreen, stopTitle } from './ui/title.js';
 import { chooseCase, closeCases } from './ui/cases.js';
 import { titleMenu } from './ui/plot.js';
+import { openNews, closeNews } from './ui/news.js';
 import { pause, goHome, quit } from './ui/pause.js';
 import * as mood from './mood.js';
 import { about, clock, loadFrom, resume, saveTo, slots, CASE } from './save.js';
@@ -303,7 +304,20 @@ async function menu() {
 
 async function arrival() {
   const lines = await getScene('arrival');
-  await say(lines.map((l) => ({ ...l, portrait: l.portrait ?? (l.who === tr('me') ? 'det_think' : null) })));
+  for (const [i, l] of lines.entries()) {
+    if (!skipped() && AT[i]) view()?.focus?.(AT[i], AT[i] === 'body' ? 'look' : 'talk');
+    await say([{ ...l, portrait: l.portrait ?? null }], { keepOpen: true });
+  }
+  closeDialog();
+}
+const AT = ['body', 'boss', null, 'boss', 'sunja', null, 'sua', 'me'];      // 줄마다 카메라가 보는 곳. null 이면 말하는 사람 (dialog.js 의 look)
+
+/** 다음 날 아침 뉴스. 보는 동안 12층을 열어 두고, 뉴스가 꺼지면 그대로 현장이 보인다 */
+async function morning() {
+  const open = start(); const lines = await getScene('news');
+  if (!skipped()) await openNews();
+  await say(lines.map((l) => ({ ...l, portrait: null })));
+  await open; hide('#black'); await closeNews();
 }
 
 /** 브라우저는 처음 누르기 전까지 소리를 막는다. 어디든 처음 누르는 순간 켠다 */
@@ -324,11 +338,10 @@ async function main() {
   await intro(async () => {
     await opening();
     await api.newGame(); store.seen.clear(); tellClues(store.state.clues, true);
+    await morning();
     await arrival();
   });
-  // 사무실 시작
-  await start();
-  await wake();
+  toWork();
 }
 
 /** 「수상한 마을」. 처음부터 끝까지 정해진 토막이라 js/days.js 가 다 끌고 간다 */
@@ -358,6 +371,11 @@ async function wake() {
   hide('#black');
   show('#hud');
   await openEyes();               // 천천히 눈을 뜨며 현장이 보인다
+  toWork();
+}
+/** 여기서부터 직접 걷는다 */
+function toWork() {
+  show('#hud');
   phase = 'play';
   mood.dayBgm();
   keysBar([[tr('keys.move'), tr('keys.walk')], ['Space', tr('keys.act')], ['N', tr('keys.book')], ['L', tr('keys.laptop')]]);
