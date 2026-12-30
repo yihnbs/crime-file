@@ -350,3 +350,4 @@ export const SEATS = {
   v4_push: [at('tak', 106, 102, 'side'), ...[['gapsu', 34, 134], ['eunchan', 22, 140], ['jeongsik', 34, 144], ['suncheol', 20, 146]].map(([id, x, y], i) => ({ ...at(id, x, y, 'side'), lamp: `hand${i}` }))],      // 넷은 회관 쪽에서 손전등을 들고 온다 (days.json 의 come)
   v3_ground: [at('boksun', 34, 98, 'side', true), at('tak', 158, 92)],
 };
+SEATS.v_end_bus = SEATS.v1_walk.filter((p) => !['hyesuk', 'boksun'].includes(p.id)).map((p) => (p.id === 'tak' ? { ...p, x: 297, y: 100 } : p));      // 월요일 아침 정류장. 첫날 그 자리에서 둘만 없다. 탁 형사가 섰던 곳에는 셋째 날부터 돌이 있어서 옆으로 비킨다

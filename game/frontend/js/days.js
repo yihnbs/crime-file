@@ -28,7 +28,7 @@ let last = null;                 // 마지막으로 돌아다닌 토막. 문에 
 /** 화면을 바꾼다. 눈을 감은 사이에 갈아 끼운다. free = 돌아다니는 낮이라 사람과 물건을 새로 세운다 */
 async function move(b, free = false) {
   sfx.still(); const own = hear(b);
-  if (!free && b.place === 'village_day' && view()?.world?.id === 'village_eve') b = { ...b, place: 'village_eve' };      // 저녁에 다시 들여다본 뒷마당과 장독은 저녁 빛이다
+  if (!free && b.place === 'village_day' && view()?.world?.id === 'village_eve') b = { ...b, place: 'village_eve', seats: null };      // 저녁에 다시 들여다본 뒷마당은 저녁 빛이고, 낮 사람들은 들어갔다
   const to = free ? 'world' : !b.place ? 'dark' : b.place === 'interro' ? 'room' : 'world';
   if (to === where && (to === 'dark' || (to === 'world' && !free && !b.seats && !b.face && !b.me && view()?.world?.id === b.place))) return;
   await closeEyes(500); $('#dialog').classList.toggle('interro', to === 'room');

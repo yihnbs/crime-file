@@ -226,6 +226,17 @@ def test_the_first_evening_is_free(tmp_path):
     assert p.post("/api/extra", npc="hyesuk", topic="room")["event"] == {"type": "beat"}
 
 
+def test_nothing_on_the_first_evening_leads_to_another_day(tmp_path):
+    p = Play(tmp_path)
+    p.run("v1_walk")
+    for o in p.s["beat"]["open"]:
+        if o != "inn":
+            if p.touch(o):
+                p.scene()
+                p.next()
+            assert p.beat == "v1_walk" and p.s["day"] == 1, o
+
+
 def test_counting_the_bowls(tmp_path):
     """열한 그릇은 플레이어가 센다. 틀리면 다시 세고, 많다고 먼저 말하지 않는다"""
     p = Play(tmp_path)
@@ -369,14 +380,17 @@ def test_showing_the_right_thing_starts_a_scene(tmp_path):
 
 
 def test_the_hall_is_searched_by_hand(tmp_path):
-    """장부는 노란 가방 줄과 다른 줄 하나, 사진은 둘을 찾아봐야 한다. 닮은 사람이 없다고 먼저 말하지 않는다"""
+    """장부는 남의 줄 둘을 견준 다음 내 줄, 사진은 둘을 찾아봐야 한다. 닮은 사람이 없다고 먼저 말하지 않는다"""
     p = Play(tmp_path)
     p.run("v2_hall")
     hall = lambda: p.post("/api/beat")["ask"]            # noqa: E731
     pick = lambda q, o: p.post("/api/answer", at=q["at"], pick=o)      # noqa: E731
     pick(hall(), "h_book")
     assert p.beat == "v2_book"
-    assert [pick(hall(), o)["ok"] for o in ("l0", "l1", "l3")] == [False, False, True]
+    assert [o["id"] for o in hall()["look"]] == ["l0", "l1", "l2"]
+    assert [pick(hall(), o)["ok"] for o in ("l0", "l0", "l2")] == [False, False, True]
+    q = hall()                                           # 두 줄을 견준 다음에야 내 줄이 나온다
+    assert q["text"] == "맨 밑줄은 글씨가 아직 새것이다." and "노란 가방 아가씨" not in p.said and "V_BOOK" not in p.clues
     p.scene()
     p.next()
     assert p.beat == "v2_hall" and "V_BOOK" in p.clues
@@ -392,6 +406,47 @@ def test_the_hall_is_searched_by_hand(tmp_path):
     p.next()
     pick(hall(), "out")
     assert p.post("/api/beat")["lines"][0]["text"].startswith("말숙 할머니가 우산을")
+
+
+def test_the_second_evening_is_quiet(tmp_path):
+    """저녁에는 낮 사람들이 없고 네 곳만 열린다. 낮에 들른 파출소는 창문만 보이고, 안 들렀으면 들어간다"""
+    p = Play(tmp_path)
+    p.run("v2_eve")
+    assert p.s["beat"]["open"] == ["gran", "cop", "yard", "v_phone"] and "seats" not in p.s["beat"]
+    flags = p.store.load(p.sid).flags
+    p.edit(flags={**flags, "v2_cop_in": True})
+    r = p.post("/api/investigate", object="cop")
+    assert r["text"] == "창문에 불이 켜져 있다. 트로트가 나온다." and not r["event"] and p.beat == "v2_eve"
+    p.edit(flags={k: v for k, v in flags.items() if k != "v2_cop_in"})
+    assert p.post("/api/investigate", object="cop")["event"] == {"type": "scene"} and p.beat == "v2_cop"
+
+
+def test_showing_the_wrong_thing_on_the_third_day(tmp_path):
+    """증거마다 안 보여 주는 까닭이 다르고, 사람마다 하는 말이 다르다"""
+    p = Play(tmp_path)
+    p.run("v3_day")
+    p.edit(clues=[*p.clues, "V_BUS", "V_REPORT", "V_SEEN", "V_SCARF"], flags={k: v for k, v in p.store.load(p.sid).flags.items() if k != "tak_told"})
+
+    def show(who, c):
+        r = p.post("/api/extra", npc=who, present={"clue": c})
+        return (r["lines"] or [x["text"] for x in r["after"]])[0]
+    later = "아직 말하지 않기로 했다. 도로 넣는다."
+    assert len({show(w, "V_BUS") for w in EVERY if w != "eunchan"} | {later}) == 9
+    for c in ("V_GIFT", "V_STAMP", "V_MOM"):
+        assert len({show(w, c) for w in EVERY}) == 1 and show("tak", c) != later
+    assert show("eunchan", "V_SEEN") == later and show("chunho", "V_SEEN").startswith("은찬 씨한테")
+    assert show("malsuk", "V_SCARF") == later and show("hyesuk", "V_SCARF").startswith("말숙 할머니가")
+    assert show("boksun", "V_REPORT") == "글은 안 보여." and show("gapsu", "V_REPORT").startswith("누가 숨겼는지")
+    before = show("tak", "V_SCARF")
+    p.edit(clues=[*p.clues, "V_CALLS"], flags={**p.store.load(p.sid).flags, "tak_told": True})
+    assert before.startswith("목도리?") and show("tak", "V_SCARF").startswith("내가 하라고")
+    assert show("chunho", "V_SEEN").startswith("은찬이한테") and show("chunho", "V_CALLS").startswith("…그건 넣어 둬")
+
+
+def test_everyone_in_a_scene_has_a_place_to_stand():
+    js = (Path(__file__).parents[2] / "frontend/js/office3d/village.js").read_text()
+    for b in V.days["beats"]:
+        assert not b.get("seats") or re.search(rf"^  {b['seats']}: \[|^SEATS\.{b['seats']} = ", js, re.M), b["id"]
 
 
 def test_every_scene_picture_exists():
