@@ -180,8 +180,8 @@ def look(p):
     assert set(r) == {"title", "moments", "night", "last"} and r["title"] == "사흘 동안 들은 말, 고른 말"
     assert [l["text"] for l in r["night"]["talk"]] == [l["text"] for l in WRITTEN[0]] and r["night"]["talk"][0]["who"] == "탁 형사"
     assert r["last"] == ["모두가 같은 말을 하면, 내가 본 것을 두고도 그 말을 따를 때가 있다.", "(동조 — 애쉬의 선 길이 실험)"]
-    text = "\n".join(l for m in r["moments"] for l in m)
-    assert 1 <= len(r["moments"]) <= 4 and all(r["moments"]) and not re.search(r"\{|\}|None|틀렸|맞았|수첩을 꺼낸다|수첩을 편다", text), text
+    text = "\n".join(l for m in r["moments"] for l in m["lines"])
+    assert 1 <= len(r["moments"]) <= 4 and all(m["tag"] and m["lines"] for m in r["moments"]) and not re.search(r"\{|\}|None|틀렸|맞았|수첩을 꺼낸다|수첩을 편다", text), text
     return text
 
 
@@ -236,15 +236,15 @@ def test_someone_who_never_wavered(tmp_path):
     base = [n("color", 0, "저, 그 색 아닌데요"), *({"key": "heard", "value": w} for w in ("chunho", "tak", "gapsu", "malsuk", "chunho")), n("noise", "knock", "누가 두드린 소리"),
             n("note", "hyesuk", "혜숙"), n("who", "hyesuk", "혜숙"), n("spot", "yard", "뒷마당")]
     r = facts(p, base)
-    t = [l for m in r["moments"] for l in m]
+    t = [l for m in r["moments"] for l in m["lines"]]
     assert "둘째 날, 4명에게 「너구리」라는 말을 들었다. 그날 밤에도 「누가 두드린 소리」를 골랐다." in t and "사흘 동안 고른 것은, 그때마다 내가 보고 들은 쪽이었다." in t and len(r["moments"]) == 4
     r = facts(p, [*base, {"key": "show", "value": "V_GIFT", "ok": False, "beat": "v4_say"}, {"key": "show", "value": "V_BOOK", "ok": True, "beat": "v4_say"}])
-    t = [l for m in r["moments"] for l in m]
+    t = [l for m in r["moments"] for l in m["lines"]]
     assert "사흘 동안 고른 것은, 그때마다 내가 보고 들은 쪽이었다." not in t and "수첩에도, 마지막 밤에도 「혜숙」을 골랐다." in t and len(r["moments"]) == 4
     r = facts(p, [m for m in base if m["key"] != "spot"] + [{"key": "show", "value": "V_GIFT", "ok": False, "beat": "v4_say"}, {"key": "show", "value": "V_BOOK", "ok": True, "beat": "v4_say"}])
-    assert any(m[0].startswith("마지막 밤, 「") and "내밀었다. 그다음, 「" in m[0] for m in r["moments"])      # 자리가 남을 때만
+    assert any(m["lines"][0].startswith("마지막 밤, 「") and "내밀었다. 그다음, 「" in m["lines"][0] for m in r["moments"])      # 자리가 남을 때만
     r = facts(p, [m for m in base if m["value"] not in ("gapsu", "malsuk")])
-    assert ["둘째 날, 이장, 탁 형사에게 「너구리」라는 말을 들었다."] == [m[0] for m in r["moments"]][1:2] or r["moments"][1][0].startswith("둘째 날, 2명에게")
+    assert ["둘째 날, 이장, 탁 형사에게 「너구리」라는 말을 들었다."] == [m["lines"][0] for m in r["moments"]][1:2] or r["moments"][1]["lines"][0].startswith("둘째 날, 2명에게")
 
 
 def test_a_save_without_notes(tmp_path):

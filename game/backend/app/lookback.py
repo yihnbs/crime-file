@@ -46,7 +46,7 @@ def facts(content: Content, s: GameState, spec: dict) -> dict:
 
 
 def look(content: Content, s: GameState) -> dict | None:
-    """화면에 보낼 세 덩어리: {title 제목, moments 순간들 [[줄, ...], ...], night 밤에 나눈 말 {before, talk: [{who, text}], after} 또는 null, last 마지막 줄들}"""
+    """화면에 보낼 세 덩어리: {title 제목, moments 순간들 [{tag 언제, lines}, ...], night 밤에 나눈 말 {before, talk: [{who, text}], after} 또는 null, last 마지막 줄들}"""
     spec = (content.days or {}).get("lookback")
     if not spec:
         return None
@@ -63,4 +63,4 @@ def look(content: Content, s: GameState) -> dict | None:
         shown = {"before": night["before"], "talk": [{"who": known[l["who"]]["name"], "text": l["text"]} for l in talk], "after": night["after"]}
     if not fits and not shown:                                       # 기록이 생기기 전에 끝낸 판이다
         return None
-    return {"title": spec["title"], "moments": [[fill(l["text"], f) for l in m["lines"] if days.holds(l.get("when"), trial)] for m in fits], "night": shown, "last": spec["last"]}
+    return {"title": spec["title"], "moments": [{"tag": m["tag"], "lines": [fill(l["text"], f) for l in m["lines"] if days.holds(l.get("when"), trial)]} for m in fits], "night": shown, "last": spec["last"]}
