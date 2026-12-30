@@ -107,13 +107,6 @@ export const sfx = {
   stamp() { if (!ctx) return; air(0, 0.16, 0.5, 300, 1500, { peak: 0.85 }); noise(0.12, 0.03, 0.9, 1200); noise(0.12, 0.2, 0.9, 210); tone(88, 0.12, 0.45, { type: 'sine', gain: 0.75, slide: 34 }); boom(0.12, 0.45, fx); },
   /** 멀리서 치는 천둥. 번개보다 조금 늦게 온다 */
   thunder(k = 1) { if (!ctx) return; const to = cue(k); noise(0.35, 0.09, 0.35, 1800, { to }); air(0.38, 2.6, 0.9, 420, 60, { type: 'lowpass', q: 0.4, peak: 0.08, to }); tone(46, 0.4, 2.2, { gain: 0.4, slide: 26, to }); },
-  /** 창밖을 지나가는 경찰차. 벽을 사이에 두고 듣는다 */
-  siren(dur = 5, k = 1) {
-    if (!ctx) return; const t = ctx.currentTime; const g = new GainNode(ctx, { gain: 0 }); const p = new StereoPannerNode(ctx, { pan: -0.8 }); const o = new OscillatorNode(ctx, { type: 'triangle' });
-    for (let i = 0; i * 0.42 < dur; i++) o.frequency.setTargetAtTime((i % 2 ? 590 : 780) * (i * 0.42 < dur * 0.55 ? 1.03 : 0.95), t + i * 0.42, 0.012);     // 지나치면 낮아진다
-    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(0.1 * k, t + dur / 2); g.gain.linearRampToValueAtTime(0, t + dur); p.pan.linearRampToValueAtTime(0.8, t + dur);
-    o.connect(behind(g, 900)); g.connect(p).connect(cue()); o.start(t); o.stop(t + dur);
-  },
   type() { tone(880 + Math.random() * 120, 0, 0.03, { type: 'square', gain: 0.025 }); },
   /** 말소리 한 음절. 글자가 찍힐 때 부른다 (높이와 박자는 js/voice.js). fall: 끝날 때 높이가 몇 배가 되나 */
   talk(f, { type = 'triangle', gain = 1, dur = 0.06, fall = 1 } = {}) { tone(f, 0, dur, { type, gain: 0.07 * gain, to: mouth, attack: 0.006, slide: f * fall }); },
