@@ -509,6 +509,9 @@
  "village.tag": "The next bus out is Monday morning.",
  "title.plot": "Read the story",
  "news.bug": "BREAKING",
- "news.head": "Fintech CFO found dead at the office",
- "news.sub": "BridgePay, three days before its IPO · Police investigating"
+ "news.flash": "BREAKING NEWS",
+ "news.head": "BridgePay CFO found dead",
+ "news.spot": "Live · Outside BridgePay HQ",
+ "news.ch": "Morning News",
+ "news.run": "Found at the office three days before the KOSDAQ listing   ◆   IPO was oversubscribed 1,200 to 1   ◆   Company: \"We believe it was overwork\"   ◆   Police are investigating"
 }
