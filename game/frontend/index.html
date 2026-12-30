@@ -12,6 +12,7 @@
   <link rel="stylesheet" href="css/ui.css">
   <link rel="stylesheet" href="css/board.css">
   <link rel="stylesheet" href="css/records.css">
+  <link rel="stylesheet" href="css/laptop.css">
   <link rel="stylesheet" href="css/cases.css">
   <link rel="stylesheet" href="css/witness.css">
   <link rel="stylesheet" href="css/village.css">
@@ -97,16 +98,13 @@
       <div class="reader hidden"><div class="pages"></div><div class="acts"><button class="btn tie"><!--t:board.tie--><kbd>T</kbd></button><button class="btn duo"><!--t:board.beside--><kbd>C</kbd></button><button class="btn back"><!--t:board.drop--><kbd>Esc</kbd></button></div></div>
     </div>
 
-    <!-- 노트북 -->
-    <div id="laptop" class="modal hidden">
-      <div class="win">
-        <div class="win-bar"><b class="ticket win-title"><!--t:laptop.title--></b><span class="left"></span><button class="btn close"><!--t:go.close--><kbd>Esc</kbd></button></div>
-        <div class="screen">
-          <form class="searchbar"><input class="field" autocomplete="off" data-t="placeholder:laptop.ph;aria-label:laptop.query"><button class="btn"><i class="ico lens"></i><!--t:laptop.search--><kbd>Enter</kbd></button></form>
-          <div class="trail"></div>
-          <div class="results scroll"><p class="muted"><!--h:laptop.intro--></p></div>
-          <div class="doc scroll hidden"></div>
-        </div>
+    <!-- 노트북 = 인터넷 창 (js/ui/laptop.js) -->
+    <div id="laptop" class="modal hidden" role="dialog" data-t="aria-label:laptop.title">
+      <div class="tabs"><ul></ul><button class="fresh" tabindex="-1" data-t="aria-label:laptop.new_tab">+</button><i class="gap"></i><button class="close" tabindex="-1"><!--t:go.close--><kbd>Esc</kbd></button></div>
+      <div class="bar"><button class="prev" tabindex="-1" data-t="aria-label:laptop.prev">◀</button><button class="next" tabindex="-1" data-t="aria-label:laptop.next">▶</button><div class="url"></div><button class="hist" tabindex="-1"><!--t:laptop.past--><kbd>H</kbd></button><span class="left"></span></div>
+      <div class="web scroll">
+        <form class="find"><b><!--t:laptop.site--></b><p><input class="field" autocomplete="off" data-t="placeholder:laptop.ph;aria-label:laptop.query"><button tabindex="-1"><!--t:laptop.search--></button></p></form>
+        <div class="body"></div>
       </div>
     </div>
 
