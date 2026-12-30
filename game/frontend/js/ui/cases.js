@@ -90,6 +90,15 @@ function ink(s, mid) {
   const k = s < 0.04 ? 4 : s < 0.08 ? 3 : s < 0.12 ? 2 : 1; const jolt = s > 0.12 && s < 0.4 ? Math.round(Math.sin(s * 95) * 4 * (1 - (s - 0.12) / 0.28)) : 0;
   const c = seal(); g.imageSmoothingEnabled = false; g.drawImage(c, Math.round(mid - c.width * k / 2), Math.round(TOP + TALL / 2 - c.height * k / 2) + jolt, c.width * k, c.height * k);
 }
+// 도장이 마른 뒤: 글자가 걷히고, 고른 그림 속으로 천천히 들어가다가 가장자리부터 까맣게 닫힌다. 다 닫히면 그 사건의 첫 화면이 밝아진다
+const DIVE = [0.62, 2.05]; let shot = null;
+function dive(s, mid) {
+  if (!shot) { shot = document.createElement('canvas'); shot.width = W; shot.height = H; shot.getContext('2d').drawImage(g.canvas, 0, 0); }
+  const k = Math.min(1, (s - DIVE[0]) / (DIVE[1] - DIVE[0])); const e = k * k * (3 - 2 * k); const z = 1 + e * 1.5; const cy = TOP + TALL / 2;
+  g.fillStyle = '#04050d'; g.fillRect(0, 0, W, H); g.imageSmoothingEnabled = false;
+  g.drawImage(shot, Math.round(mid + (W / 2 - mid) * e - mid * z), Math.round(cy + (H / 2 - cy) * e - cy * z), Math.round(W * z), Math.round(H * z));
+  const near = 1.35 - k * 1.75; for (let y = 0; y < H; y += 4) for (let x = 0; x < W; x += 4) if (Math.hypot((x - W / 2) / 320, (y - H / 2) / 250) > near + bayer(x >> 2, y >> 2) * 0.4) g.fillRect(x, y, 4, 4);
+}
 let sealed = null;
 function seal() {
   if (sealed) return sealed; const font = `22px ${getComputedStyle(root).getPropertyValue('--font-title') || 'Galmuri11'}`; const c = document.createElement('canvas'); const p = c.getContext('2d', { willReadFrequently: true }); const text = tr('cases.stamp');
@@ -106,6 +115,7 @@ const cards = CASES.map((c) => {
 root.querySelector('.cards').append(...cards);
 
 function frame(now, last) {
+  const s = inked ? (now - inked) / 1000 : 0; if (s > DIVE[0] && shot) { dive(s, 20 + at * (SLIM + GAP) + OPEN / 2); raf = requestAnimationFrame((n) => frame(n, now)); return; }
   const ease = 1 - Math.exp(-Math.min(0.05, (now - last) / 1000) * 16);
   width = width.map((w, i) => { const to = i === at ? OPEN : SLIM; return Math.abs(to - w) < 0.6 ? to : w + (to - w) * ease; });
   g.fillStyle = '#060814'; g.fillRect(0, 0, W, H);
@@ -119,7 +129,8 @@ function frame(now, last) {
     if (!on) { g.fillStyle = 'rgba(6, 8, 20, .38)'; g.fillRect(l, TOP, w, TALL); }
     Object.assign(cards[i].style, { left: pct(l, W), width: pct(w, W) });
   });
-  if (inked) ink((now - inked) / 1000, mid);
+  if (inked) ink(s, mid);
+  if (s > DIVE[0]) dive(s, mid);
   raf = requestAnimationFrame((n) => frame(n, now));
 }
 
@@ -152,8 +163,8 @@ export async function chooseCase({ saves = {} } = {}) {
       if (d && !down) { put(true, 0); return; }
       if (d && !low) { end({ id: c.id, old: d }); return; }
       if (d && !d.kept && !sure) { sure = true; draw(); sfx.deny(); return; }
-      if (inked) return; inked = performance.now(); sfx.stamp(); document.removeEventListener('keydown', key, true); root.onclick = root.onpointermove = null; const hush = (e) => { e.preventDefault(); e.stopPropagation(); }; document.addEventListener('keydown', hush, true);
-      setTimeout(() => { document.removeEventListener('keydown', hush, true); done({ id: c.id, old: null }); }, 950);
+      if (inked) return; inked = performance.now(); shot = null; sfx.stamp(); root.classList.add('going'); document.removeEventListener('keydown', key, true); root.onclick = root.onpointermove = null; const hush = (e) => { e.preventDefault(); e.stopPropagation(); }; document.addEventListener('keydown', hush, true);
+      setTimeout(() => { document.removeEventListener('keydown', hush, true); done({ id: c.id, old: null }); }, DIVE[1] * 1000 + 120);
     };
     const move = (i) => { if (i === at) return; mark(i); sfx.type(); }; 
     const put = (d, n) => { if ((d === down && n === low) || !CASES[at].open || (n && !old())) return; down = d; low = n; sure = false; draw(); sfx.type(); };
@@ -173,4 +184,4 @@ export async function chooseCase({ saves = {} } = {}) {
   });
 }
 
-export function closeCases() { inked = 0; cancelAnimationFrame(raf); root.classList.add('hidden'); root.classList.remove('on'); }
+export function closeCases() { inked = 0; cancelAnimationFrame(raf); root.classList.add('hidden'); root.classList.remove('on', 'going'); }

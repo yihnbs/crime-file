@@ -15,6 +15,7 @@ import * as days from './days.js';
 import { homeScreen, homeSound, closeHome, settled } from './ui/home.js';
 import { titleScreen, stopTitle } from './ui/title.js';
 import { chooseCase, closeCases } from './ui/cases.js';
+import { titleMenu } from './ui/plot.js';
 import { pause, goHome, quit } from './ui/pause.js';
 import * as mood from './mood.js';
 import { about, clock, loadFrom, resume, saveTo, slots, CASE } from './save.js';
@@ -24,6 +25,7 @@ import { logOpen } from './ui/log.js';
 import * as witness from './witness/main.js';
 import { VILLAGE_START, edgeLine } from './village/places.js';
 import { witnessTitle, closeWitnessTitle } from './witness/title.js';
+import { villageTitle, closeVillageTitle } from './village/title.js';
 
 const $ = (s) => document.querySelector(s);
 const show = (s) => $(s).classList.remove('hidden');
@@ -266,9 +268,9 @@ async function opening() {
 /** 고른 사건의 첫 화면. 시작하면 true, 다른 사건을 고르러 가면 false */
 async function caseTitle(id) {
   stopBgm(0.6);
-  if (id === 'village') return true;                    // 첫 화면 그림이 아직 없다. 바로 종점에서 시작한다
-  if (id === 'witness') { if (await witnessTitle([{ id: 'go', label: tr('title.wake') }, { id: 'back', label: tr('title.other'), esc: true }]) === 'go') return true; closeWitnessTitle(); return false; }
-  if (await titleScreen([{ id: 'go', label: tr('title.start') }, { id: 'back', label: tr('title.other'), esc: true }]) === 'go') return true;
+  if (id === 'village') { if (await titleMenu(id, 'vtitle', tr('title.arrive'), villageTitle)) return true; closeVillageTitle(); return false; }
+  if (id === 'witness') { if (await titleMenu(id, 'wtitle', tr('title.wake'), witnessTitle)) return true; closeWitnessTitle(); return false; }
+  if (await titleMenu(id, 'title', tr('title.start'), titleScreen)) return true;
   stopTitle(); hide('#title'); return false;
 }
 
@@ -294,7 +296,7 @@ async function menu() {
   stopBgm(1.5);
   await closeEyes(400);
   show('#black');
-  stopTitle(); hide('#title'); closeWitnessTitle(); closeHome();
+  stopTitle(); hide('#title'); closeWitnessTitle(); closeVillageTitle(); closeHome();
   $('#lids').className = '';
   return { which: pick, old };
 }
