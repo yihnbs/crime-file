@@ -6,8 +6,11 @@
 #hud > div { display: flex; align-items: center; height: calc(18 * var(--u)); padding: 0 calc(8 * var(--u)); gap: calc(11 * var(--u)); background: var(--haze); pointer-events: auto; }
 #hud .btn { padding-inline: 0; }
 .hud-left > span:not(.date) { display: flex; align-items: center; gap: calc(3 * var(--u)); font: var(--s) / 1 var(--font-small); color: var(--pale); white-space: nowrap; }
-.hud-left .ap > span { margin-right: calc(2 * var(--u)); }
-.hud-left .ico.gone { animation: burnout .75s steps(1) both; }                        /* 행동력을 쓰면 전구 하나가 깜빡이다 나간다 */
+/* 생명칸. #hud 가 없는 화면에서는 같은 자리에 #lives 가 선다 (js/ui/lives.js) */
+#lives { position: absolute; z-index: 31; left: calc(6 * var(--u)); top: calc(5 * var(--u)); height: calc(18 * var(--u)); padding: 0 calc(8 * var(--u)); display: flex; align-items: center; gap: calc(3 * var(--u)); background: var(--haze); font: var(--s) / 1 var(--font-small); color: var(--pale); white-space: nowrap; pointer-events: none; }
+#lives.hidden, #stage:has(#hud:not(.hidden)) #lives, #stage:has(:is(.modal:not(#recall), #film):not(.hidden)) #lives, #stage:has(.end) #lives { display: none; }
+:is(.lives, #lives) > span { margin-right: calc(2 * var(--u)); }
+:is(.lives, #lives) .ico.gone { animation: burnout .75s steps(1) both; }                        /* 한 칸 줄면 전구 하나가 깜빡이다 나간다 */
 @keyframes burnout { 0%, 24%, 44% { background-image: var(--lit); filter: brightness(1.5); } 12%, 34%, 56% { background-image: var(--art); filter: none; } 60% { background-image: var(--lit); filter: brightness(.7); } 70% { background-image: var(--art); filter: none; } }
 
 /* 지금 할 일: 형사의 혼잣말 한 줄 */
@@ -211,7 +214,8 @@
 #dialog { z-index: 20; }
 .modal { z-index: 30; } #slots { z-index: 43; }
 #title { z-index: 40; }
-.end { z-index: 45; } .end .later { visibility: hidden; }
+.end { z-index: 45; } .end.over { z-index: 42; }      /* 저장 칸(#slots)이 위에 뜨게 */
+ .end .later { visibility: hidden; }
 #bang { z-index: 50; }
 #toast { z-index: 60; }
 #lids { z-index: 65; }

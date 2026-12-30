@@ -160,7 +160,7 @@ async function openDoc(id, { push: doPush = true } = {}) {
   docEl.scrollTop = 0;
   if (d.locked) {
     const how = d.unlock === 'warrant'
-      ? `<p>${tr('laptop.locked_warrant')}</p><button class="btn warrant">${tr('laptop.warrant')}${ico('bulb')}1</button>`
+      ? `<p>${tr('laptop.locked_warrant')}</p><button class="btn warrant">${tr('laptop.warrant')}</button>`
       : `<p>${tr('laptop.locked_server')}</p>`;
     docEl.innerHTML = `<h3>${ico('lock')}${esc(d.title)}</h3>${how}`;
     docEl.querySelector('.warrant')?.addEventListener('click', () => warrant(d.id));

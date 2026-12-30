@@ -1,4 +1,5 @@
 {
+  "leave": "ask",
   "clues": {
     "Z1": {"name": "시험 통신사 답변", "text": "시험용 단서 1"},
     "Z2": {"name": "시험 통화 기록", "text": "시험용 단서 2"},
@@ -39,12 +40,12 @@
     {"id": "t3_call", "kind": "scene", "day": 3, "lines": [
       {"who": "", "text": "시험. 셋째 날. 첫날 밤 심문은 끝났다."}
     ]},
-    {"id": "t3_am", "kind": "free", "places": ["office"], "closed": "시험. 여기부터 본다.", "until": {"clue": "Z4"}, "lead": [{"text": "시험. 복합기를 본다."}]},
+    {"id": "t3_am", "kind": "free", "places": ["office"], "closed": "시험. 여기부터 본다.", "until": {"any": [{"clue": "Z4"}, {"did": 3}]}, "lead": [{"text": "시험. 복합기를 본다."}]},
     {"id": "t3_missed", "kind": "scene", "lines": [
       {"who": "", "text": "시험. 총무팀이 영상을 가져온다.", "when": {"not": {"clue": "Z4"}}, "give": "Z4"},
       {"who": "", "text": "시험. 표시를 한다.", "flag": "tape"}
     ]},
-    {"id": "t3_pm", "kind": "free", "zero": "stay", "lead": [{"text": "시험. 찾는다."}]},
+    {"id": "t3_pm", "kind": "free", "lead": [{"text": "시험. 찾는다."}]},
     {"id": "t3_eve", "kind": "scene", "lines": [
       {"who": "", "text": "시험. 마지막 두 장이 온다.", "give": ["Z6", "Z7"]}
     ]},
@@ -60,7 +61,7 @@
       "full": "시험. 이대로 간다. 닫아?", "short": "시험. {slots} 칸이 비었다.", "blank": "시험. 빈 봉투야. 닫아?",
       "back": "t_extra_in"},
     {"id": "t_extra_in", "kind": "scene", "aside": true, "lines": [{"who": "", "text": "시험. 한 곳만 더 본다."}]},
-    {"id": "t_extra", "kind": "free", "aside": true, "ap": 1, "to": "t_pick"},
+    {"id": "t_extra", "kind": "free", "aside": true, "once": true, "to": "t_pick"},
     {"id": "t_duel", "kind": "scene", "place": "interro", "with": "sua", "time": "night", "when": {"is": {"ending": "truth"}}, "lines": [
       {"who": "sua", "text": "시험. 카페에 있었어요.", "pick": [
         {"clue": ["Z4", "Z8"], "ok": true, "then": [{"who": "me", "text": "시험. 영상입니다."}]},
@@ -106,7 +107,7 @@
         "topics": [{"id": "t_loud", "label": "시험 큰소리", "prompt": "큰소리를 묻는다"}]}}
     },
     {"when": {"from": 3, "flag": "tape"},
-      "objects": {"g_stairs": {"name": "시험 바구니", "text": "시험. 목도리가 있다.", "clue": "Z5", "free_at_zero": true}},
+      "objects": {"g_stairs": {"name": "시험 바구니", "text": "시험. 목도리가 있다.", "clue": "Z5", "must": true}},
       "extras": {"owner": {"present": {"Z4": {"topic": "t_again"}},
         "topics": [{"id": "t_again", "label": "시험, 다시", "unlock": {"clue": "Z4"}, "lines": ["시험. 혼자 먼저 왔어.", {"who": "", "text": "시험. 사장이 솥을 본다."}], "then": [{"who": "", "text": "시험. 적어 둔다.", "flag": "owner_told"}]}]}}
     }

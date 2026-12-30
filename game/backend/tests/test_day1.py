@@ -5,7 +5,7 @@ from dataclasses import fields
 
 import pytest
 
-from app import rules
+from app import rules, weave
 from app.content import CONTENT_DIR, Content, load_content
 from app.llm import MockLLM
 from app.memory import FakeEmbedder, Memory
@@ -115,8 +115,7 @@ def test_sua_does_not_point_at_anyone_or_offer_proof(c):
 
 def test_day1_clues_are_all_reachable_except_locked_phone(c):
     s = new_state(c)
-    s.phase, s.ap = "day", 0
-    rules.maybe_end_day(s)
+    rules.end_day(s)
     got = set(s.clues) | {o.get("clue") for o in c.objects.values()} | {d["clue"] for d in c.docs}
     got |= {t.get("clue") for x in c.extras.values() for t in x["topics"]}
     assert set(c.clues) - got == {"K1"}                              # 휴대폰 잠금은 2일차에 풀린다
@@ -168,6 +167,8 @@ def test_second_answer_is_not_the_same_as_the_first(c):
     mem = Memory(c, FakeEmbedder())
     for npc in ("sua", "boss", "sunja"):
         for topic in c.characters[npc]["topics"]:
+            if topic["id"] in weave.book("talks").get(npc, {}) and "say" not in topic:
+                continue                    # 이어지는 대화에만 있는 화제 (test_weave.py 가 본다)
             s = new_state(c); s.clues += ["CALL"]
             agent = NpcAgent(c, mem, MockLLM())
             first = agent.run(s, npc, "", topic=topic["id"])["line"]

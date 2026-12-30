@@ -9,6 +9,7 @@ import { answer, closeDialog, converse, intro, isOpen as talking, playAs, press,
 import { closeUp } from '../ui/closeup.js';
 import { INTO, closeEyes, keysBar, openEyes, shake, toast } from '../ui/fx.js';
 import { dayEnd } from '../ui/night.js';
+import { lapse, showLives } from '../ui/lives.js';
 import { goHome, pause, quit } from '../ui/pause.js';
 import { panel } from '../ui/panel.js';
 import { reopen, rest, start, view } from '../stage.js';
@@ -27,7 +28,7 @@ const free = () => playing && !acting && !store.busy && !talking() && !recallOpe
 const cast = () => store.state.people;
 
 bus.addEventListener('arrive', () => { if (free()) interact(); });   // 눌러서 걸어온 끝 (js/world.js)
-bus.addEventListener('witness', ({ detail: s }) => { hud.querySelector('.lead').textContent = s.lead; });
+bus.addEventListener('witness', ({ detail: s }) => { hud.querySelector('.lead').textContent = s.lead; hud.querySelector('[data-w=next]').classList.toggle('hidden', !s.ready); });
 /** 새로 얻은 것을 알린다 */
 const got = (r) => { if (r.clue) { sfx.clue(); closeUp(picture(r.clue.id), r.clue.name, { note: INTO(), ms: 1700 }); } };
 
@@ -43,6 +44,8 @@ async function act(work) {
 }
 
 const remember = () => act(() => recall(store.state.lead));
+/** 이 장은 여기까지. 저절로는 안 넘어간다 */
+const sleepOn = () => act(async () => (await witness.next(store.state.chapter)).event);
 
 async function interact() {
   const v = view(); const t = v?.target; if (!t || !free()) return;
@@ -127,13 +130,13 @@ async function statement() {
         if (await sure()) { await witness.finish({ confess: true }); await ending('confess'); return; }
       }
     }
-    const r = await witness.finish({ answers }); if (r.say) { await hear(r.say); back(); return; }
+    const r = await witness.finish({ answers }); if (r.say) { await hear(r.say); await lapse(); back(); return; }
   }
   const who = await det(told ? tr('final.again') : tr('final.ask'), suspects.map((s) => ({ id: s.id, text: `${s.name} · ${s.role}` })), 1); if (!who) { later(); return; }
   const HEAD = { proof: tr('final.proof'), motive: tr('final.motive') }; const body = { culprit: who };
   for (;;) {
     const r = await witness.finish(body); if (r.ending) { await ending(r.ending); return; }
-    await hear(r.say ?? r.ask, { keepOpen: true });
+    await hear(r.say ?? r.ask, { keepOpen: true }); await lapse();
     const it = await book.pick({ head: HEAD[r.step], label: tr('final.hold_out'), mixed: true }); if (!it) { later(); return; }   // 약한 근거면 그 자리에서 다시 고른다
     body[r.step] = it.id;
   }
@@ -141,7 +144,7 @@ async function statement() {
 
 const END = { hold: [tr('end.hold.0'), tr('end.hold.1')], visitor: [tr('end.visitor.0'), tr('end.visitor.1')], confess: [tr('end.confess.0'), tr('end.confess.1')] };
 async function ending(name) {
-  playing = false; closeDialog(); hud.classList.add('hidden');
+  playing = false; closeDialog(); hud.classList.add('hidden'); showLives(false);
   const all = await witness.scene(`end_${name}`); const plain = (rows) => rows.map((l) => (l.who ? `"${l.text}"` : l.text));
   if (name === 'hold') {
     sfx.bang(); shake(); await say(lines(all)); stopBgm(1.5); await closeEyes(700); bgm('lullaby');
@@ -171,7 +174,7 @@ export const calm = () => playing && !filmOpen();
 function menuOpen() { if (!calm() || $('.modal:not(.hidden)') || $('#lids').className) return; pause.open(saveNow); }
 hud.addEventListener('click', (e) => {
   const d = e.target.closest('[data-w]')?.dataset.w; if (!d) return; e.target.blur?.();
-  if (d === 'menu') menuOpen(); else if (free()) ({ recall: remember, book: () => book.toggle() })[d]();
+  if (d === 'menu') menuOpen(); else if (free()) ({ recall: remember, next: sleepOn, book: () => book.toggle() })[d]();
 });
 
 /** 사건을 시작한다. old = 이어하기 (js/save.js 의 loadFrom()), 없으면 새 판. 부르는 동안 화면은 까맣다 */
@@ -188,7 +191,7 @@ async function begin(old, save) {
   const s = store.state; seat(s.chapter);
   if (s.ending) { finale(s.ending); $('#black').classList.add('hidden'); bgm('lullaby'); return; }
   const spot = old?.spot && PLACES[old.spot.place] ? old.spot : { place: 'ward', ...BED };
-  await start(spot); await closeEyes(250); $('#black').classList.add('hidden'); hud.classList.remove('hidden'); tune(); await openEyes();
+  await start(spot); await closeEyes(250); $('#black').classList.add('hidden'); hud.classList.remove('hidden'); showLives(); tune(); await openEyes();
   if (!old) { store.busy = true; view().face('det'); await tell('ch1'); }
 }
 /** 걸어 다닐 수 있는 때인가 */

@@ -1,5 +1,5 @@
 // 저장과 이어하기. 전부 서버 DB에 남는다 (backend/app/slots.py): 자동 저장은 사건마다 하나씩(번호가 0 이하), 1~5번은 직접 저장한 순간의 판.
-// 증거·증언·행동력은 서버가 행동마다 저장하고, 여기서는 화면 쪽 일(장소, 서 있던 자리, 이미 본 물건)을 같이 보낸다.
+// 증거·증언·생명칸은 서버가 행동마다 저장하고, 여기서는 화면 쪽 일(장소, 서 있던 자리, 이미 본 물건)을 같이 보낸다.
 // 저절로도 저장되므로 저장 버튼을 안 누르고 창을 닫아도 하던 데서 이어진다.
 import { SPEAK, tr } from './i18n.js';
 import { api, bus, store } from './api.js';
@@ -21,9 +21,11 @@ function shot() {
 }
 /** 자동 저장. always 가 아니면 달라진 게 있을 때만 보낸다 */
 export async function keep(always = false) {
-  if (!store.state) return; const body = shot(); if (!always && body === sent) return;
+  if (!store.state || store.over) return; const body = shot(); if (!always && body === sent) return;
   sent = body; try { await call('/0', 'PUT', body); } catch { sent = ''; }
 }
+/** 다 꺼진 뒤 오늘 처음으로 되돌린 판을 자동 저장에 맞춰 적는다. 서 있던 자리는 잊는다 */
+export const restart = (seen) => call('/0', 'PUT', JSON.stringify({ sid: store.sid, spot: null, seen }));
 /** n번 칸에 저장한다. 못 하면 오류 */
 export const saveTo = (n) => call(`/${n}`, 'PUT', shot());
 

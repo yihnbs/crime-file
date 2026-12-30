@@ -60,6 +60,9 @@ class Turn(TypedDict, total=False):
     player_text: str
     state: GameState      # 플레이어마다 다르다. 에이전트는 모두가 같이 쓰므로 self에 두면 섞인다
     topic: str | None
+    said: str | None      # 그 화제 가운데 꼭 이 사실이나 거짓말 (직접 친 말에 맞는 것: app/hear.py). None 이면 안 한 말부터
+    exact: bool           # said 말고 다른 것은 안 한다 (이어지는 대화: app/weave.py)
+    blank: bool           # AI 없이, 정해 둔 말 가운데 맞는 것이 없는 물음. 그 사람답게 되묻는다
     present: dict | None
     share: dict | None
     nearby: list[str]
@@ -202,8 +205,10 @@ class NpcAgent:
         out["allowed"] = psych.adjust_facts(t["content"], s, npc, out["allowed"], t["mind"]["restrict"])
         out["optional_lies"] = []
         if not out["must_admit"]:
-            if t.get("topic"):
-                out["must_claim"] = rules.active_lie(t["content"], s, npc, t["topic"])
+            if t.get("exact") and not t["content"].lie(npc, t["said"]):
+                out["allowed"] = [f for f in out["allowed"] if f["id"] == t["said"]]
+            elif t.get("topic"):
+                out["must_claim"] = rules.active_lie(t["content"], s, npc, t["topic"], t.get("said"))
             elif t.get("player_text"):
                 topics = {tp["id"]: tp["label"] for tp in t["content"].characters[npc]["topics"]}
                 out["optional_lies"] = [
@@ -217,7 +222,7 @@ class NpcAgent:
         ns = t["state"].npc[t["npc"]]
         desk = self.desk(self, t) if self.desk and not t.get("think") else None      # 있으면 기억, 사실, 거짓말, 증거, 옛 말은 도구로 찾아야 나온다
         told = set(ns.revealed)
-        topic_facts = sorted((f for f in t["allowed"] if f.get("topic") == t.get("topic")), key=lambda f: f["id"] in told)   # 안 한 말부터
+        topic_facts = sorted((f for f in t["allowed"] if f.get("topic") == t.get("topic")), key=lambda f: (f["id"] != t.get("said"), f["id"] in told))   # 안 한 말부터
         me, me_ga = self.player.me, self.player.me_ga
         lines = [tr("npc.now", me=me, trust=ns.trust, suspicion=ns.suspicion, emotion=ns.emotion)]
         if note := attitude(ns):
@@ -275,6 +280,8 @@ class NpcAgent:
             told = t.get("topic") and topic_facts or spec.is_greeting       # 고른 화제에는 AI 가 없을 때와 똑같이 대본의 사실로 답한다. 연결이 끊겨도 수사는 이어진다
             return {"spec": spec, "desk": desk, "reply": MockLLM().reply(spec) if told and not spec.must_claim and not spec.must_admit else None,
                     "attempts": MAX_ATTEMPTS, "errors": t.get("errors", []) + [f"{'fixed' if fixed else 'llm'}:{e}"]}
+        if t.get("blank") and reply.action == "deflect":
+            reply = reply.model_copy(update={"line": self.pick(t, [ch["scripted"]["fallback"], ch["scripted"]["deflect"], *ch.get("deflects", [])])})
         if not self._scripted(t):                  # 정해진 대사는 AI 가 살아 있다는 뜻이 아니다
             self.health.ok()
         return {"spec": spec, "desk": desk, "reply": reply, "attempts": MAX_ATTEMPTS if desk else attempts}      # 책상에서 이미 한 번 고쳐 말하게 했다
@@ -461,6 +468,14 @@ class NpcAgent:
         except OSError as e:
             print(f"[npc_agent] 기록을 못 적음: {e}", flush=True)
 
+    def can_say(self, state: GameState, npc: str, key: str, nearby: list[str]) -> dict | None:
+        """이 사실이나 거짓말을 지금 할 수 있나. 할 수 있으면 그것 (아직 못 밝힐 사실, 이미 깨진 거짓말은 None)"""
+        content = at(self.content, state)
+        if lie := content.lie(npc, key):
+            return lie if key not in state.npc[npc].contradicted and rules.lie_open(lie, state, npc) else None
+        by = content.characters[npc].get("psych", {}).get("authority", {}).get("by")
+        return next((f for f in psych.adjust_facts(content, state, npc, rules.allowed_facts(content, state, npc), by in nearby) if f["id"] == key), None)
+
     # ------------------------------------------------------------------ 다른 인물이 물을 때
     def vouch(self, npc: str, question: str, facts: list[str], asker: Player) -> str:
         """플레이어가 아닌 사람(형사)이 물은 데 이 인물로서 한마디 한다. 쓸 수 있는 사실은 부르는 쪽이 정해 준다.
@@ -473,14 +488,14 @@ class NpcAgent:
     # ------------------------------------------------------------------ entry
     def run(self, state: GameState, npc: str, player_text: str = "", topic: str | None = None,
             present: dict | None = None, share: dict | None = None, nearby: list[str] | None = None,
-            room: str | None = None, extra: list[str] | None = None, think=None) -> dict:
+            room: str | None = None, extra: list[str] | None = None, think=None, said: str | None = None, exact: bool = False, blank: bool = False) -> dict:
         content = at(self.content, state)
         if present and present.get("lie_id") and topic is None:
             lie = content.lie(npc, present["lie_id"])
             topic = lie["topic"] if lie else None
         start = time.monotonic()
         with using(self.content.lang):
-            out = self.graph.invoke({"content": content, "state": state, "npc": npc, "player_text": player_text, "topic": topic, "present": present,
+            out = self.graph.invoke({"content": content, "state": state, "npc": npc, "player_text": player_text, "topic": topic, "said": said, "exact": exact, "blank": blank, "present": present,
                                      "share": share, "nearby": nearby or [], "room": room, "extra": extra or [], "think": think, "attempts": 0, "errors": []})
             if self.trace and out.get("desk"):
                 self._note(out, time.monotonic() - start)

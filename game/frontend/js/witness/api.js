@@ -17,6 +17,8 @@ export const witness = {
   talk: (npc, ask) => post('talk', { npc, ...ask }),
   recall: (text, proof) => post('recall', { text, proof }),
   questions: () => get(`questions?sid=${encodeURIComponent(store.sid)}`),
+  /** 「눈을 감는다」: n장에서 다음 장으로. 두 번 눌러도 한 번만 넘어간다 */
+  next: (n) => insist(() => post('next', { n })),
   finish: (body) => post('finish', body),
   scene: (name) => insist(async () => (await get(`scene/${name}${store.sid && store.state?.case === 'witness' ? `?sid=${encodeURIComponent(store.sid)}` : ''}`)).lines),
   /** 형사가 따져 물은 데 대한 대답: stand 그대로다 · fix 고쳐 말한다 · silent 입을 다문다 */

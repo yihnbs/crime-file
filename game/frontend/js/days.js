@@ -8,6 +8,7 @@ import { answer, closeDialog, say, tale } from './ui/dialog.js';
 import { closeUp } from './ui/closeup.js';
 import { closeEyes, openEyes } from './ui/fx.js';
 import { choose, dayEnd } from './ui/night.js';
+import { lapse } from './ui/lives.js';
 import { notebook } from './ui/notebook.js';
 import { laptop } from './ui/laptop.js';
 import { chatExtra, write } from './ui/dialog.js';
@@ -68,7 +69,7 @@ async function scene(b) {
       if (pick === 'note') { await leafThrough(); continue; }
       if (ask.pick) { pick = await evidence(); if (!pick) continue; }
       const r = await api.answer(ask.at, pick); ok = r.ok;
-      if (!ok) { sfx.deny(); await tell(r.lines); }
+      if (!ok) { sfx.deny(); await tell(r.lines); await lapse(); }
     }
   }
   if (store.state.case === 'village') tellClues(store.state.clues);      // 글 없이 얻은 단서도 있다
@@ -151,9 +152,8 @@ export async function follow({ busy, play, night, home, quit }) {
   }
 }
 
-/** 경찰서로 돌아간다. 칸이 남았으면 한 번 묻는다 */
+/** 경찰서로 돌아간다. 한 번 묻는다 */
 export async function goBack() {
-  if (store.state.ap <= 0) return true;
   const yes = await answer({ id: null, name: '', text: tr('day.back_ask'), options: [{ id: 'yes', text: tr('day.back') }, { id: 'no', text: tr('day.stay') }], stay: true });
   closeDialog(); return yes === 'yes';
 }

@@ -64,5 +64,10 @@
     {"who": "@", "text": "@", "sfx": "heart"},
     {"who": "@", "text": "@"}
   ],
+  "over": [
+    {"who": "", "text": "@"},
+    {"who": "@", "text": "@"},
+    {"who": "", "text": "@"}
+  ],
   "to_be_continued": "@"
 }

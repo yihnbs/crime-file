@@ -17,13 +17,13 @@
       {"id": "drawer", "label": "@", "prompt": "@", "unlock": "saw_drawer", "say": "@"}
     ],
     "facts": [
-      {"id": "sua_night", "topic": "last_night", "testimony": true, "reveal": {"always": true}, "text": "@", "again": "@"},
-      {"id": "sua_cake", "topic": "last_night", "testimony": true, "reveal": {"after_clue": "K2"}, "text": "@", "again": "@", "keywords": "@"},
-      {"id": "sua_nene", "topic": "victim", "testimony": true, "reveal": {"after_clue": "K2"}, "text": "@", "keywords": "@", "again": "@"},
-      {"id": "sua_last_seen", "topic": "victim", "testimony": true, "reveal": {"always": true}, "text": "@", "again": "@"},
-      {"id": "sua_can", "topic": "victim", "reveal": {"after_clue": "K2"}, "text": "@", "keywords": "@", "again": "@"},
+      {"id": "sua_night", "hear": "@", "topic": "last_night", "testimony": true, "reveal": {"always": true}, "text": "@", "again": "@"},
+      {"id": "sua_cake", "hear": "@", "topic": "last_night", "testimony": true, "reveal": {"after_clue": "K2"}, "text": "@", "again": "@", "keywords": "@"},
+      {"id": "sua_nene", "hear": "@", "topic": "victim", "testimony": true, "reveal": {"after_clue": "K2"}, "text": "@", "keywords": "@", "again": "@"},
+      {"id": "sua_last_seen", "hear": "@", "topic": "victim", "testimony": true, "reveal": {"always": true}, "text": "@", "again": "@"},
+      {"id": "sua_can", "hear": "@", "topic": "victim", "reveal": {"after_clue": "K2"}, "text": "@", "keywords": "@", "again": "@"},
       {
-        "id": "sua_condolence",
+        "id": "sua_condolence", "hear": "@",
         "topic": "drawer",
         "reveal": {"after_contradiction": "sua_drawer"},
         "text": "@",
@@ -31,11 +31,11 @@
         "testimony": true,
         "again": "@"
       },
-      {"id": "sua_list", "topic": "drawer", "reveal": {"after_contradiction": "sua_drawer"}, "text": "@", "again": "@", "keywords": "@"},
-      {"id": "sua_work", "topic": "company", "reveal": {"always": true}, "text": "@", "again": "@"},
+      {"id": "sua_list", "hear": "@", "topic": "drawer", "reveal": {"after_contradiction": "sua_drawer"}, "text": "@", "again": "@", "keywords": "@"},
+      {"id": "sua_work", "hear": "@", "topic": "company", "reveal": {"always": true}, "text": "@", "again": "@"},
       {"id": "sua_secret", "topic": null, "secret": true, "reveal": {"never": true}, "text": "@", "keywords": "@"}
     ],
-    "lies": [{"id": "sua_drawer", "topic": "drawer", "statement": "@", "again": "@", "contradicted_by": ["M2"], "on_contradiction_reveals": "sua_condolence"}],
+    "lies": [{"id": "sua_drawer", "hear": "@", "topic": "drawer", "statement": "@", "again": "@", "contradicted_by": ["M2"], "on_contradiction_reveals": "sua_condolence"}],
     "memories": [
       {"text": "@", "importance": 5, "belief_align": 1, "gate": "sua_can"},
       {"text": "@", "importance": 4, "belief_align": 0, "gate": "sua_nene"},
@@ -74,7 +74,7 @@
     ],
     "facts": [
       {
-        "id": "boss_car",
+        "id": "boss_car", "hear": "@",
         "topic": "last_night",
         "testimony": true,
         "reveal": {"after_contradiction": "boss_out"},
@@ -83,7 +83,7 @@
         "again": "@"
       },
       {
-        "id": "boss_hangang",
+        "id": "boss_hangang", "hear": "@",
         "topic": "last_night",
         "testimony": true,
         "lie_id": "boss_out",
@@ -93,18 +93,18 @@
         "again": "@",
         "after_broken": "@"
       },
-      {"id": "boss_victim", "topic": "victim", "reveal": {"always": true}, "text": "@", "again": "@"},
-      {"id": "boss_fight", "topic": "victim", "testimony": true, "reveal": {"always": true}, "text": "@", "again": "@"},
-      {"id": "boss_beer", "topic": "victim", "reveal": {"after_clue": "K2"}, "keywords": "@", "text": "@", "again": "@"},
-      {"id": "boss_ipo", "topic": "company", "reveal": {"always": true}, "text": "@", "again": "@"},
-      {"id": "boss_doc", "topic": "company", "testimony": true, "reveal": {"always": true}, "text": "@", "again": "@"},
-      {"id": "boss_press", "topic": "company", "reveal": {"always": true}, "text": "@", "again": "@"},
-      {"id": "boss_people", "topic": "company", "reveal": {"after_clue": "K2"}, "keywords": "@", "text": "@", "again": "@"},
+      {"id": "boss_victim", "hear": "@", "topic": "victim", "reveal": {"always": true}, "text": "@", "again": "@"},
+      {"id": "boss_fight", "hear": "@", "topic": "victim", "testimony": true, "reveal": {"always": true}, "text": "@", "again": "@"},
+      {"id": "boss_beer", "hear": "@", "topic": "victim", "reveal": {"after_clue": "K2"}, "keywords": "@", "text": "@", "again": "@"},
+      {"id": "boss_ipo", "hear": "@", "topic": "company", "reveal": {"always": true}, "text": "@", "again": "@"},
+      {"id": "boss_doc", "hear": "@", "topic": "company", "testimony": true, "reveal": {"always": true}, "text": "@", "again": "@"},
+      {"id": "boss_press", "hear": "@", "topic": "company", "reveal": {"always": true}, "text": "@", "again": "@"},
+      {"id": "boss_people", "hear": "@", "topic": "company", "reveal": {"after_clue": "K2"}, "keywords": "@", "text": "@", "again": "@"},
       {"id": "boss_secret", "topic": null, "secret": true, "reveal": {"never": true}, "text": "@", "keywords": "@"}
     ],
     "lies": [
       {
-        "id": "boss_home",
+        "id": "boss_home", "hear": "@",
         "topic": "last_night",
         "statement": "@",
         "contradicted_by": ["P1", "B1", "T1"],
@@ -112,7 +112,7 @@
         "again": "@"
       },
       {
-        "id": "boss_out",
+        "id": "boss_out", "hear": "@",
         "topic": "last_night",
         "when": {"after_contradiction": "boss_home"},
         "statement": "@",
@@ -163,17 +163,17 @@
       {"id": "victim", "label": "@", "prompt": "@", "say": "@"}
     ],
     "facts": [
-      {"id": "sunja_found", "topic": "discovery", "testimony": true, "reveal": {"always": true}, "text": "@", "again": "@"},
-      {"id": "sunja_orange", "topic": "discovery", "testimony": true, "reveal": {"always": true}, "text": "@", "again": "@"},
-      {"id": "sunja_regret", "topic": "discovery", "reveal": {"after_clue": "K2"}, "keywords": "@", "text": "@", "again": "@"},
-      {"id": "sunja_heard", "topic": "last_night", "testimony": true, "reveal": {"trust_gte": 45}, "text": "@", "keywords": "@", "again": "@"},
-      {"id": "sunja_voice", "topic": "last_night", "testimony": true, "reveal": {"trust_gte": 45}, "text": "@", "keywords": "@", "again": "@"},
-      {"id": "sunja_2340", "topic": "last_night", "testimony": true, "reveal": {"always": true}, "text": "@", "again": "@"},
-      {"id": "sunja_bell", "topic": "last_night", "testimony": true, "reveal": {"always": true}, "text": "@", "again": "@"},
-      {"id": "sunja_contract", "topic": "last_night", "reveal": {"after_clue": "K2"}, "keywords": "@", "text": "@", "again": "@"},
-      {"id": "sunja_name", "topic": "victim", "reveal": {"always": true}, "text": "@", "again": "@"},
-      {"id": "sunja_socks", "topic": "victim", "reveal": {"trust_gte": 55}, "text": "@", "keywords": "@", "again": "@"},
-      {"id": "sunja_face", "topic": "victim", "reveal": {"after_clue": "K2"}, "keywords": "@", "text": "@", "again": "@"}
+      {"id": "sunja_found", "hear": "@", "topic": "discovery", "testimony": true, "reveal": {"always": true}, "text": "@", "again": "@"},
+      {"id": "sunja_orange", "hear": "@", "topic": "discovery", "testimony": true, "reveal": {"always": true}, "text": "@", "again": "@"},
+      {"id": "sunja_regret", "hear": "@", "topic": "discovery", "reveal": {"after_clue": "K2"}, "keywords": "@", "text": "@", "again": "@"},
+      {"id": "sunja_heard", "hear": "@", "topic": "last_night", "testimony": true, "reveal": {"trust_gte": 45}, "text": "@", "keywords": "@", "again": "@"},
+      {"id": "sunja_voice", "hear": "@", "topic": "last_night", "testimony": true, "reveal": {"trust_gte": 45}, "text": "@", "keywords": "@", "again": "@"},
+      {"id": "sunja_2340", "hear": "@", "topic": "last_night", "testimony": true, "reveal": {"always": true}, "text": "@", "again": "@"},
+      {"id": "sunja_bell", "hear": "@", "topic": "last_night", "testimony": true, "reveal": {"always": true}, "text": "@", "again": "@"},
+      {"id": "sunja_contract", "hear": "@", "topic": "last_night", "reveal": {"after_clue": "K2"}, "keywords": "@", "text": "@", "again": "@"},
+      {"id": "sunja_name", "hear": "@", "topic": "victim", "reveal": {"always": true}, "text": "@", "again": "@"},
+      {"id": "sunja_socks", "hear": "@", "topic": "victim", "reveal": {"trust_gte": 55}, "text": "@", "keywords": "@", "again": "@"},
+      {"id": "sunja_face", "hear": "@", "topic": "victim", "reveal": {"after_clue": "K2"}, "keywords": "@", "text": "@", "again": "@"}
     ],
     "lies": [],
     "memories": [

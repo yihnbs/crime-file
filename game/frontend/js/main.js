@@ -11,6 +11,7 @@ import { panel, AI_SAID } from './ui/panel.js';
 import { toast, tellClues, keysBar, shake, closeEyes, openEyes } from './ui/fx.js';
 import { showHud } from './ui/hud.js';
 import { choose, dayEnd } from './ui/night.js';
+import { chosen, lapse, showLives } from './ui/lives.js';
 import * as days from './days.js';
 import { homeScreen, homeSound, closeHome, settled } from './ui/home.js';
 import { titleScreen, stopTitle } from './ui/title.js';
@@ -66,6 +67,7 @@ bus.addEventListener('offline', () => toast(tr('net.offline'), 'warn'));
 let guest = null;                 // 다른 사건을 하는 중이면 그 사건의 자판 처리
 document.addEventListener('keydown', (e) => {
   if ((e.metaKey || e.ctrlKey) && e.code === 'KeyS') { e.preventDefault(); if (!e.repeat) saveNow(); return; }
+  if (store.over) { if ((e.code === 'Space' || e.key === 'Enter') && press()) e.preventDefault(); return; }      // 생명칸이 다 꺼졌다. 대사만 넘긴다
   if (guest) { guest(e); return; }
   const typingInInput = e.target.tagName === 'INPUT';
   if (e.key === 'Escape') {
@@ -136,18 +138,19 @@ async function interact() {
 
 /** 2일차부터 결말까지는 js/days.js 가 끌고 간다. from: 지금 보이는 화면 */
 async function goDays(from) {
+  showLives();
   days.from(from);
   await days.follow({
     busy() { phase = 'cutscene'; mood.suspend(true); hide('#hud'); hide('#prompt'); },
-    play() { phase = 'play'; mood.suspend(false); mood.dayBgm(); },
+    play() { phase = 'play'; showLives(); mood.suspend(false); mood.dayBgm(); },
     night, home: goHome, quit,
   });
 }
 let leaving = false;
 $('[data-back]').addEventListener('click', async () => {
-  if (leaving || interacting || store.busy || phase !== 'play' || store.state.beat?.kind !== 'free' || !calm()) return;
+  if (leaving || interacting || store.busy || phase !== 'play' || !store.state.ready || !calm()) return;
   leaving = true;
-  try { if (await days.goBack()) await handleEvent({ type: 'beat' }); } finally { leaving = false; }
+  try { if (await days.goBack()) { const ev = store.state.beat ? { type: 'beat' } : (await api.endDay()).event; if (ev) await handleEvent(ev); } } finally { leaving = false; }
 });
 
 async function handleEvent(ev) {
@@ -155,9 +158,9 @@ async function handleEvent(ev) {
   if (ev.type === 'talk') { const next = await chatExtra(ev.npc); if (next) await handleEvent(next); return; }
   if (ev.type === 'beat') { phase = 'cutscene'; await api.next(store.state.beat.id); await goDays('world'); return; }
   if (ev.type !== 'autopsy') return;
-  phase = 'cutscene';
+  phase = 'cutscene'; showLives();
   mood.suspend(true);
-  hide('#prompt');
+  hide('#prompt'); hide('#hud');
   await wait(600);
   stopBgm();
   await closeEyes(700);           // 졸음처럼 천천히 감긴다
@@ -165,7 +168,7 @@ async function handleEvent(ev) {
   rest();
   $('#lids').className = '';
   await wait(500);
-  await phoneCall(await getScene('autopsy'));
+  await phoneCall(await getScene('autopsy'), 'autopsy');
   sfx.heart();
   shake();
   tellClues(store.state.clues);   // 부검에서 새로 나온 것 전부
@@ -192,7 +195,7 @@ const pickSuspect = (ids) => choose({ cls: 'interro-pick', title: tr('night.titl
 async function night(ids = SUSPECTS) {
   const going = store.state.interro;   // 심문하다가 껐으면 그 사람부터 이어서
   if (!going && !store.state.can_interrogate) return;
-  phase = 'night';
+  phase = 'night'; showLives();
   const npc = going?.npc ?? await pickSuspect(ids);
   if (!npc) return;
   if (!going) await api.interrogate(npc);
@@ -230,18 +233,18 @@ const scenes = {};
 const getScene = async (n) => scenes[n] || (scenes[n] = await api.scene(n));
 
 /** 벨이 울리다가 '철컥' 받는다. 첫 줄(벨소리 대사)은 울리는 동안 띄운다. */
-/** 대본을 읽다가 ask 가 달린 줄에서는 플레이어가 답을 고른다. 틀리면 왜 아닌지 듣고 다시 고른다. 형사가 대신 풀지 않는다 */
-async function recite(lines) {
+/** 대본을 읽다가 ask 가 달린 줄에서는 플레이어가 답을 고른다. 맞는지는 서버가 본다. 틀리면 왜 아닌지 듣고 다시 고른다. 형사가 대신 풀지 않는다 */
+async function recite(lines, scene) {
   const at = lines.findIndex((l) => l.ask); if (at < 0) { await say(lines); return; }
-  const { who, text, ask } = lines[at]; await say(lines.slice(0, at), { keepOpen: true });
+  const { who, text, ask, n } = lines[at]; await say(lines.slice(0, at), { keepOpen: true });
   for (let ok = false; !ok;) {
     const k = await answer({ id: who || null, name: who, text, options: ask.map((o, i) => ({ id: String(i), text: o.text })), stay: true });
     if (k === null) continue;
-    ok = !!ask[k].ok; if (!ok) sfx.deny(); await say(ask[k].then.map((l) => ({ ...l, portrait: null })), { keepOpen: true });
+    const r = await api.quiz(scene, n, +k); ok = r.ok; if (!ok) sfx.deny(); await say(r.lines.map((l) => ({ ...l, portrait: null })), { keepOpen: true }); await lapse();
   }
-  await recite(lines.slice(at + 1));
+  await recite(lines.slice(at + 1), scene);
 }
-async function phoneCall(lines) {
+async function phoneCall(lines, scene = '') {
   const [ringLine, ...rest] = lines;   // 효과음은 scenes.json 각 줄의 sfx
   let ringing = true;
   (async () => { while (ringing) { sfx.ring(); await wait(1500); } })();
@@ -252,7 +255,7 @@ async function phoneCall(lines) {
   await wait(500);
   sfx.lineOn();
   await wait(300);
-  await recite(rest.map((l) => ({ ...l, portrait: null })));
+  await recite(rest.map((l, i) => ({ ...l, portrait: null, n: i + 1 })), scene);
   sfx.lineOff();
 }
 
@@ -273,6 +276,7 @@ async function caseTitle(id) {
 
 /** 메인 화면과 사건 고르기. 저장된 판이 없으면 이어하기는 흐리게 나오고 못 고른다. {which: 고른 사건의 id, old: 이어할 판 (새 판이면 null)} */
 async function menu() {
+  const go = chosen(); if (go !== null) try { const old = await loadFrom(go); show('#black'); return { which: old.case, old }; } catch { sfx.deny(); toast(tr('save.load_fail'), 'warn'); }      // 생명칸이 다 꺼져서 고른 데로
   let full; let auto = []; let old = null; let pick = null; let at = null;
   while (!pick) {
     ({ slots: full } = await slots()); auto = full.filter((d) => d.n <= 0); const top = auto[0] ?? full[0];              // 칸을 지우고 돌아왔을 수 있으니 매번 다시 읽는다
@@ -355,7 +359,7 @@ async function wake() {
   hide('#black');
   show('#hud');
   await openEyes();               // 천천히 눈을 뜨며 현장이 보인다
-  phase = 'play';
+  phase = 'play'; showLives();
   mood.dayBgm();
   keysBar([[tr('keys.move'), tr('keys.walk')], ['Space', tr('keys.act')], ['N', tr('keys.book')], ['L', tr('keys.laptop')]]);
 }

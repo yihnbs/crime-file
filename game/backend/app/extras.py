@@ -6,7 +6,9 @@ AI가 아니라 사람이 쓴 대사만 말한다. '~에 대해 묻는다' 화�
 """
 import re
 
+from . import days, weave
 from .content import Content
+from .hear import fits
 from .state import GameState, Testimony
 from .rules import add_clue
 
@@ -42,9 +44,10 @@ def _open(t: dict, s: GameState, npc: str) -> bool:
 def topics(content: Content, s: GameState, npc: str) -> list[dict]:
     """열린 화제. new = 뒤늦게 열렸는데 아직 안 들은 화제 (✦ 표시)."""
     heard = _heard(s, npc)
-    return [{"id": t["id"], "label": t["label"], "heard": t["id"] in heard,
+    rows = [{"id": t["id"], "label": t["label"], "heard": t["id"] in heard,
              "new": bool(t.get("unlock")) and t["id"] not in heard}
             for t in content.extras[npc]["topics"] if _open(t, s, npc)]
+    return rows if s.flags.get("case") == "village" else weave.mark(rows, "talks", s, npc, lambda w: days.holds(w, s))
 
 
 def nearest(text: str, rows: list[dict], memory) -> str | None:
@@ -62,6 +65,8 @@ def nearest(text: str, rows: list[dict], memory) -> str | None:
 def guess(content: Content, s: GameState, npc: str, text: str, memory) -> str | None:
     """조연에게 직접 친 말이 가리키는 화제. 지금 물을 수 있는 것 가운데서만, 안 들은 얘기부터"""
     rows = [t for t in content.extras[npc]["topics"] if _open(t, s, npc)]
+    if s.flags.get("case") != "village":
+        rows = fits(text, rows)
     return nearest(text, sorted(rows, key=lambda t: t["id"] in _heard(s, npc)), memory)
 
 
@@ -127,6 +132,25 @@ def talk(content: Content, s: GameState, npc: str, topic: str | None = None,
     if lines and isinstance(lines[0], dict):     # 이 사람 말이 아니라 지문이거나 옆 사람의 말이다
         lines, follow = [], lines
     return {"lines": lines, "face": face, "topics": topics(content, s, npc), "new_testimonies": new_t, "contradiction": contradiction, "then": follow}
+
+
+def trade(content: Content, s: GameState, npc: str, topic: str, woven, reply: int | None) -> dict:
+    """고른 화제를 주고받는 말로 (app/weave.py). {"told": true} 자리에서 원래 하던 대답을 그대로 한다"""
+    if not any(t["id"] == topic and _open(t, s, npc) for t in content.extras[npc]["topics"]):
+        raise KeyError(topic)
+    got = {"face": 0, "new_testimonies": [], "contradiction": False, "then": []}
+
+    def do(_):
+        out = talk(content, s, npc, topic)
+        got.update({k: out[k] for k in got})
+        rows = [{"who": npc, "text": t, "face": out["face"]} for t in out["lines"]]
+        for r in rows[:1]:
+            r |= {"noted": out["new_testimonies"], "clash": out["contradiction"]}
+        return rows
+    rows, ask = woven.step(reply, do)
+    if ask is None and topic not in _heard(s, npc):
+        _heard(s, npc).append(topic)
+    return {"lines": [], "weave": rows, "ask": ask, **got}
 
 
 def public(content: Content, s: GameState) -> dict:

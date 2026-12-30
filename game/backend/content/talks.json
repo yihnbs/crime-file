@@ -1,0 +1,45 @@
+{
+ "sua": {
+  "last_night": {
+   "when": {"day": 1},
+   "lines": [
+    {"who": "me", "ko": "어젯밤에 어디 계셨어요?", "en": "Where were you last night?"},
+    {"fact": "sua_night"},
+    {"who": "me", "ko": "카페에 있다가 국밥집이요.", "en": "The cafe, and then the gukbap place."},
+    {"who": "sua", "face": "nervous", "ko": "네. 말씀드린 대로예요.", "en": "Yes. Just like I told you."},
+    {"ask": [
+     {"ko": "늦게까지 드셨네요.", "en": "That's a late dinner.", "then": [
+      {"who": "sua", "ko": "네. …배가 고파서요.", "en": "Yes. ...I was hungry."}
+     ]},
+     {"ko": "나올 때 사무실에 누가 남아 있었어요?", "en": "Who was still in the office when you left?", "then": [
+      {"who": "sua", "face": "sad", "ko": "이사님이요. …인사드리고 나왔어요.", "en": "The director. ...I said goodbye and left.", "flag": "sua_bye"}
+     ]},
+     {"ko": "잠은 좀 주무셨어요?", "en": "Did you get any sleep?", "then": [
+      {"who": "sua", "ko": "…조금요. 형사님은 식사하셨어요?", "en": "...A little. Have you eaten, Detective?"}
+     ]}
+    ]}
+   ]
+  },
+  "bye": {
+   "label": {"ko": "나올 때 한 인사", "en": "Saying goodbye"},
+   "unlock": {"flag": "sua_bye"},
+   "lines": [
+    {"who": "me", "ko": "이사님께 뭐라고 인사하셨어요?", "en": "What did you say to the director?"},
+    {"who": "sua", "face": "sad", "ko": "먼저 들어가 보겠습니다, 하고요.", "en": "Just that I was heading home first."},
+    {"fact": "sua_last_seen"},
+    {"ask": [
+     {"ko": "이사님은 늘 늦게까지 계셨군요.", "en": "So the director always stayed late.", "then": [
+      {"who": "sua", "ko": "네. …늘 그러셨어요.", "en": "Yes. ...Always."}
+     ]},
+     {"ko": "힘드시겠어요.", "en": "This must be hard for you.", "then": [
+      {"who": "sua", "face": "sad", "ko": "…괜찮아요. 전화는 받아야 하니까요.", "en": "...I'm fine. Someone has to answer the phone."}
+     ]}
+    ]}
+   ],
+   "again": [
+    {"who": "me", "ko": "나올 때 인사만 하셨다고요.", "en": "You said you only said goodbye."},
+    {"who": "sua", "ko": "네. 인사만 드리고 나왔어요.", "en": "Yes. I just said goodbye and left."}
+   ]
+  }
+ }
+}

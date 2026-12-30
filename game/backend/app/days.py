@@ -11,11 +11,13 @@ import re
 import zlib
 from dataclasses import replace
 
+from . import lives
 from .content import Content
 from .lang import again
+from .rules import day1_ready, did
 from .state import GameState, Testimony
 
-AP, SEARCHES = 6, 10                       # 새날에 다시 차는 만큼 (state.py 의 처음 값과 같다)
+SEARCHES = 10                              # 새날에 다시 차는 노트북 검색 횟수 (state.py 의 처음 값과 같다)
 KINDS = {"scene": "scene", "free": "day", "night": "evening", "final": "scene", "end": "end"}      # 토막 → state.phase
 
 
@@ -42,6 +44,7 @@ CHECK = {
     "is": lambda v, s: all(s.flags.get(k) == x for k, x in v.items()),
     "interrogated": lambda v, s: all(s.interrogated.get(d) == n for d, n in v.items()),      # {"1": "boss"} 첫날 밤에 대표를 불렀다
     "looked": lambda v, s: all(s.flags.get("looked_day", {}).get(o, 99) <= d for o, d in v.items()),      # {"body": 1} 그 물건을 1일차가 가기 전에 봤다
+    "did": lambda v, s: len(did(s)) >= v,                                     # 이 토막에서 해 본 일이 이만큼
     "not": lambda v, s: not holds(v, s),
     "any": lambda v, s: any(holds(w, s) for w in v),
 }
@@ -227,11 +230,18 @@ def enter(content: Content, s: GameState, bid: str) -> None:
         if holds(b.get("when"), s):
             s.beat, s.at, s.chose, s.miss = b["id"], 0, None, 0
             s.phase, s.talk_session, s.interro = KINDS[b["kind"]], None, None
+            if b["kind"] == "free":
+                s.flags["did"] = []
+                s.flags.pop("once", None)
+                if b.get("once"):                        # 한 가지만 할 수 있다 (rules.once)
+                    s.flags["once"] = ""
             if b.get("day", s.day) != s.day:
-                s.day, s.ap, s.searches_left = b["day"], AP, SEARCHES
-            s.ap = b.get("ap", s.ap)
+                s.day, s.searches_left = b["day"], SEARCHES
+                lives.morning(s)
             if b.get("mark"):
-                s.mark = s.model_dump_json(exclude={"mark"})
+                s.mark = lives.shot(s)
+            if b.get("save"):                            # 대결 바로 앞
+                lives.before(s)
             if b["kind"] != "scene" or any(holds(l.get("when"), s) for l in b["lines"]):
                 return
         i = _after(beats, i)
@@ -243,7 +253,7 @@ def rewind(content: Content, s: GameState) -> GameState:
     b = beat(content, s)
     if not b or not b.get("again") or not s.mark:
         raise Stuck(s.beat)
-    return GameState.model_validate_json(s.mark).model_copy(update={"mark": s.mark})
+    return GameState.model_validate_json(s.mark).model_copy(update={"mark": s.mark, "dawn": s.dawn})
 
 
 def start(content: Content, s: GameState) -> None:
@@ -384,6 +394,7 @@ def answer(content: Content, s: GameState, i: int, pick) -> dict:
         k = -1
     elif k is None or not l_ok(l, k):
         s.miss += 1
+        lives.lose(s)
         nudge = l.get("nudge")
         return {"ok": False, "lines": run(content, s, _choices(l)[k].get("then", []) if k is not None else []) + (run(content, s, nudge["lines"]) if nudge and s.miss == nudge["after"] else [])}
     if k >= 0 and l.get("set"):
@@ -398,11 +409,21 @@ def l_ok(line: dict, k: int) -> bool:
 
 
 def due(content: Content, s: GameState) -> bool:
-    """돌아다니는 낮이 저절로 끝날 때인가"""
+    """돌아다니는 낮이 저절로 끝날 때인가. "leave": "ask" 인 사건은 저절로 안 끝나고, 돌아갈 단추만 나온다 (ready)"""
     b = beat(content, s)
-    if not b or b["kind"] != "free":
-        return False
-    return (s.ap <= 0 and b.get("zero") != "stay") or bool(b.get("until") and holds(b["until"], s))
+    return bool(b and b["kind"] == "free" and _raw(content).get("leave") != "ask" and b.get("until") and holds(b["until"], s))
+
+
+def _raw(content: Content) -> dict:
+    return (content.raw or content).days or {}
+
+
+def ready(content: Content, s: GameState) -> bool:
+    """이제 돌아가도 되나. 무엇이 남았는지는 말하지 않는다"""
+    b = beat(content, s)
+    if not b:
+        return not s.beat and day1_ready(s)
+    return b["kind"] == "free" and (not b.get("until") or holds(b["until"], s))
 
 
 def forward(content: Content, s: GameState) -> None:
@@ -413,7 +434,7 @@ def forward(content: Content, s: GameState) -> None:
             raise Stuck("day1")
         enter(content, s, _beats(content)[0]["id"])
         return
-    if b["kind"] in ("final", "end"):
+    if b["kind"] in ("final", "end") or (_raw(content).get("leave") == "ask" and b["kind"] == "free" and not ready(content, s)):
         raise Stuck(b["id"])
     if b["kind"] == "scene":
         trial = s.model_copy(deep=True)

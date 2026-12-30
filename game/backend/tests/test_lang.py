@@ -65,7 +65,7 @@ def test_the_same_numbers_and_times_in_english():
             continue
         ko, en = book("ko", name), book("en", name)
         for k, v in ko.items():
-            if k.rsplit(".", 1)[-1] in ("say", "not", "cues", "keywords", "motifs") or not isinstance(v, str):
+            if k.rsplit(".", 1)[-1] in ("say", "not", "hear", "cues", "keywords", "motifs") or not isinstance(v, str):
                 continue
             a, b = numbers(v), numbers(en[k])
             spelled = {WORDS[w] for w in re.findall(r"[a-z]+", en[k].lower()) if w in WORDS}
@@ -248,6 +248,6 @@ def test_history_from_another_language_still_belongs_to_the_right_person():
 def test_witness_plays_in_english_from_the_first_word(client):
     sid = client.post("/api/w/new", headers=EN).json()["sid"]
     post = lambda url, **k: client.post(url, json={"sid": sid, **k}, headers=EN).json()
-    seen = [post("/api/w/look", spot="w_hand"), post("/api/w/recall", text="rain"), post("/api/w/talk", npc="mansu", topic="night"), post("/api/w/recall", text="zzz")]
-    assert seen[1]["kind"] == "memory" and seen[1]["event"] == {"type": "chapter", "n": 2}
+    seen = [post("/api/w/look", spot="w_hand"), post("/api/w/recall", text="rain"), post("/api/w/next", n=1), post("/api/w/talk", npc="mansu", topic="night"), post("/api/w/recall", text="zzz")]
+    assert seen[1]["kind"] == "memory" and seen[2]["event"] == {"type": "chapter", "n": 2}
     assert not HANGUL.search(json.dumps(seen, ensure_ascii=False))

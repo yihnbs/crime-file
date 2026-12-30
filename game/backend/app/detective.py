@@ -399,7 +399,7 @@ class Detective:
 
     def due(self, s: GameState, f: dict) -> bool:
         """움직일 때인가: 새로 들은 말이 두 마디 넘게 쌓였거나, 앞뒤가 안 맞는 말을 들었거나, 상황이 바뀌었다"""
-        if s.flags["chapter"] < 2 or s.flags.get("ending") or f["ask"] or f["runs"] >= RUNS:
+        if s.flags["chapter"] < 2 or s.flags.get("ending") or f["ask"] or f["runs"] + f.get("gone", 0) >= RUNS:      # gone: 생명칸이 0 이 되어 없던 일이 된 수사. AI 를 부른 것은 부른 것이다
             return False
         new = [x for x in s.flags.get("said", []) if x["n"] > f["seen"]]
         return bool(new) and (len(new) >= 2 or s.flags["chapter"] != f["chapter"] or any(x["n"] > f["seen"] for _, x in self._claims(s, f)))

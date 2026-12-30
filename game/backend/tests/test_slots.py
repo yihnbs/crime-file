@@ -46,7 +46,7 @@ def test_slot_keeps_the_moment(c):
     assert before["case"] == "ipo" and before["spot"] == SPOT and before["seen"] == ["trophy"] and before["sid"] != sid
     c.post("/api/investigate", json={"sid": sid, "object": "diary"})         # 저장한 뒤에 더 한다
     assert slots(c)[2] == before
-    assert slots(c)[0]["sid"] == sid and slots(c)[0]["state"]["ap"] < before["state"]["ap"]
+    assert slots(c)[0]["sid"] == sid and len(slots(c)[0]["state"]["clues"]) > len(before["state"]["clues"])
 
 
 def test_loading_leaves_slot_untouched(c):
@@ -57,7 +57,7 @@ def test_loading_leaves_slot_untouched(c):
     assert got["sid"] not in (sid, before["sid"]) and drop(got["state"], "sid") == drop(before["state"], "sid")
     c.post("/api/investigate", json={"sid": got["sid"], "object": "trophy"})
     assert slots(c)[1] == before
-    assert c.post("/api/slots/1/load").json()["state"]["ap"] == before["state"]["ap"]
+    assert c.post("/api/slots/1/load").json()["state"]["clues"] == before["state"]["clues"]
 
 
 def test_auto_loads_same_session(c):

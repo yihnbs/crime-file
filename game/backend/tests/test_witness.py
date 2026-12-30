@@ -20,14 +20,21 @@ def mem():
 
 @pytest.fixture
 def play(tmp_path, mem):
-    c = TestClient(create_app(store=Store(tmp_path / "t.db"), memory=mem, llm=MockLLM()))
+    store = Store(tmp_path / "t.db")
+    c = TestClient(create_app(store=store, memory=mem, llm=MockLLM()))
     sid = c.post("/api/w/new").json()["sid"]
+
+    def refill():
+        """틀린 것까지 다 눌러 보는 시험에서만 쓴다. 칸이 주는 것은 test_lives.py 가 본다"""
+        s = store.load(sid)
+        s.lives = 5
+        store.save(s)
 
     def do(path, ok=True, **body):
         r = c.post(f"/api/w/{path}", json={"sid": sid, **body})
         assert (r.status_code == 200) == ok, r.text
         return r.json()
-    do.client, do.sid = c, sid
+    do.client, do.sid, do.refill = c, sid, refill
     return do
 
 
@@ -37,16 +44,23 @@ def have(r):
 
 def to_ch4(do):
     do("look", spot="w_hand")
-    assert do("recall", text="비")["event"] == {"type": "chapter", "n": 2}
+    r = do("recall", text="비")
+    assert r["event"] is None and r["state"]["chapter"] == 1 and r["state"]["ready"]      # 저절로 안 넘어간다
+    assert do("next", n=1)["event"] == {"type": "chapter", "n": 2}
+    assert do("next", n=1)["event"] is None                     # 끊겼다가 두 번 온 부름
+    do("next", ok=False, n=2)
     for n in ("doyun", "sera", "mansu"):
         do("talk", npc=n, topic="night")
     do("recall", text="싸웠다")
-    r = do("recall", text="문자")
+    do("recall", text="문자")
+    r = do("next", n=2)
     assert r["event"]["n"] == 3 and {"BUTTON", "MSG", "GATE"} <= have(r)
     assert do("recall", text="손")["kind"] == "locked"          # 단추가 먼저다
     do("recall", text="단추")
     r = do("recall", text="손")
-    assert r["id"] == "M3" and r["event"]["n"] == 4
+    assert r["id"] == "M3" and r["event"] is None
+    r = do("next", n=3)
+    assert r["event"]["n"] == 4 and not r["state"]["ready"]
 
 
 def to_final(do):
@@ -76,9 +90,11 @@ def test_hold_ending(play):
     r = play("finish", answers=RIGHT)
     assert r["step"] == "culprit" and r["state"]["stated"]
     assert play("finish", culprit="mansu")["step"] == "proof"            # 이름만으로는 안 된다
+    play.refill()
     for bad in ("KEY", "GATE", "RESTORE", "BRUISE", "M8"):               # 근거가 약하면 왜 약한지 말해 준다
         r = play("finish", culprit="mansu", proof=bad)
-        assert r["step"] == "proof" and r["say"] and "ending" not in r
+        assert r["step"] == "proof" and r["say"] and "ending" not in r and r["state"]["lives"] == 4
+        play.refill()
     play("look", spot="h_floor")
     assert play("finish", culprit="mansu", proof="FOOT")["step"] == "motive"
     assert play("finish", culprit="mansu", proof="FOOT", motive="KEY")["step"] == "motive"
@@ -160,9 +176,10 @@ def test_right_guess_too_early_is_not_called_wrong(play):
 def test_first_hand_memory_shows_no_face(play):
     play("look", spot="w_hand")
     play("recall", text="비")
+    play("next", n=1)
     for n in ("doyun", "sera", "mansu"):
         play("talk", npc=n, topic="night")
-    play("recall", text="싸웠다"); play("recall", text="문자"); play("recall", text="단추")
+    play("recall", text="싸웠다"); play("recall", text="문자"); play("next", n=2); play("recall", text="단추")
     r = play("recall", text="아저씨가 손을 밀었다")
     assert r["kind"] == "miss" and "M3" not in have(r)
     assert play("recall", text="손")["id"] == "M3"

@@ -56,6 +56,11 @@
     {"who": "???", "id": "mansu", "text": "@"},
     {"who": "", "text": "@"}
   ],
+  "over": [
+    {"who": "", "text": "@"},
+    {"who": "", "text": "@"},
+    {"who": "", "text": "@"}
+  ],
   "end_confess": [
     {"who": "@", "face": 2, "text": "@"},
     {"who": "@", "id": "det", "face": 1, "text": "@"},

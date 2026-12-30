@@ -254,8 +254,8 @@ export const sfx = {
   tick() { noise(0, 0.012, 0.09, 2600, { type: 'bandpass', q: 1.2 }); },
   taut() { tone(196, 0, 0.32, { type: 'triangle', gain: 0.15, attack: 0.002, slide: 247 }); tone(392, 0, 0.18, { type: 'triangle', gain: 0.05, attack: 0.002, slide: 494 }); noise(0, 0.03, 0.12, 1800, { type: 'bandpass', q: 1 }); },   // 실이 팽 당겨진다
   slack() { tone(150, 0, 0.09, { type: 'triangle', gain: 0.11, attack: 0.002, slide: 74 }); noise(0.16, 0.05, 0.12, 320); },                                                          // 실이 툭 떨어진다
-  fizz() { noise(0, 0.03, 0.16, 5200, { type: 'highpass' }); noise(0.09, 0.02, 0.12, 4600, { type: 'highpass' }); tone(1250, 0.13, 0.1, { gain: 0.05, slide: 240 }); },   // 전구 하나가 나간다: 지직, 툭 (행동력을 썼다)
-  heart() { tone(60, 0, 0.18, { gain: 0.35 }); tone(55, 0.22, 0.2, { gain: 0.25 }); },
+  fizz() { noise(0, 0.03, 0.16, 5200, { type: 'highpass' }); noise(0.09, 0.02, 0.12, 4600, { type: 'highpass' }); tone(1250, 0.13, 0.1, { gain: 0.05, slide: 240 }); },   // 전구 하나가 나간다: 지직, 툭 (생명칸이 줄었다)
+  heart(k = 1) { tone(60, 0, 0.18, { gain: 0.35 * k }); tone(55, 0.22, 0.2, { gain: 0.25 * k }); },
   /** 형사의 발소리. 발이 바닥에 닿는 그림에서 부른다. floor = 바닥, foot = 0 왼발 · 1 오른발, v = 걷는 빠르기 0~1 */
   step(floor = 'carpet', foot = 0, v = 1) {
     const p = (foot ? 1.06 : 0.95) * (0.96 + Math.random() * 0.08);   // 두 발이 똑같으면 기관총 소리가 난다

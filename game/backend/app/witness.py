@@ -18,9 +18,10 @@ from typing import Literal
 from fastapi import APIRouter, HTTPException
 from pydantic import BaseModel
 
-from . import detective
+from . import detective, lives, weave
 from .content import Content
 from .lang import BASE, PerLang, again, fill, packed, tr
+from .hear import fits
 from .llm import Health
 from .memory import Memory, cosine, grams, tag
 from .npc_agent import NpcAgent, Player
@@ -53,6 +54,7 @@ class TalkReq(Sid):
     topic: str | None = None
     text: str | None = None
     present: str | None = None
+    reply: int | None = None          # 이어지는 대화(weave.py)에서 고른 내 말. topic 과 같이 온다
 
 
 class RecallReq(Sid):
@@ -66,6 +68,10 @@ class FinishReq(Sid):
     proof: str | None = None          # 그 사람이 거기 있었다
     motive: str | None = None         # 왜 숨겼나
     confess: bool = False
+
+
+class NextReq(Sid):
+    n: int                            # 화면이 지금 있다고 아는 장. 끊겼다가 두 번 온 부름으로 두 장 가지 않게
 
 
 class SettleReq(Sid):
@@ -127,7 +133,7 @@ class WitnessMemory(Memory):
 
 class Witness:
     def __init__(self, store: Store, base: Memory, llm, embedder=None, health=None, lang: str = BASE):
-        self.cast, self.clues, self.mine = _read("cast", lang), _read("clues", lang), _read("memories", lang)
+        self.cast, self.clues, self.mine = weave.graft(_read("cast", lang), "witness/talks", lang), _read("clues", lang), _read("memories", lang)
         self.scraps, self.spots, self.scenes, self.final = (_read(n, lang) for n in ("scraps", "spots", "scenes", "final"))
         both = self.clues | {k: {"name": tr("w.memory", lang, name=m["name"]), "text": m["text"]} for k, m in self.mine.items()}
         self.content = Content(characters=self.cast, clues=both, objects={}, docs=[], scenes=self.scenes, lang=lang)
@@ -140,7 +146,14 @@ class Witness:
     # ------------------------------------------------------------------ 규칙
     def new(self) -> GameState:
         npc = {k: NpcState(trust=c["init"]["trust"], suspicion=c["init"]["suspicion"]) for k, c in self.cast.items()}
-        return GameState(sid=uuid.uuid4().hex[:12], phase="day", npc=npc, flags={"case": "witness", "chapter": 1, "ch1": True, "heard": {}, "stats": {}})
+        s = GameState(sid=uuid.uuid4().hex[:12], phase="day", npc=npc, flags={"case": "witness", "chapter": 1, "ch1": True, "heard": {}, "stats": {}})
+        lives.morning(s)
+        return s
+
+    def _wrong(self, s: GameState) -> None:
+        """기억의 물음이나 마지막 진술에서 틀렸다"""
+        self._count(s, "wrong")
+        lives.lose(s)
 
     @staticmethod
     def _count(s: GameState, what: str) -> None:
@@ -154,12 +167,32 @@ class Witness:
 
     @staticmethod
     def has(s: GameState, key: str) -> bool:
+        if key.startswith("flag:"):                       # 이어지는 대화가 켠 깃발
+            return bool(s.flags.get(key[5:]))
         return bool(s.flags.get(key)) if key.startswith("ch") else key in s.clues
 
     def topics(self, s: GameState, npc: str) -> list[dict]:
         heard = s.flags["heard"].get(npc, [])
-        return [{"id": t["id"], "label": t["label"], "heard": t["id"] in heard, "new": bool(t.get("when")) and t["id"] not in heard}
+        rows = [{"id": t["id"], "label": t["label"], "heard": t["id"] in heard, "new": bool(t.get("when")) and t["id"] not in heard}
                 for t in self.cast[npc]["topics"] if all(self.has(s, k) for k in t.get("when", []))]
+        return weave.mark(rows, "witness/talks", s, npc, self._holds(s))
+
+    def _holds(self, s: GameState):
+        """이어지는 대화의 조건: 여기서는 가지고 있어야 하는 것의 목록 (["ch2", "M1"])"""
+        return lambda when: all(self._past(s, k) for k in when or [])
+
+    def trade(self, s: GameState, npc: str, topic: str, woven, reply: int | None) -> dict:
+        """고른 화제를 주고받는 말로 (weave.py). {"told": true} 자리에서 원래 하던 대답을 그대로 한다"""
+        got = {"contradiction": False, "clue": None, "panel": None}
+
+        def do(_):
+            out = self._answer(s, npc, topic, None, None, None)
+            got.update({k: out[k] for k in got})
+            return [{"who": npc, "text": l["text"], "face": l["face"]} for l in out["lines"]]
+        rows, ask = woven.step(reply, do)
+        if ask is None and topic not in (heard := s.flags["heard"].setdefault(npc, [])):
+            heard.append(topic)
+        return {"lines": [], "weave": rows, "ask": ask, **got}
 
     def present_here(self, s: GameState) -> list[str]:
         return ["det", "sunja"] if s.flags["chapter"] == 1 else list(self.cast)
@@ -172,17 +205,20 @@ class Witness:
     def lead(self, s: GameState) -> str:
         return next((tr(f"lead.{s.flags['chapter']}.{key}") for key in LEADS[s.flags["chapter"]] if not self._done(s, key)), "")
 
-    def advance(self, s: GameState) -> dict | None:
-        """다음 장으로. 넘어갔으면 {type, n}"""
+    def ready(self, s: GameState) -> bool:
+        """이 장에서 꼭 볼 것이 찼나. 그러면 「눈을 감는다」가 나온다. 저절로 넘어가지는 않는다"""
+        need = {1: ("M1", "BRUISE"), 2: ("met", "M2", "M4"), 3: ("M5", "M3")}.get(s.flags["chapter"])
+        return bool(need) and all(self._done(s, k) for k in need)
+
+    def advance(self, s: GameState) -> dict:
+        """다음 장으로"""
         n = s.flags["chapter"]
-        need = {1: ("M1", "BRUISE"), 2: ("met", "M2", "M4"), 3: ("M5", "M3")}.get(n)
-        if not need or not all(self._done(s, k) for k in need):
-            return None
         s.flags["chapter"] = n + 1
         s.flags[f"ch{n + 1}"] = True
         if n + 1 == 3:
             for c in ("BUTTON", "MSG", "GATE"):
                 add_clue(s, c)
+        lives.morning(s, self.store.casefile(s.sid))
         return {"type": "chapter", "n": n + 1}
 
     def public(self, s: GameState) -> dict:
@@ -193,7 +229,7 @@ class Witness:
             return {"id": c, "kind": "clue", **self.clues[c]}
         case = self.det.public(s)
         return {"sid": s.sid, "case": "witness", "detective": case, "chapter": s.flags["chapter"], "clues": [row(c) for c in s.clues], "memories_total": len(self.mine),
-                "testimonies": [t.model_dump() | {"text": again(t.text)} for t in s.testimonies], "lead": self.lead(s), "final": "M8" in s.clues, "ending": s.flags.get("ending"),
+                "testimonies": [t.model_dump() | {"text": again(t.text)} for t in s.testimonies], "lead": self.lead(s), "lives": s.lives, "ready": self.ready(s), "final": "M8" in s.clues, "ending": s.flags.get("ending"),
                 "stated": bool(s.flags.get("stated")), "stats": {**s.flags.get("stats", {}), "lies": sum(len(c["lies"]) for c in self.cast.values())},
                 "people": {k: {"name": c["name"], "role": c["role"], "here": k in self.present_here(s), "met": bool(s.flags["heard"].get(k)), "topics": self.topics(s, k),
                                "greeting": self.case["again"][case["stance"]] if k == "det" and case["runs"] else c["again"] if s.flags["heard"].get(k) else c["scripted"]["greeting"],
@@ -268,7 +304,7 @@ class Witness:
             if self.agent.health.on:                       # 바로 답하지 않고, 도구로 확인하고 나서 답한다
                 think = self.det.talk(s, text, present)
                 extra += think.brief()
-        r = self.agent.run(s, npc, player_text=text or "", present={"clue": present, "lie_id": None} if present else None, extra=extra, think=think)
+        r = self.agent.run(s, npc, player_text=text or "", present={"clue": present, "lie_id": None} if present else None, extra=extra, think=think, blank=bool(text) and not self.agent.health.on)
         if r.get("failed"):
             return out | {"failed": True, "lines": []}
         if think:
@@ -294,6 +330,8 @@ class Witness:
         """직접 친 말이 아직 안 들은 화제를 묻는 것이면 그 화제. 이미 들은 얘기는 AI 가 이어서 답한다"""
         fresh = {t["id"] for t in self.topics(s, npc) if not t["heard"]}
         rows = [t for t in self.cast[npc]["topics"] if t["id"] in fresh]
+        if not self.agent.health.on:                       # AI 가 없으면 평소를 묻는 말에 그날 밤 얘기로 답하지 않는다
+            rows = fits(text, rows)
         if not rows:
             return None
         flat = text.replace(" ", "").lower()
@@ -319,7 +357,7 @@ class Witness:
                 if not proof:
                     return out | {"kind": "ask", "lines": why["q"]}
                 if proof not in why["proof"]:
-                    self._count(s, "wrong")
+                    self._wrong(s)
                     return out | {"kind": "miss", "lines": [why.get("near", {}).get(proof, tr("w.wrong"))]}
                 out["because"] = why["proof"][proof]
             add_clue(s, k)
@@ -364,11 +402,13 @@ class Witness:
             return {"ending": name}
 
         def weak(step, why):
-            self._count(s, "wrong")
+            self._wrong(s)
             return {"step": step, "say": why}
         f = self.final
         if req.confess:
             return end("confess")
+        if not s.check:                                          # 진술을 처음 시작하는 때가 대결 바로 앞이다
+            lives.before(s, self.store.casefile(s.sid))
         if not s.flags.get("stated"):
             wrong = 0
             for a in f["ask"]:
@@ -396,16 +436,27 @@ def witness_routes(w: PerLang) -> APIRouter:
     """w 는 언어마다 하나씩 있는 Witness. 부를 때마다 그 요청의 언어로 된 것이 대답한다."""
     r = APIRouter(prefix="/api/w")
 
-    def load(sid: str) -> GameState:
+    def load(sid: str, dead: bool = False) -> GameState:
         s = w.store.load(sid)
         if not s or s.flags.get("case") != "witness":
             raise HTTPException(404, tr("err.session"))
+        if lives.over(s) and not dead:
+            raise HTTPException(409, {"error": "over", "message": tr("err.over")})
         return s
 
     def done(s: GameState, out: dict) -> dict:
-        event = w.advance(s)
         w.store.save(s)
-        return {**out, "event": event, "state": w.public(s)}
+        return {"event": None, **out, "state": w.public(s)}
+
+    @r.post("/next")
+    def forward(req: NextReq):
+        """「눈을 감는다」: 다음 장으로"""
+        s = load(req.sid)
+        if req.n != s.flags["chapter"]:
+            return done(s, {})
+        if not w.ready(s):
+            raise HTTPException(409, {"error": "stuck", "message": tr("err.stuck")})
+        return done(s, {"event": w.advance(s)})
 
     @r.post("/new")
     def new():
@@ -414,13 +465,13 @@ def witness_routes(w: PerLang) -> APIRouter:
 
     @r.get("/state")
     def state(sid: str):
-        return {"state": w.public(load(sid))}
+        return {"state": w.public(load(sid, dead=True))}
 
     @r.get("/scene/{name}")
     def scene(name: str, sid: str | None = None):
         if name not in w.scenes:
             raise HTTPException(404)
-        return {"lines": w.scene(name, load(sid) if sid else None)}
+        return {"lines": w.scene(name, load(sid, dead=True) if sid else None)}
 
     at_work, lock = set(), threading.Lock()
 
@@ -464,7 +515,10 @@ def witness_routes(w: PerLang) -> APIRouter:
         text = (req.text or "").strip()[:200]
         if not (req.topic or req.present or text):
             raise HTTPException(400, tr("err.no_words"))
-        out = w.talk(s, req.npc, req.topic, text, req.present)
+        woven = weave.Talk("witness/talks", s, req.npc, req.topic, w._holds(s)) if req.topic else None
+        if req.reply is not None and not (woven and woven.waits(req.reply)):
+            raise HTTPException(409, {"error": "stuck", "message": tr("err.stuck")})
+        out = w.trade(s, req.npc, req.topic, woven, req.reply) if woven else w.talk(s, req.npc, req.topic, text, req.present)
         ai = {"ai": w.agent.health.public()}
         if out.get("failed"):                     # 답을 못 들은 질문은 없던 일로 (저장하지 않는다)
             return {**out, **ai, "event": None, "state": w.public(load(req.sid))}

@@ -30,7 +30,6 @@ class Testimony(BaseModel):
 class GameState(BaseModel):
     sid: str
     day: int = 1
-    ap: int = 6
     searches_left: int = 10
     phase: str = "opening"  # opening | day | evening | end
     clues: list[str] = Field(default_factory=list)
@@ -38,7 +37,7 @@ class GameState(BaseModel):
     npc: dict[str, NpcState] = Field(default_factory=dict)
     flags: dict = Field(default_factory=dict)
     warrants: list[str] = Field(default_factory=list)
-    talk_session: dict | None = None  # {"npc": id, "left": 3}
+    talk_session: dict | None = None  # {"npc": id} 낮에 말을 걸고 있는 사람. 이어서 물으면 인사를 다시 안 한다
     interrogated: dict[str, str] = Field(default_factory=dict)  # {"1": npc} 하루 한 번
     interro: dict | None = None       # 진행 중인 심문 {"npc": id, "left": 5}
     log: list[dict] = Field(default_factory=list)
@@ -47,6 +46,10 @@ class GameState(BaseModel):
     at: int = 0                       # 장면에서 몇 번째 줄까지 왔나
     chose: list | None = None         # 방금 고른 답 [줄, 답]. 딸린 말을 아직 안 봤다
     miss: int = 0                     # 이 물음에 몇 번 틀렸나
+    # 생명칸 (app/lives.py)
+    lives: int = 5
+    dawn: str | None = None           # 오늘(목격자는 이 장)의 처음. 「오늘 처음부터」가 여기로 돌아간다
+    check: str | None = None          # 대결 바로 앞
     mark: str | None = None           # mark 가 달린 토막에 들어선 순간의 판. 끝 화면에서 여기로 되돌아간다
 
 

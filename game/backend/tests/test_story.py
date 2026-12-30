@@ -105,10 +105,10 @@ def test_right_name_with_an_empty_slot_is_closed_without_a_verdict(p):
 
 def test_seeing_everything_leads_to_the_truth(p):
     p.until("d2_day")
-    assert p.s["day"] == 2 and p.s["ap"] == 6
+    assert p.s["day"] == 2 and not p.s["ready"]
     for o in ("phone", "floor_line", "server_door", "l_stairs", "body", "balloons", "cabinet", "g_tv", "l_wreath", "sua_desk", "whiteboard"):
         see(p, o)
-    assert p.s["ap"] == 2 and {"K1", "T5", "T2", "D1"} <= set(p.clues)
+    assert p.s["ready"] and {"K1", "T5", "T2", "D1"} <= set(p.clues)
     assert ask(p, "boss") == ["토요일에도 일하시네요. …그 전화 건은, 뭐가 좀 나왔습니까."]
     assert ask(p, "boss", "call905") == ["실사 얘기였습니다. 3분이면 끝날 얘기예요."]
     assert ask(p, "boss", "call905") == ["3분 12초요. 재 보셨으면 아시겠네요."]
@@ -128,20 +128,20 @@ def test_seeing_everything_leads_to_the_truth(p):
     p.scene()                                                               # 심문
     assert {"T3", "W1", "B2"} <= set(p.clues) and not any("둘 다 나한테" in h for h in p.heard[-5:])
     p.until("d3_am")
-    assert p.s["day"] == 3 and p.s["ap"] == 6 and p.s["beat"]["places"] == ["office"]
+    assert p.s["day"] == 3 and p.s["beat"]["places"] == ["office"]
     assert ask(p, "sua", present={"clue": "K9"}) == ["아직 다 안 봤다. 다 보고 묻는다."] if "K9" in p.clues else True
     see(p, "cabinet")
     assert ask(p, "sua", present={"clue": "K9"}) == ["아직 다 안 봤다. 다 보고 묻는다."]
     assert ask(p, "boss", "cabinet") == ["결재한 사람 이름, 보셨겠네요. 거기 제 이름은 없습니다."]
     assert ask(p, "boss", "last_night") == ["9시 53분에 올라갔고, 이미 죽어 있었습니다. 더 드릴 말씀은 변호사가 합니다."]
     r = see(p, "copier")
-    assert r["event"] == {"type": "beat"}, (r["clue"], p.clues, p.beat, p.s["ap"])
+    assert r["event"] is None and p.s["ready"] and p.beat == "d3_am", (r["clue"], p.clues, p.beat)
     p.next()
     p.until("d3_noon")
     assert extra(p, "owner") == ["왔어? 앉아. …내일이지, 그거. 나도 잠을 못 잤네."]
     assert [t["label"] for t in p.post("/api/extra", npc="kim")["topics"]].count("목요일 밤 9시 31분") == 1
     r = p.post("/api/extra", npc="kim", text="목요일 밤 9시 31분에 어디 있었어요?")
-    assert r["event"] == {"type": "beat"} and "R2" in p.clues and r["after"][0]["id"] == "me"
+    assert r["event"] is None and p.s["ready"] and "R2" in p.clues and r["after"][0]["id"] == "me"
     p.next()
     p.scene()
     assert p.beat == "d3_pm" and "K10" in p.clues
@@ -161,7 +161,6 @@ def test_seeing_everything_leads_to_the_truth(p):
     for c in ("K10", "K11", "K12", "R2", "M1", "K8"):
         assert ask(p, "sua", present={"clue": c}) == ["아직 꺼내지 않는다. 지금 보여 주면 치울 시간을 주는 셈이다."]
     assert ask(p, "sua", present={"clue": "K9"})[0].startswith("312번이요.")
-    p.edit(ap=2)
     assert ask(p, "sua", "order")[0].startswith("이사님이 '이대로 올려'")
     p.next()
     p.scene()
@@ -177,18 +176,18 @@ def test_can_find_the_scarf_on_the_last_look(p):
     p.until("final_pick")
     p.post("/api/final", do="back")
     p.scene()
-    assert p.beat == "final_extra" and see(p, "g_stairs")["event"] == {"type": "beat"}
+    assert p.beat == "final_extra" and see(p, "g_stairs")["event"] is None and "K12" in p.clues
     p.next()
     p.scene()
     assert p.beat == "final_pick" and close(p, "sua", NEED) == "상장 전야 · 진실"
 
 
 def test_forbidden_words_never_reach_the_ai(p):
-    """아직 꺼내면 안 되는 말을 직접 치면 정해진 글이 나온다. 질문도 행동력도 안 쓴다"""
+    """아직 꺼내면 안 되는 말을 직접 치면 정해진 글이 나온다. 한 일로도 안 센다"""
     def bars(npc, text):
-        ap = p.s["ap"]
+        done = p.store.load(p.sid).flags["did"]
         r = p.post("/api/talk", npc=npc, text=text)
-        return r["line"] is None and r["after"][0]["id"] in (None, npc) and p.s["ap"] == ap and r["after"][0]["text"]
+        return r["line"] is None and r["after"][0]["id"] in (None, npc) and p.store.load(p.sid).flags["did"] == done and r["after"][0]["text"]
     p.until("d2_day")
     assert "우리만" in bars("sua", "그거 예약 전화였죠") and "우리만" in bars("boss", "가짜 전화 아세요")
     p.until("d3_am")
@@ -216,6 +215,7 @@ def test_only_typed_words_go_to_the_ai(p, monkeypatch):
     from app.main import create_app
     from app.memory import FakeEmbedder, Memory
     game.store, game.sid, game.heard, game.raw, game.s = p.store, p.sid, [], [], p.s
+    game.content = REAL
     game.http = TestClient(create_app(content=REAL, store=p.store, memory=Memory(days.shelf(REAL), FakeEmbedder()), llm=Paid()))
     game.until("d2_day")
     said.clear()
@@ -256,7 +256,7 @@ def test_every_scene_can_be_left_from_anywhere(p):
         seen.append(p.beat)
         if p.s["beat"]["kind"] in ("final", "end"):
             break
-        p.scene() if p.s["beat"]["kind"] == "scene" else p.next()
+        p.scene() if p.s["beat"]["kind"] == "scene" else (p.idle(), p.next())
     want = [b["id"] for b in REAL.days["beats"] if b["id"].startswith(("d2", "d3"))]
     assert len(want) > 20
     assert [b for b in seen if b in want] == want

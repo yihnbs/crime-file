@@ -62,6 +62,9 @@ export const api = {
   next: (at = null) => insist(() => post('/api/next', { at })),
   beat: () => insist(() => post('/api/beat')),
   answer: (at, pick) => insist(() => post('/api/answer', { at, pick })),
+  endDay: () => insist(() => post('/api/end_day')),                 // 1일차에 경찰서로 돌아간다
+  quiz: (scene, at, pick) => insist(() => post('/api/quiz', { scene, at, pick })),      // 전화 대본 속의 물음. at = 대본의 몇 번째 줄
+  back: (to) => insist(() => post('/api/back', { to })),             // 생명칸이 다 꺼진 뒤 (js/ui/lives.js)
   rewind: () => insist(() => post('/api/rewind')),                 // 나쁜 결말 뒤에 마지막 밤의 처음으로
   final: (what) => insist(() => post('/api/final', what)),
   interrogateEnd: () => insist(() => post('/api/interrogate/end')),
