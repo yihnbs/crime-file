@@ -13,10 +13,18 @@ export const VILLAGE_START = { place: 'village_dusk', x: 170, y: 130, row: 'side
 export function dress(b) {
   const id = b.places?.[0] ?? b.place; if (!IDS.includes(id)) return false;
   const { doors, spots, ...day } = placeOn(store.state.day); const open = b.open ?? [];
-  Object.assign(PLACES[id], day, {
+  Object.assign(PLACES[id], day, { edge,
     spots: spots.filter((s) => open.includes(s.id)).map((s) => ({ ...s, label: tr(`village.spot.${s.id}`) })),
     exits: Object.entries(doors).map(([k, d]) => ({ ...d, to: k === 'hall' ? 'v_hall' : k })).filter((d) => open.includes(d.to)).map((d) => ({ ...d, label: tr(`village.door.${d.to}`) })),
     extras: b.seats ? SEATS[b.seats].map((p) => ({ ...(b.mute ? { r: 0 } : {}), ...(b.walk?.id === p.id && b.walk.there ? { ...p, x: b.walk.to[0], y: b.walk.to[1], row: 'down', flip: false } : p) })) : [],      // mute: 아직 말을 걸 수 없다. 서 있기만 한다
   });
   return true;
 }
+
+/** 맵 끝을 밀고 있나. 발이 닿은 쪽의 이름, 아니면 null (world.js 의 step 이 본다) */
+function edge({ x, y }, dx, dy) {
+  if (dy > 0 && y > 174) return x > 190 && x < 262 ? 'road' : 'field';
+  return (dx > 0 && x > 311) || (dx < 0 && x < 7) ? 'hill' : null;
+}
+/** 더 못 가는 까닭 한 줄. 날과 밤낮에 따라 다르다 */
+export const edgeLine = (kind) => { const b = store.state.beat; const place = b.places?.[0] ?? b.place; return tr(`village.edge.${kind}.${kind !== 'road' ? 'any' : place === 'village_night' ? 'night' : store.state.day > 1 ? 'rain' : 'first'}`); };

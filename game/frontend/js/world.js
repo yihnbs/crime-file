@@ -41,6 +41,7 @@ const placeNow = (id) => { const P = PLACES[id]; const m = store.state?.stage?.[
 /** 이미 본 물건인가. 그 뒤에 글이 바뀌었으면 다시 새것이다 */
 const seen = (id) => store.seen.has(id) && !store.state?.fresh?.includes(id);
 
+const P_EDGE = (place, me, dx, dy) => place.edge?.(me, dx, dy) ?? null;
 export class World {
   /** id: places.js 의 장소, from: 어디서 왔나 (서는 자리가 달라진다) */
   constructor(id, from = '_') {
@@ -53,7 +54,7 @@ export class World {
     this.roam = new Roam(this, this.patrol ? 'boss' : null);   // 나머지는 제자리 둘레를 서성인다
     this.target = null;          // 지금 말 걸거나 조사할 수 있는 대상 {kind, id, label, x, y}
     this.leaving = false;        // 다른 장소로 가는 중
-    this.time = 0; this.trod = -1; this.calm = 0;
+    this.time = 0; this.trod = -1; this.calm = 0; this.shove = 0;
     this.path = null; this.goal = null; this.hold = null;   // 눌러서 가는 길 [[x, y] …], 닿으면 할 일의 대상, 닿은 뒤 붙들고 있는 대상
     this.hover = null;           // 마우스가 가리키는 대상
     this.glow = { id: null, power: 0 };   // 조사할 물건의 빛. 그리는 쪽이 읽어 간다
@@ -87,6 +88,8 @@ export class World {
     const me = this.me;
     if (this.path) for (let n = Math.max(1, Math.ceil(dt * 60 - 1e-6)), i = 0; i < n; i++) { if (this.path) [dx, dy] = this.follow(dt / n); walk(me, dx, dy, dt / n, this.hit); if (!this.path) dx = dy = 0; } else walk(me, dx, dy, dt, this.hit);
     if (dx || dy) { me.row = Math.abs(dx) > Math.abs(dy) ? 'side' : dy < 0 ? 'up' : 'down'; if (me.row === 'side') me.flip = dx < 0; }
+    const end = free && !this.path && (dx || dy) ? P_EDGE(this.place, me, dx, dy) : null;      // 맵 끝을 계속 밀면 왜 못 가는지 한 줄. 손을 떼거나 끝에서 물러나야 다시 나온다
+    if (!end) { this.shove = 0; } else if (this.shove >= 0 && (this.shove += dt) > 0.22) { this.shove = -1; bus.dispatchEvent(new CustomEvent('edge', { detail: end })); }
     const going = me.walking; me.walking = me.speed > 4;
     if (me.walking) {
       const was = me.col; me.trip += me.speed * dt; me.col = CYCLE[Math.floor(me.trip / STRIDE) % 4];

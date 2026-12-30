@@ -22,7 +22,7 @@ import { pickSlot, slotsOpen } from './ui/slots.js';
 import { openOptions, optionsOpen } from './ui/options.js';
 import { logOpen } from './ui/log.js';
 import * as witness from './witness/main.js';
-import { VILLAGE_START } from './village/places.js';
+import { VILLAGE_START, edgeLine } from './village/places.js';
 import { witnessTitle, closeWitnessTitle } from './witness/title.js';
 
 const $ = (s) => document.querySelector(s);
@@ -90,6 +90,7 @@ document.addEventListener('keydown', (e) => {
 });
 
 bus.addEventListener('arrive', () => { if (!guest && phase === 'play' && !store.busy && !document.querySelector('.modal:not(.hidden)')) interact(); });   // 눌러서 걸어온 끝 (js/world.js)
+bus.addEventListener('edge', async ({ detail }) => { if (guest || phase !== 'play' || store.busy || interacting) return; interacting = true; try { await say([{ who: '', text: edgeLine(detail) }]); } finally { interacting = false; } });   // 맵 끝 (js/village/places.js)
 let phase = 'boot';
 let interacting = false;
 

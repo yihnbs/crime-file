@@ -17,6 +17,7 @@ import { scenery } from './village/show.js';
 import { pointAt } from './village/room.js';
 import { tellClues } from './ui/fx.js';
 import { hear } from './village/sound.js';
+import './village/jobs.js';
 
 const $ = (s) => document.querySelector(s);
 const now = () => store.state.beat;
