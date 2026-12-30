@@ -409,3 +409,72 @@ def test_every_sound_in_the_script_exists():
     names = set(re.findall(r'"sfx": "(\w+)"', script))
     assert {"knock_under", "knock_mine", "knock_door", "bell_far"} <= names
     assert [n for n in names if not re.search(rf"^  {n}\(", code, re.M)] == []
+
+
+# 조사할 것이 화면에서 차지하는 네모 (640×360, js/office3d/scene.js 의 bounds). 건물이나 물건을 옮기면 다시 잰다
+BOX = {"yard": (221, 155, 258, 178), "v_mail": (333, 157, 350, 187), "v_sign": (353, 110, 391, 189), "v_phone": (289, 128, 333, 182), "sot": (106, 264, 151, 301), "cat": (42, 158, 58, 168),
+       "laundry": (68, 145, 113, 174), "pyeong": (236, 285, 301, 310), "pot": (579, 150, 597, 178), "board": (260, 133, 304, 187), "jang": (178, 140, 222, 194), "v_bus": (391, 102, 500, 216),
+       "bus_log": (455, 168, 468, 180), "stone_gran": (18, 190, 54, 205), "stone_cop": (521, 173, 556, 196)}
+
+
+def test_nobody_stands_in_front_of_what_can_be_searched():
+    """돌아다니는 날마다: 사람이 조사할 것을 절반 넘게 가리지 않고, 그것이 잡히는 빈자리가 있다 (js/world.js 의 pick 과 같은 셈)"""
+    js = (Path(__file__).parents[2] / "frontend/js/office3d/village.js").read_text()
+    num = r"(-?[\d.]+)"
+    place = js[js.index("export const PLACE = {"):js.index("/** 안내 글씨가 붙는 곳")]
+    spots = {m[0]: tuple(map(float, m[1:])) for m in re.findall(rf"id: '(\w+)', x: {num}, y: {num}, r: {num}", place)}
+    walls = [tuple(map(float, m)) for m in re.findall(rf"\[{num}, {num}, {num}, {num}\]", place)]
+    seats = {m[0]: [(p, float(x), float(y)) for p, x, y in re.findall(rf"at\('(\w+)', {num}, {num}", m[1])] for m in re.findall(r"^  (v\d_\w+): \[(.*)\],", js, re.M)}
+    assert set(spots) == set(BOX)
+
+    def picked(x, y, folk, things):
+        """그쪽을 보고 섰을 때 잡히는 것"""
+        best = {}
+        for look in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+            near = []
+            for id, tx, ty, r, man in things:
+                far = ((tx - x) ** 2 + (ty - y) ** 2) ** .5
+                front = 1 if far < 3 else ((tx - x) * look[0] + (ty - y) * look[1]) / far
+                if far < r * ((.7 if front < -.2 else 1) if man else 1 + .3 * max(0, front)):
+                    near.append((far / r * (.7 if man else 1) * (1.25 - .5 * front), id))
+            if near:
+                best[min(near)[1]] = 1
+        return best
+
+    for b in V.days["beats"]:
+        if b["kind"] != "free":
+            continue
+        folk = seats.get(b.get("seats"), [])
+        assert folk or not b.get("seats"), b["id"]
+        looks = [s for s in b["open"] if s in spots]
+        things = [(i, *spots[i][:2], spots[i][2] + 2, False) for i in looks] + [(p, x, y, 22, True) for p, x, y in folk]
+        free = [(x, y) for x in range(4, 317, 2) for y in range(66, 177, 2)
+                if not any(x + 2 > a and x - 2 < c and y > e and y - 1 < f for a, e, c, f in walls) and not any(abs(px - x) < 12 and abs(py - y) < 6 for _, px, py in folk)]
+        got = set().union(*(picked(x, y, folk, things) for x, y in free))
+        for i in looks:
+            x0, y0, x1, y1 = BOX[i]
+            cells = [(x0 + (x1 - x0) * (u + .5) / 20, y0 + (y1 - y0) * (v + .5) / 20) for u in range(20) for v in range(20)]
+            hid = sum(any(abs(cx - 16 - 1.9 * x) < 11 and -48 < cy - 180 - 1.17 * (y - 87) < 3 for _, x, y in folk) for cx, cy in cells) / 400
+            assert hid <= .5, (b["id"], i, hid)
+            assert i in got, (b["id"], i)
+
+
+def test_who_comes_with_a_light():
+    """돌을 밀 때 오는 불빛은 넷이고, 혜숙은 없다. 오는 사람은 다 처음부터 맵에 있다"""
+    b = next(b for b in V.days["beats"] if b["id"] == "v4_push")
+    js = (Path(__file__).parents[2] / "frontend/js/office3d/village.js").read_text()
+    row = re.search(r"^  v4_push: .*", js, re.M)[0]
+    comes = [t["come"] for l in b["lines"] for a in l.get("ask", []) for t in a["then"] if "come" in t]
+    assert set(comes[-1]) == {"gapsu", "eunchan", "jeongsik", "suncheol"} and set(comes[0]) <= set(comes[-1])
+    assert all(f"'{p}'" in row for p in comes[-1]) and "hyesuk" not in row
+
+
+def test_the_police_box_window_is_dark_in_the_evening(tmp_path):
+    p = Play(tmp_path)
+    s = p.store.load(p.sid)
+    s.day = 2
+    for clues, pic in (([], "v_cop"), (["V_BOOK", "V_STAMP", "V_OLD"], "v_cop_eve")):
+        s.clues = clues
+        days.enter(V, s, "v2_cop")
+        days.play(V, s)
+        assert days.scenery(V, s) == pic

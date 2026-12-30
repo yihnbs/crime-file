@@ -97,7 +97,7 @@ class Rooms3D {
   /** 지금 값 그대로 그린다. 달라진 게 없으면 그리지 않는다 (서서 대화할 때 GPU 가 거의 쉰다) */
   draw() {
     const { actors, walls } = this.set;
-    for (const p of this.world.people) if (actors[p.id].pose(p)) this.dirty = true;
+    for (const p of this.world.people) if (actors[p.id].pose(p)) { this.dirty = true; if (p.lamp) this.set.parts[`lamp:${p.lamp}`]?.position.set(p.x, 0, p.y); }      // 손전등은 든 사람을 따라간다
     this.world.prompt(this);
     if (this.dirty) { walls(); this.set.render(); } else if (this.moved) this.set.pipe.show();
     this.dirty = this.moved = false;

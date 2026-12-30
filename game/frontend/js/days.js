@@ -38,7 +38,7 @@ async function move(b, free = false) {
   if (to === 'room') { await enterInterro(b.with, b.desk); bgm('interro'); }
   else {
     const w = view()?.world; const place = !free ? b.place : b.places && !b.places.includes(w?.id) ? b.places[0] : w?.id ?? 'office';
-    if (dress(b)) await reopen(place, b.me && last !== b.id ? { x: b.me[0], y: b.me[1], row: b.me[2] ? 'side' : 'down', flip: b.me[2] === 'left' } : w && { x: w.me.x, y: w.me.y, row: w.me.row, flip: w.me.flip });
+    if (dress(b)) await reopen(place, b.me && (!free || last !== b.id) ? { x: b.me[0], y: b.me[1], row: b.me[2] ? 'side' : 'down', flip: b.me[2] === 'left' } : w && { x: w.me.x, y: w.me.y, row: w.me.row, flip: w.me.flip });
     else await reopen(place, b.me ? { x: b.me[0], y: b.me[1], row: 'side', flip: false } : w?.id === place ? { x: w.me.x, y: w.me.y, row: w.me.row, flip: w.me.flip } : null);
   }
   $('#black').classList.add('hidden'); where = to; scenery(''); if (free) last = b.id; if (b.walk) view()?.world?.roam.guide(b.walk.id, b.walk.to);

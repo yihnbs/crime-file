@@ -33,7 +33,7 @@ const stepped = (s, { steps, tint = 0.5 }) => {
   s.fragmentShader = s.fragmentShader.replace('#include <opaque_fragment>', `if (vGlow <= 0.) { vec3 l = outgoingLight/max(diffuseColor.rgb, vec3(.004)); float e = dot(l, vec3(.3,.6,.1)); vec3 hue = mix(vec3(1.), l/max(e,.001), ${tint.toFixed(2)}); outgoingLight = diffuseColor.rgb*(${pick})*hue; }\n#include <opaque_fragment>`);
 };
 
-function materials(map, sway, toon) {
+function materials(map, sway, toon, tag) {
   const room = new THREE.MeshLambertMaterial({ map, vertexColors: true, shadowSide: THREE.DoubleSide });
   const lit = (s) => {   // glow: 화면·LED·전구처럼 스스로 빛나는 면
     skew(s, sway);
@@ -46,9 +46,11 @@ function materials(map, sway, toon) {
   const hot = room.clone(); hot.onBeforeCompile = (s) => { lit(s); s.fragmentShader = s.fragmentShader.replace('#include <opaque_fragment>', `#include <opaque_fragment>\n gl_FragColor.a = ${HOT};`); };
   // 옆벽: 카메라가 그 벽 바깥으로 돌아가면 밑동만 남기고 스르륵 낮춘다. 안 그러면 벽이 방을 가린다
   const wall = () => { const m = room.clone(); const drop = m.userData.drop = { value: 0 }; m.onBeforeCompile = (s) => { lit(s); s.uniforms.uDrop = drop; s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nuniform float uDrop;').replace('#include <begin_vertex>', '#include <begin_vertex>\n transformed.y = mix(transformed.y, min(transformed.y, 3.4), uDrop);'); }; return m; };
+  // three 는 onBeforeCompile 의 글자가 같으면 같은 셰이더로 보고 돌려쓴다. 그러면 먼저 연 방의 빛 단계(toon)가 다른 방에도 걸린다. tag 가 있는 방은 저마다 따로 만든다
+  const own = (m) => { if (tag) m.customProgramCacheKey = () => `${tag}|${m.onBeforeCompile}`; return m; }; own(room); own(hot);
   const bare = (o) => { const m = new THREE.MeshBasicMaterial(o); m.onBeforeCompile = (s) => skew(s, sway); return m; };
   return {
-    room, hot, wallL: wall(), wallR: wall(),
+    room, hot, wallL: own(wall()), wallR: own(wall()),
     city: bare({ map, vertexColors: true, stencilWrite: true, stencilRef: 1, stencilFunc: THREE.EqualStencilFunc }),
     mask: bare({ colorWrite: false, depthWrite: false, stencilWrite: true, stencilRef: 1, stencilFunc: THREE.AlwaysStencilFunc, stencilZPass: THREE.ReplaceStencilOp }),
     glass: bare({ map, vertexColors: true, side: THREE.DoubleSide, ...keepMask(false) }),
@@ -72,7 +74,7 @@ export async function createDiorama(pipe, room, assets) {
   const atlas = new Atlas(rig); const kit = new Kit(atlas); room.build(kit, look);
   const pics = Object.fromEntries(await Promise.all(room.cast.map(async (id) => [id, await sheet(assets, id)])));
 
-  const scene = new THREE.Scene(); const map = atlas.texture(); const sway = { value: rig.sway }; const mat = materials(map, sway, look.toon); const parts = {};
+  const scene = new THREE.Scene(); const map = atlas.texture(); const sway = { value: rig.sway }; const mat = materials(map, sway, look.toon, look.tag); const parts = {};
   for (const name of kit.parts.keys()) {
     if (/^(wall|stub)/.test(name) && !look.walls.includes(name)) continue;
     const far = /^blink:(tower|window)/.test(name);
