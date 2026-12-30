@@ -5,7 +5,7 @@ import { chromium } from 'playwright';
 export async function launch({ width = 1280, height = 720 } = {}) {
   const browser = await chromium.launch({
     channel: 'chrome', headless: true,
-    args: ['--use-angle=metal', '--enable-gpu', '--ignore-gpu-blocklist', '--autoplay-policy=no-user-gesture-required', '--mute-audio', '--host-resolver-rules=MAP macbookair.tailaa3ea6.ts.net 103.84.155.80'],
+    args: ['--use-angle=metal', '--enable-gpu', '--ignore-gpu-blocklist', '--autoplay-policy=no-user-gesture-required', '--mute-audio', '--host-resolver-rules=MAP example.invalid 0.0.0.0'],
   });
   const page = await browser.newPage({ viewport: { width, height } });
   const errors = [];
