@@ -4,7 +4,7 @@ import sys
 import numpy as np
 from PIL import Image
 FW, FH = 60, 93
-LEG = {'sera': 16, 'mansu': 17, 'doyun': 20, 'nurse': 20, 'kid': 14, 'cleaner': 18, 'clerk': 20, 'guardian': 20, 'eunchan': 20, 'hyesuk': 18, 'boksun': 16, 'guard': 18, 'owner': 17, 'chunho': 16}   # 아래에서부터 다리로 칠 높이
+LEG = {'sera': 16, 'mansu': 17, 'doyun': 20, 'nurse': 20, 'kid': 14, 'cleaner': 18, 'clerk': 20, 'guardian': 20, 'eunchan': 20, 'hyesuk': 18, 'boksun': 16, 'guard': 18, 'owner': 17, 'chunho': 16, 'rookie': 18}   # 아래에서부터 다리로 칠 높이
 SIDE = {'sera': 9, 'boksun': 8}; REST = {'malsuk': 41}            # 옆으로 걸을 때만 다른 높이 (치마 아래) · 이 칸부터는 다리가 아니라 지팡이
 FOOT, WIDE = 6, 6                                    # 신발 높이 · 옆으로 벌리는 폭
 
