@@ -57,7 +57,7 @@ def test_talk_flow_boss_first_win(client, sid):
     assert r["state"]["ap"] == 5 and r["choices"]
     r = client.post("/api/talk", json={"sid": sid, "npc": "boss", "choice": "last_night"}).json()
     assert r["state"]["ap"] == 5                      # 같은 대화 안에서는 추가 소모 없음
-    assert any(t["lie_id"] == "boss_home" for t in r["state"]["testimonies"])
+    assert any(t["id"] == "boss_home" for t in r["state"]["testimonies"])
     bad = client.post("/api/talk", json={"sid": sid, "npc": "boss",
                                          "present": {"clue": "P1", "lie_id": "boss_home"}})
     assert bad.status_code == 400                     # 아직 없는 증거
@@ -81,7 +81,7 @@ def test_drawer_topic_opens_after_seeing_the_desk(client, sid):
     assert "drawer" in [t["id"] for t in st["suspects"]["sua"]["topics"]]
     r = client.post("/api/talk", json={"sid": sid, "npc": "sua", "choice": "drawer"}).json()
     assert "drawer" in labels(r)
-    assert any(t["lie_id"] == "sua_drawer" for t in r["state"]["testimonies"])
+    assert any(t["id"] == "sua_drawer" for t in r["state"]["testimonies"])
     client.post("/api/open_doc", json={"sid": sid, "doc": "d_chat_all"})
     r = client.post("/api/talk", json={"sid": sid, "npc": "sua", "present": {"clue": "M2", "lie_id": "sua_drawer"}}).json()
     assert r["contradiction"] is True and "조의금" in r["line"]
@@ -293,14 +293,14 @@ def test_second_boss_lie_is_logged_and_broken_at_night(client, sid):
     client.post("/api/talk", json={"sid": sid, "npc": "boss", "choice": "last_night"})
     client.post("/api/open_doc", json={"sid": sid, "doc": "d_parking"})
     r = client.post("/api/talk", json={"sid": sid, "npc": "boss", "present": {"clue": "P1", "lie_id": "boss_home"}}).json()
-    second = [t for t in r["state"]["testimonies"] if t["lie_id"] == "boss_out"]
-    assert len(second) == 1 and "8시 반" in second[0]["text"]
+    second = [t for t in r["state"]["testimonies"] if "한강에서" in t["text"]]
+    assert len(second) == 1 and not second[0]["broken"]
     client.post("/api/interrogate", json={"sid": sid, "npc": "boss"})
     # 같은 화제를 다시 물어도 ②가 수첩에 두 번 적히지 않는다
     r = client.post("/api/talk", json={"sid": sid, "npc": "boss", "choice": "last_night", "room": "interrogation"}).json()
-    assert len([t for t in r["state"]["testimonies"] if t["lie_id"] == "boss_out"]) == 1
+    assert len([t for t in r["state"]["testimonies"] if t["id"] == second[0]["id"]]) == 1
     r = client.post("/api/talk", json={"sid": sid, "npc": "boss", "room": "interrogation",
-                                       "present": {"clue": "T1", "lie_id": "boss_out"}}).json()
+                                       "present": {"clue": "T1", "lie_id": second[0]["id"]}}).json()      # 화면은 증언의 이름표만 안다
     assert r["contradiction"] and "38분" in r["line"]
     assert r["state"]["npc"]["boss"]["contradicted"] == ["boss_home", "boss_out"]
 

@@ -41,6 +41,8 @@ def strings(o, path=""):
 def day1_texts(c):
     """플레이어가 보거나 AI에게 넘어가는 글 전부. 검열용 keywords와 1일차에 못 얻는 K1만 뺀다."""
     for f in fields(Content):
+        if f.name == "days":
+            continue                    # 2일차부터의 글. 그날이 되기 전에 안 새는지는 test_days.py 가 본다
         for path, text in strings(getattr(c, f.name), f.name):
             if ".keywords" not in path and not path.startswith("clues.K1"):
                 yield path, text

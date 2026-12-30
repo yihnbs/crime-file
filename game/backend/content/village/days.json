@@ -1,0 +1,5640 @@
+{
+ "beats": [
+  {
+   "id": "v1_stop",
+   "kind": "scene",
+   "day": 1,
+   "time": "night",
+   "lines": [
+    {
+     "who": "",
+     "text": "금요일. 회사를 그만뒀다. 집에는 출장이라고 했다."
+    },
+    {
+     "who": "",
+     "text": "아무 버스나 탔다가, 잠이 들었다."
+    },
+    {
+     "who": "eunchan",
+     "text": "손님. 종점이에요."
+    },
+    {
+     "who": "",
+     "text": "처음 보는 마을이다. 처음 보는 사람들이 나란히 서서 나를 보고 있다.",
+     "pic": "v_stop"
+    },
+    {
+     "who": "me",
+     "text": "저, 나가는 버스는요?"
+    },
+    {
+     "who": "eunchan",
+     "text": "아침 7시요. 근데 내일이랑 모레는 쉬어요. 월요일에 있어요."
+    },
+    {
+     "who": "eunchan",
+     "text": "전화는 여기 정류장에서만 터져요."
+    },
+    {
+     "who": "",
+     "text": "어디 전화할 데가 있는지 생각해 본다. 없다."
+    },
+    {
+     "who": "hyesuk",
+     "text": "어서 와요. 춥죠? 밥은 먹었어요?"
+    },
+    {
+     "who": "hyesuk",
+     "text": "어머, 가방이 노랗네. 머리에 꽃도 노랗고."
+    },
+    {
+     "who": "hyesuk",
+     "text": "아가씨는 무슨 색 좋아해?",
+     "write": "color",
+     "label": "좋아하는 색",
+     "read": {
+      "yellow": "노란|노랑|노랗|옐로|yellow"
+     },
+     "unless": "싫|안 ?좋|별로|말고|빼고"
+    },
+    {
+     "who": "hyesuk",
+     "text": "「{color}」….",
+     "when": {
+      "is": {
+       "color_is": "some"
+      }
+     }
+    },
+    {
+     "who": "",
+     "text": "대답이 조금 늦다.",
+     "when": {
+      "is": {
+       "color_is": "some"
+      }
+     }
+    },
+    {
+     "who": "hyesuk",
+     "text": "그래. 그렇구나.",
+     "when": {
+      "is": {
+       "color_is": "some"
+      }
+     }
+    },
+    {
+     "who": "hyesuk",
+     "text": "그럴 줄 알았어. 딱 그럴 것 같더라.",
+     "when": {
+      "is": {
+       "color_is": "yellow"
+      }
+     }
+    },
+    {
+     "who": "me",
+     "text": "글쎄요. 잘 모르겠어요.",
+     "when": {
+      "is": {
+       "color_is": "blank"
+      }
+     }
+    },
+    {
+     "who": "hyesuk",
+     "text": "그래. 천천히 생각해 봐.",
+     "when": {
+      "is": {
+       "color_is": "blank"
+      }
+     }
+    },
+    {
+     "who": "",
+     "text": "할머니 한 분이 내 뒤를 본다. 버스에서 더 내리는 사람은 없다."
+    },
+    {
+     "who": "boksun",
+     "text": "하나가 모자라네."
+    },
+    {
+     "who": "malsuk",
+     "text": "할머니, 다 내렸어요."
+    },
+    {
+     "who": "hyesuk",
+     "text": "참, 은찬아. 아침에 그 아가씨, 잘 태워 줬지?"
+    },
+    {
+     "who": "",
+     "text": "버스 기사가 한 박자 늦게 웃는다."
+    },
+    {
+     "who": "eunchan",
+     "text": "…네."
+    },
+    {
+     "who": "eunchan",
+     "say": {
+      "id": "v_rode",
+      "text": "오늘 아침 첫차에 그 아가씨를 태워 줬어요."
+     }
+    }
+   ]
+  },
+  {
+   "id": "v1_walk",
+   "kind": "free",
+   "places": [
+    "village_dusk"
+   ],
+   "time": "night",
+   "seats": "v1_walk",
+   "mute": true,
+   "open": [
+    "inn",
+    "stone_gran"
+   ],
+   "me": [
+    170,
+    130
+   ],
+   "walk": {
+    "id": "hyesuk",
+    "to": [
+     78,
+     96
+    ]
+   },
+   "ap": 99
+  },
+  {
+   "id": "v1_door",
+   "kind": "scene",
+   "place": "village_dusk",
+   "seats": "v1_walk",
+   "me": [
+    62,
+    98
+   ],
+   "walk": {
+    "id": "hyesuk",
+    "to": [
+     78,
+     96
+    ],
+    "there": true
+   },
+   "lines": [
+    {
+     "who": "chunho",
+     "text": "아이고, 손님이 왔네. 내가 여기 이장이야. 이름이?"
+    },
+    {
+     "who": "me",
+     "text": "소담이요. 유소담."
+    },
+    {
+     "who": "chunho",
+     "text": "뒷방 주면 되겠다. 거기 비었지?"
+    },
+    {
+     "who": "hyesuk",
+     "text": "…거긴 아직 청소를 안 했는데."
+    },
+    {
+     "who": "chunho",
+     "text": "깨끗하던데 뭘. 오늘 아침에 비었잖아."
+    },
+    {
+     "who": "me",
+     "text": "누가 살았어요?"
+    },
+    {
+     "who": "chunho",
+     "text": "아가씨가 하나 있었어. 여덟 달을 같이 살았지. 오늘 아침 첫차로 집에 갔어."
+    },
+    {
+     "who": "chunho",
+     "text": "다들 울고 불고. 허허."
+    },
+    {
+     "who": "",
+     "text": "웃는 건 이장뿐이다."
+    }
+   ]
+  },
+  {
+   "id": "v1_room",
+   "kind": "scene",
+   "time": "night",
+   "lines": [
+    {
+     "who": "",
+     "text": "작은 방이다. 이불장 하나, 창 하나. 창밖은 바로 산이다.",
+     "pic": ""
+    },
+    {
+     "who": "",
+     "text": "방이 이상하게 따뜻하다. 어제까지 누가 살던 방이다."
+    },
+    {
+     "who": "chunho",
+     "text": "가방은 창고에 넣어 줄게. 무겁잖아. 밥 먹으러 와."
+    }
+   ]
+  },
+  {
+   "id": "v1_dinner",
+   "kind": "scene",
+   "time": "night",
+   "pic": "v_table",
+   "lines": [
+    {
+     "who": "",
+     "text": "회관. 빨간 앞치마를 두른 이장이 국을 뜬다. 김이 안경을 가린다."
+    },
+    {
+     "who": "chunho",
+     "text": "아가씨는 뭘 제일 좋아해? 내일 아침에 해 줄게.",
+     "write": "food",
+     "label": "좋아하는 음식",
+     "read": {
+      "pumpkin": "호박죽"
+     },
+     "unless": "싫|안 ?좋|별로|말고|빼고"
+    },
+    {
+     "who": "chunho",
+     "text": "「{food}」. 알았어. 적어 놔야겠다.",
+     "when": {
+      "not": {
+       "is": {
+        "food_is": "blank"
+       }
+      }
+     }
+    },
+    {
+     "who": "me",
+     "text": "아무거나 잘 먹어요.",
+     "when": {
+      "is": {
+       "food_is": "blank"
+      }
+     }
+    },
+    {
+     "who": "chunho",
+     "text": "그럼 뭐든 해 줄게. 적어 놔야겠다.",
+     "when": {
+      "is": {
+       "food_is": "blank"
+      }
+     }
+    },
+    {
+     "who": "malsuk",
+     "text": "어릴 때는 뭐라고 불렸어? 우리도 그렇게 부르게.",
+     "write": "nick",
+     "label": "어릴 때 별명",
+     "blank": "소담이"
+    },
+    {
+     "who": "malsuk",
+     "text": "「{nick}」. 아이고, 귀여워라.",
+     "when": {
+      "is": {
+       "nick_is": "some"
+      }
+     }
+    },
+    {
+     "who": "me",
+     "text": "그냥 이름으로요.",
+     "when": {
+      "is": {
+       "nick_is": "blank"
+      }
+     }
+    },
+    {
+     "who": "malsuk",
+     "text": "그럼 소담이. 아이고, 귀여워라.",
+     "when": {
+      "is": {
+       "nick_is": "blank"
+      }
+     }
+    },
+    {
+     "who": "chunho",
+     "text": "집에서는 걱정 안 하시고?"
+    },
+    {
+     "who": "me",
+     "text": "출장이라고 했어요. 아무도 몰라요, 여기 온 거."
+    },
+    {
+     "who": "",
+     "text": "몇 사람이 고개를 끄덕인다. 안다는 얼굴이다."
+    },
+    {
+     "who": "chunho",
+     "text": "자, 밥 먹기 전에. 오늘 우편."
+    },
+    {
+     "who": "",
+     "text": "다들 숟가락을 내려놓는다. 혜숙 아주머니가 천 가방을 건네고, 이장이 뒤집어 보인다. 비었다."
+    },
+    {
+     "who": "chunho",
+     "text": "오늘도 편지는 없네."
+    },
+    {
+     "who": "",
+     "text": "아무도 말이 없다. 그러다 다 같이 다시 웃는다."
+    },
+    {
+     "who": "me",
+     "text": "다들 여기서 오래 사셨어요?"
+    },
+    {
+     "who": "chunho",
+     "text": "그럼. 대대로 여기 살았지. 이분이 우리 어머니고."
+    },
+    {
+     "who": "",
+     "text": "할머니가 이장을 한참 본다."
+    },
+    {
+     "who": "boksun",
+     "text": "누구신지 모르겠네."
+    },
+    {
+     "who": "chunho",
+     "text": "허허. 우리 어머니가 또 이러시네."
+    },
+    {
+     "who": "chunho",
+     "say": {
+      "id": "v_family",
+      "text": "대대로 여기 살았지. 이분이 우리 어머니고."
+     }
+    },
+    {
+     "who": "boksun",
+     "say": {
+      "id": "v_who",
+      "text": "누구신지 모르겠네."
+     }
+    },
+    {
+     "who": "",
+     "text": "할머니가 밥을 뜬다. 하나, 둘, 셋."
+    },
+    {
+     "who": "",
+     "text": "나까지 열 명이다. 밥은 열한 그릇이다."
+    },
+    {
+     "who": "me",
+     "text": "할머니, 하나 많아요."
+    },
+    {
+     "who": "boksun",
+     "text": "다 오면 먹어야지."
+    },
+    {
+     "who": "chunho",
+     "text": "옛날 식구들까지 세셔. 신경 쓰지 마. 먹자, 먹자."
+    },
+    {
+     "who": "",
+     "text": "열한 번째 그릇에서 김이 오른다. 아무도 치우지 않는다."
+    },
+    {
+     "who": "boksun",
+     "say": {
+      "id": "v_eleven",
+      "text": "\"다 오면 먹어야지.\" 열 명인데 열한 그릇이었다."
+     }
+    }
+   ]
+  },
+  {
+   "id": "v1_floor",
+   "kind": "scene",
+   "time": "night",
+   "lines": [
+    {
+     "who": "",
+     "text": "비가 온다. 이불은 두껍고 배는 부르다. 오랜만에 잠이 올 것 같다."
+    },
+    {
+     "wait": 2000
+    },
+    {
+     "who": "",
+     "text": "똑. 똑. 똑."
+    },
+    {
+     "who": "",
+     "text": "문이 아니다. 창문도 아니다. 바닥 밑이다.",
+     "look": [
+      {
+       "id": "f0",
+       "text": "바닥에 귀를 댄다",
+       "then": [
+        {
+         "who": "",
+         "text": "똑. 똑. …쉬었다가, 똑. 가까운 것도 같고 먼 것도 같다. 빗물이 홈통에 떨어지는 소리도 섞인다."
+        }
+       ]
+      },
+      {
+       "id": "f1",
+       "text": "나도 두드려 본다",
+       "then": [
+        {
+         "who": "",
+         "text": "똑, 똑, 똑. 내가 두드리자 소리가 뚝 그친다. 한참 기다려도 다시 안 난다. 내 심장 소리만 난다.",
+         "flag": "knocked"
+        }
+       ]
+      },
+      {
+       "id": "f2",
+       "text": "뒷문을 열어 본다",
+       "then": [
+        {
+         "who": "",
+         "text": "문을 열자 비가 얼굴을 때린다. 장독 몇 개, 그 뒤는 새까만 산. 아무것도 안 보인다."
+        }
+       ]
+      },
+      {
+       "id": "f3",
+       "text": "사람을 부른다",
+       "then": [
+        {
+         "who": "",
+         "text": "\"계세요?\" 민박집이 조용하다. 혜숙 아주머니 방은 불이 꺼져 있다."
+        }
+       ]
+      },
+      {
+       "id": "f4",
+       "text": "휴대폰을 본다",
+       "then": [
+        {
+         "who": "",
+         "text": "신호 없음."
+        }
+       ]
+      },
+      {
+       "id": "f5",
+       "text": "마루의 전화기를 든다",
+       "out": true
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "v1_bell",
+   "kind": "scene",
+   "time": "night",
+   "lines": [
+    {
+     "who": "",
+     "text": "마루 창가에 낡은 전화기가 있다. 번호를 돌린다. 1, 1, 2."
+    },
+    {
+     "who": "",
+     "text": "신호가 간다. 뚜르르.",
+     "sfx": "pickup"
+    },
+    {
+     "who": "",
+     "text": "…길 건너에서 벨이 울린다. 뚜르르."
+    },
+    {
+     "who": "",
+     "text": "불 켜진 창 하나. 누가 수화기를 든다.",
+     "pic": "v_bell"
+    },
+    {
+     "who": "tak",
+     "text": "네, 경찰입니다."
+    },
+    {
+     "who": "me",
+     "text": "저, 민박집 손님인데요. 방 밑에서 소리가 나요. 누가 두드리는 것 같은."
+    },
+    {
+     "who": "",
+     "text": "창문 속 사람이 이쪽을 본다."
+    },
+    {
+     "who": "tak",
+     "text": "…산짐승이에요. 문 잠그고 주무세요."
+    },
+    {
+     "who": "",
+     "text": "불이 꺼진다.",
+     "sfx": "hangup"
+    },
+    {
+     "who": "",
+     "text": "112에 걸었다. 그런데 왜 바로 앞집에서 벨이 울렸을까."
+    },
+    {
+     "who": "",
+     "text": "둘째 날, 토요일",
+     "pic": ""
+    }
+   ]
+  },
+  {
+   "id": "v2_morning",
+   "kind": "scene",
+   "day": 2,
+   "pic": "v_table",
+   "lines": [
+    {
+     "who": "",
+     "text": "비가 아직 온다. 회관 벽에 식단판이 걸려 있다."
+    },
+    {
+     "who": "",
+     "text": "토요일 아침: 「{food}」 (새 식구가 말함)",
+     "paper": true,
+     "when": {
+      "not": {
+       "is": {
+        "food_is": "blank"
+       }
+      }
+     }
+    },
+    {
+     "who": "",
+     "text": "토요일 아침: 뭐든지 (새 식구가 다 잘 먹음)",
+     "paper": true,
+     "when": {
+      "is": {
+       "food_is": "blank"
+      }
+     }
+    },
+    {
+     "who": "malsuk",
+     "text": "「{nick}」 일어났네!"
+    },
+    {
+     "who": "gapsu",
+     "text": "「{nick}」, 많이 먹어."
+    },
+    {
+     "who": "",
+     "text": "어제 딱 한 번 말했는데, 다들 그 이름으로 부른다. 조금 고맙다.",
+     "when": {
+      "not": {
+       "is": {
+        "nick_is": "blank"
+       }
+      }
+     }
+    },
+    {
+     "who": "",
+     "text": "만난 지 하루도 안 됐는데, 다들 식구처럼 부른다. 조금 고맙다.",
+     "when": {
+      "is": {
+       "nick_is": "blank"
+      }
+     }
+    },
+    {
+     "who": "me",
+     "text": "저, 밤에 방 밑에서 소리가 났어요."
+    },
+    {
+     "who": "chunho",
+     "text": "아, 너구리야. 뒷마당에 굴을 파 놨대. 거긴 가지 마. 비 와서 미끄러워."
+    },
+    {
+     "who": "",
+     "text": "혜숙 아주머니가 쟁반을 들고 온다. 호박죽이다. 팔에는 노란 이불을 걸쳤다."
+    },
+    {
+     "who": "hyesuk",
+     "text": "이거 덮어. 좋아하는 색으로 찾아왔어."
+    },
+    {
+     "who": "me",
+     "text": "저, 그 색 아닌데요.",
+     "when": {
+      "is": {
+       "color_is": "some"
+      }
+     }
+    },
+    {
+     "who": "",
+     "text": "어제 내가 말한 색: 「{color}」",
+     "when": {
+      "is": {
+       "color_is": "some"
+      }
+     }
+    },
+    {
+     "who": "hyesuk",
+     "text": "아니야. 다시 생각해 봐.",
+     "when": {
+      "is": {
+       "color_is": "some"
+      }
+     }
+    },
+    {
+     "who": "me",
+     "text": "네?",
+     "when": {
+      "is": {
+       "color_is": "some"
+      }
+     }
+    },
+    {
+     "who": "hyesuk",
+     "text": "노란색이잖아. 어제 그렇게 말했잖아.",
+     "when": {
+      "is": {
+       "color_is": "some"
+      }
+     }
+    },
+    {
+     "who": "me",
+     "text": "저 색은 말 안 했는데요.",
+     "when": {
+      "is": {
+       "color_is": "blank"
+      }
+     }
+    },
+    {
+     "who": "hyesuk",
+     "text": "아니야. 다시 생각해 봐.",
+     "when": {
+      "is": {
+       "color_is": "blank"
+      }
+     }
+    },
+    {
+     "who": "hyesuk",
+     "text": "노란색이잖아. 어제 그렇게 말했잖아.",
+     "when": {
+      "is": {
+       "color_is": "blank"
+      }
+     }
+    },
+    {
+     "who": "me",
+     "text": "감사해요. 근데 호박죽 달라고는 안 했는데요.",
+     "when": {
+      "is": {
+       "color_is": "yellow"
+      },
+      "not": {
+       "is": {
+        "food_is": "pumpkin"
+       }
+      }
+     }
+    },
+    {
+     "who": "hyesuk",
+     "text": "아니야. 다시 생각해 봐.",
+     "when": {
+      "is": {
+       "color_is": "yellow"
+      },
+      "not": {
+       "is": {
+        "food_is": "pumpkin"
+       }
+      }
+     }
+    },
+    {
+     "who": "hyesuk",
+     "text": "호박죽이잖아. 어제 그렇게 말했잖아.",
+     "when": {
+      "is": {
+       "color_is": "yellow"
+      },
+      "not": {
+       "is": {
+        "food_is": "pumpkin"
+       }
+      }
+     }
+    },
+    {
+     "who": "hyesuk",
+     "text": "혼자 하는 여행은 이번이 처음이지?",
+     "when": {
+      "is": {
+       "color_is": "yellow",
+       "food_is": "pumpkin"
+      }
+     }
+    },
+    {
+     "who": "me",
+     "text": "…그건 말한 적 없는데요.",
+     "when": {
+      "is": {
+       "color_is": "yellow",
+       "food_is": "pumpkin"
+      }
+     }
+    },
+    {
+     "who": "hyesuk",
+     "text": "어제 그렇게 말했잖아.",
+     "when": {
+      "is": {
+       "color_is": "yellow",
+       "food_is": "pumpkin"
+      }
+     }
+    },
+    {
+     "who": "",
+     "text": "혜숙 아주머니가 눈을 접으며 웃는다. 손님이 많아서 헷갈린 모양이다."
+    },
+    {
+     "who": "hyesuk",
+     "text": "내가 잘못 알았나? 장부에는 그렇게 돼 있던데."
+    },
+    {
+     "who": "chunho",
+     "text": "장부에 있으면 그게 맞지."
+    },
+    {
+     "who": "",
+     "text": "이장은 안 웃고 말한다."
+    },
+    {
+     "who": "hyesuk",
+     "text": "아유, 그래도 덮어. 따뜻하니까."
+    },
+    {
+     "who": "chunho",
+     "text": "밥 먹고 방도 옮겨. 앞방으로. 뒷방은 이제 쓰지 마."
+    },
+    {
+     "who": "hyesuk",
+     "say": {
+      "id": "v2_0",
+      "text": "장부에는 그렇게 돼 있던데."
+     }
+    },
+    {
+     "who": "chunho",
+     "say": {
+      "id": "v2_1",
+      "text": "장부에 있으면 그게 맞지."
+     }
+    },
+    {
+     "who": "chunho",
+     "say": {
+      "id": "v2_2",
+      "text": "뒷마당은 너구리 굴이야. 가지 마."
+     }
+    },
+    {
+     "who": "chunho",
+     "say": {
+      "id": "v2_3",
+      "text": "뒷방은 이제 쓰지 마."
+     }
+    }
+   ]
+  },
+  {
+   "id": "v2_move",
+   "kind": "scene",
+   "lines": [
+    {
+     "who": "",
+     "text": "뒷방. 이불장을 비운다. 창밖으로 뒷마당이 보인다."
+    },
+    {
+     "who": "",
+     "text": "장독 뒤에 흙이 볼록하다. 그 위에 넓적한 돌이 네 개 얹혀 있다."
+    },
+    {
+     "who": "",
+     "text": "이불 맨 뒤에서 상자가 나온다. 포장지에 리본까지 묶었다."
+    },
+    {
+     "who": "",
+     "text": "엄마 거\n(밑에 전화번호 하나)",
+     "paper": true
+    },
+    {
+     "who": "",
+     "text": "집에 간 사람이, 엄마 선물을 두고 갔다.",
+     "give": "V_GIFT"
+    },
+    {
+     "who": "hyesuk",
+     "text": "다 쌌어? 어머, 목도리 올이 풀렸네. 줘 봐."
+    },
+    {
+     "who": "",
+     "text": "앞니로 실을 끊는다. 바늘이 빠르다. 풀린 데가 금세 없어진다."
+    },
+    {
+     "who": "hyesuk",
+     "text": "색이 좀 다르지? 자주색밖에 없어서."
+    },
+    {
+     "who": "me",
+     "text": "감사합니다. 엄마 같으세요."
+    },
+    {
+     "who": "",
+     "text": "바늘이 잠깐 멈춘다."
+    },
+    {
+     "who": "hyesuk",
+     "text": "…그래?"
+    },
+    {
+     "who": "hyesuk",
+     "text": "가방은 창고에 있어. 같이 가자."
+    },
+    {
+     "who": "",
+     "text": "창고. 내 노란 캐리어 옆에 가방이 셋 있다. 먼지가 두껍다.",
+     "pic": "v_bags_day2"
+    },
+    {
+     "who": "hyesuk",
+     "text": "오래된 거야. 두고 간 것들. 잠깐만, 불 켜고 올게."
+    },
+    {
+     "who": "",
+     "text": "",
+     "bag": true,
+     "need": [
+      "tag",
+      "candles"
+     ],
+     "look": [
+      {
+       "id": "tag",
+       "text": "이름표",
+       "then": [
+        {
+         "who": "",
+         "text": "「윤선희」. 이 마을에서 못 들어 본 이름이다."
+        }
+       ]
+      },
+      {
+       "id": "candles",
+       "text": "생일 초",
+       "then": [
+        {
+         "who": "",
+         "text": "2와 5. 조금 타다 말았다. 나도 스물다섯인데."
+        }
+       ]
+      },
+      {
+       "id": "socks",
+       "text": "양말",
+       "then": [
+        {
+         "who": "",
+         "text": "양말 한 켤레."
+        }
+       ]
+      },
+      {
+       "id": "skirt",
+       "text": "치마",
+       "then": [
+        {
+         "who": "",
+         "text": "치마."
+        }
+       ]
+      },
+      {
+       "id": "shirt",
+       "text": "블라우스",
+       "then": [
+        {
+         "who": "",
+         "text": "블라우스. 접힌 데가 누렇게 바랬다."
+        }
+       ]
+      },
+      {
+       "id": "box",
+       "text": "반짇고리",
+       "then": [
+        {
+         "who": "",
+         "text": "반짇고리다. 뚜껑을 잡는데 밖에서 발소리가 난다. 얼른 손을 뗀다."
+        }
+       ]
+      },
+      {
+       "id": "sweater",
+       "text": "스웨터",
+       "then": [
+        {
+         "who": "",
+         "text": "회색 스웨터. 꺼내려는데 문밖에서 인기척이 난다. 도로 덮는다."
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "who": "hyesuk",
+     "text": "소담아. 먼지 나. 나와.",
+     "sfx": "steps"
+    },
+    {
+     "who": "",
+     "text": "가방을 닫는다. 손에 먼지가 까맣게 묻었다. 어제 떠난 사람 것은 아니다. 윤선희는 누구일까."
+    }
+   ]
+  },
+  {
+   "id": "v2_day",
+   "kind": "free",
+   "places": [
+    "village_day"
+   ],
+   "seats": "v2_day",
+   "open": [
+    "inn",
+    "cop",
+    "v_hall",
+    "yard",
+    "v_mail",
+    "v_sign",
+    "v_phone",
+    "v_bus",
+    "stone_gran"
+   ],
+   "lead": [
+    {
+     "when": {
+      "clue": [
+       "V_BOOK",
+       "V_STAMP",
+       "V_OLD"
+      ]
+     },
+     "text": "사진 속 사람들을 할머니에게 물어본다."
+    },
+    {
+     "text": "앞에 살던 아가씨를 마을 사람들에게 물어본다."
+    }
+   ],
+   "until": {
+    "clue": [
+     "V_BOOK",
+     "V_STAMP",
+     "V_OLD"
+    ]
+   },
+   "ap": 99
+  },
+  {
+   "id": "v2_eve",
+   "kind": "free",
+   "places": [
+    "village_eve"
+   ],
+   "seats": "v2_day",
+   "open": [
+    "inn",
+    "cop",
+    "v_hall",
+    "yard",
+    "v_mail",
+    "v_sign",
+    "v_phone",
+    "v_bus",
+    "stone_gran",
+    "gran"
+   ],
+   "lead": [
+    {
+     "when": {
+      "clue": [
+       "V_BOOK",
+       "V_STAMP",
+       "V_OLD"
+      ]
+     },
+     "text": "사진 속 사람들을 할머니에게 물어본다."
+    },
+    {
+     "text": "앞에 살던 아가씨를 마을 사람들에게 물어본다."
+    }
+   ],
+   "ap": 99
+  },
+  {
+   "id": "v2_hall",
+   "kind": "scene",
+   "aside": true,
+   "to": "v2_day",
+   "lines": [
+    {
+     "flag": "v2_in_now",
+     "when": {
+      "not": {
+       "flag": "v2_in"
+      }
+     }
+    },
+    {
+     "who": "",
+     "text": "순철 할아버지가 난로를 쬐고 있다. 옆 방석은 비었고, 뜨개질감만 놓여 있다.",
+     "when": {
+      "flag": "v2_in_now",
+      "not": {
+       "flag": "v2_in"
+      }
+     }
+    },
+    {
+     "who": "me",
+     "text": "앞에 살던 아가씨, 인사는 하고 갔어요?",
+     "when": {
+      "flag": "v2_in_now",
+      "not": {
+       "flag": "v2_in"
+      }
+     }
+    },
+    {
+     "who": "suncheol",
+     "text": "그럼. 어제 아침 여섯 시 반인가. 우리 집에서 물 한 잔 마시고 갔어.",
+     "when": {
+      "flag": "v2_in_now",
+      "not": {
+       "flag": "v2_in"
+      }
+     }
+    },
+    {
+     "who": "suncheol",
+     "say": {
+      "id": "x_suncheol_girl",
+      "text": "여섯 시 반쯤, 우리 집에서 물 한 잔 마시고 갔어."
+     },
+     "when": {
+      "flag": "v2_in_now",
+      "not": {
+       "flag": "v2_in"
+      }
+     }
+    },
+    {
+     "who": "suncheol",
+     "text": "말숙이도 조금 있으면 와. 지붕 새는 데 대야 받쳐 놓고 온대.",
+     "when": {
+      "flag": "v2_in_now",
+      "not": {
+       "flag": "v2_in"
+      }
+     }
+    },
+    {
+     "flag": "v2_in",
+     "when": {
+      "flag": "v2_in_now",
+      "not": {
+       "flag": "v2_in"
+      }
+     }
+    },
+    {
+     "who": "",
+     "text": "",
+     "look": [
+      {
+       "id": "h_book",
+       "text": "이장 책상의 장부",
+       "then": [
+        {
+         "who": "",
+         "text": "이장 안경집 밑에 낡은 장부가 있다. 「손님」. 방마다 한 줄씩이다."
+        },
+        {
+         "who": "",
+         "text": "앞방 아주머니. 여름에 옴. 노란색, 호박죽, 처음으로 혼자 떠난 여행.\n뒷방 총각. 겨울에 옴. 노란색, 호박죽, 처음으로 혼자 떠난 여행.\n뒷방 아가씨. 2월에 옴. 노란색, 호박죽, 처음으로 혼자 떠난 여행.\n노란 가방 아가씨. 10월에 옴. 노란색, 호박죽, 처음으로 혼자 떠난 여행.",
+         "paper": true
+        },
+        {
+         "who": "",
+         "text": "맨 끝이 나다."
+        },
+        {
+         "who": "",
+         "text": "내가 말한 색: 「{color}」",
+         "when": {
+          "is": {
+           "color_is": "some"
+          }
+         }
+        },
+        {
+         "who": "",
+         "text": "나는 색을 말한 적이 없다.",
+         "when": {
+          "is": {
+           "color_is": "blank"
+          }
+         }
+        },
+        {
+         "who": "",
+         "text": "노란색은 맞다. 처음 혼자 온 여행이라는 말은, 아무한테도 안 했다.",
+         "when": {
+          "is": {
+           "color_is": "yellow"
+          }
+         }
+        },
+        {
+         "who": "chunho",
+         "text": "그건 볼 거 없어. 옛날부터 쓰던 거야.",
+         "sfx": "steps"
+        },
+        {
+         "who": "",
+         "text": "이장이 장부를 서랍에 넣고, 열쇠로 잠근다. 웃지 않는다.",
+         "give": "V_BOOK"
+        }
+       ],
+       "again": [
+        {
+         "who": "",
+         "text": "서랍이 잠겨 있다. 열쇠는 이장 앞치마 주머니에 있다."
+        }
+       ]
+      },
+      {
+       "id": "h_mailbag",
+       "text": "이장의 우편 가방",
+       "then": [
+        {
+         "who": "",
+         "text": "벽에 천 가방이 걸려 있다. 어제 저녁에 이장이 뒤집어 보인 그 가방이다."
+        },
+        {
+         "who": "",
+         "text": "솔기에 종이가 끼어 있다. 봉투 귀퉁이다. 우표가 반쯤 남았다."
+        },
+        {
+         "who": "",
+         "text": "편지는 없다고 했는데.",
+         "give": "V_STAMP"
+        }
+       ]
+      },
+      {
+       "id": "h_photo",
+       "text": "서랍장 위 액자",
+       "then": [
+        {
+         "who": "",
+         "text": "회관 앞에서 찍은 옛날 사진. 뒤에 '추석, 온 마을'이라고 적혀 있다. 50년 전이다.",
+         "pic": "v_photo"
+        },
+        {
+         "who": "",
+         "text": "열한 명이다. 한 명씩 본다. 이장 아버지도, 말숙 할머니의 어머니도 있을 텐데."
+        },
+        {
+         "who": "",
+         "text": "닮은 사람이 하나도 없다.",
+         "give": "V_OLD"
+        },
+        {
+         "pic": ""
+        }
+       ]
+      },
+      {
+       "id": "h_menu",
+       "text": "식단판",
+       "then": [
+        {
+         "who": "",
+         "text": "월요일 아침 칸이 벌써 채워져 있다. '새 식구 잔치.'"
+        }
+       ]
+      },
+      {
+       "id": "t_suncheol",
+       "text": "순철",
+       "talk": "suncheol"
+      },
+      {
+       "id": "t_chunho",
+       "text": "이장",
+       "talk": "chunho"
+      },
+      {
+       "id": "t_malsuk",
+       "text": "말숙",
+       "talk": "malsuk",
+       "when": {
+        "flag": "v2_mal"
+       }
+      },
+      {
+       "id": "out",
+       "text": "@out",
+       "out": true
+      }
+     ]
+    },
+    {
+     "flag": "v2_mal_now",
+     "when": {
+      "clue": [
+       "V_BOOK",
+       "V_STAMP",
+       "V_OLD"
+      ],
+      "not": {
+       "flag": "v2_mal"
+      }
+     }
+    },
+    {
+     "who": "",
+     "text": "말숙 할머니가 들어온다. 우산에서 물이 뚝뚝 떨어진다.",
+     "when": {
+      "flag": "v2_mal_now",
+      "not": {
+       "flag": "v2_mal"
+      }
+     }
+    },
+    {
+     "who": "malsuk",
+     "text": "그 아가씨 얘기 하는구나. 우리 집에 와서 내 손을 꼭 잡고 갔어. 여섯 시 반에.",
+     "when": {
+      "flag": "v2_mal_now",
+      "not": {
+       "flag": "v2_mal"
+      }
+     }
+    },
+    {
+     "who": "malsuk",
+     "say": {
+      "id": "x_malsuk_girl",
+      "text": "여섯 시 반에, 우리 집에 와서 손을 잡고 갔어."
+     },
+     "when": {
+      "flag": "v2_mal_now",
+      "not": {
+       "flag": "v2_mal"
+      }
+     }
+    },
+    {
+     "flag": "v2_mal",
+     "when": {
+      "flag": "v2_mal_now",
+      "not": {
+       "flag": "v2_mal"
+      }
+     }
+    },
+    {
+     "who": "",
+     "text": "",
+     "look": [
+      {
+       "id": "h_book",
+       "text": "이장 책상의 장부",
+       "then": [
+        {
+         "who": "",
+         "text": "서랍이 잠겨 있다. 열쇠는 이장 앞치마 주머니에 있다."
+        }
+       ]
+      },
+      {
+       "id": "h_mailbag",
+       "text": "이장의 우편 가방",
+       "then": [
+        {
+         "who": "",
+         "text": "벽에 천 가방이 걸려 있다. 어제 저녁에 이장이 뒤집어 보인 그 가방이다."
+        },
+        {
+         "who": "",
+         "text": "솔기에 종이가 끼어 있다. 봉투 귀퉁이다. 우표가 반쯤 남았다."
+        },
+        {
+         "who": "",
+         "text": "편지는 없다고 했는데.",
+         "give": "V_STAMP"
+        }
+       ]
+      },
+      {
+       "id": "h_photo",
+       "text": "서랍장 위 액자",
+       "then": [
+        {
+         "who": "",
+         "text": "회관 앞에서 찍은 옛날 사진. 뒤에 '추석, 온 마을'이라고 적혀 있다. 50년 전이다.",
+         "pic": "v_photo"
+        },
+        {
+         "who": "",
+         "text": "열한 명이다. 한 명씩 본다. 이장 아버지도, 말숙 할머니의 어머니도 있을 텐데."
+        },
+        {
+         "who": "",
+         "text": "닮은 사람이 하나도 없다.",
+         "give": "V_OLD"
+        },
+        {
+         "pic": ""
+        }
+       ]
+      },
+      {
+       "id": "h_menu",
+       "text": "식단판",
+       "then": [
+        {
+         "who": "",
+         "text": "월요일 아침 칸이 벌써 채워져 있다. '새 식구 잔치.'"
+        }
+       ]
+      },
+      {
+       "id": "t_suncheol",
+       "text": "순철",
+       "talk": "suncheol"
+      },
+      {
+       "id": "t_chunho",
+       "text": "이장",
+       "talk": "chunho"
+      },
+      {
+       "id": "t_malsuk",
+       "text": "말숙",
+       "talk": "malsuk",
+       "when": {
+        "flag": "v2_mal"
+       }
+      },
+      {
+       "id": "out",
+       "text": "@out",
+       "out": true
+      }
+     ],
+     "when": {
+      "flag": "v2_mal_now",
+      "not": {
+       "flag": "v2_mal_left"
+      }
+     }
+    },
+    {
+     "flag": "v2_mal_left",
+     "when": {
+      "flag": "v2_mal_now"
+     }
+    }
+   ]
+  },
+  {
+   "id": "v2_yard",
+   "kind": "scene",
+   "aside": true,
+   "to": "v2_day",
+   "place": "village_day",
+   "seats": "v2_day",
+   "me": [
+    97,
+    99,
+    "right"
+   ],
+   "focus": "yard",
+   "lines": [
+    {
+     "who": "",
+     "text": "장독 뒤. 넓적한 돌 네 개. 밑에서 흙탕물이 스며 나온다."
+    },
+    {
+     "who": "",
+     "text": "돌 모서리마다 하얗게 긁힌 자국이 있다. 쇠로 긁은 것 같다."
+    },
+    {
+     "who": "",
+     "text": "하나를 밀어 본다. 꿈쩍도 안 한다. 비에 쓸린 흙이 틈마다 박혔다.",
+     "ask": [
+      {
+       "text": "귀를 대 본다",
+       "ok": true,
+       "then": [
+        {
+         "who": "",
+         "text": "똑. …똑. 빗물 떨어지는 소리다. 어젯밤 소리랑 비슷한 것도 같고, 아닌 것도 같다."
+        }
+       ]
+      },
+      {
+       "text": "불러 본다",
+       "ok": true,
+       "then": [
+        {
+         "who": "me",
+         "text": "저기요."
+        },
+        {
+         "who": "",
+         "text": "대답이 없다. 빗소리만 커진다."
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "who": "chunho",
+     "text": "거기 미끄러워! 너구리 굴이라니까."
+    },
+    {
+     "who": "me",
+     "text": "너구리 굴에 돌은 누가 얹었어요?"
+    },
+    {
+     "who": "chunho",
+     "text": "글쎄. 전부터 있던 거 아닌가. 얼른 들어와."
+    },
+    {
+     "who": "chunho",
+     "say": {
+      "id": "v2_stone",
+      "text": "돌? 전부터 있던 거 아닌가."
+     }
+    }
+   ]
+  },
+  {
+   "id": "v2_gran",
+   "kind": "scene",
+   "time": "night",
+   "lines": [
+    {
+     "who": "",
+     "text": "할머니가 밥그릇을 닦고 있다. 열한 개. 액자를 무릎에 놓아 드린다.",
+     "pic": "v_photo"
+    },
+    {
+     "who": "me",
+     "text": "할머니, 이 사진에 할머니도 계세요?"
+    },
+    {
+     "who": "",
+     "text": "손가락이 뒷줄로 간다. 웃고 있는 젊은 여자."
+    },
+    {
+     "who": "boksun",
+     "text": "이게 나요."
+    },
+    {
+     "who": "boksun",
+     "text": "앞에 앉은 분은 우리 시어머니. 이 사람은 돌아가셨고. 이 사람은 서울 갔고."
+    },
+    {
+     "who": "",
+     "text": "손가락이 하나씩 짚고, 하나씩 지나간다. 끝까지 갔다."
+    },
+    {
+     "who": "me",
+     "text": "지금 마을에 있는 분은요?"
+    },
+    {
+     "who": "boksun",
+     "text": "없어. 나 하나 남았어."
+    },
+    {
+     "who": "",
+     "text": "창밖 길에 이장이 서 있다. 이쪽을 보고 있다."
+    },
+    {
+     "who": "me",
+     "text": "저분은요? 할머니 아들이라고 하셨는데."
+    },
+    {
+     "who": "boksun",
+     "text": "나는 아들이 없어."
+    },
+    {
+     "who": "me",
+     "text": "그럼… 저 사람들은 누구예요?"
+    },
+    {
+     "who": "",
+     "text": "할머니가 이장을 오래 본다."
+    },
+    {
+     "who": "boksun",
+     "text": "글쎄."
+    },
+    {
+     "who": "boksun",
+     "text": "누구신지 모르겠네.",
+     "sfx": "heart"
+    },
+    {
+     "who": "boksun",
+     "say": {
+      "id": "v2_son",
+      "text": "나는 아들이 없어."
+     }
+    },
+    {
+     "who": "boksun",
+     "say": {
+      "id": "v2_who",
+      "text": "이 마을 사람은 나 하나 남았어. 누구신지 모르겠네."
+     }
+    }
+   ]
+  },
+  {
+   "id": "v2_door",
+   "kind": "scene",
+   "time": "night",
+   "lines": [
+    {
+     "who": "",
+     "text": "앞방. 문을 잠갔다. 월요일 아침 7시까지 서른한 시간."
+    },
+    {
+     "who": "",
+     "text": "여기서는 방바닥에서 아무 소리도 안 난다. 옮기길 잘한 걸까."
+    },
+    {
+     "who": "",
+     "text": "발소리가 멈춘다. 하나가 아니다.",
+     "sfx": "steps"
+    },
+    {
+     "who": "",
+     "text": "하나, 둘, 셋. 일곱.",
+     "pic": "v_door"
+    },
+    {
+     "who": "",
+     "text": "허리 굽은 할머니가 없다. 청재킷 입은 버스 기사도 없다. 나머지는 다 왔다."
+    },
+    {
+     "who": "chunho",
+     "text": "아가씨. 안 자지?"
+    },
+    {
+     "who": "chunho",
+     "text": "할 말이 있어서 왔어."
+    },
+    {
+     "who": "",
+     "text": "셋째 날, 일요일",
+     "pic": ""
+    }
+   ]
+  },
+  {
+   "id": "v3_confess",
+   "kind": "scene",
+   "day": 3,
+   "time": "night",
+   "lines": [
+    {
+     "who": "",
+     "text": "문을 연다. 일곱 명이 비를 맞고 서 있다. 아무도 안 들어온다."
+    },
+    {
+     "who": "chunho",
+     "text": "아까 할머니 집에 들어가는 거 봤어. 이제 알지? 우리가 여기 사람 아닌 거.",
+     "face": "f3"
+    },
+    {
+     "who": "chunho",
+     "text": "…다들 아가씨처럼 저 정류장에서 내렸어.",
+     "face": "f2"
+    },
+    {
+     "who": "chunho",
+     "text": "나는 식당이 망해서. 빚이 많았거든.",
+     "face": "f2"
+    },
+    {
+     "who": "jeongsik",
+     "text": "이혼하고요.",
+     "face": "f2"
+    },
+    {
+     "who": "gapsu",
+     "text": "회사에서 잘렸는데, 집에 말을 못 했어.",
+     "face": "f2"
+    },
+    {
+     "who": "suncheol",
+     "text": "형이 오지 말라데.",
+     "face": "f2"
+    },
+    {
+     "who": "malsuk",
+     "text": "아들 집에 있었는데, 며느리 눈치가 보여서.",
+     "face": "f2"
+    },
+    {
+     "who": "tak",
+     "text": "나는 사람을 찾으러 왔다가.",
+     "face": "f1"
+    },
+    {
+     "who": "hyesuk",
+     "text": "나도 처음엔 하루만 있다 가려고 했어.",
+     "face": "f2"
+    },
+    {
+     "who": "me",
+     "text": "그런데 왜 안 가셨어요?",
+     "face": "f1"
+    },
+    {
+     "who": "gapsu",
+     "text": "집에 편지를 썼거든. 답이 오면 가려고. …답이 안 와.",
+     "face": "f2"
+    },
+    {
+     "who": "jeongsik",
+     "text": "전화로 물어봤다가, 일부러 안 했다고 하면요. …그래서 아무도 못 걸어요.",
+     "face": "f2"
+    },
+    {
+     "who": "chunho",
+     "text": "할머니 아들이라고 한 건 미안해. 겁먹을까 봐.",
+     "face": "f2"
+    },
+    {
+     "who": "",
+     "text": "무섭던 얼굴들이, 갑자기 그냥 젖은 사람들이다."
+    },
+    {
+     "who": "me",
+     "text": "앞에 살던 아가씨도요?",
+     "face": "f1"
+    },
+    {
+     "who": "chunho",
+     "text": "그럼. 그 아가씨는 좋게 갔어. 금요일 아침에 이걸 민박집 마루에 두고."
+    },
+    {
+     "who": "",
+     "text": "그동안 고마웠어요. 첫차로 갈게요.\n노란 이불 고마웠어요. 제가 제일 좋아하는 색이에요. 호박죽도요.\n처음으로 혼자 떠난 여행이 여기라서 다행이에요.\n목도리 잘 하고 갈게요.",
+     "paper": true,
+     "give": "V_LETTER"
+    },
+    {
+     "who": "chunho",
+     "text": "목도리는 무슨 말인지 모르겠고."
+    },
+    {
+     "who": "",
+     "text": "뒷줄에서 말숙 할머니가 고개를 숙인다."
+    },
+    {
+     "who": "me",
+     "text": "그 아가씨, 마지막으로 본 게 언제예요?",
+     "face": "f1"
+    },
+    {
+     "who": "chunho",
+     "text": "목요일 저녁 먹을 때지. 그 뒤로는 혜숙이랑 회관에서 설거지했고. 10시 넘어서까지."
+    },
+    {
+     "who": "hyesuk",
+     "text": "응. 그릇이 좀 많아야지."
+    },
+    {
+     "who": "malsuk",
+     "text": "우리 넷은 일찍 잤지. 그날 밤엔 못 봤어."
+    },
+    {
+     "who": "tak",
+     "text": "파출소엔 아무도 안 왔어."
+    },
+    {
+     "who": "chunho",
+     "say": {
+      "id": "v3_wash",
+      "text": "목요일 밤 10시 넘어까지 혜숙이랑 회관에서 설거지했어."
+     }
+    },
+    {
+     "who": "hyesuk",
+     "say": {
+      "id": "v3_wash_h",
+      "text": "이장님이랑 회관에서 설거지했어."
+     }
+    },
+    {
+     "who": "malsuk",
+     "say": {
+      "id": "v3_slept",
+      "text": "우리 넷은 일찍 잤어. 못 봤어."
+     }
+    },
+    {
+     "who": "tak",
+     "say": {
+      "id": "v3_none",
+      "text": "파출소엔 아무도 안 왔어."
+     }
+    },
+    {
+     "who": "chunho",
+     "text": "자고 일어나서, 저녁에 다 같이 밥 먹자. 아가씨도 이름 하나 적고. 식구 이름 적는 종이야."
+    },
+    {
+     "who": "",
+     "text": "조금은, 그러고 싶다."
+    }
+   ]
+  },
+  {
+   "id": "v3_go",
+   "kind": "free",
+   "places": [
+    "village_day"
+   ],
+   "open": [
+    "inn",
+    "cop",
+    "v_hall",
+    "yard",
+    "bus_log",
+    "stone_gran",
+    "stone_cop",
+    "shed",
+    "gran",
+    "v_phone"
+   ],
+   "lead": [
+    {
+     "text": "상자에 적힌 번호부터 걸어 본다."
+    }
+   ],
+   "me": [
+    62,
+    90
+   ],
+   "ap": 99
+  },
+  {
+   "id": "v3_call",
+   "kind": "scene",
+   "lines": [
+    {
+     "who": "",
+     "text": "정류장. 신호가 한 칸 뜬다. 휴대폰이 부르르, 부르르, 멈추지 않는다."
+    },
+    {
+     "who": "",
+     "text": "엄마. 부재중 전화 열한 통."
+    },
+    {
+     "who": "",
+     "text": "'회사에 전화했더니 그만뒀다고 하더라. 괜찮아. 전화만 해.'"
+    },
+    {
+     "who": "",
+     "text": "…나중에. 먼저 걸 데가 있다. 「엄마 거」 상자의 번호를 누른다."
+    },
+    {
+     "who": "v_phone_voice",
+     "text": "지안이니?",
+     "sfx": "pickup"
+    },
+    {
+     "who": "me",
+     "text": "저, 두동마을 민박집인데요. 방에 상자가 있어서요. '엄마 거'라고 쓰여 있어요."
+    },
+    {
+     "who": "v_mom",
+     "text": "우리 지안이 거기 있어요? 서지안이요."
+    },
+    {
+     "who": "me",
+     "text": "금요일 첫차로 가셨다던데요.",
+     "face": "f1"
+    },
+    {
+     "who": "v_mom",
+     "text": "안 왔어요. 터미널에서 밤까지 기다렸어요."
+    },
+    {
+     "who": "",
+     "text": "상자가 무거워진다."
+    },
+    {
+     "who": "v_mom",
+     "text": "목요일 낮에 여덟 달 만에 전화가 왔어요. 왜 답장을 한 번도 안 했냐고."
+    },
+    {
+     "who": "v_mom",
+     "text": "세 번이나 했는데. 하나도 못 받았대요."
+    },
+    {
+     "who": "v_mom",
+     "text": "마음 정리될 때까지 오지 말라고 해서, 그 말 들어준다고 안 갔어요. 가 볼걸."
+    },
+    {
+     "who": "v_mom",
+     "text": "어제 신고했어요. 비에 고개가 무너져서, 경찰이 월요일 아침에야 그 마을로 들어간대요."
+    },
+    {
+     "who": "v_mom",
+     "text": "누가 뭘 아는지 모르니까, 마을 사람들한테는 먼저 말하지 말라고 했어요."
+    },
+    {
+     "who": "v_mom",
+     "text": "저기, 부탁이에요. 뭐든 남아 있으면 버리지 말아 주세요."
+    },
+    {
+     "who": "me",
+     "text": "네. 하나도 안 버릴게요.",
+     "face": "f2"
+    },
+    {
+     "sfx": "hangup",
+     "give": "V_MOM"
+    },
+    {
+     "who": "",
+     "text": "답장은 왔었다. 그런데 이 마을에서는 아무도 못 받았다."
+    },
+    {
+     "who": "",
+     "text": "1, 1, 2. 이번에는 길 건너에서 벨이 안 울린다."
+    },
+    {
+     "who": "v_police",
+     "text": "네, 112입니다.",
+     "sfx": "pickup"
+    },
+    {
+     "who": "me",
+     "text": "두동마을인데요. 금요일 밤에 방 밑에서 두드리는 소리가 났어요. 뒷마당에는 돌이 네 개 덮여 있고요.",
+     "face": "f1"
+    },
+    {
+     "who": "v_police",
+     "text": "서지안 씨 신고에 같이 적어 두겠습니다. 고개를 치우면 내일 아침이에요. 들어가면 돌부터 보겠습니다."
+    },
+    {
+     "sfx": "hangup"
+    },
+    {
+     "who": "",
+     "text": "내일 아침까지 스물두 시간. 신고 얘기는 안 한다. 그래도 묻는 건 할 수 있다."
+    }
+   ]
+  },
+  {
+   "id": "v3_day",
+   "kind": "free",
+   "places": [
+    "village_day"
+   ],
+   "seats": "v3_day",
+   "open": [
+    "inn",
+    "cop",
+    "v_hall",
+    "yard",
+    "bus_log",
+    "stone_gran",
+    "stone_cop"
+   ],
+   "lead": [
+    {
+     "when": {
+      "not": {
+       "any": [
+        {
+         "clue": "V_SCARF"
+        }
+       ]
+      },
+      "clue": [
+       "V_SEEN"
+      ],
+      "flag": "tak_told"
+     },
+     "text": "목요일 밤, 다들 어디 있었는지 확인한다. 어른 넷"
+    },
+    {
+     "when": {
+      "not": {
+       "any": [
+        {
+         "flag": "tak_told"
+        }
+       ]
+      },
+      "clue": [
+       "V_SEEN",
+       "V_SCARF"
+      ]
+     },
+     "text": "목요일 밤, 다들 어디 있었는지 확인한다. 탁 형사"
+    },
+    {
+     "when": {
+      "not": {
+       "any": [
+        {
+         "clue": "V_SEEN"
+        }
+       ]
+      },
+      "flag": "tak_told",
+      "clue": [
+       "V_SCARF"
+      ]
+     },
+     "text": "목요일 밤, 다들 어디 있었는지 확인한다. 은찬"
+    },
+    {
+     "when": {
+      "not": {
+       "any": [
+        {
+         "flag": "tak_told"
+        },
+        {
+         "clue": "V_SCARF"
+        }
+       ]
+      },
+      "clue": [
+       "V_SEEN"
+      ]
+     },
+     "text": "목요일 밤, 다들 어디 있었는지 확인한다. 탁 형사 / 어른 넷"
+    },
+    {
+     "when": {
+      "not": {
+       "any": [
+        {
+         "clue": "V_SEEN"
+        },
+        {
+         "clue": "V_SCARF"
+        }
+       ]
+      },
+      "flag": "tak_told"
+     },
+     "text": "목요일 밤, 다들 어디 있었는지 확인한다. 은찬 / 어른 넷"
+    },
+    {
+     "when": {
+      "not": {
+       "any": [
+        {
+         "clue": "V_SEEN"
+        },
+        {
+         "flag": "tak_told"
+        }
+       ]
+      },
+      "clue": [
+       "V_SCARF"
+      ]
+     },
+     "text": "목요일 밤, 다들 어디 있었는지 확인한다. 은찬 / 탁 형사"
+    },
+    {
+     "when": {
+      "not": {
+       "any": [
+        {
+         "clue": "V_SEEN"
+        },
+        {
+         "flag": "tak_told"
+        },
+        {
+         "clue": "V_SCARF"
+        }
+       ]
+      }
+     },
+     "text": "목요일 밤, 다들 어디 있었는지 확인한다. 은찬 / 탁 형사 / 어른 넷"
+    }
+   ],
+   "until": {
+    "clue": [
+     "V_SEEN",
+     "V_SCARF"
+    ],
+    "flag": "tak_told"
+   },
+   "me": [
+    118,
+    114
+   ],
+   "ap": 99
+  },
+  {
+   "id": "v3_cop",
+   "kind": "scene",
+   "aside": true,
+   "to": "v3_day",
+   "lines": [
+    {
+     "flag": "v3_cop_now",
+     "when": {
+      "not": {
+       "flag": "v3_cop_in"
+      }
+     }
+    },
+    {
+     "who": "",
+     "text": "파출소 옆에 돌이 세 개 얹혀 있다. 돌아서 들어간다.",
+     "when": {
+      "flag": "v3_cop_now",
+      "not": {
+       "flag": "v3_cop_in"
+      }
+     }
+    },
+    {
+     "flag": "v3_cop_in"
+    },
+    {
+     "who": "",
+     "text": "",
+     "look": [
+      {
+       "id": "cop_drawer",
+       "text": "반쯤 열린 서랍",
+       "then": [
+        {
+         "who": "",
+         "text": "서랍이 반쯤 열려 있다. 맨 위 종이가 목요일 것이다."
+        },
+        {
+         "who": "",
+         "text": "목요일 밤 9시 ~ 9시 20분. 신고: 뒷방 아가씨\n마을로 온 편지를 누가 숨겼다고 함. 누구인지는 내일 말하겠다고 함.\n편지 받을 사람 이름을 종이에 적어 감.\n추워 보임. 목에 아무것도 안 둘렀음. 목도리라도 하라고 함.",
+         "paper": true,
+         "give": "V_REPORT"
+        }
+       ]
+      },
+      {
+       "id": "t_tak",
+       "text": "탁 형사",
+       "talk": "tak"
+      },
+      {
+       "id": "out",
+       "text": "@out",
+       "out": true
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "v3_note",
+   "kind": "scene",
+   "lines": [
+    {
+     "who": "",
+     "text": "수첩을 편다. '거짓말을 한 사람.' 동그라미를 하나만 친다면.",
+     "ask": [
+      {
+       "id": "chunho",
+       "text": "이장",
+       "ok": true
+      },
+      {
+       "id": "hyesuk",
+       "text": "혜숙",
+       "ok": true
+      },
+      {
+       "id": "eunchan",
+       "text": "은찬",
+       "ok": true
+      },
+      {
+       "id": "tak",
+       "text": "탁 형사",
+       "ok": true
+      },
+      {
+       "id": "four",
+       "text": "어른 넷",
+       "ok": true
+      }
+     ],
+     "set": "note_name"
+    },
+    {
+     "who": "",
+     "text": "「{note_name}」. 연필이 조금 부러졌다."
+    }
+   ]
+  },
+  {
+   "id": "v3_mayor",
+   "kind": "scene",
+   "place": "village_day",
+   "seats": "v3_mayor",
+   "me": [
+    142,
+    96
+   ],
+   "lines": [
+    {
+     "who": "",
+     "text": "이장이 정류장에 서 있다. 휴대폰을 귀에 댔다가, 아무 말도 안 하고 내린다."
+    },
+    {
+     "who": "me",
+     "text": "이장님. 목요일 밤 10시에 어디 계셨어요?",
+     "face": "f1"
+    },
+    {
+     "who": "chunho",
+     "text": "말했잖아. 혜숙이랑 회관에서 설거지했다니까.",
+     "pick": [
+      {
+       "clue": "V_SEEN",
+       "ok": true,
+       "then": []
+      },
+      {
+       "clue": "V_LETTER",
+       "then": [
+        {
+         "who": "chunho",
+         "text": "편지가 왜. 다 같이 읽었잖아.",
+         "face": "f1"
+        }
+       ]
+      },
+      {
+       "clue": "V_BOOK",
+       "then": [
+        {
+         "who": "chunho",
+         "text": "장부가 목요일 밤이랑 무슨 상관이야.",
+         "face": "f1"
+        }
+       ]
+      },
+      {
+       "clue": "V_OLD",
+       "then": [
+        {
+         "who": "chunho",
+         "text": "거짓말한 건 미안하다고 했잖아.",
+         "face": "f2"
+        }
+       ]
+      },
+      {
+       "clue": "default",
+       "then": [
+        {
+         "who": "",
+         "text": "아직 말하지 않기로 했다. 도로 넣는다."
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "who": "chunho",
+     "text": "…은찬이가 봤구나.",
+     "face": "f1"
+    },
+    {
+     "who": "",
+     "text": "휴대폰을 내민다. 목요일 밤. 9시 52분, 10시 8분, 10시 21분. 셋 다 이름이 '딸'이다. 셋 다 몇 초 만에 끊었다."
+    },
+    {
+     "who": "chunho",
+     "text": "빚쟁이들이 딸 집까지 찾아갔어. 그래서 절대 여기 오지 말라고 했지.",
+     "face": "f2"
+    },
+    {
+     "who": "chunho",
+     "text": "편지를 열 번도 넘게 썼는데, 답이 한 번을 안 와. 용서를 안 하는 거지. 그럴 만해.",
+     "face": "f2"
+    },
+    {
+     "who": "chunho",
+     "text": "목소리만 듣고 끊어. 할 말이 없어서.",
+     "face": "f2"
+    },
+    {
+     "who": "",
+     "text": "답장, 왔었어요. 목까지 올라온 말을 삼킨다. 아직 안 된다.",
+     "give": "V_CALLS"
+    },
+    {
+     "who": "me",
+     "text": "그럼 설거지는 왜.",
+     "face": "f1"
+    },
+    {
+     "who": "chunho",
+     "text": "전화하러 나온 사이에 국솥을 홀랑 태웠거든. 창피하면 둘이 설거지한 걸로 하자고, 혜숙이가 그러더라고.",
+     "face": "f1"
+    },
+    {
+     "who": "chunho",
+     "text": "나 감싸 준 거야. 뭐라 하지 마."
+    },
+    {
+     "who": "chunho",
+     "say": {
+      "id": "v3_lie",
+      "text": "설거지는 거짓말이야. 혜숙이가 그렇게 말하라고 해 줬어."
+     }
+    }
+   ]
+  },
+  {
+   "id": "v3_shed",
+   "kind": "free",
+   "places": [
+    "village_day"
+   ],
+   "seats": "v3_mayor",
+   "open": [
+    "shed",
+    "inn",
+    "yard",
+    "stone_gran",
+    "stone_cop",
+    "bus_log"
+   ],
+   "lead": [
+    {
+     "text": "가방 이름표의 「윤선희」가 누구인지 아직 모른다."
+    }
+   ],
+   "ap": 99
+  },
+  {
+   "id": "v3_bag",
+   "kind": "scene",
+   "lines": [
+    {
+     "who": "",
+     "text": "창고 구석 바닥에 돌이 두 개 얹혀 있다. 어제는 못 봤다. 문에서부터 진흙이 길게 끌려 있다.",
+     "pic": "v_bags"
+    },
+    {
+     "who": "",
+     "text": "",
+     "bag": true,
+     "look": [
+      {
+       "id": "box",
+       "text": "반짇고리",
+       "out": true
+      },
+      {
+       "id": "tag",
+       "text": "이름표",
+       "then": [
+        {
+         "who": "",
+         "text": "「윤선희」. 이 마을에서 못 들어 본 이름이다."
+        }
+       ]
+      },
+      {
+       "id": "candles",
+       "text": "생일 초",
+       "then": [
+        {
+         "who": "",
+         "text": "2와 5. 조금 타다 말았다. 나도 스물다섯인데."
+        }
+       ]
+      },
+      {
+       "id": "socks",
+       "text": "양말",
+       "then": [
+        {
+         "who": "",
+         "text": "양말 한 켤레."
+        }
+       ]
+      },
+      {
+       "id": "skirt",
+       "text": "치마",
+       "then": [
+        {
+         "who": "",
+         "text": "치마."
+        }
+       ]
+      },
+      {
+       "id": "shirt",
+       "text": "블라우스",
+       "then": [
+        {
+         "who": "",
+         "text": "블라우스. 접힌 데가 누렇게 바랬다."
+        }
+       ]
+      },
+      {
+       "id": "sweater",
+       "text": "회색 스웨터",
+       "then": [
+        {
+         "who": "",
+         "text": "회색 스웨터."
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "who": "",
+     "text": "가방은 먼지투성이인데, 이 뚜껑만 깨끗하다."
+    },
+    {
+     "who": "",
+     "text": "연다. 빨강, 노랑, 파랑, 흰색. 자주색 실만 거의 없다."
+    },
+    {
+     "who": "",
+     "text": "…어제 내 목도리를 꿰맨 실이다."
+    },
+    {
+     "who": "",
+     "text": "실 밑에 사진이 한 장 있다."
+    },
+    {
+     "who": "",
+     "text": "젊은 여자가 저 정류장 앞에서 웃고 있다. 노란 원피스에 자주색 가방."
+    },
+    {
+     "who": "",
+     "text": "스물다섯 번째 생일.\n처음으로 혼자 떠난 여행.",
+     "paper": true
+    },
+    {
+     "who": "",
+     "text": "날짜는 29년 전이다."
+    },
+    {
+     "who": "",
+     "text": "이 사람은 누구일까",
+     "ask": [
+      {
+       "text": "서지안",
+       "then": [
+        {
+         "who": "",
+         "text": "29년 전 사진이다. 태어나기도 전이다."
+        }
+       ]
+      },
+      {
+       "text": "말숙 할머니",
+       "then": [
+        {
+         "who": "",
+         "text": "29년 전이면 벌써 쉰이 다 됐다."
+        }
+       ]
+      },
+      {
+       "text": "할머니",
+       "then": [
+        {
+         "who": "",
+         "text": "할머니는 버스에서 내린 사람이 아니다."
+        }
+       ]
+      },
+      {
+       "text": "혜숙 아주머니",
+       "ok": true,
+       "then": [
+        {
+         "who": "",
+         "text": "웃을 때 눈이 없어지는 얼굴. 어제도 봤다.",
+         "give": "V_PHOTO"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "who": "",
+     "text": "상자 바닥에 편지가 하나 더 있다. '윤선희에게'. 보낸 사람은 '엄마'."
+    },
+    {
+     "who": "",
+     "text": "안 뜯었다. 29년 동안."
+    },
+    {
+     "who": "hyesuk",
+     "text": "…그걸 어디서 찾았어?",
+     "sfx": "door",
+     "face": "f3"
+    },
+    {
+     "who": "me",
+     "text": "아주머니도… 여행을 오셨던 거예요?",
+     "face": "f3"
+    },
+    {
+     "who": "hyesuk",
+     "text": "글쎄. 벌써 그렇게 됐나.",
+     "face": "f1"
+    },
+    {
+     "who": "me",
+     "text": "편지는 왜 안 뜯으셨어요?",
+     "face": "f1"
+    },
+    {
+     "who": "hyesuk",
+     "text": "뜯으면 가고 싶어지잖아.",
+     "face": "f2"
+    },
+    {
+     "who": "",
+     "text": "반짇고리를 품에 안는다. 아기를 안듯이."
+    },
+    {
+     "who": "hyesuk",
+     "text": "나도 그때 노란색을 참 좋아했는데.",
+     "face": "f2"
+    },
+    {
+     "who": "hyesuk",
+     "text": "가방 이리 줘. 내가 치울게."
+    },
+    {
+     "who": "malsuk",
+     "text": "혜숙아! 부엌에 냄비 불붙었어! 얼른!",
+     "sfx": "steps",
+     "face": "f1"
+    },
+    {
+     "who": "",
+     "text": "말숙 할머니가 팔을 잡아끈다. 혜숙 아주머니가 가방을 돌아본다. 두 번."
+    },
+    {
+     "who": "hyesuk",
+     "text": "…옷은 그냥 둬, 소담아. 버릴 거니까. 손대지 마.",
+     "face": "f1"
+    },
+    {
+     "who": "",
+     "text": "발소리 둘이 뛰어간다. 사진은 아직 내 손에 있다."
+    },
+    {
+     "who": "",
+     "text": "옷을 도로 갠다. 스물다섯 살의 치마. 블라우스. 회색 스웨터."
+    },
+    {
+     "who": "",
+     "text": "스웨터 안에서 바스락 소리가 난다.",
+     "pic": "v_bags"
+    },
+    {
+     "who": "",
+     "text": "",
+     "bag": true,
+     "inside": true,
+     "also": [
+      "tag"
+     ],
+     "look": [
+      {
+       "id": "sweater",
+       "text": "회색 스웨터",
+       "out": true
+      },
+      {
+       "id": "skirt",
+       "text": "치마",
+       "then": [
+        {
+         "who": "",
+         "text": "치마."
+        }
+       ]
+      },
+      {
+       "id": "shirt",
+       "text": "블라우스",
+       "then": [
+        {
+         "who": "",
+         "text": "블라우스. 접힌 데가 누렇게 바랬다."
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "who": "",
+     "text": "편지 묶음이다. 열 통. 전부 뜯겨 있다. 귀퉁이가 까맣게 탔다."
+    },
+    {
+     "who": "",
+     "text": "아빠. 빚 다 정리됐어. 이제 와도 돼.",
+     "paper": true
+    },
+    {
+     "who": "",
+     "text": "엄마, 나 배에서 내리면 데리러 갈게. 이 주소가 맞는지만 알려 줘.",
+     "paper": true
+    },
+    {
+     "who": "",
+     "text": "순철이 보아라. 다시는 오지 마라. 형.",
+     "paper": true
+    },
+    {
+     "who": "",
+     "text": "지안아. 엄마는 화 안 났어.",
+     "paper": true
+    },
+    {
+     "who": "",
+     "text": "목요일 밤 9시 20분. 내일 아침에 돌려줄 것.\n이장님, 말숙 할머니, 순철 할아버지, 나.",
+     "paper": true
+    },
+    {
+     "who": "",
+     "text": "손이 떨린다. 왔었다. 다 왔었다.",
+     "give": "V_BUNDLE"
+    }
+   ]
+  },
+  {
+   "id": "v3_ground",
+   "kind": "scene",
+   "place": "village_eve",
+   "seats": "v3_ground",
+   "me": [
+    54,
+    100,
+    "left"
+   ],
+   "face": "boksun",
+   "lines": [
+    {
+     "who": "",
+     "text": "할머니가 마당에 서서 땅을 내려다보고 있다. 비를 그냥 맞는다."
+    },
+    {
+     "who": "boksun",
+     "text": "누가 자꾸 두드리네.",
+     "face": "f1"
+    },
+    {
+     "who": "me",
+     "text": "…어디서요?",
+     "face": "f3"
+    },
+    {
+     "who": "boksun",
+     "text": "밑에서. 그저께 밤에도, 어젯밤에도.",
+     "face": "f1"
+    },
+    {
+     "who": "boksun",
+     "text": "목요일엔 쿵 하더니. 파출소 양반이 내 손톱 깎다가 놀라서 살을 집었어.",
+     "face": "f1"
+    },
+    {
+     "who": "boksun",
+     "text": "감자 다 꺼낸 굴에, 돌은 왜 얹었누.",
+     "face": "f1"
+    },
+    {
+     "who": "me",
+     "text": "굴이요?",
+     "face": "f3"
+    },
+    {
+     "who": "boksun",
+     "text": "우리 시어머니가 판 거. 겨울에 감자 안 얼게 넣어 두는 땅속 방이야."
+    },
+    {
+     "who": "me",
+     "text": "그 굴이 어디 있어요?",
+     "face": "f1"
+    },
+    {
+     "who": "boksun",
+     "text": "여기저기 있지. 창고에도, 뒷마당에도, 파출소 자리에도. 고개 너머 밭에도, 우리 집에도."
+    },
+    {
+     "who": "boksun",
+     "text": "목요일에 쿵 하고 나서, 돌 끄는 소리가 났어. 드르륵, 드르륵. 별이 다 보이는 밤에.",
+     "give": "V_GRAN",
+     "face": "f1"
+    },
+    {
+     "who": "me",
+     "text": "할머니, 선희라는 사람 아세요?",
+     "face": "f1"
+    },
+    {
+     "who": "boksun",
+     "text": "옛날에 웬 아주머니가 선희를 찾아왔어. 우리 마을에 선희는 없다고 했지."
+    },
+    {
+     "who": "boksun",
+     "text": "…없잖아?",
+     "face": "f1"
+    },
+    {
+     "who": "",
+     "text": "대답을 못 한다."
+    },
+    {
+     "who": "",
+     "text": "정류장으로 뛴다. 그냥 지나치던 돌들이 이제 보인다."
+    },
+    {
+     "who": "",
+     "text": "할머니 집 돌에는 이끼. 뒷마당 돌은 틈에 흙이 메워졌다."
+    },
+    {
+     "who": "",
+     "text": "창고와 파출소 옆 돌은, 앞의 진흙이 길게 끌려 있다. 고개 너머는 안 보인다."
+    },
+    {
+     "who": "",
+     "say": {
+      "id": "v3_stones",
+      "text": "굴을 덮은 돌. 할머니 집: 이끼. 뒷마당: 틈에 메워진 흙. 창고, 파출소: 앞에 끌린 진흙. 고개 너머: 못 봤다.",
+      "npc": "me"
+     }
+    },
+    {
+     "who": "",
+     "text": "탁 형사가 휴대폰을 두 손으로 쥐고 서 있다."
+    },
+    {
+     "who": "tak",
+     "text": "걸었어. 진짜 112에. 누구냐고 묻길래, …동네 사람이라고 했어.",
+     "face": "f1"
+    },
+    {
+     "who": "tak",
+     "text": "근데 고개가 아직 막혔대. 밤새 치워도 새벽이래.",
+     "face": "f1"
+    },
+    {
+     "who": "me",
+     "text": "첫날 밤에 제가 말한 소리요. 굴 안에 사람이 있는 것 같아요.",
+     "face": "f1"
+    },
+    {
+     "who": "tak",
+     "text": "…내가 산짐승이라고 했는데. 어느 굴이야?",
+     "face": "f2"
+    },
+    {
+     "who": "me",
+     "text": "돌을 얹어 둔 데가 여러 군데예요. 하나만 맞을 텐데, 아직 모르겠어요.",
+     "face": "f1"
+    },
+    {
+     "who": "tak",
+     "text": "비 먹은 돌은 둘이서 못 들어. 여섯은 있어야 돼.",
+     "face": "f2"
+    },
+    {
+     "who": "me",
+     "text": "지금 다 회관에 모여요. 저녁 먹으러.",
+     "face": "f1"
+    },
+    {
+     "who": "tak",
+     "text": "덮은 사람도 거기 있을 거 아냐. 누군지 모르고 말하면, 다들 옆 사람만 쳐다봐. 아무도 안 뛰어.",
+     "face": "f2"
+    },
+    {
+     "who": "me",
+     "text": "그럼 제가 누군지부터 말할게요. 형사님은 쇠막대를 찾아서, 회관 뒤에 있어 주세요.",
+     "face": "f1"
+    },
+    {
+     "who": "tak",
+     "text": "창고에 있을 거야. …들키지 마.",
+     "face": "f2"
+    },
+    {
+     "who": "hyesuk",
+     "text": "(멀리서) 소담아! 밥 먹자!"
+    },
+    {
+     "who": "me",
+     "text": "네! 가요!"
+    }
+   ]
+  },
+  {
+   "id": "v4_table",
+   "kind": "scene",
+   "time": "night",
+   "mark": true,
+   "lines": [
+    {
+     "who": "",
+     "text": "다들 나를 보고 웃는다. 입으로만 웃는 사람이 여럿이다. 내가 부탁했으니까.",
+     "pic": "v_table"
+    },
+    {
+     "who": "",
+     "text": "은찬만 고개를 못 든다. 원래 거짓말을 못하는 사람이다."
+    },
+    {
+     "who": "chunho",
+     "text": "탁 형사는 전화할 데가 있다고, 정류장에 잠깐 갔어."
+    },
+    {
+     "who": "hyesuk",
+     "text": "많이 먹어. 호박죽도 끓였어. 좋아하잖아."
+    },
+    {
+     "who": "",
+     "text": "혜숙 아주머니가 자꾸 창고 쪽을 본다."
+    },
+    {
+     "who": "",
+     "text": "창밖으로 그림자 하나가 지나간다. 긴 막대를 들었다. 나만 봤다."
+    },
+    {
+     "who": "chunho",
+     "text": "탁 형사가 늦네. 내가 가서 데려올까?"
+    },
+    {
+     "who": "hyesuk",
+     "text": "그럼 나도 민박집 문 좀 닫고 올게. 비 들이치겠네."
+    },
+    {
+     "who": "",
+     "text": "둘이 같이 일어난다."
+    },
+    {
+     "who": "me",
+     "text": "앉으세요. 오늘은 다 같이 먹는 날이잖아요.",
+     "face": "f1"
+    },
+    {
+     "who": "",
+     "text": "내 목소리가 너무 컸다. 숟가락들이 멈춘다."
+    },
+    {
+     "who": "",
+     "text": "…둘 다 도로 앉는다."
+    },
+    {
+     "who": "",
+     "text": "밥그릇 옆에 하얀 종이와 펜이 있다."
+    },
+    {
+     "who": "chunho",
+     "text": "여기 이름만 적으면 돼. 그럼 식구야."
+    },
+    {
+     "who": "",
+     "text": "집에는 아직 전화를 못 했다. 회사도 없다. 여기는 따뜻하다."
+    },
+    {
+     "who": "",
+     "text": "내가 틀렸으면, 이 밥상만 없어진다. 맞았으면, 지금도 땅 밑에 사람이 있다.",
+     "set": "v4_pen",
+     "ask": [
+      {
+       "id": "take",
+       "text": "펜을 든다",
+       "ok": true
+      },
+      {
+       "id": "put",
+       "text": "펜을 내려놓는다",
+       "ok": true
+      }
+     ]
+    },
+    {
+     "who": "",
+     "text": "주머니 속의 편지 묶음이 바스락거린다.",
+     "set": "v4_pen",
+     "when": {
+      "is": {
+       "v4_pen": "take"
+      }
+     },
+     "ask": [
+      {
+       "id": "write",
+       "text": "이름을 쓴다",
+       "ok": true
+      },
+      {
+       "id": "put",
+       "text": "내려놓는다",
+       "ok": true
+      }
+     ]
+    },
+    {
+     "who": "",
+     "text": "",
+     "write": "me",
+     "label": "내 이름",
+     "blank": "유소담",
+     "when": {
+      "is": {
+       "v4_pen": "write"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "v4_say",
+   "kind": "scene",
+   "time": "night",
+   "when": {
+    "not": {
+     "is": {
+      "v4_pen": "write"
+     }
+    }
+   },
+   "pic": "v_table",
+   "lines": [
+    {
+     "who": "",
+     "text": "펜을 내려놓는다. 딱, 소리가 난다."
+    },
+    {
+     "who": "me",
+     "text": "앞에 살던 아가씨, 이름이 서지안이에요. 집에 안 갔어요.",
+     "face": "f1"
+    },
+    {
+     "who": "me",
+     "text": "금요일 첫차에는 아무도 안 탔어요. 인사를 받은 사람도 없고요.",
+     "face": "f1"
+    },
+    {
+     "who": "",
+     "text": "웃음이 하나씩 꺼진다.",
+     "pic": "v_table_b"
+    },
+    {
+     "who": "me",
+     "text": "목요일 밤에 지안 씨를 마지막으로 만난 사람이, 이 마을에 있어요.",
+     "set": "v4_who",
+     "ask": [
+      {
+       "id": "chunho",
+       "text": "이장",
+       "ok": true
+      },
+      {
+       "id": "hyesuk",
+       "text": "혜숙",
+       "ok": true
+      },
+      {
+       "id": "eunchan",
+       "text": "은찬",
+       "ok": true
+      },
+      {
+       "id": "tak",
+       "text": "탁 형사",
+       "ok": true
+      },
+      {
+       "id": "four",
+       "text": "어른 넷",
+       "ok": true
+      }
+     ],
+     "face": "f1"
+    },
+    {
+     "who": "",
+     "text": "그쪽을 본다. 아무도 숨을 안 쉰다."
+    },
+    {
+     "who": "suncheol",
+     "text": "그 사람인 걸 뭘 보고 아는데.",
+     "pick": [
+      {
+       "clue": "V_BUNDLE",
+       "ok": true,
+       "then": []
+      },
+      {
+       "clue": "V_LETTER",
+       "then": [
+        {
+         "who": "gapsu",
+         "text": "그건 아가씨가 쓴 거잖아.",
+         "face": "f3"
+        }
+       ]
+      },
+      {
+       "clue": "V_SCARF",
+       "then": [
+        {
+         "who": "malsuk",
+         "text": "목도리는 우리가 준 거고. 그다음에 누굴 만났는지를 모르잖아.",
+         "face": "f1"
+        }
+       ]
+      },
+      {
+       "clue": "V_REPORT",
+       "then": [
+        {
+         "who": "jeongsik",
+         "text": "편지를 숨긴 사람이 있다는 거네요. 누군지는 안 쓰여 있고.",
+         "face": "f3"
+        }
+       ]
+      },
+      {
+       "clue": [
+        "V_BUS",
+        "V_SEEN",
+        "V_CALLS"
+       ],
+       "then": [
+        {
+         "who": "suncheol",
+         "text": "그건 그 시간에 딴 데 있던 사람 얘기고.",
+         "face": "f1"
+        }
+       ]
+      },
+      {
+       "clue": [
+        "V_PHOTO",
+        "V_OLD"
+       ],
+       "then": [
+        {
+         "who": "malsuk",
+         "text": "옛날 사진이잖아. 목요일 밤이 아니고.",
+         "face": "f1"
+        }
+       ]
+      },
+      {
+       "clue": [
+        "V_MOM",
+        "V_GIFT"
+       ],
+       "then": [
+        {
+         "who": "chunho",
+         "text": "집에 안 갔다는 건 알겠어. 그래서 누구냐고.",
+         "face": "f3"
+        }
+       ]
+      },
+      {
+       "clue": "V_BOOK",
+       "then": [
+        {
+         "who": "gapsu",
+         "text": "장부야 예전부터 있던 건데.",
+         "face": "f3"
+        }
+       ]
+      },
+      {
+       "clue": "V_STAMP",
+       "then": [
+        {
+         "who": "suncheol",
+         "text": "봉투 귀퉁이 하나로 뭘 알아.",
+         "face": "f1"
+        }
+       ]
+      },
+      {
+       "clue": "V_GRAN",
+       "then": [
+        {
+         "who": "jeongsik",
+         "text": "소리를 들은 거지, 사람을 본 건 아니잖아요.",
+         "face": "f3"
+        }
+       ]
+      }
+     ],
+     "face": "f1"
+    },
+    {
+     "who": "",
+     "text": "묶음을 상에 올려놓는다. 까맣게 탄 귀퉁이가 밥그릇에 닿는다."
+    },
+    {
+     "who": "me",
+     "text": "여러분한테 온 답장이에요. 왔었어요. 다.",
+     "face": "f2"
+    },
+    {
+     "who": "",
+     "text": "말숙 할머니가 손을 뻗다가, 멈춘다."
+    },
+    {
+     "who": "me",
+     "text": "목요일 밤 9시 20분에는 지안 씨가 갖고 있었어요. 아침에 돌려주려고요. 그 뒤에 누가 빼앗은 거예요.",
+     "face": "f1"
+    },
+    {
+     "who": "chunho",
+     "text": "내 딸 편지가 여기 있는데, 내가 왜 숨겨!",
+     "when": {
+      "is": {
+       "v4_who": "chunho"
+      }
+     },
+     "face": "f3"
+    },
+    {
+     "who": "",
+     "text": "은찬이 벌떡 일어난다. 의자가 넘어간다.",
+     "when": {
+      "is": {
+       "v4_who": "chunho"
+      }
+     }
+    },
+    {
+     "who": "eunchan",
+     "text": "저 그 사람 기다렸어요. 밤새 기다렸다고요.",
+     "when": {
+      "is": {
+       "v4_who": "eunchan"
+      }
+     },
+     "face": "f2"
+    },
+    {
+     "who": "",
+     "text": "갑수 아저씨가 은찬의 멱살을 잡는다. 의자가 넘어간다.",
+     "when": {
+      "is": {
+       "v4_who": "eunchan"
+      }
+     }
+    },
+    {
+     "who": "gapsu",
+     "text": "그래서 오늘 안 왔구먼!",
+     "when": {
+      "is": {
+       "v4_who": "tak"
+      }
+     },
+     "face": "f3"
+    },
+    {
+     "who": "",
+     "text": "다들 우르르 일어난다. 의자가 넘어간다.",
+     "when": {
+      "is": {
+       "v4_who": "tak"
+      }
+     }
+    },
+    {
+     "who": "malsuk",
+     "text": "우리가? 우리가 그 애를?",
+     "when": {
+      "is": {
+       "v4_who": "four"
+      }
+     },
+     "face": "f2"
+    },
+    {
+     "who": "",
+     "text": "넷이 서로를 가리킨다. 의자가 넘어간다.",
+     "when": {
+      "is": {
+       "v4_who": "four"
+      }
+     }
+    },
+    {
+     "who": "",
+     "text": "고함 소리. 편지 묶음이 상에서 떨어진다. 누가 밟는다.",
+     "when": {
+      "not": {
+       "is": {
+        "v4_who": "hyesuk"
+       }
+      }
+     }
+    },
+    {
+     "who": "",
+     "text": "아무도 내 말을 안 듣는다.",
+     "when": {
+      "not": {
+       "is": {
+        "v4_who": "hyesuk"
+       }
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "v4_hyesuk",
+   "kind": "scene",
+   "time": "night",
+   "when": {
+    "not": {
+     "is": {
+      "v4_pen": "write"
+     }
+    },
+    "is": {
+     "v4_who": "hyesuk"
+    }
+   },
+   "pic": "v_table_b",
+   "lines": [
+    {
+     "who": "hyesuk",
+     "text": "저녁 먹고는 못 봤어. 이장님이랑 설거지했다니까. 그렇죠, 이장님?",
+     "pick": [
+      {
+       "clue": [
+        "V_CALLS",
+        "V_SEEN"
+       ],
+       "ok": true,
+       "then": []
+      },
+      {
+       "clue": "default",
+       "then": [
+        {
+         "who": "hyesuk",
+         "text": "그게 왜. 설거지했다니까."
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "who": "me",
+     "text": "이장님은 그때 정류장에 계셨어요. 10시 8분에 딸한테 전화를 거셨고요.",
+     "face": "f1"
+    },
+    {
+     "who": "chunho",
+     "text": "…미안하다. 근데 혜숙아. 그럼 너는 어디 있었니?",
+     "face": "f2"
+    },
+    {
+     "who": "hyesuk",
+     "text": "방에 있었어. 자느라 몰랐지. 아침에 나와 보니까 편지만 있더라고.",
+     "pick": [
+      {
+       "clue": [
+        "V_SCARF",
+        "V_REPORT"
+       ],
+       "ok": true,
+       "then": []
+      },
+      {
+       "clue": "default",
+       "then": [
+        {
+         "who": "hyesuk",
+         "text": "자느라 몰랐다니까. 편지 읽어 봤잖아.",
+         "face": "f1"
+        }
+       ]
+      }
+     ],
+     "face": "f1"
+    },
+    {
+     "who": "me",
+     "text": "'목도리 잘 하고 갈게요.' 그 목도리는 9시 반에 처음 둘렀어요. 편지는 그 뒤에 쓴 거예요.",
+     "face": "f1"
+    },
+    {
+     "who": "hyesuk",
+     "text": "그러니까 그 애가 썼지."
+    },
+    {
+     "who": "malsuk",
+     "text": "그 애는 초록을 좋아했어. 노란색이 아니고.",
+     "face": "f3"
+    },
+    {
+     "who": "hyesuk",
+     "text": "…노란색이야."
+    },
+    {
+     "who": "",
+     "text": "내가 말한 색: 「{color}」",
+     "when": {
+      "is": {
+       "color_is": "some"
+      }
+     }
+    },
+    {
+     "who": "me",
+     "text": "저도 노란색을 좋아한다고 한 적 없어요. 장부에는 그렇게 적혀 있고요.",
+     "when": {
+      "is": {
+       "color_is": "some"
+      }
+     },
+     "face": "f1"
+    },
+    {
+     "who": "me",
+     "text": "저는 색을 말한 적이 없어요. 장부에는 노란색이라고 적혀 있고요.",
+     "when": {
+      "is": {
+       "color_is": "blank"
+      }
+     },
+     "face": "f1"
+    },
+    {
+     "who": "me",
+     "text": "저는 처음 혼자 온 여행이라고 말한 적이 없어요. 장부에는 적혀 있고요.",
+     "when": {
+      "is": {
+       "color_is": "yellow"
+      }
+     },
+     "face": "f1"
+    },
+    {
+     "who": "me",
+     "text": "손님마다 다 똑같이요. 이 편지처럼요.",
+     "face": "f1"
+    },
+    {
+     "who": "hyesuk",
+     "text": "그 묶음, 창고 가방에서 나왔지? 그거 내 거 아니야. 이름표 봐. 윤선희라고 돼 있잖아.",
+     "pick": [
+      {
+       "clue": [
+        "V_PHOTO"
+       ],
+       "ok": true,
+       "then": []
+      },
+      {
+       "clue": "default",
+       "then": [
+        {
+         "who": "hyesuk",
+         "text": "윤선희가 누군데. 나는 몰라.",
+         "face": "f1"
+        }
+       ]
+      }
+     ],
+     "face": "f1"
+    },
+    {
+     "who": "",
+     "text": "사진을 상에 놓는다. 뒤집는다."
+    },
+    {
+     "who": "me",
+     "text": "\"스물다섯 번째 생일. 처음으로 혼자 떠난 여행.\"",
+     "face": "f1"
+    },
+    {
+     "who": "me",
+     "text": "노란색도, 처음 혼자 온 여행도, 다 아주머니 거잖아요.",
+     "face": "f2"
+    },
+    {
+     "who": "",
+     "text": "혜숙 아주머니가 사진을 오래 본다. 웃는 얼굴이 없어진다. 처음 보는 얼굴이다.",
+     "show": "hyesuk",
+     "face": "f3"
+    },
+    {
+     "who": "hyesuk",
+     "text": "…선희는, 그때 집에 갔어야 했는데.",
+     "face": "f2"
+    },
+    {
+     "who": "hyesuk",
+     "text": "제일 처음에 숨긴 건 순철 아저씨 거야. '다시는 오지 마라.' 그걸 어떻게 보여 줘.",
+     "face": "f2"
+    },
+    {
+     "who": "hyesuk",
+     "text": "그다음에 온 건 돌아오라는 거였어. 그것도 못 보여 주겠더라.",
+     "face": "f2"
+    },
+    {
+     "who": "chunho",
+     "text": "왜!",
+     "face": "f3"
+    },
+    {
+     "who": "hyesuk",
+     "text": "집에 가서 다들 잘 살면, 나는 뭐가 돼. 나도 갈 수 있었던 게 되잖아. 스물아홉 해가.",
+     "face": "f2"
+    },
+    {
+     "who": "chunho",
+     "text": "그럼 그 우편 가방은….",
+     "face": "f2"
+    },
+    {
+     "who": "hyesuk",
+     "text": "통에서 꺼내 오는 건 저니까요. 빈 가방만 드렸죠. …다 비운 줄 알았는데.",
+     "face": "f2"
+    },
+    {
+     "who": "me",
+     "text": "…귀퉁이가 탔어요.",
+     "face": "f2"
+    },
+    {
+     "who": "hyesuk",
+     "text": "금요일에 아궁이에 넣었어. 근데 '엄마'라고 쓴 게 보이잖아. 손으로 도로 꺼냈지.",
+     "face": "f2"
+    },
+    {
+     "who": "hyesuk",
+     "text": "그 전날 밤에 그 애가 찾아낸 거야. 나보고 직접 돌려주래. 아침까지. 뺏으려고 잡아당겼는데….",
+     "face": "f2"
+    },
+    {
+     "who": "",
+     "text": "거기서 입을 다문다."
+    }
+   ]
+  },
+  {
+   "id": "v4_where",
+   "kind": "scene",
+   "time": "night",
+   "when": {
+    "not": {
+     "is": {
+      "v4_pen": "write"
+     }
+    }
+   },
+   "pic": "v_table_b",
+   "lines": [
+    {
+     "who": "me",
+     "text": "지안 씨, 지금 어디 있어요?",
+     "when": {
+      "is": {
+       "v4_who": "hyesuk"
+      }
+     },
+     "face": "f1"
+    },
+    {
+     "who": "",
+     "text": "혜숙 아주머니는 대답하지 않는다. 다들 나를 본다.",
+     "when": {
+      "is": {
+       "v4_who": "hyesuk"
+      }
+     }
+    },
+    {
+     "who": "",
+     "text": "누가 소리친다. \"그래서 지금 어디 있는데!\"",
+     "when": {
+      "not": {
+       "is": {
+        "v4_who": "hyesuk"
+       }
+      }
+     }
+    },
+    {
+     "who": "",
+     "text": "굴은 다섯 군데다. 밤은 하나뿐이다.",
+     "set": "v4_spot",
+     "book": true,
+     "ask": [
+      {
+       "id": "shed",
+       "text": "창고",
+       "ok": true
+      },
+      {
+       "id": "cop",
+       "text": "파출소",
+       "ok": true
+      },
+      {
+       "id": "yard",
+       "text": "뒷마당",
+       "ok": true
+      },
+      {
+       "id": "hill",
+       "text": "고개 너머",
+       "ok": true
+      },
+      {
+       "id": "gran",
+       "text": "할머니 집",
+       "ok": true
+      }
+     ]
+    },
+    {
+     "who": "hyesuk",
+     "text": "…그래. 거기야.",
+     "when": {
+      "is": {
+       "v4_spot": "shed",
+       "v4_who": "hyesuk"
+      }
+     },
+     "face": "f2"
+    },
+    {
+     "who": "",
+     "text": "다 같이 창고로 간다. 쇠막대로 밤새 땅을 판다. 없다. 돌아왔을 때, 상 위의 편지 묶음이 없다. 아궁이에 재만 남았다.",
+     "when": {
+      "is": {
+       "v4_spot": "shed",
+       "v4_who": "hyesuk"
+      }
+     },
+     "pic": ""
+    },
+    {
+     "who": "",
+     "text": "탁 형사와 둘이 창고로 뛴다. 없다. 밤새 뒤진다. 비만 더 온다.",
+     "when": {
+      "is": {
+       "v4_spot": "shed"
+      },
+      "not": {
+       "is": {
+        "v4_who": "hyesuk"
+       }
+      }
+     },
+     "pic": ""
+    },
+    {
+     "who": "hyesuk",
+     "text": "…그래. 거기야.",
+     "when": {
+      "is": {
+       "v4_spot": "cop",
+       "v4_who": "hyesuk"
+      }
+     },
+     "face": "f2"
+    },
+    {
+     "who": "",
+     "text": "다 같이 파출소로 간다. 쇠막대로 밤새 땅을 판다. 없다. 돌아왔을 때, 상 위의 편지 묶음이 없다. 아궁이에 재만 남았다.",
+     "when": {
+      "is": {
+       "v4_spot": "cop",
+       "v4_who": "hyesuk"
+      }
+     },
+     "pic": ""
+    },
+    {
+     "who": "",
+     "text": "탁 형사와 둘이 파출소로 뛴다. 없다. 밤새 뒤진다. 비만 더 온다.",
+     "when": {
+      "is": {
+       "v4_spot": "cop"
+      },
+      "not": {
+       "is": {
+        "v4_who": "hyesuk"
+       }
+      }
+     },
+     "pic": ""
+    },
+    {
+     "who": "",
+     "text": "뒷마당으로 뛴다. 탁 형사가 쇠막대를 박는다. 둘이 매달린다. 돌이 조금 들리다가, 도로 앉는다. \"같이 밀어 주세요!\" 회관에서는 고함 소리만 난다. 아무도 안 온다.",
+     "when": {
+      "is": {
+       "v4_spot": "yard"
+      },
+      "not": {
+       "is": {
+        "v4_who": "hyesuk"
+       }
+      }
+     },
+     "pic": ""
+    },
+    {
+     "who": "hyesuk",
+     "text": "…그래. 거기야.",
+     "when": {
+      "is": {
+       "v4_spot": "hill",
+       "v4_who": "hyesuk"
+      }
+     },
+     "face": "f2"
+    },
+    {
+     "who": "",
+     "text": "다 같이 고개 너머로 간다. 쇠막대로 밤새 땅을 판다. 없다. 돌아왔을 때, 상 위의 편지 묶음이 없다. 아궁이에 재만 남았다.",
+     "when": {
+      "is": {
+       "v4_spot": "hill",
+       "v4_who": "hyesuk"
+      }
+     },
+     "pic": ""
+    },
+    {
+     "who": "",
+     "text": "탁 형사와 둘이 고개 너머로 뛴다. 없다. 밤새 뒤진다. 비만 더 온다.",
+     "when": {
+      "is": {
+       "v4_spot": "hill"
+      },
+      "not": {
+       "is": {
+        "v4_who": "hyesuk"
+       }
+      }
+     },
+     "pic": ""
+    },
+    {
+     "who": "hyesuk",
+     "text": "…그래. 거기야.",
+     "when": {
+      "is": {
+       "v4_spot": "gran",
+       "v4_who": "hyesuk"
+      }
+     },
+     "face": "f2"
+    },
+    {
+     "who": "",
+     "text": "다 같이 할머니 집으로 간다. 쇠막대로 밤새 땅을 판다. 없다. 돌아왔을 때, 상 위의 편지 묶음이 없다. 아궁이에 재만 남았다.",
+     "when": {
+      "is": {
+       "v4_spot": "gran",
+       "v4_who": "hyesuk"
+      }
+     },
+     "pic": ""
+    },
+    {
+     "who": "",
+     "text": "탁 형사와 둘이 할머니 집으로 뛴다. 없다. 밤새 뒤진다. 비만 더 온다.",
+     "when": {
+      "is": {
+       "v4_spot": "gran"
+      },
+      "not": {
+       "is": {
+        "v4_who": "hyesuk"
+       }
+      }
+     },
+     "pic": ""
+    }
+   ]
+  },
+  {
+   "id": "v4_stone",
+   "kind": "scene",
+   "time": "night",
+   "when": {
+    "is": {
+     "v4_who": "hyesuk",
+     "v4_spot": "yard"
+    }
+   },
+   "pic": "v_table_b",
+   "lines": [
+    {
+     "who": "me",
+     "text": "뒷마당이죠. 끌고 온 자국이 비에 다 메워졌어요. 비 오기 전에 덮은 거니까.",
+     "face": "f1"
+    },
+    {
+     "who": "hyesuk",
+     "text": "…다른 데도 얹어 놨는데. 작은 걸로.",
+     "face": "f2"
+    },
+    {
+     "who": "hyesuk",
+     "text": "…발밑이 꺼졌어. 불러도 대답이 없어서, 죽은 줄 알았어. 쇠막대로 밀어다 덮었어.",
+     "face": "f3"
+    },
+    {
+     "who": "me",
+     "text": "금요일 밤에는요. 소리 들으셨잖아요.",
+     "face": "f1"
+    },
+    {
+     "who": "hyesuk",
+     "text": "열면, 다 끝나잖아.",
+     "face": "f2"
+    },
+    {
+     "who": "",
+     "text": "아무 말도 안 들린다. 나는 벌써 뛰고 있다."
+    },
+    {
+     "who": "",
+     "text": "회관에서 뒷마당까지, 숲길로 질러 뛴다. 비. 숨이 찬다.",
+     "pic": "v_chase"
+    },
+    {
+     "who": "",
+     "text": "뒤에서 불빛이 따라온다. 하나, 둘, 셋, 넷."
+    },
+    {
+     "who": "",
+     "text": "도우러 오는지, 잡으러 오는지 모르겠다."
+    },
+    {
+     "who": "",
+     "text": "돌. 탁 형사가 쇠막대를 박는다. 둘이 매달린다. 조금 들리다가, 도로 앉는다.",
+     "pic": ""
+    },
+    {
+     "who": "",
+     "text": "불빛이 다 왔다."
+    },
+    {
+     "who": "",
+     "text": "내 손 옆에, 손이 하나 얹힌다."
+    },
+    {
+     "who": "gapsu",
+     "text": "밀어.",
+     "face": "f3"
+    },
+    {
+     "who": "",
+     "text": "손이 여섯, 여덟, 열. 은찬이 맨손으로 흙을 판다."
+    },
+    {
+     "who": "",
+     "text": "돌이 움직인다. 하나. 둘. 셋. 넷."
+    },
+    {
+     "wait": 1000
+    },
+    {
+     "who": "",
+     "text": "깜깜한 아래. 물소리. 초록색이 조금 보인다."
+    },
+    {
+     "who": "v_jian",
+     "text": "…누구세요?",
+     "write": "me",
+     "label": "내 이름",
+     "blank": "유소담"
+    },
+    {
+     "who": "me",
+     "text": "「{me}」. 뒷방 손님이에요.",
+     "face": "f2"
+    },
+    {
+     "who": "v_jian",
+     "text": "…저도요. 저도 뒷방인데."
+    },
+    {
+     "who": "v_jian",
+     "text": "첫날 밤에… 위에서 두드린 사람이에요?",
+     "when": {
+      "flag": "knocked"
+     }
+    },
+    {
+     "who": "me",
+     "text": "네. 근데 그치길래.",
+     "when": {
+      "flag": "knocked"
+     },
+     "face": "f2"
+    },
+    {
+     "who": "v_jian",
+     "text": "아주머니인 줄 알고, 숨을 참았어요.",
+     "when": {
+      "flag": "knocked"
+     }
+    },
+    {
+     "who": "v_jian",
+     "text": "낮에는 자꾸 잠이 들어서. 밤마다 두드렸어요."
+    },
+    {
+     "who": "me",
+     "text": "들렸어요. 다 들렸어요.",
+     "face": "f2"
+    },
+    {
+     "who": "",
+     "text": "은찬이 굴로 뛰어내린다. 말을 못 하고 운다."
+    },
+    {
+     "who": "",
+     "text": "탁 형사가 쇠막대를 놓고, 진흙에 무릎을 꿇는다."
+    },
+    {
+     "who": "tak",
+     "text": "…찾았다.",
+     "face": "f2"
+    }
+   ]
+  },
+  {
+   "id": "v_end_rice",
+   "kind": "scene",
+   "when": {
+    "is": {
+     "v4_who": "hyesuk",
+     "v4_spot": "yard"
+    }
+   },
+   "lines": [
+    {
+     "who": "",
+     "text": "월요일 새벽. 비가 그치고, 고개가 뚫렸다.",
+     "pic": "v_end_rice"
+    },
+    {
+     "who": "",
+     "text": "창밖에 경찰차와 구급차가 서 있다. 지안은 구급차 안에 있다. 발목이 부러졌다. 살아 있다."
+    },
+    {
+     "who": "",
+     "text": "할머니가 밥을 뜬다. 하나, 둘, 셋. 이번에도 열한 그릇이다."
+    },
+    {
+     "who": "me",
+     "text": "할머니. 첫날에도 열한 그릇이었죠."
+    },
+    {
+     "who": "boksun",
+     "text": "그 아가씨 것도 떴지. 밥도 안 먹고 갔을 리가 있나."
+    },
+    {
+     "who": "",
+     "text": "처음부터, 아는 사람은 할머니뿐이었다."
+    },
+    {
+     "who": "",
+     "text": "경찰차 앞. 혜숙 아주머니가 돌아본다."
+    },
+    {
+     "who": "boksun",
+     "text": "그런데, 누구신지 모르겠네."
+    },
+    {
+     "who": "",
+     "text": "29년 만에 대답한다."
+    },
+    {
+     "who": "hyesuk",
+     "text": "…윤선희요.",
+     "face": "f2"
+    },
+    {
+     "who": "boksun",
+     "text": "아이고. 엄마가 찾아왔었는데. 없다고 했네, 내가.",
+     "face": "f2"
+    },
+    {
+     "who": "",
+     "text": "혜숙 아주머니가 안 뜯은 편지를 나한테 내민다."
+    },
+    {
+     "who": "hyesuk",
+     "text": "읽어 줘. 나는 못 읽겠어.",
+     "face": "f2"
+    },
+    {
+     "who": "me",
+     "text": "\"선희야, 밥은 먹고 다니니.\"",
+     "face": "f2"
+    },
+    {
+     "who": "",
+     "text": "거기까지만 읽었다. 거기까지만 들었다."
+    },
+    {
+     "who": "",
+     "text": "아침 7시. 버스가 선다. 정류장에 사람이 많다.",
+     "pic": ""
+    },
+    {
+     "who": "",
+     "text": "이장이 전화를 건다. 이번에는 안 끊는다."
+    },
+    {
+     "who": "chunho",
+     "text": "아빠야. …밥은 먹었니?",
+     "face": "f2"
+    },
+    {
+     "who": "",
+     "text": "말숙 할머니가 버스에 탄다. 주소가 맞다고 말해 주러 간다."
+    },
+    {
+     "who": "jeongsik",
+     "text": "제 거는, 없었죠?",
+     "face": "f1"
+    },
+    {
+     "who": "me",
+     "text": "…네.",
+     "face": "f2"
+    },
+    {
+     "who": "jeongsik",
+     "text": "그럴 줄 알았어요. 그래도 한번 가 보려고요."
+    },
+    {
+     "who": "",
+     "text": "순철 할아버지는 제 편지를 읽고, 접어서, 주머니에 넣는다."
+    },
+    {
+     "who": "suncheol",
+     "text": "나는 여기서 먹을게. 할머니 혼자 드시면 안 되잖아."
+    },
+    {
+     "who": "",
+     "text": "탁 형사가 사다리를 놓고 파출소 간판을 뗀다."
+    },
+    {
+     "who": "eunchan",
+     "text": "저녁 6시에 또 와요. 저는 왔다 갔다 하려고요."
+    },
+    {
+     "who": "",
+     "text": "신호가 한 칸 뜬다. 엄마에게 건다."
+    },
+    {
+     "who": "me",
+     "text": "엄마. 나 출장 아니었어.",
+     "face": "f2"
+    },
+    {
+     "who": "",
+     "text": "전화기 너머에서, 숟가락 놓는 소리가 난다."
+    },
+    {
+     "who": "me",
+     "text": "응. 먹었어. …많이 먹었어.",
+     "face": "f2"
+    }
+   ]
+  },
+  {
+   "id": "v_end_empty",
+   "kind": "scene",
+   "when": {
+    "not": {
+     "any": [
+      {
+       "is": {
+        "v4_who": "hyesuk",
+        "v4_spot": "yard"
+       }
+      },
+      {
+       "is": {
+        "v4_pen": "write"
+       }
+      }
+     ]
+    }
+   },
+   "lines": [
+    {
+     "who": "",
+     "text": "월요일 아침. 고개가 뚫리고 경찰이 왔다. 뒷마당의 돌부터 치웠다.",
+     "pic": ""
+    },
+    {
+     "who": "",
+     "text": "지안은 살아 있다. 그런데 눈을 안 뜬다."
+    },
+    {
+     "who": "",
+     "text": "편지는 재가 됐고, 혜숙 아주머니는 밤사이 없어졌다. 남은 사람들은 저마다 못 들은 척한다.",
+     "when": {
+      "is": {
+       "v4_who": "hyesuk"
+      }
+     }
+    },
+    {
+     "who": "",
+     "text": "편지 묶음이 어디 갔는지 아무도 모른다. 다들 서로를 가리킨다.",
+     "when": {
+      "not": {
+       "is": {
+        "v4_who": "hyesuk"
+       }
+      }
+     }
+    },
+    {
+     "who": "",
+     "text": "서류에는 '혼자 떨어진 사고로 보임'이라고 적힌다."
+    },
+    {
+     "who": "",
+     "text": "낮 두 시. 회관에 들렀다. 문이 열려 있다. 의자 하나가 넘어져 있다.",
+     "pic": "v_end_empty"
+    },
+    {
+     "who": "",
+     "text": "구석에 싸다 만 상자들. 다들 서로 인사도 안 하고 갔다."
+    },
+    {
+     "who": "",
+     "text": "상에는 점심이 차려져 있다. 밥그릇도, 숟가락도 그대로다. 사람만 없다."
+    },
+    {
+     "who": "",
+     "text": "찌개에서 아직 김이 난다."
+    }
+   ]
+  },
+  {
+   "id": "v_end_line",
+   "kind": "scene",
+   "when": {
+    "is": {
+     "v4_pen": "write"
+    }
+   },
+   "pic": "v_table",
+   "lines": [
+    {
+     "who": "",
+     "text": "하얀 종이에 이름을 쓴다. 「{me}」. 글씨가 예쁘게 써진다."
+    },
+    {
+     "who": "",
+     "text": "다들 내 입을 본다. 내가 무슨 말을 할 줄 알고."
+    },
+    {
+     "who": "",
+     "text": "나는 웃었다. 그러니까 다들 웃었다."
+    },
+    {
+     "who": "",
+     "text": "탁 형사가 젖은 채로 들어온다. 손에 쇠막대를 들고 있다. 종이의 이름을 보고, 나를 본다.",
+     "sfx": "door"
+    },
+    {
+     "who": "",
+     "text": "산짐승일 수도 있다. 내가 잘못 들었을 수도 있다."
+    },
+    {
+     "who": "",
+     "text": "나는 고개를 젓는다. 탁 형사가 쇠막대를 문 뒤에 세워 놓는다."
+    },
+    {
+     "who": "",
+     "text": "월요일. 고개가 뚫리고, 경찰이 두 명 왔다.",
+     "pic": ""
+    },
+    {
+     "who": "v_police",
+     "text": "방 밑에서 소리가 난다고 전화하신 분이죠? 돌부터 보려고요."
+    },
+    {
+     "who": "me",
+     "text": "…제가 잘못 들었어요. 너구리래요. 돌은 전부터 있던 거고요.",
+     "face": "f1"
+    },
+    {
+     "who": "",
+     "text": "이장이 작별 편지를 보여 준다. 은찬이 말한다. 버스에는 안 탔다고. 걸어서 고개를 넘은 것 같다고."
+    },
+    {
+     "who": "v_police",
+     "text": "그럼 고개부터 봐야겠네요. 무너진 흙 밑에 있을지도 모르니까."
+    },
+    {
+     "who": "",
+     "text": "경찰은 고개로 갔다. 며칠 동안 거기만 팠다."
+    },
+    {
+     "who": "",
+     "text": "그날 밤, 할머니 집 마당에서 그릇을 씻다가 들었다. 똑. 똑."
+    },
+    {
+     "who": "",
+     "text": "말해야 한다. 그런데 지금 말하면, 왜 여태 말 안 했냐고 할 것이다."
+    },
+    {
+     "who": "",
+     "text": "내일 말하자. 다음 날에도 그렇게 생각했다."
+    },
+    {
+     "who": "",
+     "text": "그다음 날에는 소리가 안 났다. 이제는 정말로 말할 수가 없다."
+    },
+    {
+     "who": "",
+     "text": "다시 가을. 저녁 6시. 버스가 선다.",
+     "pic": "v_end_line"
+    },
+    {
+     "who": "",
+     "text": "한 사람이 내린다. 혼자다. 두리번거린다."
+    },
+    {
+     "who": "me",
+     "text": "어서 와요. 춥죠? 밥은 먹었어요?"
+    },
+    {
+     "who": "me",
+     "text": "무슨 색 좋아해요?"
+    },
+    {
+     "who": "",
+     "text": "\"파란색이요.\""
+    },
+    {
+     "who": "",
+     "text": "나는 웃는다. 안 웃으면, 누가 물어볼 것 같아서."
+    },
+    {
+     "who": "me",
+     "text": "아니에요. 노란색이잖아요."
+    }
+   ]
+  },
+  {
+   "id": "v_fin_rice",
+   "kind": "end",
+   "when": {
+    "is": {
+     "v4_who": "hyesuk",
+     "v4_spot": "yard"
+    }
+   },
+   "title": "수상한 마을 · 다 오면 먹어야지"
+  },
+  {
+   "id": "v_fin_empty",
+   "kind": "end",
+   "when": {
+    "not": {
+     "any": [
+      {
+       "is": {
+        "v4_who": "hyesuk",
+        "v4_spot": "yard"
+       }
+      },
+      {
+       "is": {
+        "v4_pen": "write"
+       }
+      }
+     ]
+    }
+   },
+   "title": "수상한 마을 · 빈 마을",
+   "again": true
+  },
+  {
+   "id": "v_fin_line",
+   "kind": "end",
+   "when": {
+    "is": {
+     "v4_pen": "write"
+    }
+   },
+   "title": "수상한 마을 · 어서 와요",
+   "again": true
+  }
+ ],
+ "clues": {},
+ "patches": [
+  {
+   "when": {
+    "day": 1
+   },
+   "objects": {
+    "inn": {
+     "talk": null,
+     "enter": "v1_door"
+    },
+    "stone_gran": {
+     "text": "옆집 할머니네 마당에 넓적한 돌이 두 개 놓여 있다. 이끼가 파랗다.",
+     "again": "이끼 낀 돌 두 개."
+    }
+   }
+  },
+  {
+   "when": {
+    "is": {
+     "color_is": "some"
+    }
+   },
+   "clues": {
+    "V_BOOK": {
+     "text": "손님마다 \"노란색, 호박죽, 처음으로 혼자 떠난 여행\"이라고 똑같이 적혀 있다. 내 줄도 그렇다.\n내가 말한 색: 「{color}」"
+    }
+   }
+  },
+  {
+   "when": {
+    "is": {
+     "color_is": "blank"
+    }
+   },
+   "clues": {
+    "V_BOOK": {
+     "text": "손님마다 \"노란색, 호박죽, 처음으로 혼자 떠난 여행\"이라고 똑같이 적혀 있다. 내 줄도 그렇다.\n나는 색을 말한 적이 없다."
+    }
+   }
+  },
+  {
+   "when": {
+    "is": {
+     "color_is": "yellow"
+    }
+   },
+   "clues": {
+    "V_BOOK": {
+     "text": "손님마다 \"노란색, 호박죽, 처음으로 혼자 떠난 여행\"이라고 똑같이 적혀 있다. 내 줄도 그렇다.\n처음 혼자 온 여행이라고는 말한 적이 없다."
+    }
+   }
+  },
+  {
+   "when": {
+    "day": 2
+   },
+   "extras": {
+    "jeongsik": {
+     "greet": [
+      "비 오는데 나왔네요. 이 의자는 안 젖어요."
+     ],
+     "again": [
+      "또 왔네요."
+     ],
+     "topics": [
+      {
+       "id": "girl",
+       "label": "앞에 살던 아가씨",
+       "again": [
+        "여섯 시 반. 맞아요."
+       ],
+       "lines": [
+        "인사하고 갔죠. 여섯 시 반쯤, 우리 집에 들러서요."
+       ],
+       "testimony": {
+        "text": "인사하고 갔죠. 여섯 시 반쯤, 우리 집에 들러서요."
+       }
+      },
+      {
+       "id": "town",
+       "label": "이 마을",
+       "lines": [
+        "대대로 살았죠. …조용하고 좋아요."
+       ]
+      }
+     ],
+     "present": {
+      "default": [
+       {
+        "who": "",
+        "text": "아직 보여 주지 않는다. 왜인지는 나도 모르겠다."
+       }
+      ],
+      "V_BOOK": [
+       "다들 그렇게 적혀 있어요. 그러려니 해요."
+      ],
+      "V_OLD": [
+       "옛날 사진이네요. 저는… 안 찍었어요."
+      ]
+     }
+    },
+    "gapsu": {
+     "greet": [
+      {
+       "who": "gapsu",
+       "text": "「{nick}」! 밥은 많이 먹었어?"
+      }
+     ],
+     "again": [
+      "또 왔네. 심심하지?"
+     ],
+     "topics": [
+      {
+       "id": "girl",
+       "label": "앞에 살던 아가씨",
+       "again": [
+        "…제일 먼저 왔다니까."
+       ],
+       "lines": [
+        "그럼, 왔지. 여섯 시 반에. 우리 집에 제일 먼저 왔을걸."
+       ],
+       "testimony": {
+        "text": "그럼, 왔지. 여섯 시 반에. 우리 집에 제일 먼저 왔을걸."
+       }
+      },
+      {
+       "id": "town",
+       "label": "이 마을",
+       "lines": [
+        "우리 할아버지 때부터야. 그때는 말이야…. 아무튼 그래."
+       ]
+      }
+     ],
+     "present": {
+      "default": [
+       {
+        "who": "",
+        "text": "아직 보여 주지 않는다. 왜인지는 나도 모르겠다."
+       }
+      ],
+      "V_BOOK": [
+       "장부? 이장님 거 함부로 보면 혼나."
+      ],
+      "V_OLD": [
+       "어, 나 저기 있잖아. 저기…. 아니네."
+      ]
+     }
+    },
+    "suncheol": {
+     "greet": [
+      "왔어? 불 쬐. 여기 따뜻해."
+     ],
+     "again": [
+      "불 쬐라니까."
+     ],
+     "topics": [
+      {
+       "id": "girl",
+       "label": "앞에 살던 아가씨",
+       "again": [
+        "물 마시고 갔어. 응."
+       ],
+       "lines": [
+        "물 마시고 갔어. 응."
+       ]
+      },
+      {
+       "id": "town",
+       "label": "이 마을",
+       "lines": [
+        "평생 여기야. 다른 데는 몰라."
+       ]
+      }
+     ],
+     "present": {
+      "default": [
+       {
+        "who": "",
+        "text": "아직 보여 주지 않는다. 왜인지는 나도 모르겠다."
+       }
+      ],
+      "V_BOOK": [
+       "글씨가 작아서 안 보여."
+      ],
+      "V_OLD": [
+       "다 돌아가신 분들이야. …아마."
+      ]
+     }
+    },
+    "malsuk": {
+     "greet": [
+      {
+       "who": "malsuk",
+       "text": "아이고, 「{nick}」. 손이 차네. 이리 와."
+      }
+     ],
+     "again": [
+      "옳지, 또 왔네."
+     ],
+     "topics": [
+      {
+       "id": "girl",
+       "label": "앞에 살던 아가씨",
+       "again": [
+        "…아유, 자꾸 물어보니까 눈물 나네."
+       ],
+       "lines": [
+        "…아유, 자꾸 물어보니까 눈물 나네."
+       ]
+      },
+      {
+       "id": "name",
+       "label": "아가씨 이름",
+       "lines": [
+        "아가씨지 뭐. 이름은…. 물어봤나?"
+       ],
+       "again": [
+        "여기선 다들 이름 잘 안 물어봐."
+       ]
+      }
+     ],
+     "present": {
+      "default": [
+       {
+        "who": "",
+        "text": "아직 보여 주지 않는다. 왜인지는 나도 모르겠다."
+       }
+      ],
+      "V_BOOK": [
+       "노란색 좋지 뭐. 다들 좋아하잖아."
+      ],
+      "V_OLD": [
+       "우리 어머니는…. 그날 안 오셨나 보다."
+      ]
+     }
+    },
+    "hyesuk": {
+     "greet": [
+      "안 춥지? 목도리는 잘 붙어 있고?"
+     ],
+     "again": [
+      "배고프면 말해. 금방 해 줄게."
+     ],
+     "topics": [
+      {
+       "id": "girl",
+       "label": "앞에 살던 아가씨",
+       "again": [
+        "울까 봐 안 깨웠나 봐. 착한 애야."
+       ],
+       "lines": [
+        "아침 일찍 갔어. 자느라 배웅도 못 했네."
+       ],
+       "testimony": {
+        "text": "아침 일찍 갔어. 자느라 배웅도 못 했네."
+       }
+      }
+     ],
+     "present": {
+      "default": [
+       {
+        "who": "",
+        "text": "아직 보여 주지 않는다. 왜인지는 나도 모르겠다."
+       }
+      ],
+      "V_BOOK": [
+       "어머, 이장님 장부를 봤어? 그래도 맞게 돼 있지?"
+      ],
+      "V_OLD": [
+       "옛날 사진은 봐도 모르겠어. 다 비슷비슷해서."
+      ]
+     }
+    },
+    "chunho": {
+     "greet": [
+      "둘러보는 거야? 좋지. 뒷마당만 빼고."
+     ],
+     "again": [
+      "또 왔네. 허허."
+     ],
+     "topics": [
+      {
+       "id": "girl",
+       "label": "앞에 살던 아가씨",
+       "again": [
+        "그 얘긴 그만하자. 응?"
+       ],
+       "lines": [
+        "잘 갔지. 가고 싶다는데 어떡해. 밖에 뭐가 있다고."
+       ],
+       "testimony": {
+        "text": "잘 갔지. 가고 싶다는데 어떡해. 밖에 뭐가 있다고."
+       }
+      },
+      {
+       "id": "town",
+       "label": "이 마을",
+       "lines": [
+        "아가씨도 살아 보면 알아. 여기선 아무도 뭘 바라지 않아."
+       ]
+      }
+     ],
+     "present": {
+      "default": [
+       {
+        "who": "",
+        "text": "아직 보여 주지 않는다. 왜인지는 나도 모르겠다."
+       }
+      ],
+      "V_BOOK": [
+       "그건 볼 거 없다니까."
+      ],
+      "V_OLD": [
+       "우리 아버지? …사진 찍어 주느라 안 나오셨지."
+      ]
+     }
+    },
+    "eunchan": {
+     "greet": [
+      "…네. 오늘은 버스 없어요."
+     ],
+     "again": [
+      "월요일 아침 7시예요."
+     ],
+     "topics": [
+      {
+       "id": "girl",
+       "label": "앞에 살던 아가씨",
+       "again": [
+        "말씀드렸잖아요. 태워 드렸다고."
+       ],
+       "lines": [
+        "…태워 드렸어요. 첫차에."
+       ],
+       "testimony": {
+        "text": "…태워 드렸어요. 첫차에."
+       }
+      }
+     ],
+     "present": {
+      "default": [
+       {
+        "who": "",
+        "text": "아직 보여 주지 않는다. 왜인지는 나도 모르겠다."
+       }
+      ],
+      "V_BOOK": [
+       "…저는 파란색 좋아해요. 그냥, 그렇다고요."
+      ],
+      "V_OLD": [
+       "…사진은 할머니한테 물어보세요."
+      ]
+     }
+    },
+    "tak": {
+     "greet": [
+      "어. 무슨 일이야. 여긴 아무 일도 없어."
+     ],
+     "again": [
+      "또 뭐야."
+     ],
+     "topics": [
+      {
+       "id": "girl",
+       "label": "앞에 살던 아가씨",
+       "again": [
+        "어른이 집에 간 걸 경찰이 왜 찾아."
+       ],
+       "lines": [
+        "집에 갔다던데. 왜."
+       ],
+       "testimony": {
+        "text": "집에 갔다던데. 왜."
+       }
+      },
+      {
+       "id": "town",
+       "label": "이 마을",
+       "lines": [
+        "나는 파출소를 지키지. 문 닫은 지는 꽤 됐는데, 그래도 누가 있어야 하잖아."
+       ],
+       "again": [
+        "…아니, 손님이 없다는 말이야. 문을 닫았다는 게 아니라."
+       ]
+      }
+     ],
+     "present": {
+      "default": [
+       {
+        "who": "",
+        "text": "아직 보여 주지 않는다. 왜인지는 나도 모르겠다."
+       }
+      ],
+      "V_BOOK": [
+       "남의 장부를 왜 봐. 그거 절도야. …아마."
+      ],
+      "V_OLD": [
+       "사진만 보면 사람부터 세게 돼. 열하나."
+      ]
+     }
+    }
+   }
+  },
+  {
+   "when": {
+    "day": 3
+   },
+   "objects": {
+    "v_phone": {
+     "text": "",
+     "then": null,
+     "enter": "v3_call"
+    }
+   }
+  },
+  {
+   "when": {
+    "day": 3
+   },
+   "objects": {
+    "stone_gran": {
+     "name": "이끼 낀 돌",
+     "text": "할머니 집 마당. 넓적한 돌이 두 개. 이끼가 돌 틈까지 파랗게 덮였다.",
+     "again": "이끼 낀 돌 두 개. 그대로다."
+    },
+    "stone_cop": {
+     "name": "파출소 옆의 돌",
+     "text": "돌이 세 개 얹혀 있다. 어제는 못 봤다. 돌 앞의 진흙이 길게 패어 있다.",
+     "again": "돌 세 개. 패인 자국에 빗물이 고인다."
+    },
+    "yard": {
+     "text": "돌 네 개. 금요일 밤부터 온 비에 흙이 흘러들어, 돌끼리 붙어 버렸다. 밀어도 꿈쩍도 안 한다.",
+     "then": [
+      {
+       "who": "",
+       "text": "귀를 대 본다. 빗물 소리뿐이다."
+      },
+      {
+       "who": "hyesuk",
+       "text": "(부엌 창문에서) 소담아, 옷 젖는다. 들어와."
+      }
+     ],
+     "enter": null
+    },
+    "bus_log": {
+     "name": "앞유리의 운행 종이",
+     "text": "앞유리에 끼워 둔 운행 종이. 날짜마다 손님 수를 적는다.",
+     "then": [
+      {
+       "who": "",
+       "text": "금요일 첫차. 손님 0명.",
+       "paper": true,
+       "give": "V_BUS"
+      }
+     ]
+    },
+    "cop": {
+     "talk": null,
+     "enter": "v3_cop"
+    },
+    "inn": {
+     "talk": "hyesuk",
+     "text": ""
+    },
+    "v_hall": {
+     "talk": "chunho",
+     "enter": null,
+     "text": ""
+    }
+   },
+   "extras": {
+    "hyesuk": {
+     "greet": [
+      "오늘 저녁은 잔치야. 맛있는 거 할게."
+     ],
+     "again": [
+      "오늘 저녁은 잔치야. 맛있는 거 할게."
+     ],
+     "topics": [],
+     "present": {
+      "default": [
+       {
+        "who": "",
+        "text": "아직 말하지 않기로 했다. 도로 넣는다."
+       }
+      ]
+     }
+    },
+    "chunho": {
+     "greet": [
+      "저녁에 봐. 이름 쓸 거지?"
+     ],
+     "again": [
+      "저녁에 봐. 이름 쓸 거지?"
+     ],
+     "topics": [],
+     "present": {
+      "default": [
+       {
+        "who": "",
+        "text": "아직 말하지 않기로 했다. 도로 넣는다."
+       }
+      ]
+     }
+    },
+    "boksun": {
+     "greet": [
+      "밥은 먹었어?"
+     ],
+     "again": [
+      "밥은 먹었어?"
+     ],
+     "topics": [],
+     "present": {
+      "default": [
+       {
+        "who": "",
+        "text": "아직 말하지 않기로 했다. 도로 넣는다."
+       }
+      ]
+     }
+    },
+    "eunchan": {
+     "greet": [
+      "내일 아침 7시예요. …타실 거죠?"
+     ],
+     "again": [
+      "내일 아침 7시예요. …타실 거죠?"
+     ],
+     "topics": [
+      {
+       "id": "thu",
+       "label": "목요일 밤",
+       "lines": [
+        "일찍 잤어요."
+       ],
+       "testimony": {
+        "text": "목요일 밤엔 일찍 잤어요."
+       }
+      }
+     ],
+     "present": {
+      "default": [
+       {
+        "who": "",
+        "text": "아직 말하지 않기로 했다. 도로 넣는다."
+       }
+      ],
+      "V_BUS": [
+       {
+        "who": "eunchan",
+        "text": "…안 탔어요. 아무도.",
+        "face": "f2"
+       },
+       {
+        "who": "me",
+        "text": "왜 태웠다고 했어요?",
+        "face": "f1"
+       },
+       {
+        "who": "eunchan",
+        "text": "다 있는 데서 물어보니까요. 잘 태워 줬지, 하고.",
+        "face": "f2"
+       },
+       {
+        "who": "eunchan",
+        "text": "같이 가기로 했거든요. 저랑, 그 사람이랑. 목요일 밤에 저는 이 버스에서 제 짐을 쌌고요. 혼자, 10시 반까지.",
+        "face": "f2"
+       },
+       {
+        "who": "eunchan",
+        "text": "근데 아침에 안 왔어요. 나랑 가기 싫어서, 걸어서 고개를 넘었나 보다 했죠.",
+        "face": "f2"
+       },
+       {
+        "who": "",
+        "text": "뒷자리의 짐 가방. 아직 안 풀었다."
+       },
+       {
+        "who": "me",
+        "text": "그날 밤에 여기 또 누가 있었어요?",
+        "face": "f1"
+       },
+       {
+        "who": "eunchan",
+        "text": "이장님이요. 10시 되기 조금 전부터 10시 반까지, 계속 정류장에요. 전화를 걸고, 끊고. 세 번을 그러셨어요.",
+        "face": "f1"
+       },
+       {
+        "who": "eunchan",
+        "text": "눈이 마주쳤는데, 못 본 척하시더라고요. 저도 그랬고요.",
+        "face": "f1"
+       },
+       {
+        "who": "me",
+        "text": "저녁까지 아무한테도 말하지 말아 주세요.",
+        "give": "V_SEEN",
+        "face": "f1"
+       }
+      ]
+     }
+    },
+    "tak": {
+     "greet": [
+      "신고할 거라도 있어?"
+     ],
+     "again": [
+      "신고할 거라도 있어?"
+     ],
+     "topics": [
+      {
+       "id": "thu",
+       "label": "목요일 밤",
+       "lines": [
+        "여기 있었지. 아무도 안 왔어."
+       ]
+      }
+     ],
+     "present": {
+      "default": [
+       {
+        "who": "",
+        "text": "아직 말하지 않기로 했다. 도로 넣는다."
+       }
+      ],
+      "V_REPORT": [
+       {
+        "who": "",
+        "text": "탁 형사가 모자를 벗는다."
+       },
+       {
+        "who": "tak",
+        "text": "…나 경찰 아니야. 지금은.",
+        "face": "f1"
+       },
+       {
+        "who": "tak",
+        "text": "사람을 찾으러 왔다가 못 찾았어. 그만두고 여기 남았지. 파출소가 비어 있길래.",
+        "face": "f1"
+       },
+       {
+        "who": "tak",
+        "text": "그 아가씨는 내가 진짜인 줄 알고 왔어. 아니라고 말을 못 했어. 내일 알아볼게요, 그랬지.",
+        "face": "f1"
+       },
+       {
+        "who": "me",
+        "text": "첫날 밤에 제 전화도 받으셨죠.",
+        "face": "f1"
+       },
+       {
+        "who": "tak",
+        "text": "방마다 있는 전화는 밖으로 안 나가. 옛날 기계에 물려 있어서, 몇 번을 돌려도 이 책상이 울려.",
+        "pic": "v_switch",
+        "face": "f2"
+       },
+       {
+        "who": "me",
+        "text": "그 아가씨가 나간 다음에는요?",
+        "pic": "",
+        "face": "f1"
+       },
+       {
+        "who": "tak",
+        "text": "할머니 집에. 9시 반부터 11시까지 손톱 깎아 드렸어. 그날은 할머니가 잠을 못 주무셔서.",
+        "face": "f2"
+       },
+       {
+        "who": "me",
+        "text": "들으신 거, 진짜 경찰한테 말해 주세요. 정류장에서는 112가 걸려요.",
+        "face": "f1"
+       },
+       {
+        "who": "tak",
+        "text": "내가 뭐라고 하면서 걸어. …저녁까지는 할게.",
+        "flag": "tak_told",
+        "face": "f1"
+       }
+      ]
+     }
+    },
+    "malsuk": {
+     "greet": [
+      {
+       "who": "malsuk",
+       "text": "「{nick}」 왔어? 앉아, 앉아."
+      }
+     ],
+     "again": [
+      {
+       "who": "malsuk",
+       "text": "「{nick}」 왔어? 앉아, 앉아."
+      }
+     ],
+     "topics": [
+      {
+       "id": "thu",
+       "label": "목요일 밤",
+       "lines": [
+        {
+         "who": "gapsu",
+         "text": "일찍 잤다니까. 넷 다."
+        }
+       ]
+      }
+     ],
+     "present": {
+      "default": [
+       {
+        "who": "",
+        "text": "아직 말하지 않기로 했다. 도로 넣는다."
+       }
+      ],
+      "V_LETTER": [
+       {
+        "who": "me",
+        "text": "'목도리 잘 하고 갈게요.' 이 목도리, 누가 준 거예요?"
+       },
+       {
+        "who": "",
+        "text": "넷이 서로를 안 본다."
+       },
+       {
+        "who": "malsuk",
+        "text": "…내가 떴어. 실은 갑수가 사 오고.",
+        "face": "f1"
+       },
+       {
+        "who": "gapsu",
+        "text": "다 같이 붙잡기로 해 놓고, 우리끼리 몰래 불러서 잘 가라고 했거든. 떡도 주고.",
+        "face": "f1"
+       },
+       {
+        "who": "me",
+        "text": "그게 언제예요?"
+       },
+       {
+        "who": "jeongsik",
+        "text": "목요일 밤 9시 반이요. 10시 되기 전에 민박집으로 들어가는 것까지 봤어요.",
+        "face": "f1"
+       },
+       {
+        "who": "me",
+        "text": "무슨 색이에요, 그 목도리?"
+       },
+       {
+        "who": "malsuk",
+        "text": "초록이지. 초록을 제일 좋아한댔어."
+       },
+       {
+        "who": "suncheol",
+        "text": "그러고 넷이서 남은 떡을 쪘지. 그때 어디서 쿵 하더라고.",
+        "face": "f1"
+       },
+       {
+        "who": "gapsu",
+        "text": "10시 조금 넘어서. 민박집 돌담이 무너진 줄 알았어.",
+        "face": "f1"
+       },
+       {
+        "who": "me",
+        "text": "금요일 아침 여섯 시 반에는요. 정말 인사하러 왔어요?",
+        "face": "f1"
+       },
+       {
+        "who": "malsuk",
+        "text": "목요일 저녁에 그랬어. 첫차 타기 전에 한 집씩 들르겠다고. 드릴 게 있다고."
+       },
+       {
+        "who": "",
+        "text": "그러고는 말이 없다. 순철 할아버지가 고개를 젓는다. 정식 아저씨도. 갑수 아저씨도."
+       },
+       {
+        "who": "malsuk",
+        "text": "…안 왔어. 나한테만 안 온 줄 알았는데.",
+        "face": "f2"
+       },
+       {
+        "who": "",
+        "text": "네 사람이 처음으로 서로를 본다."
+       },
+       {
+        "who": "me",
+        "text": "저녁에 제가 말할게요. 그때까지만 모르는 척해 주세요. 웃고 계세요.",
+        "give": "V_SCARF",
+        "face": "f1"
+       }
+      ]
+     }
+    },
+    "gapsu": {
+     "greet": [
+      {
+       "who": "malsuk",
+       "text": "「{nick}」 왔어? 앉아, 앉아."
+      }
+     ],
+     "again": [
+      {
+       "who": "malsuk",
+       "text": "「{nick}」 왔어? 앉아, 앉아."
+      }
+     ],
+     "topics": [
+      {
+       "id": "thu",
+       "label": "목요일 밤",
+       "lines": [
+        {
+         "who": "gapsu",
+         "text": "일찍 잤다니까. 넷 다."
+        }
+       ]
+      }
+     ],
+     "present": {
+      "default": [
+       {
+        "who": "",
+        "text": "아직 말하지 않기로 했다. 도로 넣는다."
+       }
+      ],
+      "V_LETTER": [
+       {
+        "who": "me",
+        "text": "'목도리 잘 하고 갈게요.' 이 목도리, 누가 준 거예요?"
+       },
+       {
+        "who": "",
+        "text": "넷이 서로를 안 본다."
+       },
+       {
+        "who": "malsuk",
+        "text": "…내가 떴어. 실은 갑수가 사 오고.",
+        "face": "f1"
+       },
+       {
+        "who": "gapsu",
+        "text": "다 같이 붙잡기로 해 놓고, 우리끼리 몰래 불러서 잘 가라고 했거든. 떡도 주고.",
+        "face": "f1"
+       },
+       {
+        "who": "me",
+        "text": "그게 언제예요?"
+       },
+       {
+        "who": "jeongsik",
+        "text": "목요일 밤 9시 반이요. 10시 되기 전에 민박집으로 들어가는 것까지 봤어요.",
+        "face": "f1"
+       },
+       {
+        "who": "me",
+        "text": "무슨 색이에요, 그 목도리?"
+       },
+       {
+        "who": "malsuk",
+        "text": "초록이지. 초록을 제일 좋아한댔어."
+       },
+       {
+        "who": "suncheol",
+        "text": "그러고 넷이서 남은 떡을 쪘지. 그때 어디서 쿵 하더라고.",
+        "face": "f1"
+       },
+       {
+        "who": "gapsu",
+        "text": "10시 조금 넘어서. 민박집 돌담이 무너진 줄 알았어.",
+        "face": "f1"
+       },
+       {
+        "who": "me",
+        "text": "금요일 아침 여섯 시 반에는요. 정말 인사하러 왔어요?",
+        "face": "f1"
+       },
+       {
+        "who": "malsuk",
+        "text": "목요일 저녁에 그랬어. 첫차 타기 전에 한 집씩 들르겠다고. 드릴 게 있다고."
+       },
+       {
+        "who": "",
+        "text": "그러고는 말이 없다. 순철 할아버지가 고개를 젓는다. 정식 아저씨도. 갑수 아저씨도."
+       },
+       {
+        "who": "malsuk",
+        "text": "…안 왔어. 나한테만 안 온 줄 알았는데.",
+        "face": "f2"
+       },
+       {
+        "who": "",
+        "text": "네 사람이 처음으로 서로를 본다."
+       },
+       {
+        "who": "me",
+        "text": "저녁에 제가 말할게요. 그때까지만 모르는 척해 주세요. 웃고 계세요.",
+        "give": "V_SCARF",
+        "face": "f1"
+       }
+      ]
+     }
+    },
+    "jeongsik": {
+     "greet": [
+      {
+       "who": "malsuk",
+       "text": "「{nick}」 왔어? 앉아, 앉아."
+      }
+     ],
+     "again": [
+      {
+       "who": "malsuk",
+       "text": "「{nick}」 왔어? 앉아, 앉아."
+      }
+     ],
+     "topics": [
+      {
+       "id": "thu",
+       "label": "목요일 밤",
+       "lines": [
+        {
+         "who": "gapsu",
+         "text": "일찍 잤다니까. 넷 다."
+        }
+       ]
+      }
+     ],
+     "present": {
+      "default": [
+       {
+        "who": "",
+        "text": "아직 말하지 않기로 했다. 도로 넣는다."
+       }
+      ],
+      "V_LETTER": [
+       {
+        "who": "me",
+        "text": "'목도리 잘 하고 갈게요.' 이 목도리, 누가 준 거예요?"
+       },
+       {
+        "who": "",
+        "text": "넷이 서로를 안 본다."
+       },
+       {
+        "who": "malsuk",
+        "text": "…내가 떴어. 실은 갑수가 사 오고.",
+        "face": "f1"
+       },
+       {
+        "who": "gapsu",
+        "text": "다 같이 붙잡기로 해 놓고, 우리끼리 몰래 불러서 잘 가라고 했거든. 떡도 주고.",
+        "face": "f1"
+       },
+       {
+        "who": "me",
+        "text": "그게 언제예요?"
+       },
+       {
+        "who": "jeongsik",
+        "text": "목요일 밤 9시 반이요. 10시 되기 전에 민박집으로 들어가는 것까지 봤어요.",
+        "face": "f1"
+       },
+       {
+        "who": "me",
+        "text": "무슨 색이에요, 그 목도리?"
+       },
+       {
+        "who": "malsuk",
+        "text": "초록이지. 초록을 제일 좋아한댔어."
+       },
+       {
+        "who": "suncheol",
+        "text": "그러고 넷이서 남은 떡을 쪘지. 그때 어디서 쿵 하더라고.",
+        "face": "f1"
+       },
+       {
+        "who": "gapsu",
+        "text": "10시 조금 넘어서. 민박집 돌담이 무너진 줄 알았어.",
+        "face": "f1"
+       },
+       {
+        "who": "me",
+        "text": "금요일 아침 여섯 시 반에는요. 정말 인사하러 왔어요?",
+        "face": "f1"
+       },
+       {
+        "who": "malsuk",
+        "text": "목요일 저녁에 그랬어. 첫차 타기 전에 한 집씩 들르겠다고. 드릴 게 있다고."
+       },
+       {
+        "who": "",
+        "text": "그러고는 말이 없다. 순철 할아버지가 고개를 젓는다. 정식 아저씨도. 갑수 아저씨도."
+       },
+       {
+        "who": "malsuk",
+        "text": "…안 왔어. 나한테만 안 온 줄 알았는데.",
+        "face": "f2"
+       },
+       {
+        "who": "",
+        "text": "네 사람이 처음으로 서로를 본다."
+       },
+       {
+        "who": "me",
+        "text": "저녁에 제가 말할게요. 그때까지만 모르는 척해 주세요. 웃고 계세요.",
+        "give": "V_SCARF",
+        "face": "f1"
+       }
+      ]
+     }
+    },
+    "suncheol": {
+     "greet": [
+      {
+       "who": "malsuk",
+       "text": "「{nick}」 왔어? 앉아, 앉아."
+      }
+     ],
+     "again": [
+      {
+       "who": "malsuk",
+       "text": "「{nick}」 왔어? 앉아, 앉아."
+      }
+     ],
+     "topics": [
+      {
+       "id": "thu",
+       "label": "목요일 밤",
+       "lines": [
+        {
+         "who": "gapsu",
+         "text": "일찍 잤다니까. 넷 다."
+        }
+       ]
+      }
+     ],
+     "present": {
+      "default": [
+       {
+        "who": "",
+        "text": "아직 말하지 않기로 했다. 도로 넣는다."
+       }
+      ],
+      "V_LETTER": [
+       {
+        "who": "me",
+        "text": "'목도리 잘 하고 갈게요.' 이 목도리, 누가 준 거예요?"
+       },
+       {
+        "who": "",
+        "text": "넷이 서로를 안 본다."
+       },
+       {
+        "who": "malsuk",
+        "text": "…내가 떴어. 실은 갑수가 사 오고.",
+        "face": "f1"
+       },
+       {
+        "who": "gapsu",
+        "text": "다 같이 붙잡기로 해 놓고, 우리끼리 몰래 불러서 잘 가라고 했거든. 떡도 주고.",
+        "face": "f1"
+       },
+       {
+        "who": "me",
+        "text": "그게 언제예요?"
+       },
+       {
+        "who": "jeongsik",
+        "text": "목요일 밤 9시 반이요. 10시 되기 전에 민박집으로 들어가는 것까지 봤어요.",
+        "face": "f1"
+       },
+       {
+        "who": "me",
+        "text": "무슨 색이에요, 그 목도리?"
+       },
+       {
+        "who": "malsuk",
+        "text": "초록이지. 초록을 제일 좋아한댔어."
+       },
+       {
+        "who": "suncheol",
+        "text": "그러고 넷이서 남은 떡을 쪘지. 그때 어디서 쿵 하더라고.",
+        "face": "f1"
+       },
+       {
+        "who": "gapsu",
+        "text": "10시 조금 넘어서. 민박집 돌담이 무너진 줄 알았어.",
+        "face": "f1"
+       },
+       {
+        "who": "me",
+        "text": "금요일 아침 여섯 시 반에는요. 정말 인사하러 왔어요?",
+        "face": "f1"
+       },
+       {
+        "who": "malsuk",
+        "text": "목요일 저녁에 그랬어. 첫차 타기 전에 한 집씩 들르겠다고. 드릴 게 있다고."
+       },
+       {
+        "who": "",
+        "text": "그러고는 말이 없다. 순철 할아버지가 고개를 젓는다. 정식 아저씨도. 갑수 아저씨도."
+       },
+       {
+        "who": "malsuk",
+        "text": "…안 왔어. 나한테만 안 온 줄 알았는데.",
+        "face": "f2"
+       },
+       {
+        "who": "",
+        "text": "네 사람이 처음으로 서로를 본다."
+       },
+       {
+        "who": "me",
+        "text": "저녁에 제가 말할게요. 그때까지만 모르는 척해 주세요. 웃고 계세요.",
+        "give": "V_SCARF",
+        "face": "f1"
+       }
+      ]
+     }
+    }
+   }
+  },
+  {
+   "when": {
+    "day": 3,
+    "clue": "V_SEEN"
+   },
+   "extras": {
+    "eunchan": {
+     "faces": {
+      "thu": 2
+     },
+     "topics": [
+      {
+       "id": "thu",
+       "lines": [
+        "이 버스에 있었어요. …기다렸어요, 밤새."
+       ],
+       "testimony": {
+        "off": true
+       }
+      }
+     ]
+    }
+   }
+  },
+  {
+   "when": {
+    "day": 3,
+    "flag": "tak_told"
+   },
+   "extras": {
+    "tak": {
+     "faces": {
+      "greet": 1,
+      "again": 1,
+      "thu": 1
+     },
+     "greet": [
+      "1, 1, 2. …눌렀다가 지웠어. 조금만 기다려."
+     ],
+     "again": [
+      "1, 1, 2. …눌렀다가 지웠어. 조금만 기다려."
+     ],
+     "topics": [
+      {
+       "id": "thu",
+       "lines": [
+        "9시 20분까지 그 아가씨 얘기를 들었지. 그다음은 할머니 집이고."
+       ]
+      }
+     ]
+    }
+   }
+  },
+  {
+   "when": {
+    "day": 3,
+    "clue": "V_SCARF"
+   },
+   "extras": {
+    "malsuk": {
+     "greet": [
+      {
+       "who": "malsuk",
+       "text": "「{nick}」 왔어? …우리, 잘 웃고 있지?"
+      }
+     ],
+     "again": [
+      {
+       "who": "malsuk",
+       "text": "「{nick}」 왔어? …우리, 잘 웃고 있지?"
+      }
+     ],
+     "topics": [
+      {
+       "id": "thu",
+       "lines": [
+        {
+         "who": "gapsu",
+         "text": "넷이서 떡 쪘지. 저녁까지는 일찍 잔 걸로 할게.",
+         "face": "f1"
+        }
+       ]
+      }
+     ]
+    },
+    "gapsu": {
+     "greet": [
+      {
+       "who": "malsuk",
+       "text": "「{nick}」 왔어? …우리, 잘 웃고 있지?"
+      }
+     ],
+     "again": [
+      {
+       "who": "malsuk",
+       "text": "「{nick}」 왔어? …우리, 잘 웃고 있지?"
+      }
+     ],
+     "topics": [
+      {
+       "id": "thu",
+       "lines": [
+        {
+         "who": "gapsu",
+         "text": "넷이서 떡 쪘지. 저녁까지는 일찍 잔 걸로 할게.",
+         "face": "f1"
+        }
+       ]
+      }
+     ]
+    },
+    "jeongsik": {
+     "greet": [
+      {
+       "who": "malsuk",
+       "text": "「{nick}」 왔어? …우리, 잘 웃고 있지?"
+      }
+     ],
+     "again": [
+      {
+       "who": "malsuk",
+       "text": "「{nick}」 왔어? …우리, 잘 웃고 있지?"
+      }
+     ],
+     "topics": [
+      {
+       "id": "thu",
+       "lines": [
+        {
+         "who": "gapsu",
+         "text": "넷이서 떡 쪘지. 저녁까지는 일찍 잔 걸로 할게.",
+         "face": "f1"
+        }
+       ]
+      }
+     ]
+    },
+    "suncheol": {
+     "greet": [
+      {
+       "who": "malsuk",
+       "text": "「{nick}」 왔어? …우리, 잘 웃고 있지?"
+      }
+     ],
+     "again": [
+      {
+       "who": "malsuk",
+       "text": "「{nick}」 왔어? …우리, 잘 웃고 있지?"
+      }
+     ],
+     "topics": [
+      {
+       "id": "thu",
+       "lines": [
+        {
+         "who": "gapsu",
+         "text": "넷이서 떡 쪘지. 저녁까지는 일찍 잔 걸로 할게.",
+         "face": "f1"
+        }
+       ]
+      }
+     ]
+    }
+   }
+  },
+  {
+   "when": {
+    "clue": "V_CALLS",
+    "day": 3
+   },
+   "extras": {
+    "chunho": {
+     "topics": [
+      {
+       "id": "ask0",
+       "label": "손님 장부",
+       "lines": [
+        "내 글씨는 나도 못 읽어. 그건 혜숙이 글씨지."
+       ]
+      },
+      {
+       "id": "ask1",
+       "label": "너구리",
+       "lines": [
+        "실은 한 번도 못 봤어, 너구리. 민박집에서 들은 얘기야."
+       ]
+      },
+      {
+       "id": "ask2",
+       "label": "뒷방",
+       "lines": [
+        "옮기라고 한 거? 거기가 춥대. 나야 부탁받은 대로 전한 거지."
+       ]
+      }
+     ]
+    }
+   }
+  },
+  {
+   "when": {
+    "beat": "v3_go"
+   },
+   "objects": {
+    "inn": {
+     "text": "상자에 적힌 번호부터 걸어 본다.",
+     "again": null,
+     "then": null,
+     "enter": null,
+     "talk": null,
+     "clue": null
+    },
+    "cop": {
+     "text": "상자에 적힌 번호부터 걸어 본다.",
+     "again": null,
+     "then": null,
+     "enter": null,
+     "talk": null,
+     "clue": null
+    },
+    "v_hall": {
+     "text": "상자에 적힌 번호부터 걸어 본다.",
+     "again": null,
+     "then": null,
+     "enter": null,
+     "talk": null,
+     "clue": null
+    },
+    "yard": {
+     "text": "상자에 적힌 번호부터 걸어 본다.",
+     "again": null,
+     "then": null,
+     "enter": null,
+     "talk": null,
+     "clue": null
+    },
+    "bus_log": {
+     "text": "상자에 적힌 번호부터 걸어 본다.",
+     "again": null,
+     "then": null,
+     "enter": null,
+     "talk": null,
+     "clue": null
+    },
+    "stone_gran": {
+     "text": "상자에 적힌 번호부터 걸어 본다.",
+     "again": null,
+     "then": null,
+     "enter": null,
+     "talk": null,
+     "clue": null
+    },
+    "stone_cop": {
+     "text": "상자에 적힌 번호부터 걸어 본다.",
+     "again": null,
+     "then": null,
+     "enter": null,
+     "talk": null,
+     "clue": null
+    },
+    "shed": {
+     "text": "상자에 적힌 번호부터 걸어 본다.",
+     "again": null,
+     "then": null,
+     "enter": null,
+     "talk": null,
+     "clue": null
+    },
+    "gran": {
+     "text": "상자에 적힌 번호부터 걸어 본다.",
+     "again": null,
+     "then": null,
+     "enter": null,
+     "talk": null,
+     "clue": null
+    }
+   }
+  }
+ ],
+ "people": {
+  "v_jian": {
+   "name": "지안"
+  },
+  "v_mom": {
+   "name": "지안 엄마"
+  },
+  "v_phone_voice": {
+   "name": "전화"
+  },
+  "v_police": {
+   "name": "경찰"
+  },
+  "four": {
+   "name": "어른 넷"
+  }
+ }
+}

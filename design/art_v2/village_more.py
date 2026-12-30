@@ -1,4 +1,4 @@
-"""「수상한 마을」 어른 네 명과 장면 네 장을 게임용으로 뽑는다 (원본: 사건/수상한_마을/추가_그림)
+"""「수상한 마을」 어른 여섯 명과 장면 네 장을 게임용으로 뽑는다 (원본: 사건/수상한_마을/추가_그림)
 
 옷이 초록인 두 사람은 배경이 분홍이다. 색을 통째로 뒤집으면 분홍이 초록이 되니까, 뒤집어서 같은 도구로 뽑고 다시 뒤집는다.
 python village_more.py <원본 폴더> <저장 폴더>"""
@@ -10,8 +10,8 @@ import wm
 import sprites_tall
 from sprites_ai import convert_bust
 HERE = Path(__file__).parent; SRC, OUT = Path(sys.argv[1]), Path(sys.argv[2]); wm.N = 96; M = 160
-PEOPLE = ['jeongsik', 'gapsu', 'suncheol', 'malsuk']; PINK = {'jeongsik', 'gapsu'}
-SCENES = ['v_bell', 'v_bags', 'v_table', 'v_door']
+PEOPLE = ['jeongsik', 'gapsu', 'suncheol', 'malsuk', 'chunho', 'tak']; PINK = {'jeongsik', 'gapsu'}
+SCENES = ['v_bell', 'v_bags', 'v_table', 'v_door', 'v_table_new']
 
 
 def clean(name, T, flip=False):

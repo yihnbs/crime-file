@@ -6,6 +6,7 @@ import * as THREE from 'three';
 import { Rig } from './rig.js';
 import { HOT, CAST_LAYER } from './pixel.js';
 import { Atlas } from './paint.js';
+import { dday } from './art.js';
 import { Kit } from './kit.js';
 import { Actor, actorMaterial, slide } from './actors.js';
 import { Alive } from './alive.js';
@@ -90,7 +91,11 @@ export async function createDiorama(pipe, room, assets) {
   /** 조사 지점 하나에만 빛 표시를 켠다 (null 이면 끈다) */
   let lit = null; const mark = (id) => { const next = parts[`spot:${id}`] || null; if (next === lit) return; if (lit) lit.material = mat.room; if (next) next.material = mat.hot; lit = next; };
   /** 이 장소에 지금 있는 사람과 물건만 보이게 한다. 이야기가 나아가면 생기는 물건은 places 의 show 가 정한다 */
+  let gone = [];
+  let wrote = null;                // 벽과 입간판에 적힌 날 (화이트보드, 로비 입간판)
   const enter = async (world) => {
+    if (wrote !== dday.text) { wrote = dday.text; for (const n of ['whiteboard', 'dday_box']) if (atlas.redo(n)) map.needsUpdate = true; }
+    for (const n of gone) if (parts[n]) parts[n].visible = true; gone = world.place.hide ?? []; for (const n of gone) if (parts[n]) parts[n].visible = false;      // 날이 바뀌어 없어진 것 (시신)
     for (const p of world.people) if (!actors[p.id]) { add(p.id, await sheet(assets, p.id)); map.needsUpdate = true; }
     const here = new Set(world.people.map((p) => p.id)); for (const [id, a] of Object.entries(actors)) a.show(here.has(id));
     for (const [name, on] of Object.entries(world.place.show ?? {})) if (parts[name]) parts[name].visible = !!on();

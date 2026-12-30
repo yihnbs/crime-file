@@ -1,0 +1,18 @@
+/* 「수상한 마을」. 행동력, 검색, 노트북, 직접 묻기가 없는 사건 */
+body.village #hud :is(.ap, .search, [data-open="laptop"], [data-back]) { display: none; }
+body.village #dialog:not(.pen) .free { display: none; }
+body.village #dialog .ai { display: none; }
+/* 까만 화면에 거는 그림 한 장 */
+#black { background-size: 100% 100%; image-rendering: pixelated; }
+/* 직접 쓰기: 물음 아래에 글자 칸 하나 */
+#dialog.pen :is(.row, .choices, .next) { display: none; }
+/* 종이를 보거나 잠깐 조용할 때는 대화창을 걷는다 */
+#dialog.hush > * { visibility: hidden; }
+.leaf { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); z-index: 19; width: calc(var(--w) * var(--u)); min-height: calc(var(--h, 10) * var(--u)); pointer-events: none; }
+.leaf canvas { position: absolute; left: 0; top: 0; width: calc((var(--w) + 3) * var(--u)); height: calc((var(--h) + 4) * var(--u)); image-rendering: pixelated; }
+.leaf p { position: relative; margin: 0; padding: calc(22 * var(--u)) calc(26 * var(--u)); font: var(--b) / 1.7 var(--font); color: #20284a; white-space: pre-wrap; word-break: keep-all; overflow-wrap: anywhere; }
+/* 가방 뒤지기 */
+#bag { position: absolute; inset: 0; z-index: 19; overflow: hidden; background: #0b0908; }
+#bag img, #bag canvas { position: absolute; inset: 0; width: 100%; height: 100%; image-rendering: pixelated; } #bag img { transition: transform .55s cubic-bezier(.3, .7, .2, 1); }
+#bag canvas { opacity: 0; pointer-events: none; transition: opacity .25s; touch-action: none; } #bag canvas.on { opacity: 1; pointer-events: auto; }
+#bag p { position: absolute; left: 0; right: 0; bottom: 0; margin: 0; padding: calc(40 * var(--u)) calc(50 * var(--u)) calc(20 * var(--u)); font: var(--b) / 1.6 var(--font); color: var(--ivory); text-align: center; white-space: pre-line; background: linear-gradient(transparent, #000d 45%); opacity: 0; transition: opacity .2s; pointer-events: none; } #bag p.on { opacity: 1; }

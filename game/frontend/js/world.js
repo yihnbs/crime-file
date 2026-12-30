@@ -35,10 +35,16 @@ let mouse = null; let moved = 0;  // 마우스가 가리키는 자리 [가로, �
 const person = (kind, p) => ({ kind, id: p.id, x: p.x, y: p.y, row: p.row, flip: !!p.flip, r: p.r ?? 22, behind: p.behind, col: 0, trip: 0, up: false, walking: false,
   phase: Math.random(), period: 0.52 + Math.random() * 0.16 });
 
+/** 날이 바뀌면 달라지는 자리 (서버의 stage). id 가 같으면 덮어쓰고, 없으면 더하고, gone 이면 뺀다 */
+const mend = (list, more = []) => [...list.map((o) => ({ ...o, ...more.find((m) => m.id === o.id) })), ...more.filter((m) => !list.some((o) => o.id === m.id))].filter((o) => !o.gone && o.x !== undefined);
+const placeNow = (id) => { const P = PLACES[id]; const m = store.state?.stage?.[id]; return m ? { ...P, npcs: mend(P.npcs, m.npcs), extras: mend(P.extras, m.extras), spots: mend(P.spots, m.spots), hide: m.hide } : P; };
+/** 이미 본 물건인가. 그 뒤에 글이 바뀌었으면 다시 새것이다 */
+const seen = (id) => store.seen.has(id) && !store.state?.fresh?.includes(id);
+
 export class World {
   /** id: places.js 의 장소, from: 어디서 왔나 (서는 자리가 달라진다) */
   constructor(id, from = '_') {
-    const P = PLACES[id]; const s = P.spawn[from] || P.spawn._;
+    const P = placeNow(id); const s = P.spawn[from] || P.spawn._;
     this.id = id; this.place = P; this.floor = P.floor ?? FLOOR[id];
     this.me = { ...person('me', { id: P.me ?? 'det', ...s, row: s.facing }), ...newWalker(s.x, s.y) };
     this.cast = [...P.npcs.map((p) => person('npc', p)), ...P.extras.map((p) => person('extra', p))];
@@ -99,7 +105,7 @@ export class World {
   shine(dt) {
     const t = this.hover ?? this.target; const id = !store.busy && !this.leaving && t?.kind === 'spot' ? t.id : null; const g = this.glow;
     if (id && id !== g.id) { g.id = id; g.power = 0; }
-    const goal = !id ? 0 : store.seen.has(id) ? 0.4 : 0.8 + 0.2 * Math.sin(this.time * 4);
+    const goal = !id ? 0 : seen(id) ? 0.4 : 0.8 + 0.2 * Math.sin(this.time * 4);
     g.power += (goal - g.power) * (1 - Math.exp(-dt * 12)); if (!id && g.power < 0.02) { g.id = null; g.power = 0; }
   }
 
@@ -138,8 +144,8 @@ export class World {
 
   /** 이 장소에서 말 걸거나 조사하거나 나갈 수 있는 것 전부 {kind, id, label, x, y, r(닿는 거리)} */
   things() {
-    const P = this.place; return [...this.cast.map((n) => ({ kind: n.kind, id: n.id, label: talkLabel(n.id), x: n.x, y: n.y, r: n.r })),
-      ...P.spots.map((s) => ({ kind: 'spot', id: s.id, label: tr(store.seen.has(s.id) ? 'world.again' : 'world.look', s.label), x: s.x, y: s.y, r: s.r + REACH })), ...P.exits.map((e) => ({ kind: 'exit', id: e.to, label: e.label, x: e.x, y: e.y, r: e.r }))];
+    const P = this.place; return [...this.cast.filter((n) => n.r).map((n) => ({ kind: n.kind, id: n.id, label: talkLabel(n.id), x: n.x, y: n.y, r: n.r })),
+      ...P.spots.map((s) => ({ kind: 'spot', id: s.id, label: tr(seen(s.id) ? 'world.again' : 'world.look', s.label), x: s.x, y: s.y, r: s.r + REACH })), ...P.exits.map((e) => ({ kind: 'exit', id: e.to, label: e.label, x: e.x, y: e.y, r: e.r }))];
   }
 
   // ---------------------------------------------------------------- 마우스로 걷기

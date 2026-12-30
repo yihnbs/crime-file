@@ -86,9 +86,20 @@ export class Atlas {
     ctx.restore();
     this.x += w + 1; this.row = Math.max(this.row, h);
     const e = 0.02; const s = this.size;
-    const reg = { reg: true, u0: (ox + e) / s, u1: (ox + w - e) / s, v0: 1 - (oy + h - e) / s, v1: 1 - (oy + e) / s, w, h };
+    const reg = { reg: true, ox, oy, paint, u0: (ox + e) / s, u1: (ox + w - e) / s, v0: 1 - (oy + h - e) / s, v1: 1 - (oy + e) / s, w, h };
     this.cache.set(key, reg);
     return reg;
+  }
+
+  /** 이름이 name 인 그림을 있던 자리에 다시 그린다. 하나라도 있었으면 true */
+  redo(name) {
+    let any = false;
+    for (const [key, { ox, oy, w, h, paint }] of this.cache) {
+      if (!key.startsWith(`${name}|`)) continue; const { ctx } = this; any = true;
+      ctx.save(); ctx.beginPath(); ctx.rect(ox, oy, w, h); ctx.clip(); ctx.clearRect(ox, oy, w, h);
+      paint({ ctx, ox, oy, w, h, r: (x, y, ww, hh, c) => { ctx.fillStyle = c; ctx.fillRect(ox + Math.round(x), oy + Math.round(y), Math.round(ww), Math.round(hh)); } }, w, h, rng(key)); ctx.restore();
+    }
+    return any;
   }
 
   /** 월드 크기 W×H 인 면이 화면에서 차지하는 픽셀 */

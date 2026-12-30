@@ -64,10 +64,12 @@ export const wall = (y0, H, base = '#878da6') => P(`wall_${y0}_${H}_${base}`, (g
 });
 
 // ------------------------------------------------------------------ 벽에 걸린 것
+/** 상장까지 며칠. 날이 바뀌면 이것이 적힌 그림만 다시 그린다 (scene.js 의 open) */
+export const dday = { text: 'D-3' };
 export const whiteboard = P('whiteboard', (g, w, h, r) => {
   g.r(0, 0, w, h, '#dde3ee');
   for (let i = 0; i < 26; i++) g.r(r() * w, r() * h, 3 + r() * 9, 1, '#d1d8e6');            // 덜 지워진 자국
-  write(g, 'D-3', 4, 3, '#2f5fb4', 'big', h > 34 ? 2 : 1);
+  write(g, dday.text, 4, 3, '#2f5fb4', 'big', h > 34 ? 2 : 1);
   const s = h > 34 ? 2 : 1; const gx = Math.round(w * 0.44);
   write(g, 'IPO!', 4, 4 + 11 * s, '#cf3f49', 'big', 1);
   g.r(gx, 4, 1, h - 9, '#8b94ab'); g.r(gx, h - 6, w - gx - 5, 1, '#8b94ab');                  // 축

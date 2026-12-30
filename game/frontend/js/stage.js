@@ -37,7 +37,7 @@ export const view = () => now;
 
 /** 3D 방은 짓는 데 1초쯤 걸린다. 시작 화면이 떠 있는 동안 12층을 미리 지어 둔다. 못 지으면 그 장소는 2D 로 연다. 지었으면 true */
 export async function prepare(id = 'office') {
-  if (!want3d()) return false;
+  if (!want3d() && !PLACES[id]?.deep) return false;       // deep: 2D 그림이 없는 장소
   making ||= import('./office3d/scene.js').then((m) => m.createRooms(box)).then((r) => { room = r; }, (e) => console.warn('3D 화면을 만들지 못해서 2D 로 연다', e));
   await making; if (!room?.has(id)) return false;
   try { await room.build(id); return true; } catch (e) { console.warn(`3D ${id} 을(를) 짓지 못해서 2D 로 연다`, e); return false; }
@@ -80,10 +80,13 @@ async function travel(to) {
   lift();
 }
 
-/** 심문실로 들어간다. 화면이 가려진 동안 부른다 */
-export async function enterInterro(npc) {
-  phaser.scene.stop('office'); surface(false);
-  now = await launch('interro', { npc });
+/** 걷던 화면이 멈추면 안내 글과 사람을 감싸던 모서리도 같이 치운다. 지울 사람(world.js 의 prompt)이 더는 안 돌아서 그대로 남는다 */
+function unhint() { for (const id of ['prompt', 'aim']) document.getElementById(id)?.classList.add('hidden'); }
+
+/** 심문실로 들어간다. 화면이 가려진 동안 부른다. desk = {clock: [시, 분], cans: 책상의 캔커피 수} */
+export async function enterInterro(npc, desk = null) {
+  unhint(); phaser.scene.stop('office'); surface(false);
+  now = await launch('interro', { npc, desk });
 }
 
 /** 심문실에서 나와 낮에 있던 자리로. 화면이 가려진 동안 부른다 */
@@ -93,7 +96,7 @@ export async function leaveInterro() {
 }
 
 /** 까만 화면으로 덮인 동안은 그리지 않는다. 다음 장면을 열면 저절로 깨어난다 */
-export function rest() { room?.run(false); phaser.loop.sleep(); }
+export function rest() { unhint(); room?.run(false); phaser.loop.sleep(); }
 
 /** 장소 하나를 지금 화면으로. 화면이 가려진 동안 부른다 */
 async function open(w) {

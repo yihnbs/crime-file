@@ -21,7 +21,7 @@ const LOCK = { warrant: tr('laptop.need_warrant'), server: tr('laptop.need_serve
 const icon = (type) => ico(`t-${TYPE[type] ? type : 'file'}`);
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 
-let onEvent = () => {};
+let onEvent = () => {}; let later = null;      // later: 문서를 다 읽고 닫으면 알릴 일
 let afterClose = () => {};
 let trail = [];            // [{kind:'search', q, results, free} | {kind:'doc', id, title}]
 let busy = false;
@@ -178,6 +178,7 @@ async function openDoc(id, { push: doPush = true } = {}) {
   docEl.querySelectorAll('.related li').forEach((li) => { li.onclick = () => openDoc(li.dataset.id); });
   if (store.state.clues.some((c) => c.id === d.clue)) docEl.querySelector('header').insertAdjacentHTML('beforeend', KEPT);
   if (r.clue) { sfx.clue(); tellClues([r.clue]); }
+  later = r.event ?? later;
 }
 
 async function warrant(id) {
@@ -187,7 +188,7 @@ async function warrant(id) {
     toast(tr('laptop.warrant_ok'), 'clue');
     trail.pop();
     await openDoc(id);
-    if (r.event) { laptop.close(); onEvent(r.event); }
+    if (r.event) { later = null; laptop.close(); onEvent(r.event); }
   } catch (e) {
     sfx.deny();
     toast(e.message, 'warn');
@@ -216,5 +217,5 @@ export const laptop = {
   isOpen: () => !el.classList.contains('hidden'),
   toggle() { this.isOpen() ? this.close() : this.open(); },
   open() { sfx.open(); refreshLeft(); renderTrail(); el.classList.remove('hidden'); input.focus(); },
-  close() { sfx.close(); el.classList.add('hidden'); input.blur(); afterClose(); },
+  close() { sfx.close(); el.classList.add('hidden'); input.blur(); afterClose(); const ev = later; later = null; if (ev) onEvent(ev); },
 };

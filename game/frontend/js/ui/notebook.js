@@ -10,6 +10,7 @@ import { sfx } from '../audio.js';
 import { Quake } from '../lens.js';
 import { settings } from '../settings.js';
 import { WORLD, cardsOf, linksOf, wish, fit, toward, nameOf } from './board_plan.js';
+import { PLACES } from '../places.js';
 import { cork, frame, paper, photo, pin, thread } from './board_art.js';
 
 const el = document.getElementById('notebook'); const $ = (s) => el.querySelector(s);
@@ -20,6 +21,8 @@ const PAD = [8, 22, 8, 18];               // 나무 틀 두께 [왼쪽, 위, 오
 const NOTCH = 3;                          // 압정이 꽂히는 자리 (카드 위 끝에서)
 const DROP = 170;                         // 새 카드가 내려와 꽂히기까지 (ms)
 
+/** 남의 말에 따옴표를 두른다. 말 안에 이미 따옴표가 있으면 그대로 */
+const quote = (text) => (text.includes('"') ? text : `"${text}"`);
 let picking = null;                       // 들이밀 것 고르는 중 { resolve, step, npc, lie_id, mode, from }
 let afterClose = () => {};
 let cards = []; let links = [];           // 지금 카드와 저절로 이어진 실
@@ -54,7 +57,7 @@ const tag = (name, text, cls) => { const e = document.createElement(name); e.tex
 function dress(c) {
   const { card, li } = c; li.className = `card ${card.kind}${card.broken ? ' broken' : ''}${card.big ? ' big' : ''}`; li.innerHTML = '';
   const cv = paper(card.kind, ...card.size, card.key, { torn: card.broken }); if (PHOTO[card.kind]) photo(cv, card, PHOTO[card.kind](card.size)).catch(() => {});
-  li.append(cv, tag('b', card.name), tag('p', card.type === 'say' ? `"${card.text}"` : card.sub || card.text), tag('i', '', 'pin'));
+  li.append(cv, tag('b', card.name), tag('p', card.type === 'say' ? quote(card.text) : card.sub || card.text), tag('i', '', 'pin'));
   li.setAttribute('role', 'button'); li.setAttribute('aria-label', `${card.name} ${card.text || card.sub}`); li.style.setProperty('--w', card.size[0]); li.style.setProperty('--h', card.size[1]); c.look = lookOf(card);
 }
 const lookOf = (card) => `${card.name}|${card.text}|${card.broken}|${card.kind}`;
@@ -98,7 +101,7 @@ function mark() {
   for (const [k, c] of live) for (const [name, on] of [['sel', k === sel], ['pick', !!picking && can(c.card)], ['kin', !!kin?.has(k)], ['wait', waiting.has(k)], ['fresh', !picking && c.card.type !== 'person' && !note.read.includes(k)], ['base', k === duo]]) c.li.classList.toggle(name, on);
   const top = (picking && peek) || sel; const c = live.get(top)?.card; const shown = c && !tie && !reading() && (picking ? peek || can(c) : zoom < 1 && (c.text || duo)); read.classList.toggle('hidden', !shown);   // 멀리서는 카드 글씨가 작으니 고른 카드의 글을 아래에 크게
   if (shown) { const u = unit() * zoom; read.classList.toggle('up', middle(live.get(top))[1] * u - view.scrollTop > view.clientHeight * 0.55); }   // 고른 카드를 덮지 않게 반대쪽에
-  if (shown) read.replaceChildren(tag('b', c.type === 'say' ? tr('board.said_by', c.name) : c.name), tag('p', c.type === 'say' ? `"${c.text}"` : c.text || c.sub));
+  if (shown) read.replaceChildren(tag('b', c.type === 'say' ? tr('board.said_by', c.name) : c.name), tag('p', c.type === 'say' ? quote(c.text) : c.text || c.sub));
   foot.replaceChildren(tag('span', c && !picking ? (c.type === 'say' ? tr('board.said_by', c.name) : c.name) : ''), ...keysNow().flatMap(([k, t]) => [tag('kbd', k), tag('em', t)]));
 }
 const keysNow = () => (duo ? [[tr('keys.arrows'), tr('keys.pick')], ['Space', tr('board.beside')], ['Esc', tr('keys.quit')]] : tie ? [[tr('keys.arrows'), tr('board.to_tie')], ['Space', tr('board.pin')], ['Esc', tr('board.drop')]] : picking ? [[tr('keys.arrows'), tr('keys.pick')], ['Space', tr('board.hold')], ['Esc', tr('keys.quit')]]
@@ -201,8 +204,8 @@ function sheet(key, wide) {
   const line = (t, cls) => box.append(tag('p', t, cls)); box.append(tag('h4', card.type === 'say' ? tr('board.said_by', card.name) : card.name));
   if (card.type === 'person') {
     line(card.sub, 'sub'); const said = cards.filter((v) => v.npc === card.id); const seen = links.filter(([a, b]) => b === key && a[0] === 'c').map(([a]) => live.get(a).card.name);
-    for (const t of said) line(`"${t.text}"`, t.broken ? 'lie' : 'quote'); if (seen.length) line(tr('board.named', seen.join(', ')), 'sub'); if (!said.length && !seen.length) line(tr('board.nothing'), 'sub');
-  } else if (card.type === 'say') { line(`"${card.text}"`, card.broken ? 'lie' : 'quote'); if (card.broken) line(tr('board.broken'), 'sub'); } else line(card.text);
+    for (const t of said) line(quote(t.text), t.broken ? 'lie' : 'quote'); if (seen.length) line(tr('board.named', seen.join(', ')), 'sub'); if (!said.length && !seen.length) line(tr('board.nothing'), 'sub');
+  } else if (card.type === 'say') { line(quote(card.text), card.broken ? 'lie' : 'quote'); if (card.broken) line(tr('board.broken'), 'sub'); } else line(card.text);
   const pic = !!PHOTO[card.kind]; page.classList.toggle('with-pic', pic); $('.pages').append(page);
   const h = Math.max(pic ? 112 : 70, Math.ceil(box.offsetHeight / unit())); const cv = paper(card.kind === 'face' ? 'photo' : card.kind, wide, h, card.key); page.style.setProperty('--h', h); page.prepend(cv); if (pic) photo(cv, card, [14, 16, 92, 78]).catch(() => {});
   if (!note.read.includes(key)) { note.read.push(key); save(); }
@@ -222,13 +225,13 @@ function setHint() {
   hint.classList.toggle('hidden', !picking && !tie && !duo); $('.count').classList.toggle('hidden', !!(picking || tie || duo)); if (duo) { hint.textContent = tr('board.beside_what'); return; }
   if (tie) { hint.textContent = tr('board.tie_what'); return; }
   if (!picking) return; const who = nameOf(store.state, picking.npc);
-  hint.textContent = picking.step === 'testimony' ? tr('board.which_say', who) : picking.mode === 'share' ? tr('board.which_tell', who) : tr('board.which_clue');
+  hint.textContent = picking.step === 'testimony' ? tr('board.which_say', who) : picking.mode === 'share' ? tr('board.which_tell', who) : picking.mode === 'clue' ? tr('pick.which') : tr('board.which_clue');
 }
 function take(key) {
   const { card } = live.get(key);
-  if (picking.step === 'testimony') { sfx.click(); picking.lie_id = card.lie; picking.step = 'clue'; picking.from = key; peek = null; const mine = note.mine.filter((l) => l.includes(key)).flat().find((k) => k[0] === 'c' && live.has(k)); sel = mine ?? null; setHint(); survey(); mark(); draw(); return; }   // 내가 실로 이어 둔 증거가 있으면 그것부터
+  if (picking.step === 'testimony') { sfx.click(); picking.lie_id = card.id; picking.step = 'clue'; picking.from = key; peek = null; const mine = note.mine.filter((l) => l.includes(key)).flat().find((k) => k[0] === 'c' && live.has(k)); sel = mine ?? null; setHint(); survey(); mark(); draw(); return; }   // 내가 실로 이어 둔 증거가 있으면 그것부터
   if (picking.done) return; picking.done = true; const res = picking.mode === 'share' ? { clue: card.id } : { clue: card.id, lie_id: picking.lie_id };
-  sel = key; pull([picking.from ?? `p:${picking.npc}`, key], true); setTimeout(() => finish(res), 240);   // 실이 팽팽해지는 걸 보고 닫힌다
+  sel = key; const from = picking.from ?? `p:${picking.npc}`; if (live.has(from)) pull([from, key], true); setTimeout(() => finish(res), 240);   // 실이 팽팽해지는 걸 보고 닫힌다. 아직 아무 말도 안 들은 조연은 판에 없어서 실도 없다
 }
 /** 한 번 펼쳐 봤으면 새것이 아니다. NEW 는 저번에 덮은 뒤로 들어온 것에만 붙는다 */
 function settle() { const more = [...live.keys()].filter((k) => !note.read.includes(k)); if (more.length) { note.read.push(...more); save(); } }
@@ -319,7 +322,7 @@ export const notebook = {
   },
   close() { if (picking) { finish(null); return; } sfx.close(); settle(); hide(); afterClose(); },
   onClose(fn) { afterClose = fn; },
-  /** 들이밀 증거 고르기 → {clue, lie_id} 또는 null */
+  /** 들이밀 증거 고르기 → {clue, lie_id: 맞댈 증언} 또는 null. 그 증언이 거짓말인지는 서버만 안다. mode 'clue' 는 증거만 고른다 */
   pick(npc, mode = 'present') {
     return new Promise((resolve) => {
       const say = mode === 'present' && cardsOf(store.state, () => null).some((c) => c.type === 'say' && c.npc === npc && !c.broken);
@@ -331,9 +334,9 @@ export const notebook = {
     recall(); const card = cardsOf(store.state, (k) => note.spot[k]).find((c) => c.key === `c:${id}`); if (!card) return null;
     const cv = paper(card.kind, ...card.size, card.key); if (PHOTO[card.kind]) photo(cv, card, PHOTO[card.kind](card.size)).catch(() => {}); return cv;
   },
-  /** 조사해서 나온 증거: 그 물건의 현장 사진으로 꽂힌다 */
-  snap(clue, spotId) { recall(); note.spot[clue] = spotId; save(); },
+  /** 조사해서 나온 증거: 그 물건의 현장 사진으로 꽂힌다. 2일차부터 생긴 자리는 사진이 없어서 서류로 꽂힌다 */
+  snap(clue, spotId) { if (!Object.values(PLACES).some((p) => p.spots.some((s) => s.id === spotId))) return; recall(); note.spot[clue] = spotId; save(); },
   /** 들이민 증거가 그 증언과 정말 어긋났다 → 둘 사이의 실이 팽팽하게 남는다 */
-  proven({ clue, lie_id }) { const t = store.state.testimonies.find((v) => v.lie_id && v.lie_id === lie_id); if (!t) return; recall(); const p = [`t:${t.id}`, `c:${clue}`]; if (has(note.proven, ...p) < 0) note.proven.push(p); save(); },
+  proven({ clue, lie_id } = {}) { const t = store.state.testimonies.find((v) => v.id === lie_id); if (!t?.broken) return; recall(); const p = [`t:${t.id}`, `c:${clue}`]; if (has(note.proven, ...p) < 0) note.proven.push(p); save(); },
   render() { if (open) render(); },
 };

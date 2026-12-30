@@ -16,6 +16,7 @@ from langgraph.graph import END, START, StateGraph
 
 from . import psych, rules
 from .content import Content
+from .days import at
 from .lang import CJK, every, packed, tr, using
 from .llm import Health, LLMError, MockLLM, NpcReply, TurnSpec
 from .memory import Memory
@@ -43,6 +44,7 @@ SHORT = {True: 4, False: 10}          # 이보다 짧은 말(응, Yes)은 되풀
 
 
 class Turn(TypedDict, total=False):
+    content: Content      # 이 순간의 내용. 날마다 달라진다 (app/days.py)
     npc: str
     player_text: str
     state: GameState      # 플레이어마다 다르다. 에이전트는 모두가 같이 쓰므로 self에 두면 섞인다
@@ -142,51 +144,57 @@ class NpcAgent:
 
     # ------------------------------------------------------------------ nodes
     def appraise(self, t: Turn) -> dict:
-        mind = psych.appraise(self.content, t["state"], t["npc"], t.get("player_text", ""), t.get("present"),
+        mind = psych.appraise(t["content"], t["state"], t["npc"], t.get("player_text", ""), t.get("present"),
                               t.get("share"), t.get("nearby", []), t.get("room"))
         return {"mind": mind}
 
     def recall(self, t: Turn) -> dict:
-        ch = self.content.characters[t["npc"]]
+        ch = t["content"].characters[t["npc"]]
         query = t.get("player_text") or (self._player_line(t) if t.get("topic") else "")
         if t.get("present"):
-            query += " " + self.content.clues[t["present"]["clue"]]["text"]
+            query += " " + t["content"].clues[t["present"]["clue"]]["text"]
         if not query.strip():
             query = tr("npc.first", me_ga=self.player.me_ga)
-        blocked = {f["id"] for f in rules.hidden_facts(self.content, t["state"], t["npc"])}
-        bw = psych.belief_weight(self.content, t["state"], t["npc"])
-        mems = self.memory.recall(t["npc"], query, t["state"].sid, bw, blocked=blocked)
+        blocked = {f["id"] for f in rules.hidden_facts(t["content"], t["state"], t["npc"])}
+        blocked |= {f["id"] for f in self.memory.content.characters.get(t["npc"], ch)["facts"]} - {f["id"] for f in ch["facts"]}      # 아직 오지 않은 날의 사실에 묶인 기억
+        bw = psych.belief_weight(t["content"], t["state"], t["npc"])
+        mems = self.memory.recall(t["npc"], query, t["state"].sid, bw, blocked=blocked, swap=self._recast(t["content"], t["npc"]))
         return {"memories": mems}
+
+    def _recast(self, content: Content, npc: str) -> dict:
+        """날이 지나 고쳐 떠올리는 기억 {처음 글: 지금 글}. None 이면 이제 안 떠올린다 (days.json 의 recall)"""
+        first = (content.raw or content).characters[npc]["memories"]
+        return {first[int(i)]["text"]: v for i, v in content.characters[npc].get("recall", {}).items()}
 
     def rules(self, t: Turn) -> dict:
         s, npc = t["state"], t["npc"]
-        out: dict[str, Any] = {"allowed": rules.allowed_facts(self.content, s, npc),
-                               "hidden": rules.hidden_facts(self.content, s, npc),
+        out: dict[str, Any] = {"allowed": rules.allowed_facts(t["content"], s, npc),
+                               "hidden": rules.hidden_facts(t["content"], s, npc),
                                "must_claim": None, "must_admit": None, "present_result": None}
         p = t.get("present")
         if p:
-            r = rules.check_present(self.content, npc, p.get("lie_id"), p["clue"], s)
+            r = rules.check_present(t["content"], npc, p.get("lie_id"), p["clue"], s)
             out["present_result"] = r
             if r["contradiction"]:
                 s.npc[npc].contradicted.append(r["lie_id"])
-                out["allowed"] = rules.allowed_facts(self.content, s, npc)
-                out["hidden"] = rules.hidden_facts(self.content, s, npc)
-                out["must_admit"] = self.content.fact(npc, r["reveals_fact"])
-        out["allowed"] = psych.adjust_facts(self.content, s, npc, out["allowed"], t["mind"]["restrict"])
+                out["allowed"] = rules.allowed_facts(t["content"], s, npc)
+                out["hidden"] = rules.hidden_facts(t["content"], s, npc)
+                out["must_admit"] = t["content"].fact(npc, r["reveals_fact"])
+        out["allowed"] = psych.adjust_facts(t["content"], s, npc, out["allowed"], t["mind"]["restrict"])
         out["optional_lies"] = []
         if not out["must_admit"]:
             if t.get("topic"):
-                out["must_claim"] = rules.active_lie(self.content, s, npc, t["topic"])
+                out["must_claim"] = rules.active_lie(t["content"], s, npc, t["topic"])
             elif t.get("player_text"):
-                topics = {tp["id"]: tp["label"] for tp in self.content.characters[npc]["topics"]}
+                topics = {tp["id"]: tp["label"] for tp in t["content"].characters[npc]["topics"]}
                 out["optional_lies"] = [
                     {**rules.lie_wording(l, s), "label": topics.get(l["topic"], l["topic"])}
-                    for l in self.content.characters[npc]["lies"]
+                    for l in t["content"].characters[npc]["lies"]
                     if l["id"] not in s.npc[npc].contradicted and rules.lie_open(l, s, npc)]
         return out
 
     def generate(self, t: Turn) -> dict:
-        ch = self.content.characters[t["npc"]]
+        ch = t["content"].characters[t["npc"]]
         ns = t["state"].npc[t["npc"]]
         told = set(ns.revealed)
         topic_facts = sorted((f for f in t["allowed"] if f.get("topic") == t.get("topic")), key=lambda f: f["id"] in told)   # 안 한 말부터
@@ -199,7 +207,7 @@ class NpcAgent:
         lines.append(tr("npc.allowed", list=_list(f"({f['id']}) {f['text']}" + (tr("npc.told") if f["id"] in told else "") for f in t["allowed"])))
         if t["mind"]["notes"]:
             lines.append(tr("npc.mind", list=_list(t["mind"]["notes"])))
-        tell = psych.lie_tell(self.content, t["npc"])
+        tell = psych.lie_tell(t["content"], t["npc"])
         tell_note = tr("npc.tell", note=tell["note"]) if tell else ""
         if t.get("must_claim"):
             lines.append(tr("npc.claim", text=t["must_claim"]["statement"], tell=tell_note))
@@ -208,7 +216,7 @@ class NpcAgent:
         topics = {tp["id"]: tp["label"] for tp in ch["topics"]}
         for l in ch["lies"]:
             if l["id"] in ns.contradicted and not t.get("must_admit"):     # 옛 거짓말은 인용하지 않는다. 보여 주면 또 쓴다
-                now = l.get("after") or rules.wording(self.content.fact(t["npc"], l["on_contradiction_reveals"]), t["state"], t["npc"])["text"]
+                now = l.get("after") or rules.wording(t["content"].fact(t["npc"], l["on_contradiction_reveals"]), t["state"], t["npc"])["text"]
                 lines.append(tr("npc.broken", label=topics.get(l["topic"], l["topic"]), me=me, text=now))
         if t.get("player_text"):
             if ch.get("press"):
@@ -220,7 +228,7 @@ class NpcAgent:
             lines.append(tr("npc.admit", id=t["must_admit"]["id"], text=t["must_admit"]["text"]))
         pr = t.get("present_result")
         if t.get("present"):
-            clue = self.content.clues[t["present"]["clue"]]
+            clue = t["content"].clues[t["present"]["clue"]]
             lines.append(tr("npc.shown", me_ga=me_ga, name=clue["name"], text=clue["text"]))
             if pr and not pr["contradiction"]:
                 lines.append(tr("npc.harmless"))
@@ -244,8 +252,13 @@ class NpcAgent:
             told = t.get("topic") and topic_facts or spec.is_greeting       # 고른 화제에는 AI 가 없을 때와 똑같이 대본의 사실로 답한다. 연결이 끊겨도 수사는 이어진다
             return {"spec": spec, "reply": MockLLM().reply(spec) if told and not spec.must_claim and not spec.must_admit else None,
                     "attempts": MAX_ATTEMPTS, "errors": t.get("errors", []) + [f"llm:{e}"]}
-        self.health.ok()
+        if not self._scripted(t):                  # 정해진 대사는 AI 가 살아 있다는 뜻이 아니다
+            self.health.ok()
         return {"spec": spec, "reply": reply, "attempts": attempts}
+
+    @staticmethod
+    def _scripted(t: Turn) -> bool:
+        return isinstance(getattr(t.get("think"), "__self__", None), MockLLM)
 
     def _mine(self, t: Turn) -> list[str]:
         """최근 대화에서 이 인물이 한 말"""
@@ -257,9 +270,9 @@ class NpcAgent:
         if t.get("present"):
             return tr("npc.line.present")
         if t.get("share"):
-            clue = self.content.clues[t["share"]["clue"]]
+            clue = t["content"].clues[t["share"]["clue"]]
             return tr("npc.line.share", name=clue["name"], text=clue["text"])
-        tp = next((x for x in self.content.characters[t["npc"]]["topics"] if x["id"] == t.get("topic")), None)
+        tp = next((x for x in t["content"].characters[t["npc"]]["topics"] if x["id"] == t.get("topic")), None)
         return tr("npc.line.topic", label=tp["label"], prompt=tp["prompt"]) if tp else tr("npc.line.first")
 
     def validate(self, t: Turn) -> dict:
@@ -276,7 +289,7 @@ class NpcAgent:
 
     def _fresh(self, t: Turn, reply: NpcReply) -> dict:
         """직접 친 말에 앞에서 한 대답을 또 하면 한 번 다시 시킨다. 그래도 같으면 아직 안 쓴 대본 대사로 바꾼다."""
-        ch, ns = self.content.characters[t["npc"]], t["state"].npc[t["npc"]]
+        ch, ns = t["content"].characters[t["npc"]], t["state"].npc[t["npc"]]
         if t.get("think") or not t.get("player_text") or t.get("topic") or t.get("must_admit") or set(reply.reveals) - set(ns.revealed):
             return {"ok": True}                 # 새로 알려 주는 사실이 있으면 되풀이가 아니다. 형사(think)는 답을 정할 때 이미 보았다
         mine = self._mine(t)
@@ -285,6 +298,8 @@ class NpcAgent:
             return {"ok": True}
         if t.get("attempts", 0) < MAX_ATTEMPTS:
             return {"ok": False, "errors": t.get("errors", []) + [REPEAT]}
+        if t["state"].beat:                     # 2일차부터는 두 번째 대답을 그대로 쓴다. 자기 일을 물었는데 "모른다"로 바뀌면 거짓말처럼 들린다
+            return {"ok": True, "errors": t.get("errors", []) + [REPEAT]}
         spare = next((l for l in ch.get("deflects", []) if not said_before(l, mine)), None)
         if spare:
             reply = reply.model_copy(update={"line": spare, "action": "deflect", "reveals": []})
@@ -297,7 +312,7 @@ class NpcAgent:
 
     def commit(self, t: Turn) -> dict:
         s, npc = t["state"], t["npc"]
-        ch = self.content.characters[npc]
+        ch = t["content"].characters[npc]
         ns = s.npc[npc]
         llm_failed = any(e.startswith("llm:") for e in t.get("errors", []))
         if llm_failed and t.get("player_text") and not t.get("topic") and not t.get("must_admit"):
@@ -315,7 +330,7 @@ class NpcAgent:
             reply = NpcReply(action=action, line=line, emotion=ns.emotion, trust_delta=0, suspicion_delta=0,
                              reveals=reveals, thought="(대본 대사로 대체)")
         lied = (t.get("must_claim") and reply.action != "admit") or (reply.action == "lie" and t.get("optional_lies"))
-        tell = psych.lie_tell(self.content, npc)
+        tell = psych.lie_tell(t["content"], npc)
         emotion = reply.emotion if reply.emotion in ch["emotions"] else "normal"
         if lied and tell:                       # 거짓말 버릇은 코드가 보장한다
             emotion = tell["emotion"]
@@ -341,13 +356,13 @@ class NpcAgent:
 
         if t.get("must_claim") and reply.action != "admit":
             lie = t["must_claim"]
-            add_testimony(lie["id"], lie["statement"], lie["id"])
+            add_testimony(lie["id"], lie.get("testimony", lie["statement"]), lie["id"])
         elif reply.action == "lie" and t.get("optional_lies"):
             lie = t["optional_lies"][0]
-            add_testimony(lie["id"], lie["statement"], lie["id"])
+            add_testimony(lie["id"], lie.get("testimony", lie["statement"]), lie["id"])
         said = {f["id"]: f for f in t["allowed"]}
         for fid in sorted(reveals):
-            f = said.get(fid) or self.content.fact(npc, fid)
+            f = said.get(fid) or t["content"].fact(npc, fid)
             if fid not in ns.revealed:
                 ns.revealed.append(fid)
             if f.get("testimony"):
@@ -359,7 +374,7 @@ class NpcAgent:
             ns.psych["press"] = 0
         elif t.get("player_text") and reply.action in ("deflect", "lie", "silent"):
             ns.psych["press"] = ns.psych.get("press", 0) + 1
-        face_delta = psych.after_turn(self.content, s, npc, t.get("present"), contradiction)
+        face_delta = psych.after_turn(t["content"], s, npc, t.get("present"), contradiction)
 
         player = self._player_line(t)
         ns.history.append({"who": self.player.me, "text": player})
@@ -377,7 +392,7 @@ class NpcAgent:
         panel = {"npc": ch["name"], "emotion": emotion, "action": tr(f"action.{reply.action}"),
                  "trust": ns.trust, "trust_delta": td, "suspicion": ns.suspicion, "suspicion_delta": sd,
                  "memories_used": len(t.get("memories", [])), "retries": 0 if llm_failed else max(0, t.get("attempts", 1) - 1),
-                 "engine": getattr(self.llm, "name", "?") + (tr("npc.script_error") if llm_failed else ""),
+                 "engine": MockLLM.name if self._scripted(t) else getattr(self.llm, "name", "?") + (tr("npc.script_error") if llm_failed else ""),
                  "mind": mind_rows}
         return {"result": {"line": line, "emotion": emotion, "panel": panel,
                            "new_testimonies": new_testimonies, "contradiction": contradiction}}
@@ -395,10 +410,11 @@ class NpcAgent:
     def run(self, state: GameState, npc: str, player_text: str = "", topic: str | None = None,
             present: dict | None = None, share: dict | None = None, nearby: list[str] | None = None,
             room: str | None = None, extra: list[str] | None = None, think=None) -> dict:
+        content = at(self.content, state)
         if present and present.get("lie_id") and topic is None:
-            lie = self.content.lie(npc, present["lie_id"])
+            lie = content.lie(npc, present["lie_id"])
             topic = lie["topic"] if lie else None
         with using(self.content.lang):
-            out = self.graph.invoke({"state": state, "npc": npc, "player_text": player_text, "topic": topic, "present": present,
+            out = self.graph.invoke({"content": content, "state": state, "npc": npc, "player_text": player_text, "topic": topic, "present": present,
                                      "share": share, "nearby": nearby or [], "room": room, "extra": extra or [], "think": think, "attempts": 0, "errors": []})
         return out["result"]

@@ -10,6 +10,7 @@
   <link rel="stylesheet" href="css/board.css">
   <link rel="stylesheet" href="css/cases.css">
   <link rel="stylesheet" href="css/witness.css">
+  <link rel="stylesheet" href="css/village.css">
 </head>
 <body>
   <div id="stage">
@@ -23,6 +24,7 @@
         <span class="search" data-t="title:hud.search_left"></span>
       </div>
       <div class="hud-right">
+        <button class="btn hidden" data-back><!--t:day.back--></button>
         <button class="btn" data-open="notebook"><!--t:keys.book--> <kbd>N</kbd></button>
         <button class="btn" data-open="laptop"><!--t:keys.laptop--> <kbd>L</kbd></button>
         <button class="btn" data-menu><!--t:hud.menu--> <kbd>Esc</kbd></button>
@@ -56,6 +58,7 @@
           <div class="row">
             <button class="btn present"><i class="ico show"></i><span><!--t:talk.present--></span><kbd>N</kbd></button>
             <button class="btn share"><i class="ico tell"></i><!--t:talk.give--></button>
+            <button class="btn open-nb"><i class="ico book"></i><!--t:keys.book--><kbd>N</kbd></button>
             <button class="btn open-lt"><i class="ico screen"></i><!--t:keys.laptop--><kbd>L</kbd></button>
             <span class="ai" role="status"></span>
             <button class="btn bye"><span><!--t:talk.bye--></span><kbd>Esc</kbd></button>

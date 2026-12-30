@@ -42,6 +42,12 @@ class GameState(BaseModel):
     interrogated: dict[str, str] = Field(default_factory=dict)  # {"1": npc} 하루 한 번
     interro: dict | None = None       # 진행 중인 심문 {"npc": id, "left": 5}
     log: list[dict] = Field(default_factory=list)
+    # 2일차부터 (app/days.py). 기본값이 있어서 옛 저장도 그대로 열린다
+    beat: str = ""                    # 지금 토막. 1일차에는 비어 있다
+    at: int = 0                       # 장면에서 몇 번째 줄까지 왔나
+    chose: list | None = None         # 방금 고른 답 [줄, 답]. 딸린 말을 아직 안 봤다
+    miss: int = 0                     # 이 물음에 몇 번 틀렸나
+    mark: str | None = None           # mark 가 달린 토막에 들어선 순간의 판. 끝 화면에서 여기로 되돌아간다
 
 
 def new_state(content: Content) -> GameState:

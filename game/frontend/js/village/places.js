@@ -1,0 +1,22 @@
+// 「수상한 마을」의 맵. 때마다 색이 다른 네 장소이고 자리는 하나다. 숫자는 office3d/village.js 의 것을 그대로 불러다 쓴다.
+import { tr } from '../i18n.js';
+import { store } from '../api.js';
+import { SEATS, placeOn } from '../office3d/village.js';
+import { PLACES } from '../places.js';
+
+const IDS = ['village_dusk', 'village_day', 'village_eve', 'village_night'];
+for (const id of IDS) PLACES[id] = { name: tr('village.name'), deep: true, me: 'sodam', tint: 0xffffff, fg: [], blocks: [], spots: [], exits: [], npcs: [], extras: [], spawn: { _: { x: 170, y: 130, facing: 'side' } } };
+
+export const VILLAGE_START = { place: 'village_dusk', x: 170, y: 130, row: 'side', flip: true };
+
+/** 이 토막의 마을로 꾸민다: 그날의 돌과 흙, 선 사람, 지금 눌러 볼 수 있는 곳(b.open)만. 마을 토막이 아니면 false */
+export function dress(b) {
+  const id = b.places?.[0] ?? b.place; if (!IDS.includes(id)) return false;
+  const { doors, spots, ...day } = placeOn(store.state.day); const open = b.open ?? [];
+  Object.assign(PLACES[id], day, {
+    spots: spots.filter((s) => open.includes(s.id)).map((s) => ({ ...s, label: tr(`village.spot.${s.id}`) })),
+    exits: Object.entries(doors).map(([k, d]) => ({ ...d, to: k === 'hall' ? 'v_hall' : k })).filter((d) => open.includes(d.to)).map((d) => ({ ...d, label: tr(`village.door.${d.to}`) })),
+    extras: b.seats ? SEATS[b.seats].map((p) => ({ ...(b.mute ? { r: 0 } : {}), ...(b.walk?.id === p.id && b.walk.there ? { ...p, x: b.walk.to[0], y: b.walk.to[1], row: 'down', flip: false } : p) })) : [],      // mute: 아직 말을 걸 수 없다. 서 있기만 한다
+  });
+  return true;
+}

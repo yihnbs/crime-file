@@ -24,7 +24,7 @@ const SHOT = {
 export default class InterroScene extends Phaser.Scene {
   constructor() { super('interro'); }
 
-  init(data) { this.npc = data.npc; }
+  init(data) { this.npc = data.npc; this.desk = data.desk ?? {}; }
 
   preload() {
     const [fw, fh] = BUST[this.npc];
@@ -68,7 +68,8 @@ export default class InterroScene extends Phaser.Scene {
     g.fillStyle(0x0a0a12).fillCircle(560, 90, 17);
     g.fillStyle(0x2a2a38).fillCircle(560, 90, 15);
     g.fillStyle(0xcfd2dc).fillCircle(560, 90, 13);
-    g.lineStyle(2, 0x1a1622).lineBetween(560, 90, 560, 80).lineBetween(560, 90, 567, 93);
+    const [hh, mm] = this.desk.clock ?? [3, 0]; const hand = (turn, len) => { const a = turn * Math.PI * 2; g.lineBetween(560, 90, Math.round(560 + Math.sin(a) * len), Math.round(90 - Math.cos(a) * len)); };
+    g.lineStyle(2, 0x1a1622); if (this.desk.clock) { hand(((hh % 12) + mm / 60) / 12, 7); hand(mm / 60, 11); } else g.lineBetween(560, 90, 560, 80).lineBetween(560, 90, 567, 93);
     // 천장 등 줄 + 갓
     g.fillStyle(0x1e1e28).fillRect(LAMP.x - 1, 0, 2, LAMP.y - 10);
     g.fillStyle(0x2b2b36).fillTriangle(LAMP.x - 26, LAMP.y + 4, LAMP.x + 26, LAMP.y + 4, LAMP.x, LAMP.y - 12);
@@ -149,6 +150,14 @@ export default class InterroScene extends Phaser.Scene {
     pg.fillStyle(0xeee6d6).fillRect(546, 280, 28, 30);
     pg.fillStyle(0xd8cdb8).fillRect(546, 280, 28, 4);
     pg.fillStyle(0x4a2e1c).fillEllipse(560, 281, 24, 5);
+    // 형사가 꺼내 놓은 캔커피
+    for (let i = 0; i < (this.desk.cans ?? 0); i++) {
+      const x = 338 + i * 19; const y = 286 + i * 3;
+      pg.fillStyle(0x0e0c0a, 0.5).fillEllipse(x + 7, y + 25, 20, 6);
+      pg.fillStyle(0x7a4a2a).fillRect(x, y, 14, 24); pg.fillStyle(0x9c6a42).fillRect(x + 2, y, 3, 24); pg.fillStyle(0x5a3420).fillRect(x + 11, y, 3, 24);
+      pg.fillStyle(0xe9dcc0).fillRect(x, y + 8, 14, 8); pg.fillStyle(0xc9b994).fillRect(x + 11, y + 8, 3, 8); pg.fillStyle(0x7a4a2a).fillRect(x + 4, y + 10, 5, 4);
+      pg.fillStyle(0xcfd2dc).fillRect(x + 1, y - 2, 12, 3); pg.fillStyle(0x8a90a4).fillRect(x + 5, y - 2, 4, 1); pg.fillStyle(0x9aa0b4).fillRect(x + 1, y + 23, 12, 2);
+    }
     // 김
     for (let i = 0; i < 3; i++) {
       const s = this.add.rectangle(556 + i * 4, 272 + PROP_DY, 1, 3, 0xffffff, 0.35).setDepth(33);

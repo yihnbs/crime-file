@@ -39,7 +39,7 @@ export default class OfficeScene extends Phaser.Scene {
   init({ world }) { this.world = world; this.placeId = world.id; this.P = world.place; }
 
   preload() {
-    for (const p of Object.values(PLACES)) {
+    for (const p of Object.values(PLACES)) { if (!p.bg) continue;                        // 3D 로만 있는 곳 (수상한 마을)
       this.load.image(p.bg, `assets/${p.bg}.png`);
       this.load.image(p.fgKey, `assets/${p.fgKey}.png`);
       for (const [key] of p.decals ?? []) this.load.image(key, `assets/${key}.png`);
@@ -59,7 +59,7 @@ export default class OfficeScene extends Phaser.Scene {
     // 맨 앞에 두면 키 큰 인물이 책상 앞에 섰을 때 모서리가 몸을 가로질러 '책상을 뚫은' 것처럼 보인다.
     for (const [x, y, w, h, d] of P.fg) this.add.image(0, 0, P.fgKey).setOrigin(0).setCrop(x, y, w, h).setDepth(d);
     for (const [key, depth, on] of P.decals ?? []) if (on()) this.add.image(0, 0, key).setOrigin(0).setDepth(depth);      // 이야기가 나아가면 생기는 것 (발자국, 보온병)
-    if (this.placeId === 'office') { this.drawBody(); this.ambient(); } else this.ambientPlace();
+    if (this.placeId === 'office') { if (!P.hide?.includes('spot:body')) this.drawBody(); this.ambient(); } else this.ambientPlace();
 
     this.sprites = this.world.people.map((p) => {
       const s = this.add.sprite(p.x, p.y, p.id).setScale(SPR_SCALE).setOrigin(0.5, 1).setTint(P.tint);

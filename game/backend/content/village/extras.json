@@ -1,0 +1,182 @@
+{
+ "hyesuk": {
+  "name": "혜숙",
+  "role": "민박집 아주머니",
+  "place": "민박집",
+  "greet": [],
+  "again": [],
+  "topics": [],
+  "present": {
+   "default": [
+    {
+     "who": "",
+     "text": "아직 보여 주지 않는다. 왜인지는 나도 모르겠다."
+    }
+   ]
+  },
+  "blank": [
+   "…"
+  ],
+  "lies": []
+ },
+ "chunho": {
+  "name": "이장",
+  "role": "",
+  "place": "마을회관",
+  "greet": [],
+  "again": [],
+  "topics": [],
+  "present": {
+   "default": [
+    {
+     "who": "",
+     "text": "아직 보여 주지 않는다. 왜인지는 나도 모르겠다."
+    }
+   ]
+  },
+  "blank": [
+   "…"
+  ],
+  "lies": []
+ },
+ "eunchan": {
+  "name": "은찬",
+  "role": "버스 기사",
+  "place": "버스",
+  "greet": [],
+  "again": [],
+  "topics": [],
+  "present": {
+   "default": [
+    {
+     "who": "",
+     "text": "아직 보여 주지 않는다. 왜인지는 나도 모르겠다."
+    }
+   ]
+  },
+  "blank": [
+   "…"
+  ],
+  "lies": []
+ },
+ "tak": {
+  "name": "탁 형사",
+  "role": "길 건너 파출소",
+  "place": "파출소",
+  "greet": [],
+  "again": [],
+  "topics": [],
+  "present": {
+   "default": [
+    {
+     "who": "",
+     "text": "아직 보여 주지 않는다. 왜인지는 나도 모르겠다."
+    }
+   ]
+  },
+  "blank": [
+   "…"
+  ],
+  "lies": []
+ },
+ "boksun": {
+  "name": "할머니",
+  "role": "",
+  "place": "할머니 집",
+  "greet": [],
+  "again": [],
+  "topics": [],
+  "present": {
+   "default": [
+    {
+     "who": "",
+     "text": "아직 보여 주지 않는다. 왜인지는 나도 모르겠다."
+    }
+   ]
+  },
+  "blank": [
+   "…"
+  ],
+  "lies": []
+ },
+ "jeongsik": {
+  "name": "정식",
+  "role": "",
+  "place": "정류장",
+  "greet": [],
+  "again": [],
+  "topics": [],
+  "present": {
+   "default": [
+    {
+     "who": "",
+     "text": "아직 보여 주지 않는다. 왜인지는 나도 모르겠다."
+    }
+   ]
+  },
+  "blank": [
+   "…"
+  ],
+  "lies": []
+ },
+ "gapsu": {
+  "name": "갑수",
+  "role": "",
+  "place": "민박집",
+  "greet": [],
+  "again": [],
+  "topics": [],
+  "present": {
+   "default": [
+    {
+     "who": "",
+     "text": "아직 보여 주지 않는다. 왜인지는 나도 모르겠다."
+    }
+   ]
+  },
+  "blank": [
+   "…"
+  ],
+  "lies": []
+ },
+ "suncheol": {
+  "name": "순철",
+  "role": "",
+  "place": "마을회관",
+  "greet": [],
+  "again": [],
+  "topics": [],
+  "present": {
+   "default": [
+    {
+     "who": "",
+     "text": "아직 보여 주지 않는다. 왜인지는 나도 모르겠다."
+    }
+   ]
+  },
+  "blank": [
+   "…"
+  ],
+  "lies": []
+ },
+ "malsuk": {
+  "name": "말숙",
+  "role": "",
+  "place": "마을회관",
+  "greet": [],
+  "again": [],
+  "topics": [],
+  "present": {
+   "default": [
+    {
+     "who": "",
+     "text": "아직 보여 주지 않는다. 왜인지는 나도 모르겠다."
+    }
+   ]
+  },
+  "blank": [
+   "…"
+  ],
+  "lies": []
+ }
+}

@@ -10,6 +10,8 @@ const CAST = {
   me: [152, 'sawtooth', 0.62], sua: [326, 'triangle', 1], boss: [112, 'sawtooth', 0.8], sunja: [228, 'triangle', 1.1],
   guard: [138, 'square', 0.5], owner: [268, 'triangle', 1.05], kim: [204, 'square', 0.42],
   det: [128, 'sawtooth', 0.72], yeoreum: [300, 'triangle', 0.95], doyun: [172, 'sawtooth', 0.55], sera: [282, 'triangle', 0.9], mansu: [118, 'square', 0.5],   // 기억을 잃은 목격자
+  sodam: [292, 'triangle', 0.95], hyesuk: [236, 'triangle', 1], chunho: [126, 'sawtooth', 0.7], eunchan: [176, 'sawtooth', 0.55], tak: [108, 'sawtooth', 0.75], boksun: [246, 'triangle', 0.8],   // 수상한 마을
+  jeongsik: [150, 'square', 0.45], gapsu: [122, 'square', 0.5], suncheol: [114, 'square', 0.48], malsuk: [258, 'triangle', 1.05], v_mom: [250, 'triangle', 0.8], v_phone_voice: [250, 'triangle', 0.8], v_police: [140, 'square', 0.45], v_jian: [304, 'triangle', 0.6],
   '???': [182, 'square', 0.4], [tr('who.senior')]: [124, 'sawtooth', 0.7],                       // 수화기 너머. 어느 용의자와도 닮지 않게 따로 둔다
 };
 // ms: 한 글자, uneven: 박자가 들쭉날쭉한 정도, pitch: 높이, tune: 억양의 폭 (0 = 한 음으로), gain: 크기,

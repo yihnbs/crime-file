@@ -3,7 +3,7 @@ import { LANG, tr } from './i18n.js';
 import { ai, api, askAi, bus, store } from './api.js';
 import { unlock, sfx, bgm, stopBgm } from './audio.js';
 import { view, prepare, start, rest, enterInterro, leaveInterro } from './stage.js';
-import { answer, say, press, intro, skipped, talk, chatExtra, isOpen as dialogOpen, inTalk, deferEvent, NPCS } from './ui/dialog.js';
+import { answer, playAs, say, press, intro, skipped, tale, talk, chatExtra, isOpen as dialogOpen, closeDialog, inTalk, deferEvent, NPCS } from './ui/dialog.js';
 import { PLACES } from './places.js';
 import { notebook } from './ui/notebook.js';
 import { laptop } from './ui/laptop.js';
@@ -11,6 +11,7 @@ import { panel, AI_SAID } from './ui/panel.js';
 import { toast, tellClues, keysBar, shake, closeEyes, openEyes } from './ui/fx.js';
 import { showHud } from './ui/hud.js';
 import { choose, dayEnd } from './ui/night.js';
+import * as days from './days.js';
 import { homeScreen, homeSound, closeHome, settled } from './ui/home.js';
 import { titleScreen, stopTitle } from './ui/title.js';
 import { chooseCase, closeCases } from './ui/cases.js';
@@ -21,6 +22,7 @@ import { pickSlot, slotsOpen } from './ui/slots.js';
 import { openOptions, optionsOpen } from './ui/options.js';
 import { logOpen } from './ui/log.js';
 import * as witness from './witness/main.js';
+import { VILLAGE_START } from './village/places.js';
 import { witnessTitle, closeWitnessTitle } from './witness/title.js';
 
 const $ = (s) => document.querySelector(s);
@@ -83,7 +85,7 @@ document.addEventListener('keydown', (e) => {
   if (phase !== 'play' || (dialogOpen() && !inTalk()) || pause.isOpen() || e.metaKey || e.ctrlKey) return;
   // 한글 입력 상태에서도 먹게 글자가 아니라 자판 자리(code)로 본다 (js/keys.js 와 같다)
   if (e.code === 'KeyN') { if (!laptop.isOpen()) notebook.toggle(); }
-  if (e.code === 'KeyL') { if (!notebook.isOpen()) setTimeout(() => laptop.toggle()); }   // 한 박자 뒤에 연다. 바로 열면 누른 글자가 검색창에 찍힌다
+  if (e.code === 'KeyL' && store.state.case !== 'village') { if (!notebook.isOpen()) setTimeout(() => laptop.toggle()); }   // 한 박자 뒤에 연다. 바로 열면 누른 글자가 검색창에 찍힌다
   if (e.code === 'KeyP') panel.toggle();
 });
 
@@ -103,13 +105,15 @@ async function interact() {
       if (ev) await handleEvent(ev);
     } else if (t.kind === 'extra') {
       scene.face(t.id);
-      await chatExtra(t.id);
-    } else if (t.kind === 'exit') {
+      const ev = await chatExtra(t.id);
+      if (ev) await handleEvent(ev);
+    } else if (t.kind === 'exit' && PLACES[t.id]) {
+      if (await days.shut(t.id)) return;
       await scene.travel(t.id);
       toast(PLACES[t.id].name, 'place');
     } else {
       store.busy = true;
-      scene.face(t.id); scene.focus(t.id, 'look'); sfx.lean();
+      scene.face(t.id); if (t.kind !== 'exit') { scene.focus(t.id, 'look'); sfx.lean(); } else sfx.door();          // 마을의 문은 다른 장소가 아니라 장면으로 이어진다
       let r;
       try {
         [r] = await Promise.all([api.investigate(t.id), wait(200)]);   // 글보다 카메라가 먼저 움직인다
@@ -120,7 +124,8 @@ async function interact() {
         return;
       }
       if (r.clue) { sfx.clue(); notebook.snap(r.clue.id, t.id); }
-      await say([{ who: r.name, text: r.text }]);
+      if (r.text) await say([{ who: r.name, text: r.text }], { keepOpen: !!r.after?.length }); else store.busy = false;
+      if (r.after?.length) { await tale(r.after); closeDialog(); }
       if (r.clue) tellClues([r.clue]);
       if (r.event) await handleEvent(r.event);
     }
@@ -129,7 +134,26 @@ async function interact() {
   }
 }
 
+/** 2일차부터 결말까지는 js/days.js 가 끌고 간다. from: 지금 보이는 화면 */
+async function goDays(from) {
+  days.from(from);
+  await days.follow({
+    busy() { phase = 'cutscene'; mood.suspend(true); hide('#hud'); hide('#prompt'); },
+    play() { phase = 'play'; mood.suspend(false); mood.dayBgm(); },
+    night, home: goHome, quit,
+  });
+}
+let leaving = false;
+$('[data-back]').addEventListener('click', async () => {
+  if (leaving || interacting || store.busy || phase !== 'play' || store.state.beat?.kind !== 'free' || !calm()) return;
+  leaving = true;
+  try { if (await days.goBack()) await handleEvent({ type: 'beat' }); } finally { leaving = false; }
+});
+
 async function handleEvent(ev) {
+  if (ev.type === 'scene') { phase = 'cutscene'; await goDays('world'); return; }
+  if (ev.type === 'talk') { const next = await chatExtra(ev.npc); if (next) await handleEvent(next); return; }
+  if (ev.type === 'beat') { phase = 'cutscene'; await api.next(store.state.beat.id); await goDays('world'); return; }
   if (ev.type !== 'autopsy') return;
   phase = 'cutscene';
   mood.suspend(true);
@@ -163,13 +187,13 @@ async function evening() {
 // ------------------------------------------------------------------ 밤: 하루 한 번 심문
 const SUSPECTS = ['sua', 'boss', 'sunja'];
 
-const pickSuspect = () => choose({ cls: 'interro-pick', title: tr('night.title'), lead: tr('night.lead'), people: SUSPECTS.map((id) => ({ id, ...NPCS[id] })), skip: tr('night.skip') });
+const pickSuspect = (ids) => choose({ cls: 'interro-pick', title: tr('night.title'), lead: tr('night.lead'), people: ids.map((id) => ({ id, ...NPCS[id] })), skip: tr('night.skip') });
 
-async function night() {
+async function night(ids = SUSPECTS) {
   const going = store.state.interro;   // 심문하다가 껐으면 그 사람부터 이어서
   if (!going && !store.state.can_interrogate) return;
   phase = 'night';
-  const npc = going?.npc ?? await pickSuspect();
+  const npc = going?.npc ?? await pickSuspect(ids);
   if (!npc) return;
   if (!going) await api.interrogate(npc);
   tellClues(store.state.clues);   // 대화 중에 낮이 끝났으면 부검 증거가 여기서 들어온다
@@ -195,7 +219,8 @@ function endOfDay() {
   phase = 'end';
   hide('#hud');
   const s = store.state;
-  dayEnd({ title: tr('day.end'), sum: [['pin', tr('sum.clues', s.clues.length)], ['quill', tr('sum.said', s.testimonies.length)]], note: tr('day.next'), acts: [[tr('go.home'), goHome], [tr('go.quit'), quit]] });
+  const more = s.has_next;       // 다음 날이 있으면 이어 간다. 없으면 여기서 끝이다
+  const shut = dayEnd({ title: tr('day.end'), sum: [['pin', tr('sum.clues', s.clues.length)], ['quill', tr('sum.said', s.testimonies.length)]], note: '', acts: [...(more ? [[tr('day.go'), async () => { shut(); show('#black'); stopBgm(0.6); await api.next(); await goDays('dark'); }]] : []), [tr('go.home'), goHome], [tr('go.quit'), quit]] });
   bgm('lullaby');
 }
 
@@ -240,6 +265,7 @@ async function opening() {
 /** 고른 사건의 첫 화면. 시작하면 true, 다른 사건을 고르러 가면 false */
 async function caseTitle(id) {
   stopBgm(0.6);
+  if (id === 'village') return true;                    // 첫 화면 그림이 아직 없다. 바로 종점에서 시작한다
   if (id === 'witness') { if (await witnessTitle([{ id: 'go', label: tr('title.wake') }, { id: 'back', label: tr('title.other'), esc: true }]) === 'go') return true; closeWitnessTitle(); return false; }
   if (await titleScreen([{ id: 'go', label: tr('title.start') }, { id: 'back', label: tr('title.other'), esc: true }]) === 'go') return true;
   stopTitle(); hide('#title'); return false;
@@ -290,6 +316,7 @@ async function main() {
   settled.then(() => prepare());    // 로고 화면이 버벅이지 않게 끝난 다음, 메뉴를 보는 동안 3D 사무실을 만들어 둔다
   const { which, old } = await pick;
   if (which === 'witness') { guest = witness.key; await witness.play(old, saveNow); return; }
+  if (which === 'village') { await villageCase(old); return; }
   if (old) { await goOn(old); return; }
   await intro(async () => {
     await opening();
@@ -301,12 +328,24 @@ async function main() {
   await wake();
 }
 
+/** 「수상한 마을」. 처음부터 끝까지 정해진 토막이라 js/days.js 가 다 끌고 간다 */
+async function villageCase(old) {
+  playAs('sodam', ['']);
+  if (old) resume(old); else { await api.newGame('village'); store.seen.clear(); }
+  tellClues(store.state.clues, true); phase = 'cutscene'; mood.suspend(true);
+  await start(old?.spot?.place?.startsWith('village') ? old.spot : VILLAGE_START); rest();
+  if (old) days.from('dark', store.state.beat.id);
+  await goDays('dark');
+  if (!old || store.state.beat.kind === 'free') keysBar([[tr('keys.move'), tr('keys.walk')], ['Space', tr('keys.act')], ['N', tr('keys.book')]]);
+}
+
 /** 저장된 판을 이어서. 낮이면 서 있던 자리에서, 밤이면 부검 전화나 하던 심문부터 */
 async function goOn(old) {
   resume(old); tellClues(store.state.clues, true);
   await start(old.spot);
-  if (store.state.phase === 'day') { await wake(); return; }
+  if (store.state.phase === 'day' && !store.state.beat) { await wake(); return; }
   phase = 'cutscene'; mood.suspend(true); rest();
+  if (store.state.beat) { await goDays('dark'); return; }
   if (store.state.can_interrogate) await handleEvent({ type: 'autopsy' }); else await evening();
 }
 

@@ -20,7 +20,7 @@ const CASES = [
     play: tr('witness.play'),
   },
   {
-    id: 'village', name: tr('case.village'), kind: tr('village.kind'), open: false, art: ['village', 'village_b'],
+    id: 'village', name: tr('case.village'), kind: tr('village.kind'), open: true, art: ['village', 'village_b'],
     plot: tr('village.plot'),
     role: tr('village.role'),
     play: tr('village.play'),

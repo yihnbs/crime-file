@@ -67,7 +67,7 @@
 #dialog .ask-open { grid-area: me; align-self: end; width: calc(30 * var(--u)); height: calc(28 * var(--u)); padding: 0; border: 0; outline: 0; cursor: text; image-rendering: pixelated; background: var(--me) calc(-5 * var(--u)) calc(-2.7 * var(--u)) / calc(120 * var(--u)) calc(186 * var(--u)) no-repeat; }
 #dialog .choices { grid-area: choices; align-self: end; padding-bottom: calc(2 * var(--u)); } #dialog .row { grid-area: row; padding-top: calc(3 * var(--u)); align-items: center; column-gap: calc(11 * var(--u)) !important; }
 #dialog .choices, #dialog .row { display: flex; gap: calc(1 * var(--u)) calc(13 * var(--u)); flex-wrap: wrap; } #dialog .bye { margin-left: auto; }
-#dialog .choices { color: var(--light); } #dialog .choices .btn:not(.cur, .heard) { color: var(--ivory); }
+#dialog .choices { color: var(--light); } #dialog .choices .btn:not(.cur, .heard, :disabled) { color: var(--ivory); }
 #dialog .free { grid-area: free; display: flex; align-items: stretch; background: var(--deep); box-shadow: inset 0 calc(-1 * var(--u)) 0 var(--sky); } #dialog .free .field { flex: 1; background: none; box-shadow: none; font: var(--b) / 1.2 var(--font); padding: calc(5 * var(--u)) calc(6 * var(--u)) calc(4 * var(--u)) calc(11 * var(--u)); } #dialog .free .send { padding-inline: calc(9 * var(--u)); }
 #dialog .free:has(.cur) { box-shadow: inset 0 calc(-2 * var(--u)) 0 var(--lamp); } #dialog .free:has(.field:not(:placeholder-shown)) .send { color: var(--lamp); } #dialog .free:has(:disabled) { opacity: .45; }
 /* 말을 치는 동안에는 나머지가 물러난다. 스쳐 가는 마우스에도 밝아지지 않는다 */
@@ -75,7 +75,7 @@
 #dialog .ai { font: var(--s) / 1 var(--font-small); color: var(--slate); } #dialog .ai.lost { color: var(--red); } #dialog .ai:empty { display: none; }
 #dialog .topic.heard { color: #8f9cca; } #dialog .topic.heard.cur { color: var(--lamp); }
 #dialog .topic.heard::after { content: '✓'; } .btn.new::after, .new-tag { content: 'NEW'; font: var(--s) / 1 var(--font-small); color: var(--lamp); }
-#dialog.extra :is(.share, .open-lt, .left) { display: none; }
+#dialog.extra :is(.share, .open-lt, .left), #dialog .open-nb { display: none; } #dialog.answer.tools :is(.open-nb, .open-lt) { display: flex; }   /* tools: 고르는 동안 수첩과 노트북을 펴 볼 수 있다 (지목) */
 #dialog.interro .name::after { content: 'REC'; font: var(--s) / 1 var(--font-small); color: var(--red); margin-left: calc(9 * var(--u)); padding-left: calc(9 * var(--u)); background: linear-gradient(var(--red) 0 0) 0 50% / calc(5 * var(--u)) calc(5 * var(--u)) no-repeat; animation: rec 1.6s steps(1) infinite; }
 @keyframes rec { 60% { background-size: 0 0; } }
 
@@ -156,6 +156,7 @@
 
 /* 한 사람 고르기 · 하루의 끝 (js/ui/night.js) */
 .pick-one { background: rgba(4, 6, 15, .92); } .pick-one .table { display: grid; justify-items: center; gap: calc(9 * var(--u)); } .pick-one .lead { font: var(--s) / 1.4 var(--font-small); color: var(--slate); }
+.pick-one.aside { visibility: hidden; } .pick-one .tools { display: flex; gap: calc(14 * var(--u)); margin: 0; }
 .pick-one .cards { display: flex; gap: calc(26 * var(--u)); margin: calc(12 * var(--u)) 0 calc(9 * var(--u)); }
 .pick-one .cards button { display: grid; gap: calc(6 * var(--u)); background: none; border: 0; outline: 0; padding: 0; cursor: pointer; font: var(--t) / 1.4 var(--font-title); color: var(--sky); } .pick-one .cards button.cur { color: var(--lamp); }
 .pick-one .cards canvas { display: block; image-rendering: pixelated; width: calc(var(--w) * var(--u)); height: calc(var(--h) * var(--u)); filter: brightness(.45) saturate(.7); } .pick-one .cur canvas { filter: none; } .pick-one .cards span { display: grid; } .pick-one .cards small { font: var(--s) / 1.3 var(--font-small); color: var(--slate); }

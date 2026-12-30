@@ -3,6 +3,7 @@ import re
 from difflib import SequenceMatcher
 
 from .content import Content
+from .days import people
 from .lang import again, packed, tr
 from .memory import Memory, cosine, grams, tag
 from .state import GameState
@@ -43,7 +44,7 @@ def search(content: Content, memory: Memory, state: GameState, query: str, near:
     out = []
     for hit in memory.search_docs(query, k=len(content.docs)):
         d = content.doc(hit["id"])
-        if d.get("deep") or (fit is not None and d["id"] not in fit):
+        if not d or d.get("deep") or (fit is not None and d["id"] not in fit):
             continue
         out.append(brief(d, state) | {"score": hit["score"]})
     return out[:TOP_K]
@@ -103,7 +104,7 @@ class Said:
     NEAR = 0.28            # 이보다 멀면 상관없는 말이다. '날씨' · '강아지' 는 0.16 아래, 맞는 말은 0.3 위로 나온다 (potion 모델로 잰 값)
 
     def __init__(self, content: Content, memory: Memory, embedder):
-        self.people = content.characters | content.extras
+        self.people = people(content)
         self.client, self.embedder = memory.client, embedder
         self.lang, self.shelf = content.lang, "said" + tag(content.lang)
         if self.shelf in [c.name for c in self.client.list_collections()]:

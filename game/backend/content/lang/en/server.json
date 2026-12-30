@@ -129,6 +129,7 @@
  "err.no_words": "There's nothing to say",
  "err.no_recall": "Type a word that comes to mind",
  "err.no_culprit": "You have to choose who",
+ "err.stuck": "I can't move on yet.",
  "err.no_final": "I have nothing to say yet",
  "search.locked": "🔒 You need permission to view this",
  "search.words.list": [

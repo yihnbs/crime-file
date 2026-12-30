@@ -32,7 +32,7 @@ PINK = {'gapsu', 'jeongsik'}                # 옷이 초록이라 분홍 배경�
 # 원본에서 정수리부터 턱까지가 키의 얼마인가 (눈으로 잰 값)
 CHIN = {'det': .535, 'sua': .46, 'boss': .50, 'sunja': .46, 'jiho': .53, 'jaekyung': .44, 'yeoreum': .525, 'sodam': .53,
         'guard': .46, 'owner': .46, 'kim': .46, 'doyun': .46, 'sera': .445, 'mansu': .46, 'hyesuk': .45, 'eunchan': .46, 'boksun': .45,
-        'nurse': .48, 'kid': .46, 'cleaner': .46, 'clerk': .46, 'guardian': .48, 'jeongsik': .46, 'gapsu': .475, 'suncheol': .47, 'malsuk': .455, 'chunho': .301, 'tak': .42}
+        'nurse': .48, 'kid': .46, 'cleaner': .46, 'clerk': .46, 'guardian': .48, 'jeongsik': .46, 'gapsu': .475, 'suncheol': .47, 'malsuk': .455, 'chunho': .301, 'tak': .395}
 
 
 M = np.array([[.4124, .3576, .1805], [.2126, .7152, .0722], [.0193, .1192, .9505]]); WHITE = np.array([.9505, 1, 1.089])
