@@ -1,12 +1,12 @@
-# 크라임 파일 (whiteout, 임시 이름) — AI Agent 추리 게임
+# CRIME BOARD 게임 코드
 
 여러 사건 가운데 하나를 골라 푸는 웹 추리 게임.
 
-- **상장 전야**: 핀테크 상장 72시간 전, 재무이사가 죽었다. 형사가 되어 증거를 모으고 거짓말하는 NPC를 무너뜨린다. (1일차까지)
+- **상장 전야**: 핀테크 상장 72시간 전, 재무이사가 죽었다. 형사가 되어 사흘 동안 증거를 모으고 용의자의 거짓말을 깬다. (결말 3개까지)
 - **기억을 잃은 목격자**: 병실에서 깨어난 유일한 목격자가 된다. 떠오르는 말을 직접 치면 VectorDB가 뜻이 가까운 기억을 찾아 준다. (결말 3개까지)
-- **수상한 마을**: 만드는 중
+- **수상한 마을**: 산골 마을 종점에서 눈을 뜬 여행자가 된다. 다정한 마을 사람들이 무엇을 숨기는지 찾는다. (결말 3개까지, 정해진 대사)
 
-NPC는 LangGraph로 짠 AI Agent(기억 검색 → 규칙 → 생성 → 검증 → 반영)로 움직이고, 기억과 사내 문서는 VectorDB(ChromaDB)에 있다.
+「상장 전야」의 용의자 셋과 「목격자」의 형사는 도구를 스스로 골라 쓰는 AI 에이전트다. 용의자의 기억과 사내 문서는 VectorDB(ChromaDB)에 있다. 용의자 에이전트의 목표, 도구, 한도, 시험 결과는 [정의서](../대본/용의자_에이전트_정의서.md)에 있다(6절은 스포일러).
 
 ## 실행
 
@@ -56,6 +56,14 @@ cd game/backend && python -m pytest -q
 
 테스트는 mock LLM과 가짜 임베딩으로 돌아서 키나 인터넷 없이 된다.
 
+진짜 AI의 대답은 `evals/`에서 시험한다. **돈이 든다.** 결과는 `evals/results/`에 있다.
+
+```bash
+python evals/suspect_talk.py --check                          # AI 없이 상황 25개가 맞게 적혔는지만 본다 (무료)
+python evals/suspect_talk.py --mode agent --out <폴더>        # 용의자. 한 번에 AI 약 50번
+python evals/detective_talk.py                                # 형사. 쓰는 법은 파일 맨 위에 있다
+```
+
 ## 구조
 
 ```
@@ -63,20 +71,27 @@ game/
   backend/
     app/
       main.py        FastAPI: /api/new, state, investigate, talk, search, open_doc, warrant, scene
-      npc_agent.py   NPC Agent (LangGraph: recall → rules → generate → validate → commit)
-      llm.py         Claude 호출(구조화 출력) / MockLLM
+      npc_agent.py   용의자의 한 턴 (LangGraph): 마음 상태와 규칙을 준비하고, 검사를 지난 대답만 저장
+      suspect.py     용의자 에이전트: 도구 네 개(기억, 증거, 전에 한 말, 대답), 한도, 대답 검사
+      detective.py   「목격자」의 형사 에이전트
+      psych.py       인물의 마음 상태
+      llm.py         Claude 호출 / 도구를 쓰는 반복 / MockLLM
+      days.py        「상장 전야」 2일차부터 결말까지, 「수상한 마을」 전체의 진행
       memory.py      ChromaDB: 인물 기억(신념 가중 검색) + 사내 문서(하이브리드 검색)
       witness.py     「기억을 잃은 목격자」: /api/w/* (떠올리기 검색, 장, 최후의 진술, 결말)
       rules.py       행동력, 단서, 들이밀기 판정, 공개 기준, 하루 끝 — 사람이 정한 규칙
       search.py      게임 속 노트북 검색: 문서(잠긴 것은 제목만) + 지금까지 들은 증언
       state.py       게임 상태 + SQLite 저장
       slots.py       저장 칸: /api/slots (0 자동 저장, 1~5 직접 저장한 순간의 복사본)
-    content/         사건의 진실·인물·단서·문서 (사람이 쓰고 LLM은 못 바꿈). 목격자 사건은 content/witness/
+    content/         사건의 진실·인물·단서·문서 (사람이 쓰고 LLM은 못 바꿈). 목격자는 content/witness/, 마을은 content/village/, 글은 content/lang/
+    evals/           진짜 AI 대답 시험과 결과
     tests/
   frontend/
     index.html, css/ui.css
     js/main.js       전체 흐름 (오프닝 → 타이틀 → 수사 → 부검 전화 → 1일차 끝)
-    js/scenes/OfficeScene.js   Phaser 4 맵
+    js/office3d/     Three.js 로 그리는 장소들 (사무실, 로비, 국밥집, 병실, 마을)
+    js/scenes/       Phaser 4 장면 (사무실, 심문실)
+    js/days.js       2일차부터의 장면 · js/village/ 「수상한 마을」의 방, 가방, 소리
     js/witness/      「기억을 잃은 목격자」의 흐름, 떠올리기, 기억 재생, 수첩, 첫 화면
     js/ui/           대화창, 수첩, 노트북, AI 패널, 연출, 저장 칸(slots), 환경설정(options), 지난 대화(log)
     js/save.js       자동 저장과 저장 칸 · js/settings.js 환경설정 값
@@ -86,7 +101,8 @@ game/
 
 ## 설계 원칙
 
-- **진실은 고정, 말투만 AI.** 누가 무엇을 했는지는 `content/`에 고정. LLM은 정해진 사실 안에서 말투와 감정, 신뢰 변화만 정한다.
+- **진실은 고정, 말투만 AI.** 누가 무엇을 했는지는 `content/`에 고정. LLM은 정해진 사실 안에서 무엇을 찾아볼지, 어떻게 말할지, 감정과 신뢰 변화를 정한다.
 - **비밀 누설 방지.** 공개 기준이 안 된 사실의 키워드가 대사에 나오면 검증 단계가 막고 한 번 다시 생성, 그래도 안 되면 대본 대사.
+- **거짓말과 환각을 가른다.** 거짓말은 사람이 써 둔 것만 할 수 있다. 구체적인 사실은 출처를 대야 하고, 자료에 없는 시각, 숫자, 이름, 장소는 막는다.
 - **공정한 모순.** NPC가 할 거짓말과 그걸 깨는 증거는 규칙으로 정해 두고, 판정도 코드가 한다.
 - **API 장애에도 게임은 계속.** 오류가 나면 대본 대사로 넘어간다.
