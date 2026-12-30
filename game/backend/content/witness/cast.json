@@ -91,7 +91,8 @@
         "clue": "NWA",
         "re": [[3, "@"]]
       },
-      {"id": "kang", "label": "@", "prompt": "@", "when": ["ch2"], "lines": [[0, "@"], [1, "@"]], "testimony": "@", "re": [[1, "@"]]}
+      {"id": "kang", "label": "@", "prompt": "@", "when": ["ch2"], "lines": [[0, "@"], [1, "@"]], "testimony": "@", "re": [[1, "@"]]},
+      {"id": "hold", "label": "@", "prompt": "@", "when": ["ch3", "flag:wc2_hold"], "say": "@", "lines": [[0, "@"]], "re": [[0, "@"]], "then": {"after": "NWA", "lines": [[0, "@"]]}}
     ],
     "facts": [
       {"id": "sun_f1", "topic": "sound", "reveal": {"after_flag": "ch2"}, "text": "@"},
@@ -150,11 +151,13 @@
         "re": [[1, "@"]],
         "then": {"after": "doyun_night", "lines": [[2, "@"], [2, "@"]]}
       },
-      {"id": "why", "label": "@", "prompt": "@", "when": ["BREATH"], "lines": [[2, "@"], [2, "@"]], "re": [[2, "@"], [2, "@"]]}
+      {"id": "why", "label": "@", "prompt": "@", "when": ["BREATH"], "lines": [[2, "@"], [2, "@"]], "re": [[2, "@"], [2, "@"]]},
+      {"id": "hold", "label": "@", "prompt": "@", "when": ["ch3", "flag:wc2_hold"], "say": "@", "lines": [[1, "@"], [1, "@"]], "note": "heard", "testimony": "@", "re": [[1, "@"]], "then": {"after": "M7", "lines": [[1, "@"]]}}
     ],
     "facts": [
       {"id": "doy_f1", "topic": "us", "reveal": {"always": true}, "text": "@"},
-      {"id": "doy_s1", "topic": "night", "reveal": {"after_contradiction": "doyun_night"}, "text": "@", "keywords": "@"}
+      {"id": "doy_s1", "topic": "night", "reveal": {"after_contradiction": "doyun_night"}, "text": "@", "keywords": "@"},
+      {"id": "doy_hold", "topic": "hold", "reveal": {"after_flag": "wc2_hold"}, "text": "@"}
     ],
     "lies": [{"id": "doyun_night", "topic": "night", "statement": "@", "contradicted_by": ["GATE"], "on_contradiction_reveals": "doy_s1", "after": "@"}],
     "memories": [
@@ -208,11 +211,13 @@
         "re": [[0, "@"]],
         "then": {"after": "sera_sleep", "lines": [[2, "@"], [2, "@"]]}
       },
-      {"id": "cake", "label": "@", "prompt": "@", "when": ["RESTORE"], "lines": [[2, "@"], [2, "@"]], "testimony": "@", "re": [[2, "@"]]}
+      {"id": "cake", "label": "@", "prompt": "@", "when": ["RESTORE"], "lines": [[2, "@"], [2, "@"]], "testimony": "@", "re": [[2, "@"]]},
+      {"id": "hold", "label": "@", "prompt": "@", "when": ["ch3", "flag:wc2_hold"], "say": "@", "lines": [[2, "@"], [2, "@"]], "note": "heard", "testimony": "@", "re": [[2, "@"]], "then": {"after": "M7", "lines": [[2, "@"]]}}
     ],
     "facts": [
       {"id": "ser_f1", "topic": "side", "reveal": {"always": true}, "text": "@"},
-      {"id": "ser_s1", "topic": "night", "reveal": {"after_contradiction": "sera_sleep"}, "text": "@", "keywords": "@"}
+      {"id": "ser_s1", "topic": "night", "reveal": {"after_contradiction": "sera_sleep"}, "text": "@", "keywords": "@"},
+      {"id": "ser_hold", "topic": "hold", "reveal": {"after_flag": "wc2_hold"}, "text": "@"}
     ],
     "lies": [{"id": "sera_sleep", "topic": "night", "statement": "@", "contradicted_by": ["RESTORE"], "on_contradiction_reveals": "ser_s1", "after": "@"}],
     "memories": [
@@ -267,13 +272,15 @@
         "lie": "mansu_rail",
         "re": [[1, "@"]],
         "then": {"after": "mansu_rail", "lines": [[2, "@"], [2, "@"]]}
-      }
+      },
+      {"id": "hold", "label": "@", "prompt": "@", "when": ["ch3", "flag:wc2_hold"], "say": "@", "lines": [[0, "@"], [0, "@"]], "note": "heard", "re": [[0, "@"]], "then": {"after": "M7", "lines": [[1, "@"]]}}
     ],
     "facts": [
       {"id": "man_f1", "topic": "porridge", "reveal": {"always": true}, "text": "@"},
       {"id": "man_f2", "topic": "roof", "reveal": {"after_flag": "ch2"}, "text": "@"},
       {"id": "man_s1", "topic": "rail", "reveal": {"after_contradiction": "mansu_rail"}, "text": "@", "keywords": "@"},
-      {"id": "man_s2", "topic": null, "reveal": {"never": true}, "text": "@", "keywords": "@"}
+      {"id": "man_s2", "topic": null, "reveal": {"never": true}, "text": "@", "keywords": "@"},
+      {"id": "man_hold", "topic": "hold", "reveal": {"after_flag": "wc2_hold"}, "text": "@"}
     ],
     "lies": [
       {"id": "mansu_last", "topic": "night", "statement": "@", "contradicted_by": ["BREATH"], "on_contradiction_reveals": "man_f1", "after": "@"},

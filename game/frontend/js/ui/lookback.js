@@ -23,8 +23,9 @@ const LOOK = `
 #lookback .next { position: absolute; right: calc(8 * var(--u)); bottom: calc(3 * var(--u)); color: var(--pale); }
 #lookback .later { visibility: hidden; }`;
 
-export async function lookBack() {
-  const { look } = await api.lookback().catch(() => ({})); if (!look) return;
+/** ask: 어느 서버 주소에 물을지 (목격자는 따로 있다) */
+export async function lookBack(ask = api.lookback) {
+  const { look } = await ask().catch(() => ({})); if (!look) return;
   const { title, moments, night, last } = look;
   const d = document.createElement('div'); d.id = 'lookback'; const style = Object.assign(document.createElement('style'), { textContent: LOOK });
   document.getElementById('stage').append(d); let fast = false; let wake = () => {}; const wait = (ms) => new Promise((r) => { wake = r; if (ms) setTimeout(r, ms); });

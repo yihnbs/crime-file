@@ -10,6 +10,7 @@ import { closeUp } from '../ui/closeup.js';
 import { INTO, fadeOut, fadeIn, shake, toast } from '../ui/fx.js';
 import { dayEnd } from '../ui/night.js';
 import { lapse, showLives } from '../ui/lives.js';
+import { lookBack } from '../ui/lookback.js';
 import { goHome, pause } from '../ui/pause.js';
 import { goBack } from '../days.js';
 import { panel } from '../ui/panel.js';
@@ -33,7 +34,7 @@ bus.addEventListener('witness', ({ detail: s }) => { hud.querySelector('.lead').
 /** 새로 얻은 것을 알린다 */
 const got = (r) => { if (r.clue) { sfx.clue(); closeUp(picture(r.clue.id), r.clue.name, { note: INTO(), ms: 1700 }); } };
 
-const lines = (rows) => rows.map((l) => ({ who: l.who, text: l.text, id: l.who === tr('me') ? 'me' : l.id, portrait: l.face === undefined ? (l.who === tr('me') ? undefined : null) : `${l.who === tr('me') ? 'yeoreum' : l.id}_f${l.face}` }));
+const lines = (rows) => rows.map((l) => ({ who: l.who, text: l.text, id: l.who === tr('me') ? 'me' : l.id, sfx: l.sfx, portrait: l.face === undefined ? (l.who === tr('me') ? undefined : null) : `${l.who === tr('me') ? 'yeoreum' : l.id}_f${l.face}` }));
 const tell = async (name) => say(lines(await witness.scene(name)));
 
 /** 한 가지 일을 하는 동안 다른 일을 막는다. 그 일로 장이 넘어가면 이어서 보여 준다 */
@@ -46,17 +47,28 @@ async function act(work) {
 
 const remember = () => act(() => recall(store.state.lead));
 /** 이 장은 여기까지. 저절로는 안 넘어가고, 덜 했으면 막힌다 */
-const sleepOn = () => act(async () => (await goBack(tr('witness.next'), () => witness.next(store.state.chapter), witness.hint))?.event);
+const sleepOn = () => act(async () => {
+  const n = store.state.chapter; const r = await goBack(tr('witness.next'), n === 2 ? witness.close : () => witness.next(n), witness.hint);
+  if (r?.close) { await asleep(r.close); return (await witness.next(n)).event; }
+  return r?.event;
+});
+/** 내가 눈을 감은 사이: 그동안 인물끼리 만난다. 화면에는 누가 만났는지만 나온다 */
+async function asleep({ title, remark, met }) {
+  const s = store.state; prompt.classList.add('hidden'); await fadeOut(); stopBgm(0.6); hud.classList.add('hidden'); showLives(false);
+  let wake = null; const on = new Promise((r) => { wake = r; }); const n = (k) => s.clues.filter((c) => c.kind === k).length;
+  const off = dayEnd({ title, remark, met, sum: [['quill', tr('sum.memories', n('memory'), s.memories_total)], ['quill', tr('sum.said', s.testimonies.length)]], acts: [[tr('witness.wake'), wake], [tr('pause.save'), saveNow], [tr('go.home'), goHome]] });
+  $('#lids').className = ''; await on; await fadeOut(); off(); hud.classList.remove('hidden'); showLives();
+}
 
 async function interact() {
   const v = view(); const t = v?.target; if (!t || !free()) return;
-  if (t.kind === 'exit') { await v.travel(t.id); toast(PLACES[t.id].name, 'place'); watch(); return; }
+  if (t.kind === 'exit') { await v.travel(t.id); toast(PLACES[t.id].name, 'place'); if (t.id === 'hall' && store.state.rookie) await act(async () => { await say(lines((await witness.corridor()).lines)); }); watch(); return; }
   await act(async () => {
     v.face(t.id);
     if (t.kind === 'npc') return talk(t.id);
     store.busy = true; v.focus(t.id, 'look'); sfx.lean();
     const [r] = await Promise.all([witness.look(t.id), wait(200)]);
-    await say(r.lines.map((text) => ({ who: r.name, text, id: t.id, portrait: null }))); got(r); return r.event;
+    await say(r.lines.map((text) => ({ who: r.name, text, id: t.id, portrait: null }))); got(r); if (r.aside.length) await say(lines(r.aside)); return r.event;
   });
 }
 
@@ -151,10 +163,10 @@ async function ending(name) {
     sfx.bang(); shake(); await say(lines(all)); stopBgm(1.5); await fadeOut(); bgm('lullaby');
     const more = await witness.scene('end_hold2'); $('#lids').className = ''; await film('hold', plain(more), { keep: true });
   } else {
-    const cut = name === 'visitor' ? 2 : 4; await say(lines(all.slice(0, cut))); stopBgm(1.5); await fadeOut(); $('#lids').className = '';
+    const cut = name === 'visitor' ? 3 : 4; await say(lines(all.slice(0, cut))); stopBgm(1.5); await fadeOut(); $('#lids').className = '';
     if (name === 'visitor') sfx.steps(); await film(name === 'visitor' ? 'visitor' : 'bruise', plain(all.slice(cut)), { keep: true });
   }
-  await fadeOut(900); closeFilm(); rest(); sfx.rain(0); if (name !== 'hold') bgm('lullaby'); finale(name); await wait(300); $('#lids').className = '';
+  await fadeOut(900); closeFilm(); rest(); sfx.rain(0); if (name !== 'hold') bgm('lullaby'); $('#black').classList.remove('hidden'); $('#lids').className = ''; await lookBack(witness.lookback); finale(name); await wait(300); $('#black').classList.add('hidden');
 }
 function finale(name) {
   const s = store.state; const [title, note] = END[name]; const n = (k) => s.clues.filter((c) => c.kind === k).length; const st = s.stats ?? {};
@@ -172,7 +184,7 @@ export function key(e) {
 }
 /** 메뉴나 저장 칸을 띄워도 되는 때인가 (js/main.js 의 calm 이 나머지를 본다) */
 export const calm = () => playing && !filmOpen();
-function menuOpen() { if (!calm() || $('.modal:not(.hidden)') || $('#lids').className) return; pause.open(saveNow); }
+function menuOpen() { if (!calm() || $('.end') || $('.modal:not(.hidden)') || $('#lids').className) return; pause.open(saveNow); }
 hud.addEventListener('click', (e) => {
   const d = e.target.closest('[data-w]')?.dataset.w; if (!d) return; e.target.blur?.();
   if (d === 'menu') menuOpen(); else if (free()) ({ recall: remember, next: sleepOn, book: () => book.toggle() })[d]();

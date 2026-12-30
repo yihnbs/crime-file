@@ -14,11 +14,16 @@ export const witness = {
   newGame: () => insist(() => post('new')),
   resume: put,
   look: async (spot) => { const r = await post('look', { spot }); store.seen.add(spot); return r; },
+  corridor: () => post('corridor'),
   talk: (npc, ask) => post('talk', { npc, ...ask }),
   recall: (text, proof) => post('recall', { text, proof }),
   questions: () => get(`questions?sid=${encodeURIComponent(store.sid)}`),
   /** 「눈을 감는다」: n장에서 다음 장으로. 두 번 눌러도 한 번만 넘어간다 */
   next: (n) => insist(() => post('next', { n })),
+  /** 2장의 끝: 눈을 감은 사이. 장은 아직 안 넘어간다 */
+  close: () => insist(() => post('close')),
+  /** 결말 뒤의 되돌아보기 (js/ui/lookback.js) */
+  lookback: async () => read(await reach('/api/w/lookback', { method: 'POST', headers: { 'Content-Type': 'application/json', ...SPEAK }, body: JSON.stringify({ sid: store.sid }) })),
   /** 막힌 자리에서 「힌트를 본다」를 골랐을 때만. 판은 안 바뀐다 */
   hint: async () => read(await reach('/api/w/hint', { method: 'POST', headers: { 'Content-Type': 'application/json', ...SPEAK }, body: JSON.stringify({ sid: store.sid }) })),
   finish: (body) => post('finish', body),

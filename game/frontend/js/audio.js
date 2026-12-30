@@ -205,6 +205,10 @@ export const sfx = {
   /** 필름이 끊긴다 */
   cut() { noise(0, 0.03, 0.5, 3000, { type: 'highpass' }); tone(70, 0.01, 0.5, { gain: 0.3, slide: 38 }); },
   lean() { noise(0, 0.2, 0.05, 700, { type: 'bandpass', q: 0.6 }); noise(0.03, 0.14, 0.02, 2200, { type: 'bandpass', q: 0.8 }); },   // 몸을 숙여 들여다본다 (옷 스치는 소리)
+  /** 젖은 바닥을 양말로 밟는다: 찰박 */
+  splash() { if (!ctx) return; noise(0, 0.05, 0.4, 900, { type: 'bandpass', q: 0.7 }); air(0.02, 0.2, 0.3, 2600, 700, { peak: 0.15 }); tone(210, 0.01, 0.09, { gain: 0.12, slide: 95 }); noise(0.16, 0.06, 0.14, 1500, { type: 'bandpass', q: 0.9 }); },
+  /** 배에서 나는 꼬르륵 */
+  growl() { if (!ctx) return; [[92, 0, 0.26, 128], [120, 0.24, 0.2, 84], [88, 0.42, 0.34, 148], [150, 0.74, 0.18, 190]].forEach(([f, t, d, to]) => tone(f, t, d, { type: 'triangle', gain: 0.2, slide: to, attack: 0.03 })); },
   steps() {          // 다가오는 구두 소리 셋
     [0, 0.42, 0.8].forEach((t, i) => { noise(t, 0.06, 0.05 + i * 0.03, 700); tone(90, t, 0.07, { gain: 0.05 + i * 0.03 }); });
   },

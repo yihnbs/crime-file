@@ -1,7 +1,7 @@
 {
  "ask.gate.q": "마지막으로 들어온 사람이 한여름 씨입니다.",
  "ask.gate.options.alone.text": "그때 건물에는 우리 둘뿐이었어요.",
- "ask.gate.options.inside.text": "들어온 것만 찍혀요. 벌써 안에 있던 사람은 안 나와요.",
+ "ask.gate.options.inside.text": "제 뒤로 들어온 사람이 없는 거예요. 먼저 들어와 있던 사람은 있어요.",
  "ask.gate.options.fake.text": "누가 기록을 고쳤어요.",
  "ask.button.q": "정다인 씨 단추를 쥐고 있었습니다.",
  "ask.button.options.fight.text": "몸싸움을 하다가 뜯어졌어요.",
@@ -13,7 +13,7 @@
  "ask.voice.options.other.text": "다인이가 다른 사람한테 한 말이에요.",
  "ask.msg.q": "\"내가 그랬어.\" 무슨 뜻입니까?",
  "ask.msg.options.sorry.text": "다인이한테 잘못한 걸 털어놓은 거예요.",
- "ask.msg.options.cake.text": "케이크를 두고 간 게 저라는 말이에요. 앞의 질문이 지워졌어요.",
+ "ask.msg.options.cake.text": "케이크를 두고 간 게 저라는 말이에요. 다인이가 먼저 물어본 게 지워졌어요.",
  "ask.msg.options.ghost.text": "제가 쓴 게 아니에요.",
  "ask.hand.q": "그런데 손은 왜 놓았습니까?",
  "ask.hand.options.weak.text": "힘이 빠졌어요.",

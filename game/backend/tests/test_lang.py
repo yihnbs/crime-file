@@ -113,7 +113,7 @@ def test_names_on_screen_match_names_in_the_story(lang):
     assert ui["name.det"] == w["det"]["name"]
     who = {l["who"] for s in c.scenes.values() if isinstance(s, list) for l in s if l.get("who")}
     assert {ui["me"], ui["who.senior"], ui["name.sua"], ui["name.boss"]} <= who
-    known = {c2["name"] for c2 in w.values()} | {ui["me"], "???"}
+    known = {c2["name"] for c2 in w.values()} | {ui["me"], "???", _read("rookie", lang)["name"]}
     for lines in _read("scenes", lang).values():
         for l in lines if isinstance(lines, list) else lines.values():
             assert not l.get("who") or l["who"] in known
