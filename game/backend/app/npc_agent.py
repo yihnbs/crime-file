@@ -270,7 +270,10 @@ class NpcAgent:
         if any(e != REPEAT for e in t.get("errors", [])):
             lines.append(tr("npc.leaked"))
         lines.append(tr("npc.says", me=me, text=self._player_line(t)))
-        spec = TurnSpec(system=build_system(ch, self.player) + (desk.rules() if desk else ""), prompt="\n\n".join(lines), scripted=ch["scripted"],
+        said = ch["scripted"]
+        if said.get("again") and any(l["npc"] == t["npc"] and l["line"] == said["greeting"] for l in t["state"].log):
+            said = said | {"greeting": said["again"]}      # 이미 들은 인사는 되풀이하지 않는다
+        spec = TurnSpec(system=build_system(ch, self.player) + (desk.rules() if desk else ""), prompt="\n\n".join(lines), scripted=said,
                         must_claim=t["must_claim"]["statement"] if t.get("must_claim") else None,
                         must_admit=t.get("must_admit"), topic_facts=topic_facts,
                         is_greeting=not t.get("player_text") and not t.get("present") and not t.get("topic"))

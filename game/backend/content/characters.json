@@ -47,7 +47,7 @@
       {"text": "@", "importance": 3, "belief_align": 0},
       {"text": "@", "importance": 6, "belief_align": 0, "gate": "sua_condolence"}
     ],
-    "scripted": {"greeting": "@", "night": "@", "fallback": "@", "deflect": "@"},
+    "scripted": {"greeting": "@", "again": "@", "night": "@", "fallback": "@", "deflect": "@"},
     "init": {"trust": 55, "suspicion": 10},
     "psych": {"authority": {"by": "boss", "note": "@"}, "share": "sell", "interrogation": {"note": "@", "trust": 4, "label": "@"}},
     "unknown": ["@", "@", "@"],
@@ -132,7 +132,7 @@
       {"text": "@", "importance": 2, "belief_align": 1},
       {"text": "@", "importance": 4, "belief_align": 0, "gate": "boss_beer"}
     ],
-    "scripted": {"greeting": "@", "night": "@", "fallback": "@", "deflect": "@"},
+    "scripted": {"greeting": "@", "again": "@", "night": "@", "fallback": "@", "deflect": "@"},
     "init": {"trust": 40, "suspicion": 10},
     "psych": {
       "lie_tell": {"emotion": "normal", "note": "@"},
@@ -185,7 +185,7 @@
       {"text": "@", "importance": 2, "belief_align": 0},
       {"text": "@", "importance": 3, "belief_align": 0}
     ],
-    "scripted": {"greeting": "@", "night": "@", "fallback": "@", "deflect": "@"},
+    "scripted": {"greeting": "@", "again": "@", "night": "@", "fallback": "@", "deflect": "@"},
     "init": {"trust": 30, "suspicion": 10},
     "psych": {
       "contamination": {"init": 40, "threshold": 60, "fact": "sunja_heard", "contaminated_text": "@"},

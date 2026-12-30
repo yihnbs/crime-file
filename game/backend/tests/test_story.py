@@ -211,7 +211,7 @@ def test_forbidden_words_never_reach_the_ai(p):
 
 
 def test_buttons_on_the_first_day_are_scripted(tmp_path):
-    """첫날도 화제 단추는 대본이다. 친 말과 내민 증거는 AI 에게 간다"""
+    """첫날도 첫인사와 화제 단추는 대본이다. 친 말과 내민 증거는 AI 에게 간다"""
     from tests.test_suspect import Fake, look, say
     from fastapi.testclient import TestClient
     from app.main import create_app
@@ -221,8 +221,9 @@ def test_buttons_on_the_first_day_are_scripted(tmp_path):
     llm = Fake([look()], [say("글쎄요.")])
     game.http = TestClient(create_app(content=REAL, store=game.store, memory=Memory(days.shelf(REAL), FakeEmbedder()), llm=llm))
     for npc in ("sua", "boss", "sunja"):
-        topics = game.post("/api/talk", npc=npc)["choices"]      # 첫인사는 단추가 아니다
-        llm.sent.clear()
+        first, second = (game.post("/api/talk", npc=npc) for _ in range(2))
+        assert first["line"] == REAL.characters[npc]["scripted"]["greeting"] and second["line"] == REAL.characters[npc]["scripted"]["again"]
+        topics = first["choices"]
         for t in topics:
             game.post("/api/talk", npc=npc, choice=t["id"])
         assert topics and llm.sent == []

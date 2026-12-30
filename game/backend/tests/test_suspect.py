@@ -338,20 +338,20 @@ def http(tmp_path, mem):
 
 
 def test_a_set_line_gives_the_question_back(http, tmp_path):
-    g = http([say("네, 형사님.")], [say("제가 범인이에요.")], [say("제가 범인이에요.")], [say("국밥집이요.")])
+    g = http([say("제가 범인이에요.")], [say("제가 범인이에요.")], [say("국밥집이요.")])
     a = g.ask()
     b = g.ask(text="어젯밤에 뭐 했어요?")
     assert b["line"] and not b.get("failed") and "free" not in b and b["state"]["talk_session"] == a["state"]["talk_session"]
     d = g.ask(text="어디 있었어요?")
     assert d["line"] == "국밥집이요." and d["state"]["talk_session"] == {"npc": "sua"}
-    assert g.store.load(g.sid).flags["ai_calls"] == 4 and len((tmp_path / "suspect_turns.jsonl").read_text(encoding="utf-8").splitlines()) == 3
+    assert g.store.load(g.sid).flags["ai_calls"] == 3 and len((tmp_path / "suspect_turns.jsonl").read_text(encoding="utf-8").splitlines()) == 2
 
 
 def test_cut_off_is_the_same_as_before(http):
-    g = http([say("네, 형사님.")], DOWN, [say("국밥집이요.")])
+    g = http(DOWN, [say("국밥집이요.")])
     a, b = g.ask(), g.ask(text="어젯밤에 뭐 했어요?")
     assert b["failed"] and b["ai"]["state"] == "lost" and b["state"]["talk_session"] == a["state"]["talk_session"] and not g.store.load(g.sid).flags.get("shown")
-    assert g.store.load(g.sid).flags["ai_calls"] == 2
+    assert g.store.load(g.sid).flags["ai_calls"] == 1
 
 
 def test_spent_game_answers_from_the_script(http):
