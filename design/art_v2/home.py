@@ -1,4 +1,4 @@
-"""메인 화면 「CRIME BOARD」 그림 (640×360) → game/frontend/assets/home/
+"""메인 화면 「WHO LIED?」 그림 (640×360) → game/frontend/assets/home/
 
 wall.png  어두운 벽과 수사 보드. 사건 그림(assets/cases)을 사진으로 꽂고 빨간 실로 잇는다. 마지막 한 장은 비어 있다
 dim.png   전등이 깜빡일 때 덮는 어둠

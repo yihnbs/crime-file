@@ -1,4 +1,4 @@
-// 메인 화면 「CRIME BOARD」: 게임을 켜면 처음 나온다. 어두운 방의 수사 보드. 전등이 가끔 깜빡이고, 밖을 지나는 경찰차 불빛이 벽을 훑는다.
+// 메인 화면 「WHO LIED?」: 게임을 켜면 처음 나온다. 어두운 방의 수사 보드. 전등이 가끔 깜빡이고, 밖을 지나는 경찰차 불빛이 벽을 훑는다.
 // 그림은 640×360 도트 (design/art_v2/home.py, 로고는 logo.py 가 만든다)
 import { swapped, tr } from '../i18n.js';
 import { sfx, bgm } from '../audio.js';
@@ -9,12 +9,12 @@ const root = document.getElementById('home');
 const g = root.querySelector('canvas').getContext('2d');
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 const B4 = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
-const LOGO = [-20, 2];                                             // 로고 그림의 자리
+const LOGO = [-20, 0];                                             // 로고 그림의 자리
 const VILLAGE = [319, 201, 64, 58, 134, 92];                       // 보드에 꽂힌 마을 사진: 자리 x, y, 원본에서 자를 곳 x, y, w, h (home.py 의 PHOTOS)
 
 const A = {}; const sweep = {};
 const ready = (async () => {
-  await Promise.all([['wall', 'home/wall'], ['logo', 'home/logo'], ['dim', 'home/dim'], ['grin', 'cases/village_b']].map(async ([n, f]) => { const im = new Image(); im.src = `assets/${f}.png`; await im.decode(); A[n] = im; }));
+  await Promise.all([['wall', 'home/wall'], ['logo', 'home/logo'], ['logoOff', 'home/logo_off'], ['dim', 'home/dim'], ['grin', 'cases/village_b']].map(async ([n, f]) => { const im = new Image(); im.src = `assets/${f}.png`; await im.decode(); A[n] = im; }));
   // 경찰차 불빛: 로고 뒤 벽에서 옅어지는 점 무늬를 세기마다 미리 찍어 둔다
   for (const [name, color] of [['red', '#c22a3c'], ['blue', '#2f56c8']]) {
     sweep[name] = [0.2, 0.32, 0.44].map((k) => {
@@ -60,10 +60,11 @@ function press(then) {
 async function splash() {
   boot = false; if (!A.wall || swapped) { opened(); return; }
   const black = () => { g.fillStyle = '#04050d'; g.fillRect(0, 0, W, H); }; black(); root.classList.add('intro');
-  const room = sheet(); room.drawImage(A.wall, 0, 0); if (A.logo) room.drawImage(A.logo, ...LOGO);
+  const view = (logo) => { const c = sheet(); c.drawImage(A.wall, 0, 0); if (logo) c.drawImage(logo, ...LOGO); return c; };
+  const room = view(A.logo); const unlit = view(A.logoOff);                                               // 손전등이 훑는 동안에는 로고의 전등도 꺼져 있다
   // 먼저 한 번 누르게 한다. 브라우저는 누르기 전까지 소리를 막는다
   const p = Object.assign(document.createElement('p'), { className: 'gate', textContent: tr('home.gate') }); root.append(p); await new Promise((r) => { press(r); }); p.remove(); sfx.press();
-  const cone = beam(); const eyes = sheet(); eyes.drawImage(room.canvas, 0, 0); if (A.grin) { const [x, y, sx, sy, w, h] = VILLAGE; eyes.drawImage(A.grin, sx, sy, w, h, x, y, w, h); }
+  const cone = beam(); const eyes = sheet(); eyes.drawImage(unlit.canvas, 0, 0); if (A.grin) { const [x, y, sx, sy, w, h] = VILLAGE; eyes.drawImage(A.grin, sx, sy, w, h, x, y, w, h); }
   sfx.torch(); const born = performance.now();                                                               // 소리가 멈추지 않으니 그림도 흐른 시간대로 간다
   await new Promise((done) => {
     let id = 0; const end = () => { cancelAnimationFrame(id); off(); done(); }; const off = press(() => { sfx.still(); end(); });
@@ -72,7 +73,7 @@ async function splash() {
       if (lit(s)) g.drawImage(room.canvas, 0, 0);
       else if (s < LAMP && !dark(s)) {
         const [x, y] = spot(s); d2.globalCompositeOperation = 'source-over'; d2.clearRect(0, 0, W, H); d2.drawImage(cone, x - REACH, y - REACH);
-        d2.globalCompositeOperation = 'source-in'; d2.drawImage(s < 4 ? room.canvas : eyes.canvas, 0, 0); g.drawImage(d2.canvas, 0, 0);
+        d2.globalCompositeOperation = 'source-in'; d2.drawImage(s < 4 ? unlit.canvas : eyes.canvas, 0, 0); g.drawImage(d2.canvas, 0, 0);
       }
       id = requestAnimationFrame(step);
     };
@@ -93,7 +94,7 @@ function frame(now, last) {
       if (n >= 0) g.drawImage(sweep[turn < 0.5 ? 'red' : 'blue'][Math.min(2, n)], 0, 0);
     }
     if (!off) for (const d of dust) { d.y += d.v * dt; if (d.y > H) d.y = 0; g.fillStyle = Math.sin(t * 0.6 + d.p) > 0.2 ? '#c79a6a' : '#6a4a42'; g.fillRect(Math.round(d.x + Math.sin(t * 0.3 + d.p) * 6), Math.round(d.y), 1, 1); }
-    if (A.logo) g.drawImage(A.logo, ...LOGO);
+    const logo = off ? A.logoOff : A.logo; if (logo) g.drawImage(logo, ...LOGO);                                // 로고의 전등도 같이 깜빡인다
   }
   raf = requestAnimationFrame((n) => frame(n, now));
 }

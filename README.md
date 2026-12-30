@@ -1,8 +1,8 @@
-# CRIME BOARD
+# WHO LIED?
 
 AI 인물에게 직접 말을 걸어 거짓말을 찾아내는 도트 추리 게임. 웹 브라우저에서 한다.
 
-![CRIME BOARD 첫 화면](docs/images/home.png)
+![WHO LIED? 첫 화면](docs/images/home.png)
 
 묻고 싶은 말을 직접 칠 수 있다. 인물은 자기 기억과 성격에 맞춰 대답하고, 숨기는 게 있으면 거짓말을 한다. 모은 증거를 들이밀면 그 거짓말이 무너진다.
 
@@ -43,7 +43,7 @@ uvicorn app.main:app --port 8731
 
 `game/.env`의 `ANTHROPIC_API_KEY`에 Claude API 키를 넣으면 용의자와 형사가 AI로 답한다. 사용한 만큼 요금이 나온다(Claude Haiku 5.5로 시험했을 때 대답 하나에 약 0.001달러). 비워 두면 미리 써 둔 대사로 무료로 돌아간다.
 
-설치하지 않고 [웹에서 해 볼 수도 있다](https://crimeboard-game.vercel.app). 이 저장소보다 예전 버전이고, AI 없이 정해진 대사로만 돌아간다.
+설치하지 않고 [웹에서 해 볼 수도 있다](https://crimeboard-game.vercel.app). 이 저장소보다 예전 버전이고(옛 이름 CRIME BOARD), AI 없이 정해진 대사로만 돌아간다.
 
 ## 조작
 

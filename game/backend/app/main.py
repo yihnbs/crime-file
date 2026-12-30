@@ -204,7 +204,7 @@ def create_app(content: Content | None = None, store: Store | None = None, memor
     near = PerLang(lambda l: Near(days.shelf(content._get()), words))
     for kit in (agent, witness, said, near):
         kit._get()
-    app = FastAPI(title="CRIME BOARD")
+    app = FastAPI(title="WHO LIED?")
     app.add_middleware(LangHeader)
     app.include_router(witness_routes(witness))      # 「기억을 잃은 목격자」
     app.include_router(slot_routes(store, {"ipo": (lambda s: public_state(content._get(), s), memory), "village": (lambda s: public_state(village._get(), s), memory), "witness": (lambda s: witness.public(s), witness.memory)}))

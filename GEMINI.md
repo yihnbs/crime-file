@@ -1,6 +1,6 @@
 # 이 레포에서 일하는 AI 에게 (Gemini CLI, Antigravity 등)
 
-CRIME BOARD 는 AI 인물에게 직접 말을 걸어 거짓말을 찾는 도트 추리 게임이다.
+WHO LIED? 는 AI 인물에게 직접 말을 걸어 거짓말을 찾는 도트 추리 게임이다.
 게임 코드는 유빈이 Claude Code 로 만든다. 너는 **팀원**을 도와 팀원 몫의 일만 한다.
 
 ## 먼저 할 것
