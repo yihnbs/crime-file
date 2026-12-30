@@ -157,7 +157,7 @@ def _line(content: Content, s: GameState, l: dict) -> dict:
     who = l.get("who") or None
     known = people(content)
     return {"id": who if who in known or who in ("me", "senior") else None, "who": known[who]["name"] if who in known else who or "", "text": _words(content, s, l.get("text", "")),
-            **{k: l[k] for k in ("sfx", "auto", "face", "show", "pic", "wait", "paper") if k in l}}
+            **{k: l[k] for k in ("sfx", "auto", "face", "show", "pic", "wait", "paper", "come") if k in l}}
 
 
 def run(content: Content, s: GameState, lines, name: str | None = None) -> list[dict]:

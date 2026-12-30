@@ -20,7 +20,7 @@ export class Roam {
   step(dt, busy) {
     const me = this.w.me;
     for (const f of this.folk) {
-      const { n } = f; if (this.call?.f === f) { this.come(dt); continue; }
+      const { n } = f; if (f.go) { this.march(f, dt); continue; } if (this.call?.f === f) { this.come(dt); continue; }
       if (f.led && !busy) { f.path ??= route((x, y) => blocked(this.w.blocks, x, y), n, f.home); if (!f.path.length || Math.hypot(n.x - f.home.x, n.y - f.home.y) < 4) { f.led = false; this.still(f); n.row = 'down'; } else if (this.walk(f, dt, 24)) f.led = false; continue; }
       if (busy) { this.still(f); f.wait = Math.max(f.wait, LINGER); continue; }
       // 내가 말을 걸러 오면 서서 기다린다. 길목에서 마주쳤을 때는 조금 있다가 제 갈 길을 간다
@@ -75,6 +75,19 @@ export class Roam {
 
   /** 앞장서서 한 곳까지 걸어간다. 닿으면 거기 서 있는다 */
   guide(id, [x, y]) { const f = this.folk.find((o) => o.n.id === id); if (!f) return; f.home = { x, y, row: 'down', flip: false }; f.led = true; }
+
+  /** 장면 도중에 여럿이 저마다의 자리까지 걸어온다. {id: [x, y]}. 다 서면 끝난다. 길이 막혀도 5초 뒤에는 그 자리에 선다 */
+  gather(to) {
+    const all = Object.entries(to).map(([id, [x, y]]) => { const f = this.folk.find((o) => o.n.id === id); if (!f) return null; const path = route((u, v) => blocked(this.w.blocks, u, v), f.n, { x, y }); return new Promise((done) => { f.go = { x, y, path, left: 5, done }; }); });
+    return Promise.all(all);
+  }
+  march(f, dt) {
+    const { n, go } = f; go.left -= dt; let step = 46 * dt;
+    while (step > 0 && go.path.length) { const [x, y] = go.path[0]; const dx = x - n.x; const dy = y - n.y; const far = Math.hypot(dx, dy); if (far <= step) { n.x = x; n.y = y; step -= far; go.path.shift(); continue; }
+      n.x += (dx / far) * step; n.y += (dy / far) * step; n.trip += step; step = 0; n.row = Math.abs(dx) > Math.abs(dy) * 0.8 ? 'side' : dy < 0 ? 'up' : 'down'; n.flip = n.row === 'side' && dx < 0; }
+    if (go.path.length && go.left > 0) { n.walking = true; n.col = CYCLE[Math.floor(n.trip / STRIDE) % 4]; return; }
+    n.x = go.x; n.y = go.y; f.go = null; this.still(f); f.home = { x: n.x, y: n.y, row: 'up', flip: false }; n.row = 'up'; n.flip = false; go.done();
+  }
 
   /** 이 사람이 내 옆까지 걸어온다. 닿았거나 더 올 수 없으면 끝난다 */
   approach(id) {

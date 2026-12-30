@@ -148,6 +148,7 @@ export async function say(lines, { keepOpen = false } = {}) {
 export async function tale(lines, where = 'world') {
   for (const l of lines) {
     if ('pic' in l) scenery(l.pic);
+    if (l.come) { el.classList.add('hush'); await view()?.world?.roam.gather(l.come); el.classList.remove('hush'); }      // 사람들이 걸어와 설 때까지 기다린다
     if (l.wait) { el.classList.add('hush'); await wait(l.wait); el.classList.remove('hush'); continue; }
     if (l.paper) { open(); el.classList.add('hush'); if (l.sfx) sfx[l.sfx]?.(); note('', l.text); const off = leaf(l.text); await waitAdvance(); off(); el.classList.remove('hush'); if (l.clue) { sfx.clue(); tellClues([l.clue, ...(l.more ?? [])]); } continue; }
     if (!l.text && !l.sfx) continue;

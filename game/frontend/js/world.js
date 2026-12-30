@@ -32,7 +32,7 @@ let live = null;                 // 지금 화면에 보이는 세계 (마우스
 let mouse = null; let moved = 0;  // 마우스가 가리키는 자리 [가로, 세로] (0~1) 와 마지막으로 움직인 때. 가만히 두거나 방향키로 걷기 시작하면 잊는다
 
 /** 화면에 서는 사람. row = 보는 쪽(down·side·up), flip = 옆모습이 왼쪽을 보나, col = 걷는 그림 0~2, up = 숨쉬느라 1칸 들썩였나 */
-const person = (kind, p) => ({ kind, id: p.id, x: p.x, y: p.y, row: p.row, flip: !!p.flip, r: p.r ?? 22, behind: p.behind, col: 0, trip: 0, up: false, walking: false,
+const person = (kind, p) => ({ kind, id: p.id, x: p.x, y: p.y, row: p.row, flip: !!p.flip, r: p.r ?? 22, behind: p.behind, lamp: p.lamp, col: 0, trip: 0, up: false, walking: false,
   phase: Math.random(), period: 0.52 + Math.random() * 0.16 });
 
 /** 날이 바뀌면 달라지는 자리 (서버의 stage). id 가 같으면 덮어쓰고, 없으면 더하고, gone 이면 뺀다 */
