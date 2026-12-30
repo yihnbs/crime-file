@@ -1,7 +1,7 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "regions": ["sin1"],
-  "git": { "deploymentEnabled": { "talk-lives": false } },
+  "git": { "deploymentEnabled": { "talk-lives": false, "ai-test": false, "english": false } },
   "functions": {
     "server.py": { "maxDuration": 120, "excludeFiles": "{backend/tests/**,backend/evals/**,backend/data/**}" }
   }
