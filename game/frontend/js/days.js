@@ -14,6 +14,7 @@ import { chatExtra, write } from './ui/dialog.js';
 import { dress } from './village/places.js';
 import { openBag } from './village/bag.js';
 import { scenery } from './village/show.js';
+import { hear } from './village/sound.js';
 
 const $ = (s) => document.querySelector(s);
 const now = () => store.state.beat;
@@ -24,12 +25,13 @@ let last = null;                 // 마지막으로 돌아다닌 토막. 문에 
 
 /** 화면을 바꾼다. 눈을 감은 사이에 갈아 끼운다. free = 돌아다니는 낮이라 사람과 물건을 새로 세운다 */
 async function move(b, free = false) {
+  sfx.still(); const own = hear(b);
   const to = free ? 'world' : !b.place ? 'dark' : b.place === 'interro' ? 'room' : 'world';
   if (to === where && (to === 'dark' || (to === 'world' && !free && !b.seats && !b.face && !b.me && view()?.world?.id === b.place))) return;
   await closeEyes(500); $('#dialog').classList.toggle('interro', to === 'room');
   if (where === 'room') await leaveInterro();
   if (to !== 'world') for (const id of ['#prompt', '#aim']) $(id)?.classList.add('hidden');      // 걷던 화면의 안내 글과 사람을 감싸던 모서리가 남지 않게
-  if (to === 'dark') { $('#black').classList.remove('hidden'); rest(); stopBgm(); $('#lids').className = ''; where = to; return; }
+  if (to === 'dark') { $('#black').classList.remove('hidden'); rest(); if (!own) stopBgm(); $('#lids').className = ''; where = to; return; }
   if (to === 'room') { await enterInterro(b.with, b.desk); bgm('interro'); }
   else {
     const w = view()?.world; const place = !free ? b.place : b.places && !b.places.includes(w?.id) ? b.places[0] : w?.id ?? 'office';
@@ -133,7 +135,7 @@ export async function follow({ busy, play, night, home, quit }) {
     if (b.kind === 'end') {
       await move({}); const s = store.state; let gone = null; const redo = new Promise((r) => { gone = r; });
       const off = dayEnd({ title: b.title, sum: [['pin', tr('sum.clues', s.clues.length)], ['quill', tr('sum.said', s.testimonies.length)]], note: b.note ?? '', acts: [...(b.again ? [[tr('village.redo'), gone]] : []), [tr('go.home'), home], [tr('go.quit'), quit]] });
-      bgm('lullaby'); if (!b.again) return;
+      if (!hear(b)) bgm('lullaby'); if (!b.again) return;
       await redo; await api.rewind(); off(); stopBgm(); where = 'dark'; continue;
     }
     await move(b);

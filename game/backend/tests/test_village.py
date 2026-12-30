@@ -1,6 +1,7 @@
 """「수상한 마을」을 화면이 하는 순서대로 처음부터 결말까지 돌려 본다. 글은 content/village 에만 있다."""
 import json
 import re
+from pathlib import Path
 
 import pytest
 
@@ -290,3 +291,13 @@ def test_malsuk_can_be_met_before_the_evening(tmp_path):
     assert "malsuk" in [o.get("talk") for o in r["ask"]["look"]]
     p.post("/api/answer", at=r["ask"]["at"], pick="out")
     assert p.post("/api/beat")["ask"] is None
+
+
+def test_every_sound_in_the_script_exists():
+    """대본(days.json)이 부르는 소리는 전부 js/audio.js 에 있다. 없는 이름이면 아무 소리도 안 나고 지나간다"""
+    root = Path(__file__).resolve().parents[2]
+    script = (root / "backend/content/village/days.json").read_text()
+    code = (root / "frontend/js/audio.js").read_text()
+    names = set(re.findall(r'"sfx": "(\w+)"', script))
+    assert {"knock_under", "knock_mine", "knock_door", "bell_far"} <= names
+    assert [n for n in names if not re.search(rf"^  {n}\(", code, re.M)] == []

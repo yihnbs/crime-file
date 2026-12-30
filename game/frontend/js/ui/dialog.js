@@ -1,7 +1,7 @@
 // 대화창: 대본 대사 넘기기(say)와 NPC와의 대화(talk).
 import { cut, tr } from '../i18n.js';
 import { ai, api, bus, store } from '../api.js';
-import { sfx } from '../audio.js';
+import { HOLD, sfx } from '../audio.js';
 import { settings } from '../settings.js';
 import { speakAs, voice } from '../voice.js';
 import * as mood from '../mood.js';
@@ -152,10 +152,11 @@ export async function tale(lines, where = 'world') {
     if (l.paper) { open(); el.classList.add('hush'); if (l.sfx) sfx[l.sfx]?.(); note('', l.text); const off = leaf(l.text); await waitAdvance(); off(); el.classList.remove('hush'); if (l.clue) { sfx.clue(); tellClues([l.clue, ...(l.more ?? [])]); } continue; }
     if (!l.text && !l.sfx) continue;
     if (!l.text) { sfx[l.sfx]?.(); await wait(500); continue; }                    // 소리만 나는 줄 (전화 끊는 소리)
+    const hold = HOLD[l.sfx]; if (hold) { sfx[l.sfx](); el.classList.add('hush'); await wait(hold); el.classList.remove('hush'); }
     const { id } = l; const man = id && id !== 'me' && id !== 'senior';
     if (where === 'room' && man) view()?.setEmotion?.(l.face ?? 'normal');
     const portrait = l.show ? `${l.show}_${l.face ?? 'normal'}` : man && where !== 'room' ? `${id}_${l.face ?? 'normal'}` : id === 'me' && (where === 'world' || ME === 'sodam') ? (l.face ? `${ME}_${l.face}` : undefined) : null;      // show: 지문인데 이 사람 얼굴을 띄워 둔다
-    await say([{ who: id === 'me' ? tr('me') : id === 'senior' ? tr('who.senior') : l.who, id: man ? id : undefined, text: l.text, sfx: l.sfx, auto: l.auto, portrait }], { keepOpen: true });
+    await say([{ who: id === 'me' ? tr('me') : id === 'senior' ? tr('who.senior') : l.who, id: man ? id : undefined, text: l.text, sfx: hold ? undefined : l.sfx, auto: l.auto, portrait }], { keepOpen: true }); sfx.still();      // 넘기면 그 줄의 긴 소리(전화벨, 두드림)도 멈춘다
     if (l.clue) { sfx.clue(); tellClues([l.clue, ...(l.more ?? [])]); }
   }
 }
