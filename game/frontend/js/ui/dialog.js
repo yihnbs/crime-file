@@ -268,6 +268,7 @@ function ponder(npc) {
 
 async function showReply(r) {
   const { npc } = current;
+  const plain = r.weave && !('ask' in r); const noted = plain && r.weave.some((l) => l.noted?.length);      // 고를 말 없이 묻고 답하기만 한 화제
   if (r.weave) { const { choice } = r; r = await trade(r, { id: npc, name: NPCS[npc].name }, (reply) => api.talk(npc, { choice, reply, ...(current.room ? { room: current.room } : { nearby: nearby(npc) }) }), current.room ? view() : null); r = { ...r, new_testimonies: [], woven: true, choices: store.state.suspects[npc].topics }; }
   if (r.panel) panel.show(r.panel);
   const room = current.room ? view() : null;
@@ -283,7 +284,7 @@ async function showReply(r) {
   if (r.after?.length) { if (r.line) await waitAdvance(); await tale(r.after, current.room ? 'room' : 'world'); }
   if (fatal() && r.line && !r.after?.length) await waitAdvance();
   await lapse();                                                   // 반응을 들은 다음에 생명칸이 준다
-  if (!current.room && !r.woven && !r.after?.length && !r.contradiction && !(r.new_testimonies || []).length) mood.miss();   // 건진 게 없는 질문
+  if (!current.room && (plain ? !noted : !r.woven) && !r.after?.length && !r.contradiction && !(r.new_testimonies || []).length) mood.miss();   // 건진 게 없는 질문
   if (r.event) current.pendingEvent = r.event;
   if (r.choices) renderChoices(r.choices);
   talkEl.classList.remove('hidden');
@@ -292,11 +293,11 @@ async function showReply(r) {
 }
 
 function renderChoices(choices) {
-  choicesEl.replaceChildren(...choices.map((c) => chip(c.label, marks(c), () => ask({ choice: c.id }, c.talk ? null : tr('talk.ask', c.label)))));
+  choicesEl.replaceChildren(...choices.map((c) => chip(c.label, marks(c), () => ask({ choice: c.id }))));
 }
 /** 이미 들은 얘기(✓)와 새로 물을 수 있게 된 얘기(NEW) */
 const marks = (c) => `topic${c.heard ? ' heard' : ''}${c.new ? ' new' : ''} ${c.cls ?? ''}`;
-/** 물어볼 거리 하나. 누르면 '~에 대해 묻는다' */
+/** 물어볼 거리 하나. 누르면 할 말은 서버가 대답과 같이 준다 (content/asks.json) */
 function chip(label, cls, onclick) { const b = document.createElement('button'); b.type = 'button'; b.className = `btn ${cls}`; b.textContent = label; b.setAttribute('aria-label', tr('talk.ask_label', label)); b.onclick = onclick; return b; }
 
 let penned = null;       // 직접 쓰기를 기다리는 중
@@ -407,13 +408,13 @@ export function talk(npc, { room = null } = {}) {
 
 
 // ------------------------------------------------------------------ 조연 (대본 대화)
-// 경비원·국밥집 사장처럼 정해진 이야기를 하는 사람. '~에 대해 묻는다' 화제를 골라 듣고,
+// 경비원·국밥집 사장처럼 정해진 이야기를 하는 사람. 화제를 골라 묻고,
 // 증거나 소품을 보면 새 화제가 열린다.
 let extraPick = null;   // 화제 메뉴가 떠 있을 때의 resolve
 
 function topicMenu(topics) {
   nextEl.classList.add('hidden');
-  choicesEl.replaceChildren(...topics.map((t) => chip(t.label, marks(t), () => extraPick?.({ topic: t.id, label: t.label, talk: t.talk }))));
+  choicesEl.replaceChildren(...topics.map((t) => chip(t.label, marks(t), () => extraPick?.({ topic: t.id, label: t.label }))));
   talkEl.classList.remove('hidden');
   return new Promise((r) => { extraPick = (v) => { extraPick = null; r(v); }; });
 }
@@ -452,7 +453,7 @@ export async function chatExtra(id) {
       } else if (pick.text) {
         ask = { body: { text: pick.text }, echo: pick.text, face: 'think' };
       } else {
-        ask = { body: { topic: pick.topic }, echo: pick.talk ? null : pick.label.endsWith('?') ? pick.label : tr('talk.ask', pick.label), face: 'think' };
+        ask = { body: { topic: pick.topic }, echo: null, face: 'think' };
       }
       let back = false; const reply = api.extra(id, ask.body).finally(() => { back = true; }); setBusy(true);
       try { [r] = await Promise.all([reply, ask.echo && question(ask.echo, ask.face).then(() => back || mull(id, x.name))]); }      // 이어지는 대화는 내 첫마디부터 적혀 있다
@@ -480,6 +481,7 @@ export async function chatExtra(id) {
 // ------------------------------------------------------------------ 대본과 AI 가 섞인 대화 (js/witness)
 /** 한 사람과 이야기한다. c = { id, name, greeting, topics(), send(ask), pick(), after(r) }
  *  ask = {topic} 화제 단추 · {text} 직접 친 말 · {present} 보여 준 것. send 는 {lines: [{face, text}], contradiction, event} 를 돌려준다.
+ *  says: 단추에 적힌 것이 그대로 내 말이다. 아니면 내 말도 답과 같이 온다 (weave).
  *  이야기를 끊는 일(event)이 생기면 그 말까지 듣고 끝난다 */
 export async function converse(c) {
   const { id, name } = c; let event = null;
@@ -492,7 +494,7 @@ export async function converse(c) {
       const got = await topicMenu(c.topics()); if (!got) break;
       let ask; let echo; let face = 'think';
       if (got.present) { const sel = await c.pick(); if (!sel) continue; ask = { present: sel.id }; echo = tr('talk.shown', sel.name); face = 'normal'; closeUp(c.picture(sel.id), sel.name, { ms: 1100, away: 'them' }); }
-      else if (got.text) { ask = { text: got.text }; echo = got.text; face = 'normal'; } else { ask = { topic: got.topic }; echo = got.talk ? null : tr('talk.ask', got.label); }
+      else if (got.text) { ask = { text: got.text }; echo = got.text; face = 'normal'; } else { ask = { topic: got.topic }; echo = c.says ? got.label : null; }
       let back = false; const reply = c.send(ask).finally(() => { back = true; }); setBusy(true);
       let r;
       try { [r] = await Promise.all([reply, echo && question(echo, face).then(() => back || mull(id, name))]); }

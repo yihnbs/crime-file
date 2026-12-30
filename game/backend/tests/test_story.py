@@ -8,6 +8,7 @@ from app import days
 from app.content import load_content
 from app.state import GameState
 from tests.test_days import Play
+from tests.test_api import told
 
 REAL = load_content()
 NEED = {"there": ["K10"], "did": ["K12"], "call": ["K13", "K5"]}
@@ -29,14 +30,14 @@ def see(p, obj):
 
 def ask(p, npc, choice=None, **kw):
     r = p.post("/api/talk", npc=npc, choice=choice, **kw)
-    lines = ([r["line"]] if r["line"] else []) + [l["text"] for l in r.get("after") or []]
+    lines = ([r["line"]] if r["line"] else told(r)) + [l["text"] for l in r.get("after") or []]
     p.heard += lines
     return lines
 
 
 def extra(p, npc, topic=None, clue=None, **kw):
     r = p.post("/api/extra", npc=npc, topic=topic, present={"clue": clue} if clue else None, **kw)
-    lines = r["lines"] + [l["text"] for l in r["after"]]
+    lines = r["lines"] + told(r) + [l["text"] for l in r["after"] if l["id"] != "me"]
     p.heard += lines
     return lines
 

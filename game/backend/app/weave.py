@@ -3,7 +3,7 @@
 글은 content/talks.json (상장 전야), content/witness/talks.json (목격자) 에 두 언어를 나란히 적는다. content/village/talks.json (수상한 마을) 은 아직 한국어만 있다.
 여기서는 새 증언을 만들지 않는다. {"fact": id} {"lie": id} {"told": true} 자리에서 원래 규칙대로 말하게 하고(do), 그 말을 끼워 넣는다.
 다음에 고를 데까지 한 토막씩만 내보낸다. 뒤에 무슨 말이 오는지 미리 나가지 않는다.
-적어 두지 않은 화제는 전처럼 나온다. 다 들은 화제를 또 물으면 again, 없으면 전처럼 짧은 대답이다.
+적어 두지 않은 화제는 내 질문(asks.json)과 원래 대답을 번갈아 놓는다 (asked, between). 다 들은 화제를 또 물으면 again, 없으면 전처럼 짧은 대답이다.
 """
 from __future__ import annotations
 
@@ -32,6 +32,26 @@ def shelf(s: GameState) -> str:
 
 def words(o: dict, lang: str | None = None) -> str:
     return next((o[l] for l in (lang or now.get(), SPARE, BASE) if l in o), "")
+
+
+def asked(name: str, s: GameState, npc: str, keys: list[str], holds, old: bool = False) -> list[str]:
+    """화제 단추를 눌렀을 때 내가 실제로 하는 말. keys 는 앞의 것부터 찾는다 (용의자는 지금 할 대답의 id, 그다음 화제 id).
+    대답이 여러 줄이면 줄마다 앞에 놓을 말을 차례로 준다. old: 짧은 대답(again)이 나오니 다시 묻는 말로"""
+    for k in keys:
+        for t in book(name).get(npc, {}).get(k, []):
+            if holds(t.get("when")):
+                return [words(t["again"])] if old and "again" in t else words(t)
+    return []
+
+
+def between(mine: list[str], rows: list[dict]) -> list[dict]:
+    """내 말과 대답을 번갈아"""
+    out = []
+    for i, r in enumerate(rows):
+        if i < len(mine) and mine[i]:
+            out.append({"who": "me", "text": mine[i]})
+        out.append(r)
+    return out
 
 
 def graft(cast: dict, name: str, lang: str) -> dict:
@@ -102,8 +122,3 @@ class Talk:
         s.flags.pop("weave", None)
         s.flags.setdefault("woven", []).append(self.key)
         return rows, None
-
-
-def mark(rows: list[dict], name: str, s: GameState, npc: str, holds) -> list[dict]:
-    """화제 목록에 talk 을 붙인다: 고르면 내가 먼저 말을 꺼내는 대화가 시작된다"""
-    return [r | {"talk": True} if Talk(name, s, npc, r["id"], holds).fresh else r for r in rows]

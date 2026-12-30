@@ -101,7 +101,7 @@ async function confront() {
   const p = cast().det; let told = false;
   store.busy = true; sfx.steps(); await view().world.approach('det'); view().face('det'); await wait(250);
   const r = await converse({
-    id: 'det', name: p.name, greeting: store.state.detective.ask, picture, pick: () => book.pick({ head: tr('final.show', p.name) }),
+    id: 'det', name: p.name, says: true, greeting: store.state.detective.ask, picture, pick: () => book.pick({ head: tr('final.show', p.name) }),
     topics: () => ['fix', 'stand'].map((id) => ({ id, label: tr(`det.${id}`), heard: false })),
     send: async (ask) => { const a = await (ask.topic ? witness.settle(ask.topic) : witness.talk('det', ask)); if (!a.failed) { told = true; a.event ??= { type: 'settled' }; } return a; },
     after(a) { panel.show(a.panel); got(a); },

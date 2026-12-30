@@ -16,6 +16,7 @@ from app.main import create_app
 from app.memory import FakeEmbedder, Memory
 from app.npc_agent import GAME_CALLS, contains_secret
 from tests.test_suspect import DOWN, Fake, look, say
+from tests.test_api import told
 
 V = load_village()
 FIRST = {"V_LETTER", "V_MOM", "V_BUS", "V_REPORT", "V_SEEN", "V_SCARF", "V_CALLS", "V_PHOTO", "V_BUNDLE", "V_GRAN", "V_GIFT", "V_BOOK", "V_STAMP", "V_OLD"}
@@ -378,11 +379,11 @@ def test_words_after_they_have_told(tmp_path):
     p.edit(clues=[*p.clues, "V_SEEN", "V_SCARF"], flags={**p.store.load(p.sid).flags, "tak_told": True})
     ask = lambda who, **kw: p.post("/api/extra", npc=who, **kw)      # noqa: E731
     r = ask("eunchan", topic="thu")
-    assert (r["lines"], r["face"]) == (["이 버스에 있었어요. …기다렸어요, 밤새."], 2)
+    assert (told(r), r["face"]) == (["이 버스에 있었어요. …기다렸어요, 밤새."], 2)
     assert "일찍 잤어요" not in str([x for x in p.s["testimonies"] if x["npc"] == "eunchan"])
     assert ask("tak")["lines"] == ["1, 1, 2. …눌렀다가 지웠어. 조금만 기다려."]
     p.edit(clues=[*p.clues, "V_BUS", "V_LETTER"])
-    said = [str((q["lines"], q["after"])) for q in (ask(w, **kw) for w in ("malsuk", "gapsu", "jeongsik", "suncheol") for kw in ({}, {"topic": "thu"}, {"present": {"clue": "V_LETTER"}}))]
+    said = [str((q["lines"] or told(q), q["after"])) for q in (ask(w, **kw) for w in ("malsuk", "gapsu", "jeongsik", "suncheol") for kw in ({}, {"topic": "thu"}, {"present": {"clue": "V_LETTER"}}))]
     assert len(set(said)) == 12 and not any("일찍 잤어요" in t or "초저녁" in t for t in said) and "잘 웃고 있지?" in said[0]
     r = ask("eunchan", present={"clue": "V_BUS"})        # 긴 장면은 한 번만. 그 뒤로는 한마디
     assert (r["event"] or {}).get("type") != "scene" and r["lines"] == ["0명이요. 지우려다가 못 지웠어요."]

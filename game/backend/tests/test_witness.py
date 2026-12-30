@@ -157,11 +157,11 @@ def test_words_heard_from_others_break_a_lie(play):
 def test_topics_change_after_the_lie_breaks(play):
     """또 물으면 짧게, 들통난 뒤에는 옛말을 다시 하지 않는다"""
     to_ch4(play)
-    first = play("talk", npc="det", topic="scene")["lines"]
-    assert play("talk", npc="det", topic="scene")["lines"] != first
-    again = play("talk", npc="doyun", topic="night")["lines"]
+    first = play("talk", npc="det", topic="scene")["weave"]
+    assert play("talk", npc="det", topic="scene")["weave"] != first
+    again = play("talk", npc="doyun", topic="night")["weave"]
     play("talk", npc="doyun", present="GATE")
-    after = play("talk", npc="doyun", topic="night")["lines"]
+    after = play("talk", npc="doyun", topic="night")["weave"]
     assert after != again and not any("안 만났" in l["text"] for l in after)
 
 
@@ -316,7 +316,7 @@ def test_the_night_between_two_and_three(play):
     r = play("next", n=2)
     assert r["event"]["n"] == 3 and "hold" in [t["id"] for t in r["state"]["people"]["sera"]["topics"]] and '"notes"' not in json.dumps(r) and '"nights"' not in json.dumps(r)
     r = play("talk", npc="sera", topic="hold")
-    assert "안 놔줬나 봐" in r["lines"][1]["text"] and "안 놔줬나 봐" in r["state"]["testimonies"][-1]["text"]
+    assert "안 놔줬나 봐" in r["weave"][3]["text"] and "안 놔줬나 봐" in r["state"]["testimonies"][-1]["text"]
     r = play("recall", text="단추")
     assert r["id"] == "M5" and r["lines"][-1] == "…싸우다가 그랬나. 내가 안 놔줬나."
     assert r["lines"][-1] not in next(c for c in r["state"]["clues"] if c["id"] == "M5")["lines"]      # 수첩에는 안 남는다

@@ -101,7 +101,7 @@ def test_nothing_from_later_days():
 def test_a_topic_goes_back_and_forth(c):
     new = c.post("/api/new").json()
     sid = new["sid"]
-    assert topic(new, "last_night")["talk"] and "talk" not in topic(new, "company") and not topic(new, "bye")
+    assert topic(new, "last_night") and not topic(new, "bye")
     r = ask(c, sid, choice="last_night")
     assert [l["who"] for l in r["weave"]] == ["me", "sua", "me", "sua"] and len(r["ask"]) == 3 and r["line"] is None
     assert r["weave"][1]["text"] == REAL.fact("sua", "sua_night")["text"] and r["weave"][1]["noted"] == ["sua_night"]
@@ -109,10 +109,10 @@ def test_a_topic_goes_back_and_forth(c):
     assert not topic(r, "last_night")["heard"]
     r = ask(c, sid, choice="last_night", reply=1)
     assert r["ask"] is None and [l["who"] for l in r["weave"]] == ["me", "sua"] and r["weave"][0]["text"] == "나올 때 사무실에 누가 남아 있었어요?"
-    assert topic(r, "last_night")["heard"] and topic(r, "bye") | {"talk": True} == {"id": "bye", "label": "나올 때 한 인사", "heard": False, "new": True, "talk": True}
+    assert topic(r, "last_night")["heard"] and topic(r, "bye") == {"id": "bye", "label": "나올 때 한 인사", "heard": False, "new": True}
     ask(c, sid, choice="last_night", reply=1, code=409)                                # 두 번 보내도 한 번이다
     r = ask(c, sid, choice="last_night")                                               # 다 들은 화제는 전처럼 짧게
-    assert "weave" not in r and r["line"] == REAL.fact("sua", "sua_night")["again"]
+    assert "ask" not in r and r["line"] is None and [l["who"] for l in r["weave"]] == ["me", "sua"] and r["weave"][1]["text"] == REAL.fact("sua", "sua_night")["again"]
 
 
 def test_a_new_topic_opens_only_by_that_choice_and_adds_no_new_testimony(c):
@@ -129,7 +129,7 @@ def test_a_new_topic_opens_only_by_that_choice_and_adds_no_new_testimony(c):
     assert {t["id"] for t in r["state"]["testimonies"]} == {"sua_night", "sua_last_seen"}
     r = ask(c, sid, choice="bye")                                                      # 또 물으면 again
     assert r["ask"] is None and r["weave"][-1]["text"].endswith("인사만 드리고 나왔어요.")
-    assert ask(c, sid, choice="victim")["line"] == REAL.fact("sua", "sua_last_seen")["again"]      # 이미 한 말로 안다
+    assert ask(c, sid, choice="victim")["weave"][-1]["text"] == REAL.fact("sua", "sua_last_seen")["again"]      # 이미 한 말로 안다
 
 
 def test_the_notebook_and_trust_are_as_before(c):
@@ -219,3 +219,50 @@ def test_a_witness_topic_too(pen):
 
 def test_the_village_is_untouched():
     assert not set(weave.book("talks")) & set(json.loads((CONTENT_DIR / "village" / "extras.json").read_text(encoding="utf-8")))
+
+
+# ------------------------------------------------------------------ 적어 두지 않은 화제: 내 질문(asks.json)과 원래 대답
+def test_every_topic_has_a_question_i_say():
+    """어느 날이든, 어느 대답이든 단추를 누르면 할 말이 있다. 없는 화제에 적힌 질문도 없다"""
+    def cast(name, kind):
+        d = read("village/days" if name == "village" else "days") if name != "witness" else {"patches": []}
+        base = {"talks": lambda: read("characters") if kind == "characters" else read("extras"), "village": dict, "witness": lambda: read("witness/cast")}[name]()
+        for people in [base, *(p.get(kind, {}) for p in d["patches"])]:
+            yield from people.items()
+    for name, kinds in (("talks", ("characters", "extras")), ("village", ("extras",)), ("witness", ("extras",))):
+        asks, seen = weave.book("asks" if name == "talks" else f"{name}/asks"), set()
+        for kind in kinds:
+            for npc, x in cast(name, kind):
+                for t in x.get("topics", []):
+                    seen.add((npc, t["id"]))
+                    assert t.get("gone") or (npc, t["id"]) in {(n, k) for n in asks for k in asks[n]}, f"{name} {npc}.{t['id']}: 질문이 없다"
+                seen |= {(npc, f["id"]) for f in [*x.get("facts", []), *x.get("lies", [])]} if kind == "characters" else set()
+        for npc, ts in asks.items():
+            for k, es in ts.items():
+                assert k == "again" or (npc, k) in seen, f"{name} {npc}.{k}: 그런 화제나 대답이 없다"
+                assert "when" not in es[-1], f"{name} {npc}.{k}: 마지막 것은 언제든 나온다"
+                for e in es:
+                    if not e["ko"]:                    # 대화 속에서 이미 물어본 것 (kim.n931)
+                        continue
+                    assert name == "village" or len(e["ko"]) == len(e["en"]) and not HANGUL.search(json.dumps([e["en"], e.get("again", {}).get("en")])), f"{npc}.{k}"
+
+
+def test_i_ask_and_they_answer(c):
+    sid = c.post("/api/new").json()["sid"]
+    r = ask(c, sid, choice="company")
+    assert [(l["who"], l["text"]) for l in r["weave"]] == [("me", "요즘 회사 분위기는 어때요?"), ("sua", REAL.fact("sua", "sua_work")["text"])] and "ask" not in r
+    assert ask(c, sid, choice="company")["weave"][0]["text"] == "아까 하신 얘기, 한 번만 더 해 주시겠어요?"
+    a, b = (ask(c, sid, "boss", choice="victim")["weave"][0]["text"] for _ in range(2))
+    assert a != b                                                                      # 대답이 다르면 질문도 다르다
+    r = ask(c, sid, "guard", "/api/extra", topic="night")
+    assert [l["who"] for l in r["weave"]] == ["me", "guard"] * 3 and r["new_testimonies"] == ["x_guard_night"] and r["lines"] == []
+
+
+def test_no_later_words_on_the_first_day(c):
+    """첫날에 뜨는 화제의 질문에는 뒷날에야 아는 말이 없다"""
+    sid = c.post("/api/new").json()["sid"]
+    for npc in ("boss", "sua", "sunja"):
+        for t in REAL.characters[npc]["topics"]:
+            if not t.get("unlock"):
+                mine = " ".join(l["text"] for l in ask(c, sid, npc, choice=t["id"])["weave"] or [] if l["who"] == "me")
+                assert mine and not FORBIDDEN.search(mine), f"{npc}.{t['id']}: {mine}"

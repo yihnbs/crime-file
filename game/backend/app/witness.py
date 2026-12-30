@@ -177,9 +177,8 @@ class Witness:
 
     def topics(self, s: GameState, npc: str) -> list[dict]:
         heard = s.flags["heard"].get(npc, [])
-        rows = [{"id": t["id"], "label": t["label"], "heard": t["id"] in heard, "new": bool(t.get("when")) and t["id"] not in heard}
+        return [{"id": t["id"], "label": t["label"], "heard": t["id"] in heard, "new": bool(t.get("when")) and t["id"] not in heard}
                 for t in self.cast[npc]["topics"] if all(self.has(s, k) for k in t.get("when", []))]
-        return weave.mark(rows, "witness/talks", s, npc, self._holds(s))
 
     def _holds(self, s: GameState):
         """이어지는 대화의 조건: 여기서는 가지고 있어야 하는 것의 목록 (["ch2", "M1"])"""
@@ -197,6 +196,14 @@ class Witness:
         if ask is None and topic not in (heard := s.flags["heard"].setdefault(npc, [])):
             heard.append(topic)
         return {"lines": [], "weave": rows, "ask": ask, **got}
+
+    def ask(self, s: GameState, npc: str, topic: str) -> dict:
+        """고른 화제: 내가 묻고 이 사람이 대답한다"""
+        mine = weave.asked("witness/asks", s, npc, [topic], self._holds(s), topic in s.flags["heard"].get(npc, []))
+        out = self.talk(s, npc, topic, None, None)
+        if mine:
+            s.npc[npc].history[-2]["text"] = mine[0]
+        return out | {"lines": [], "weave": weave.between(mine, [{"who": npc, **l} for l in out["lines"]])}
 
     def present_here(self, s: GameState) -> list[str]:
         return ["det", "sunja"] if s.flags["chapter"] == 1 else list(self.cast)
@@ -607,7 +614,7 @@ def witness_routes(w: PerLang) -> APIRouter:
         woven = weave.Talk("witness/talks", s, req.npc, req.topic, w._holds(s)) if req.topic else None
         if req.reply is not None and not (woven and woven.waits(req.reply)):
             raise HTTPException(409, {"error": "stuck", "message": tr("err.stuck")})
-        out = w.trade(s, req.npc, req.topic, woven, req.reply) if woven else w.talk(s, req.npc, req.topic, text, req.present)
+        out = w.trade(s, req.npc, req.topic, woven, req.reply) if woven else w.ask(s, req.npc, req.topic) if req.topic and not (text or req.present) else w.talk(s, req.npc, req.topic, text, req.present)
         ai = {"ai": w.agent.health.public()}
         if out.get("failed"):                     # 답을 못 들은 질문은 없던 일로 (저장하지 않는다)
             return {**out, **ai, "event": None, "state": w.public(load(req.sid))}

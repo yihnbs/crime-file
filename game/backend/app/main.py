@@ -111,9 +111,8 @@ def unlocked(t: dict, s: GameState) -> bool:
 def open_topics(ch: dict, s: GameState) -> list[dict]:
     """물을 수 있는 화제. unlock이 있으면 그 물건을 본 뒤에만 뜬다. heard 이미 물은 것 · new 뒤늦게 열렸는데 아직 안 물은 것."""
     asked = s.flags.get("asked", {}).get(ch["id"], [])
-    rows = [{"id": t["id"], "label": t["label"], "heard": t["id"] in asked, "new": bool(t.get("unlock")) and t["id"] not in asked}
+    return [{"id": t["id"], "label": t["label"], "heard": t["id"] in asked, "new": bool(t.get("unlock")) and t["id"] not in asked}
             for t in ch["topics"] if unlocked(t, s)]
-    return weave.mark(rows, "talks", s, ch["id"], lambda w: days.holds(w, s))
 
 
 def met(content: Content, s: GameState) -> list[str]:
@@ -342,6 +341,7 @@ def create_app(content: Content | None = None, store: Store | None = None, memor
         fact, alone = None, bool(text) and not topic and (spent or not health.on)
         if alone:      # AI 가 꺼져 있거나 이 판의 횟수를 다 썼으면, 친 말에 정말 맞는 증언이 있을 때만 대본으로 답하고 아니면 되묻는다
             topic, fact = hear.match(content, s, req.npc, text, [t for t in ch["topics"] if unlocked(t, s)]) or (None, None)
+        knew = set(s.npc[req.npc].revealed)
         out = agent.run(s, req.npc, player_text=text, topic=topic, present=req.present,
                         share=req.share, nearby=nearby, room=req.room if interro else None, said=fact, blank=alone and not topic,
                         think=SCRIPT.reply if spent or (topic or not text) and (s.beat or not shown) else None)      # 첫인사와 화제 단추는 늘 대본이다. AI 는 직접 친 말에, 첫날에는 내민 증거에도 답한다
@@ -353,6 +353,13 @@ def create_app(content: Content | None = None, store: Store | None = None, memor
             return {**out, "ai": health.public(), "choices": open_topics(ch, s), "event": None, "state": public_state(content, s)}
         if out.pop("free", False):                    # 정해 둔 대사로 때웠다. 말은 남기고 질문 횟수만 돌려준다
             s.talk_session, s.interro = had
+        if req.choice and out["line"]:                # 화제 단추: 지금 나온 대답에 맞는 질문을 내가 먼저 한다
+            fresh = [*out["new_testimonies"], *(set(s.npc[req.npc].revealed) - knew)]
+            old = not fresh and req.choice in s.flags.get("asked", {}).get(req.npc, [])
+            mine = weave.asked("asks", s, req.npc, ["again"] if old else [*fresh, req.choice], lambda w: days.holds(w, s))
+            if mine:
+                s.npc[req.npc].history[-2]["text"] = mine[0]
+            out |= {"line": None, "weave": weave.between(mine, [{"who": req.npc, "text": out["line"], "face": out["emotion"], "noted": out["new_testimonies"]}])}
         follow = None
         if topic and topic not in (asked := s.flags.setdefault("asked", {}).setdefault(req.npc, [])):
             asked.append(topic)
@@ -422,13 +429,13 @@ def create_app(content: Content | None = None, store: Store | None = None, memor
             tried = True
             said = village_minds.answer(content, s, req.npc, text, first, llm, Player("village"), health, trace)
             topic = None if said else extras.guess(content, s, req.npc, text, witness.memory)
-        label = next((t["label"] for t in extras.topics(content, s, req.npc) if t["id"] == topic), None)
         try:
-            out = said or (extras.trade(content, s, req.npc, topic, woven, req.reply) if woven else extras.talk(content, s, req.npc, topic=topic, present=req.present, text=text))
+            out = said or (extras.trade(content, s, req.npc, topic, woven, req.reply) if woven else extras.answer(content, s, req.npc, topic) if req.topic
+                           else extras.talk(content, s, req.npc, topic=topic, present=req.present, text=text))
         except KeyError:
             raise HTTPException(400, tr("err.no_topic"))
         if desk and s.flags.get("case") == "village" and topic and not said:
-            village_minds.heard(s, req.npc, content.extras[req.npc]["name"], Player("village").me, None if woven else text or label, out.get("weave") or out["lines"])
+            village_minds.heard(s, req.npc, content.extras[req.npc]["name"], Player("village").me, text or None, out.get("weave") or out["lines"] or out["then"][:1])
         if aimed and not broke and not out["contradiction"] and not out["new_testimonies"] and not out["then"] and "enter" not in out:      # 거짓말에 맞대 봤는데 안 맞는다
             lives.lose(s)
         after = days.run(content, s, out.pop("then"), name=req.npc)

@@ -1,6 +1,6 @@
 """대본으로 말하는 조연 (경비원, 국밥집 사장, 재무팀 주임).
 
-AI가 아니라 사람이 쓴 대사만 말한다. '~에 대해 묻는다' 화제 목록이 있고,
+AI가 아니라 사람이 쓴 대사만 말한다. 물어볼 화제 목록이 있고,
 증거·소품·다른 화제를 보면 새 화제가 열린다. 증거를 내밀면 정해진 반응을 보인다.
 상태는 state.flags 에 둔다: heard[npc] = 들은 화제, xbroken[npc] = 깨진 거짓말.
 """
@@ -44,10 +44,9 @@ def _open(t: dict, s: GameState, npc: str) -> bool:
 def topics(content: Content, s: GameState, npc: str) -> list[dict]:
     """열린 화제. new = 뒤늦게 열렸는데 아직 안 들은 화제 (✦ 표시)."""
     heard = _heard(s, npc)
-    rows = [{"id": t["id"], "label": t["label"], "heard": t["id"] in heard,
+    return [{"id": t["id"], "label": t["label"], "heard": t["id"] in heard,
              "new": bool(t.get("unlock")) and t["id"] not in heard}
             for t in content.extras[npc]["topics"] if _open(t, s, npc)]
-    return weave.mark(rows, weave.shelf(s), s, npc, lambda w: days.holds(w, s))
 
 
 def nearest(text: str, rows: list[dict], memory) -> str | None:
@@ -134,6 +133,18 @@ def talk(content: Content, s: GameState, npc: str, topic: str | None = None,
     if lines and isinstance(lines[0], dict):     # 이 사람 말이 아니라 지문이거나 옆 사람의 말이다
         lines, follow = [], lines
     return {"lines": lines, "face": face, "topics": topics(content, s, npc), "new_testimonies": new_t, "contradiction": contradiction, "then": follow}
+
+
+def answer(content: Content, s: GameState, npc: str, topic: str) -> dict:
+    """고른 화제: 내가 묻고 이 사람이 대답한다. 장면처럼 적힌 대답(then)은 내 질문이 그 앞에 온다"""
+    row = next((t for t in content.extras[npc]["topics"] if t["id"] == topic), {})
+    mine = weave.asked(weave.shelf(s).replace("talks", "asks"), s, npc, [topic], lambda w: days.holds(w, s), topic in _heard(s, npc) and "again" in row)
+    out = talk(content, s, npc, topic)
+    if not out["lines"]:
+        return out | {"then": [{"who": "me", "text": t} for t in mine[:1]] + days._all(out["then"])}
+    rows = [{"who": npc, "text": t, "face": out["face"]} for t in out["lines"]]
+    rows[0] |= {"noted": out["new_testimonies"], "clash": out["contradiction"]}
+    return out | {"lines": [], "weave": weave.between(mine, rows)}
 
 
 def trade(content: Content, s: GameState, npc: str, topic: str, woven, reply: int | None) -> dict:

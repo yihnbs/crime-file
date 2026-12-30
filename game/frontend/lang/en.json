@@ -242,7 +242,6 @@
  "ipo.role": "A detective. I took that call last night.",
  "ipo.plot": "Friday morning, three days before the company goes public. Its CFO is found dead in the office. Last night, a call came to me from the CFO's number. Why me?",
  "ipo.kind": "Murder case",
- "talk.ask": "I ask about: {0}.",
  "talk.shown": "({0}: I show it)",
  "talk.bye": "End conversation",
  "talk.noted": "Noted: \"{0}...\"",

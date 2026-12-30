@@ -16,6 +16,7 @@ from app.memory import FakeEmbedder, Memory
 from app.npc_agent import GAME_CALLS
 from tests.test_village import RIGHT, Play
 from tests.test_weave import flat
+from tests.test_api import told
 
 V, REAL = load_village(), load_content()
 SPEC = next(b for b in V.days["beats"] if b["id"] == "v1_close")["close"]
@@ -134,7 +135,7 @@ def test_leaving_before_they_finish(tmp_path, night):
 
 def test_whatever_they_said_the_next_day_is_the_same(tmp_path):
     """AI 가 무엇을 썼든 둘째 날 듣는 말은 같다. 다시 물어도 같은 말이다"""
-    said, words = [], lambda r: r["lines"] + [l["text"] for l in r["after"]]      # noqa: E731
+    said, words = [], lambda r: r["lines"] + told(r) + [l["text"] for l in r["after"] if l["id"] != "me"]      # noqa: E731
     for i, ai in enumerate([None, Folk(), Folk(chunho=LLMError("busy"))]):
         p = Play(tmp_path / str(i))
         p.run("v1_close")
@@ -152,8 +153,8 @@ def test_a_save_from_before_did_not_hear(tmp_path):
     p.run("v2_day")
     f = p.store.load(p.sid).flags
     p.edit(flags={k: v for k, v in f.items() if k != "vc1_raccoon"})
-    assert p.post("/api/extra", npc="jeongsik", topic="noise")["lines"] == ["소리요? 비가 홈통에 떨어지면 그럴 때가 있어요."]
-    assert p.post("/api/extra", npc="malsuk", topic="noise")["lines"] == ["할미는 지붕 새는 소리밖에 못 들었어."]
+    assert told(p.post("/api/extra", npc="jeongsik", topic="noise")) == ["소리요? 비가 홈통에 떨어지면 그럴 때가 있어요."]
+    assert told(p.post("/api/extra", npc="malsuk", topic="noise")) == ["할미는 지붕 새는 소리밖에 못 들었어."]
 
 
 def test_what_they_said_stays_secret_until_the_end(tmp_path):
@@ -296,9 +297,9 @@ def test_the_six_long_talks_can_be_reached(tmp_path):
         for n, t in want:
             r = p.post("/api/extra", npc=n)
             row = next((x for x in r["topics"] if x["id"] == t), None)
-            assert row and row.get("talk"), (n, t, r["topics"])
+            assert row, (n, t, r["topics"])
             r = p.post("/api/extra", npc=n, topic=t)
-            assert r["weave"] and len(r["weave"]) >= 2
+            assert r["ask"] and len(r["weave"]) >= 2
             r = p.post("/api/extra", npc=n, topic=t, reply=0)
             assert r["weave"] is None or isinstance(r["weave"], list)
 

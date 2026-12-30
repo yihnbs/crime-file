@@ -268,12 +268,17 @@ def test_extra_topics_unlock_and_lie_breaks(client, sid):
     assert not r["contradiction"] and r["new_testimonies"] == []
 
 
+def told(r) -> list[str]:
+    """화제 단추를 눌렀을 때 그 사람이 한 말만 (내 질문은 뺀다)"""
+    return [l["text"] for l in r.get("weave") or [] if l["who"] != "me"]
+
+
 def test_owner_calendar_unlocks_shop_topic(client, sid):
     client.post("/api/extra", json={"sid": sid, "npc": "owner", "topic": "guests"})
     assert client.post("/api/extra", json={"sid": sid, "npc": "owner", "topic": "shop"}).status_code == 400
     client.post("/api/investigate", json={"sid": sid, "object": "g_calendar"})
     r = client.post("/api/extra", json={"sid": sid, "npc": "owner", "topic": "shop"}).json()
-    assert "준호" in r["lines"][0] and not r["contradiction"]
+    assert "준호" in told(r)[0] and not r["contradiction"]
 
 
 def test_topic_can_break_an_earlier_lie(tmp_path, mem):

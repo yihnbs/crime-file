@@ -12,6 +12,7 @@ from app.llm import MockLLM
 from app.main import create_app
 from app.memory import FakeEmbedder, Memory
 from app.state import GameState, Store, Testimony, new_state
+from tests.test_api import told
 
 TRIAL = json.loads((Path(__file__).parent / "fixtures" / "days_trial.json").read_text(encoding="utf-8"))
 TRIAL_CONTENT = replace(load_content(), days=TRIAL)
@@ -303,8 +304,8 @@ def test_scripted_answers_to_shown_evidence(p):
     assert r["line"] is None and [(l["id"], l["text"]) for l in r["after"]] == [("boss", "시험. 실사 얘기였습니다.")]
     r = p.post("/api/talk", npc="boss", present={"clue": "Z1"})
     assert [(l["id"], l["text"]) for l in r["after"]] == [(None, "시험. 이건 우리만 알기로 했다.")]
-    assert p.post("/api/talk", npc="boss", choice="t_call")["line"] == "시험. 3분이면 끝날 얘기예요."
-    assert p.post("/api/talk", npc="boss", choice="t_call")["line"] == "시험. 3분 12초요."
+    assert told(p.post("/api/talk", npc="boss", choice="t_call")) == ["시험. 3분이면 끝날 얘기예요."]
+    assert told(p.post("/api/talk", npc="boss", choice="t_call")) == ["시험. 3분 12초요."]
 
 
 def test_breaking_a_lie_runs_what_follows(p):
@@ -405,7 +406,7 @@ def test_one_more_look_only_once(p):
     p.post("/api/final", do="back")
     p.scene()
     assert p.beat == "t_extra" and p.s["leave"]
-    assert p.post("/api/talk", npc="sua", choice="victim")["line"]
+    assert told(p.post("/api/talk", npc="sua", choice="victim"))
     assert p.post("/api/investigate", 409, object="trophy")["detail"]["error"] == "no_ap"      # 한 가지만 할 수 있다
     p.post("/api/talk", 409, npc="boss", choice="victim")
     r = p.post("/api/investigate", object="g_stairs")     # 꼭 볼 것은 그래도 볼 수 있다
