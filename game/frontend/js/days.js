@@ -150,9 +150,9 @@ export async function follow({ busy, play, night, home, ended, save }) {
       await on; busy(); await fadeOut(); await api.next(b.id); off(); $('#lids').className = ''; where = 'dark'; continue;
     }
     if (b.kind === 'end') {
-      await move({}); if (store.state.case === 'village') { hear(b); await lookBack(); }
+      const village = store.state.case === 'village'; await move({}); if (village) hear(b); await lookBack();
       const s = store.state; let gone = null; const redo = new Promise((r) => { gone = r; });
-      const off = dayEnd({ title: b.title, sum: [['pin', tr('sum.clues', s.clues.length)], ['quill', tr('sum.said', s.testimonies.length)]], note: b.note ?? '', acts: [...(b.again ? [[tr('village.redo'), gone]] : []), [tr('go.home'), home]] });
+      const off = dayEnd({ title: b.title, sum: [['pin', tr('sum.clues', s.clues.length)], ['quill', tr('sum.said', s.testimonies.length)]], note: b.note ?? '', acts: [...(b.again ? [[tr(village ? 'village.redo' : 'day.redo'), gone]] : []), [tr('go.home'), home]] });
       if (!hear(b)) bgm('lullaby'); if (!b.again) return;
       await redo; await api.rewind(); off(); stopBgm(); where = 'dark'; continue;
     }

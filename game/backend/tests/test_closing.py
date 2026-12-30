@@ -303,7 +303,11 @@ def test_the_six_long_talks_can_be_reached(tmp_path):
             assert r["weave"] is None or isinstance(r["weave"], list)
 
 
-def test_the_other_cases_have_no_night(tmp_path):
-    assert not any(b["kind"] == "close" for b in REAL.days["beats"]) and "lookback" not in REAL.days
+def test_the_close_words_are_in_both_languages():
     for lang in ("ko", "en"):
         assert all(tr(f"close.{k}", lang) for k in ("system", "open", "heard", "mine", "must"))
+
+
+def test_an_instruction_is_not_a_line():
+    assert closing.ORDER.search("허세 섞인 반말로, 60자 안쪽, 한두 문장.")
+    assert not [l["text"] for c in (REAL, load_village()) for b in c.days["beats"] if b["kind"] == "close" for p in b["close"]["pairs"] for l in p["lines"] if closing.ORDER.search(l["text"])]

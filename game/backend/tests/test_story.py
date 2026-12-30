@@ -177,7 +177,7 @@ def test_seeing_everything_leads_to_the_truth(p):
     p.next()
     p.scene()
     p.scene()
-    assert p.beat == "final_pick"
+    p.until("final_pick")
     p.heard = []
     assert close(p, "sua", NEED) == "상장 전야 · 진실"
     text = "\n".join(p.heard)
@@ -309,3 +309,71 @@ def test_a_short_slot_is_not_called_empty(tmp_path):
     assert say() == "이 칸은 하나로는 모자란다."
     days.final(REAL, s, "put", slot=b["slots"][2]["id"], clue="K5")
     assert say() == b["full"]
+
+
+# ------------------------------------------------------------------ 하루 마감과 되돌아보기 (대본/상장전야_하루마감과_되돌아보기.md)
+FULL = {"there": ["K10"], "did": ["K12"], "call": ["K13", "K5"]}
+
+
+def looked_back(p):
+    r = p.post("/api/lookback")["look"]
+    text = "\n".join(l for m in r["moments"] for l in m["lines"])
+    assert all(m["lines"] for m in r["moments"]) and not re.search(r"\{|\}|None|틀렸|맞았", text), text
+    return r, text
+
+
+def test_the_night_between_the_second_and_third_day(p):
+    p.until("d2_close")
+    assert p.s["beat"]["met"]["pairs"] and "위에서는 몰랐" not in p.raw[-1]
+    p.until("d3_am")
+    assert "".join(p.heard).count("셋째 날, 일요일") <= 1
+    assert "above" in [t["id"] for t in p.post("/api/extra", npc="guard")["topics"]]
+    assert any("몰랐" in l for l in extra(p, "guard", "above"))
+    assert not any(k in r for r in p.raw for k in ('"notes"', '"nights"', "lookback"))
+    p.post("/api/lookback", code=409)
+
+
+@pytest.mark.parametrize("name,slots,want,line", [("boss", {}, "놓침", "「강태오」를 적었다"), (None, {}, "종결", "이름 칸을 비워 두었다"), ("sua", FULL, "진실", "녹취를 처음부터 틀었다")])
+def test_every_ending_looks_back(p, name, slots, want, line):
+    p.until("final_pick")
+    assert want in close(p, name, slots)
+    r, text = looked_back(p)
+    assert line in text and r["night"]["talk"] and r["last"]
+
+
+@pytest.mark.parametrize("name", ["boss", None])
+def test_back_to_the_envelope_and_on_to_the_truth(p, name):
+    p.until("final_pick")
+    close(p, name, {})
+    assert p.s["beat"]["again"]
+    p.post("/api/rewind")
+    p.until("final_pick")
+    assert "진실" in close(p, "sua", FULL)
+    assert "다음에는 「백수아」를 골랐다." in looked_back(p)[1]
+
+
+def test_an_old_save_without_that_night_still_ends(p):
+    p.until("d3_am")
+    s = p.store.load(p.sid)
+    s.flags.pop("dc2_above"); s.nights.clear(); s.notes.clear()
+    p.store.save(s)
+    assert "above" not in [t["id"] for t in p.post("/api/extra", npc="guard")["topics"]]
+    p.until("final_pick")
+    assert "진실" in close(p, "sua", FULL) and looked_back(p)[0]["night"] is None
+
+
+def test_the_boss_stops_saying_he_did_not_know(p):
+    """자백한 뒤에는 「위에서는 몰랐다」가 그의 칸에 없다"""
+    ids = lambda: {f["id"] for f in p.now.characters["boss"]["facts"]}      # noqa: E731
+    p.until("d3_am")
+    assert "boss_above" in ids()
+    p.until("final_pick")
+    assert "boss_above" not in ids()
+
+
+def test_quotes_in_the_lookback_were_really_said():
+    """되돌아보기의 「」 안의 말은 게임 어딘가에 그대로 있다"""
+    data = {k: v for k, v in REAL.days.items() if k != "lookback"}
+    said = json.dumps([data, REAL.characters, REAL.extras, REAL.scenes], ensure_ascii=False)
+    quotes = [q for m in REAL.days["lookback"]["moments"] for l in m["lines"] for q in re.findall(r"에게 「([^」]+)」", l["text"])]
+    assert quotes and not [q for q in quotes if re.sub(r"^…", "", q) not in said]

@@ -532,6 +532,7 @@ def final(content: Content, s: GameState, do: str, name=None, slot=None, clue=No
             have[:] = [c for c in have if c != clue]
             return {"ok": True, "line": None}
         if clue not in x["ok"]:
+            note(s, "show", clue, ok=False, beat=b["id"])
             return {"ok": False, "line": x["no"].get(clue, x["no"]["default"])}
         if clue not in have:
             have.append(clue)
@@ -544,6 +545,7 @@ def final(content: Content, s: GameState, do: str, name=None, slot=None, clue=No
         return {"ok": True, "line": None}
     if do == "close":
         who = s.flags.get("accused")
+        note(s, "who", who or "none", text=people(content)[who]["name"] if who else b.get("none", ""))
         s.flags["ending"] = "miss" if who and who != b["culprit"] else "truth" if who and all(_full(s, x) for x in b["slots"]) else "closed"
         beats = _beats(content)
         enter(content, s, beats[_after(beats, beats.index(b))]["id"])
