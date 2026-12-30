@@ -13,11 +13,12 @@ const LOOK = `
 #lookback section { position: absolute; box-sizing: border-box; background: var(--ivory); box-shadow: calc(2 * var(--u)) calc(3 * var(--u)) 0 #04060f99; }
 #lookback section::before { content: ''; position: absolute; left: 50%; top: calc(2 * var(--u)); width: calc(7 * var(--u)); height: calc(7 * var(--u)); background: var(--red); }
 #lookback .days { left: calc(22 * var(--u)); top: calc(34 * var(--u)); width: calc(347 * var(--u)); height: calc(290 * var(--u)); padding: calc(20 * var(--u)) calc(18 * var(--u)); display: flex; flex-direction: column; gap: calc(9 * var(--u)); }
-#lookback .night { right: calc(20 * var(--u)); top: calc(38 * var(--u)); width: calc(231 * var(--u)); padding: calc(16 * var(--u)) calc(14 * var(--u)) calc(10 * var(--u)); background: #dce4f2; }
+#lookback .night { right: calc(20 * var(--u)); top: calc(38 * var(--u)); width: calc(231 * var(--u)); padding: calc(16 * var(--u)) calc(14 * var(--u)) calc(10 * var(--u)); background: #dce4f2; display: grid; grid-template-columns: minmax(calc(34 * var(--u)), max-content) 1fr; column-gap: calc(8 * var(--u)); }
+#lookback .night > * { grid-column: 1 / -1; }
 #lookback .last { right: calc(22 * var(--u)); bottom: calc(22 * var(--u)); width: calc(224 * var(--u)); padding: calc(13 * var(--u)) calc(18 * var(--u)) calc(9 * var(--u)); font: var(--b) / calc(19 * var(--u)) var(--font); background: repeating-linear-gradient(transparent 0 calc(18 * var(--u)), #b8c4dc 0 calc(19 * var(--u))) 0 calc(11 * var(--u)), var(--ivory); }
 #lookback p { margin: 0; }
 #lookback .row, #lookback .said { display: grid; column-gap: calc(8 * var(--u)); }
-#lookback .row { grid-template-columns: calc(55 * var(--u)) 1fr; } #lookback .said { grid-template-columns: calc(34 * var(--u)) 1fr; }
+#lookback .row { grid-template-columns: calc(55 * var(--u)) 1fr; } #lookback .said { grid-template-columns: subgrid; }
 #lookback .row > b { font-weight: normal; color: #7d7768; } #lookback .said > b { font-weight: normal; color: #44548c; }
 #lookback .row p:first-child, #lookback .dim { color: #44548c; } #lookback .last .dim { font: var(--s) / calc(19 * var(--u)) var(--font-small); color: #7d7768; }
 #lookback .next { position: absolute; right: calc(8 * var(--u)); bottom: calc(3 * var(--u)); color: var(--pale); }

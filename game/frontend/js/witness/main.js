@@ -202,7 +202,7 @@ async function begin(old, save) {
   if (old) { witness.resume(old.state); store.seen = new Set(old.seen); }
   else { await say(lines(await witness.scene('opening'))); store.seen.clear(); await witness.newGame(); }
   const s = store.state; seat(s.chapter);
-  if (s.ending) { finale(s.ending); $('#black').classList.add('hidden'); bgm('lullaby'); return; }
+  if (s.ending) { bgm('lullaby'); await lookBack(witness.lookback); finale(s.ending); $('#black').classList.add('hidden'); return; }
   const spot = old?.spot && PLACES[old.spot.place] ? old.spot : { place: 'ward', ...BED };
   await start(spot); await fadeOut(0); $('#black').classList.add('hidden'); hud.classList.remove('hidden'); hud.querySelector('.hud-right').prepend($('#agents')); showLives(); tune(); await fadeIn();
   if (!old) { store.busy = true; view().face('det'); await tell('ch1'); }
