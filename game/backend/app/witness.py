@@ -415,7 +415,7 @@ class Witness:
             lack = next((n for n in m["need"] if not self.has(s, n)), None)
             if hint := m.get("wait", {}).get(lack):       # 짚은 건 맞는데 순서가 이르다. 틀렸다고 여기지 않게 그렇다고 말해 준다
                 return out | {"kind": "locked", "lines": [hint]}
-            return out | {"kind": "locked", "lines": [tr("w.locked"), m["hint"]]}
+            return out | {"kind": "locked", "lines": [tr("w.locked"), *([m["hint"]] if m.get("after", top) in (top, *s.clues) else [])]}      # after: 이 기억이 먼저 떠올라야 실마리도 말이 된다
         if score >= HIT:
             return out | {"kind": "scrap", "lines": [next(x["text"] for x in self.scraps if x["id"] == top)]}
         s.flags["blank"] = s.flags.get("blank", 0) + 1

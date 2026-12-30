@@ -346,3 +346,15 @@ def test_looking_back_without_the_night(play):
 def test_nothing_to_look_back_on(play):
     play("finish", confess=True)
     assert text_of(play("lookback")["look"]) == "형사에게 「…제가 그랬어요.」라고 말했다."
+
+
+def test_a_later_memory_does_not_spoil_the_one_before(play):
+    """놓친 손(M3)이 떠오르기 전에는 '놓기 전에'라는 실마리를 흘리지 않는다"""
+    to_ch2_done(play)
+    play("next", n=2)
+    said = "붙잡다"
+    early = play("recall", text=said)
+    assert early["kind"] == "locked" and not any("놓기 전" in l for l in early["lines"])
+    play("recall", text="단추")
+    assert play("recall", text="손")["id"] == "M3"
+    assert any("놓기 전" in l for l in play("recall", text=said)["lines"])
