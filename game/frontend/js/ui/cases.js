@@ -84,6 +84,21 @@ const LIFE = {
 // ---------------------------------------------------------------- 화면
 const GLOW = { ipo: '#1b2850', witness: '#123f45', village: '#4a2236' };
 let at = 0; let since = 0; let raf = 0; let width = [];
+let inked = 0;                                                     // 도장을 찍기 시작한 때. 0 이면 안 찍는다
+/** 고른 사건 위에 빨간 도장. 크게 날아와 제 크기로 찍힌다 */
+function ink(s, mid) {
+  const k = s < 0.04 ? 4 : s < 0.08 ? 3 : s < 0.12 ? 2 : 1; const jolt = s > 0.12 && s < 0.4 ? Math.round(Math.sin(s * 95) * 4 * (1 - (s - 0.12) / 0.28)) : 0;
+  const c = seal(); g.imageSmoothingEnabled = false; g.drawImage(c, Math.round(mid - c.width * k / 2), Math.round(TOP + TALL / 2 - c.height * k / 2) + jolt, c.width * k, c.height * k);
+}
+let sealed = null;
+function seal() {
+  if (sealed) return sealed; const font = `22px ${getComputedStyle(root).getPropertyValue('--font-title') || 'Galmuri11'}`; const c = document.createElement('canvas'); const p = c.getContext('2d', { willReadFrequently: true }); const text = tr('cases.stamp');
+  p.font = font; c.width = Math.ceil(p.measureText(text).width) + 28; c.height = 44; p.font = font; p.textBaseline = 'middle'; p.textAlign = 'center';
+  p.fillStyle = '#efe6d6'; p.fillRect(0, 0, c.width, c.height); p.fillStyle = '#d8303f'; p.fillRect(2, 2, c.width - 4, c.height - 4); p.fillStyle = '#efe6d6'; p.fillRect(5, 5, c.width - 10, c.height - 10); p.fillStyle = '#d8303f'; p.fillText(text, c.width / 2, c.height / 2 + 1);
+  const d = p.getImageData(0, 0, c.width, c.height);                                        // 흐린 가장자리는 없애고, 잉크가 덜 묻은 곳을 남긴다
+  for (let i = 0; i < d.data.length; i += 4) { const red = d.data[i + 1] < 140; const [r, gg, b] = red && (i * 7919 >> 4) % 23 ? [216, 48, 63] : [239, 230, 214]; d.data[i] = r; d.data[i + 1] = gg; d.data[i + 2] = b; }
+  p.putImageData(d, 0, 0); sealed = c; return c;
+}
 const cards = CASES.map((c) => {
   const b = document.createElement('button'); b.type = 'button'; b.className = `case${c.open ? '' : ' soon'}`;
   b.append(Object.assign(document.createElement('b'), { textContent: c.name }), Object.assign(document.createElement('small'), { innerHTML: c.open ? c.kind : `${ico('lock')}${tr('cases.making')}` })); return b;
@@ -104,6 +119,7 @@ function frame(now, last) {
     if (!on) { g.fillStyle = 'rgba(6, 8, 20, .38)'; g.fillRect(l, TOP, w, TALL); }
     Object.assign(cards[i].style, { left: pct(l, W), width: pct(w, W) });
   });
+  if (inked) ink((now - inked) / 1000, mid);
   raf = requestAnimationFrame((n) => frame(n, now));
 }
 
@@ -136,7 +152,8 @@ export async function chooseCase({ saves = {} } = {}) {
       if (d && !down) { put(true, 0); return; }
       if (d && !low) { end({ id: c.id, old: d }); return; }
       if (d && !d.kept && !sure) { sure = true; draw(); sfx.deny(); return; }
-      end({ id: c.id, old: null });
+      if (inked) return; inked = performance.now(); sfx.stamp(); document.removeEventListener('keydown', key, true); root.onclick = root.onpointermove = null; const hush = (e) => { e.preventDefault(); e.stopPropagation(); }; document.addEventListener('keydown', hush, true);
+      setTimeout(() => { document.removeEventListener('keydown', hush, true); done({ id: c.id, old: null }); }, 950);
     };
     const move = (i) => { if (i === at) return; mark(i); sfx.type(); }; 
     const put = (d, n) => { if ((d === down && n === low) || !CASES[at].open || (n && !old())) return; down = d; low = n; sure = false; draw(); sfx.type(); };
@@ -156,4 +173,4 @@ export async function chooseCase({ saves = {} } = {}) {
   });
 }
 
-export function closeCases() { cancelAnimationFrame(raf); root.classList.add('hidden'); root.classList.remove('on'); }
+export function closeCases() { inked = 0; cancelAnimationFrame(raf); root.classList.add('hidden'); root.classList.remove('on'); }

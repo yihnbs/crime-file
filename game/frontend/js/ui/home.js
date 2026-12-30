@@ -26,20 +26,26 @@ const ready = (async () => {
 })().catch((e) => console.warn('메인 화면 그림을 못 불러왔다', e));
 
 const dust = Array.from({ length: 26 }, () => ({ x: 270 + Math.random() * 350, y: Math.random() * H, v: 2 + Math.random() * 4, p: Math.random() * 6 }));
-let raf = 0; let t = 0; let showing = false;
+let raf = 0; let t = 0; let showing = false; let passed = 0;
 
-// ---------------------------------------------------------------- 켤 때 한 번: 「시작하려면 엔터를 누르세요」 → 첫 화면이 서서히 나온다. 그동안 아무 키나 누르면 바로 나온다
-const ROOM = [0.1, 0.6];                                                         // 초
-const part = (s, [a, b]) => Math.min(1, Math.max(0, (s - a) / (b - a)));
+// ---------------------------------------------------------------- 켤 때 한 번: 「시작하려면 엔터를 누르세요」 → 손전등이 어두운 방을 훑고 전등이 켜지며 첫 화면이 나온다. 그동안 아무 키나 누르면 바로 나온다
+// 손전등이 지나는 길 [초, x, y]. 소리(audio.js 의 torch)와 때가 맞아야 한다
+const TORCH = [[0.45, 548, 286], [1, 548, 286], [1.55, 536, 120], [1.95, 536, 120], [2.5, 360, 96], [2.85, 360, 96], [3.3, 386, 254], [4.55, 386, 254], [5, 150, 60], [5.5, 60, 60], [6.1, 190, 62], [6.7, 140, 150]];
+const LAMP = 6.85; const END = 7.5; const REACH = 84;                            // 전등이 켜지는 때, 끝나는 때, 불빛의 반지름
+const dark = (s) => s < 0.45 || (s > 3.62 && s < 3.68) || (s > 3.74 && s < 3.8) || (s > 3.86 && s < 4.2);      // 손전등이 꺼져 있는 동안. 다시 켜지면 마을 사람들 눈이 빛난다
+const lit = (s) => s >= LAMP && (s < LAMP + 0.07 || (s >= LAMP + 0.2 && s < LAMP + 0.3) || s >= LAMP + 0.42);
+function spot(s) {
+  const i = Math.max(1, TORCH.findIndex(([at]) => at >= s)); const a = TORCH[s >= TORCH.at(-1)[0] ? TORCH.length - 2 : i - 1]; const b = TORCH[s >= TORCH.at(-1)[0] ? TORCH.length - 1 : i];
+  const k = Math.min(1, Math.max(0, (s - a[0]) / (b[0] - a[0]))); const e = k * k * (3 - 2 * k); const snap = (v) => Math.round(v / 4) * 4;
+  return [snap(a[1] + (b[1] - a[1]) * e + Math.sin(s * 5.1) * 3), snap(a[2] + (b[2] - a[2]) * e + Math.sin(s * 3.7) * 3)];
+}
 const sheet = () => { const c = document.createElement('canvas'); c.width = W; c.height = H; return c.getContext('2d'); };
-const d2 = sheet(); const HOLE = {};
-const holes = (x, y) => HOLE[`${x},${y}`] ??= (() => { const c = document.createElement('canvas'); c.width = c.height = 8; c.getContext('2d').fillRect(x * 2, y * 2, 2, 2); return d2.createPattern(c, 'repeat'); })();
-/** 그림을 점 무늬로 k(0~1)만큼만 */
-function sift(im, k) {
-  d2.globalCompositeOperation = 'source-over'; d2.clearRect(0, 0, W, H); d2.drawImage(im, 0, 0); if (k >= 1) return d2.canvas;
-  d2.globalCompositeOperation = 'destination-out';
-  const n = Math.round(k * 16); for (let y = 0; y < 4; y++) for (let x = 0; x < 4; x++) if (B4[y * 4 + x] >= n) { d2.fillStyle = holes(x, y); d2.fillRect(0, 0, W, H); }
-  return d2.canvas;
+const d2 = sheet();
+/** 손전등 불빛: 가장자리는 점 무늬로 흩어진다 */
+function beam() {
+  const c = document.createElement('canvas'); c.width = c.height = REACH * 2; const p = c.getContext('2d');
+  for (let y = 0; y < REACH * 2; y++) for (let x = 0; x < REACH * 2; x++) if ((1 - Math.hypot(x - REACH, y - REACH) / REACH) * 2.6 > (B4[(y & 3) * 4 + (x & 3)] + 0.5) / 16) p.fillRect(x, y, 1, 1);
+  return c;
 }
 let boot = true; let opened;
 /** 시작 화면이 끝나면 풀린다. 무거운 준비는 그 뒤에 한다 */
@@ -57,10 +63,20 @@ async function splash() {
   const room = sheet(); room.drawImage(A.wall, 0, 0); if (A.logo) room.drawImage(A.logo, ...LOGO);
   // 먼저 한 번 누르게 한다. 브라우저는 누르기 전까지 소리를 막는다
   const p = Object.assign(document.createElement('p'), { className: 'gate', textContent: tr('home.gate') }); root.append(p); await new Promise((r) => { press(r); }); p.remove(); sfx.press();
+  const cone = beam(); const eyes = sheet(); eyes.drawImage(room.canvas, 0, 0); if (A.grin) { const [x, y, sx, sy, w, h] = VILLAGE; eyes.drawImage(A.grin, sx, sy, w, h, x, y, w, h); }
+  sfx.torch(); const born = performance.now();                                                               // 소리가 멈추지 않으니 그림도 흐른 시간대로 간다
   await new Promise((done) => {
-    let s = 0; let id = 0; const end = () => { cancelAnimationFrame(id); off(); done(); }; const off = press(end);
-    const step = (now, before) => { s += Math.min(0.05, (now - before) / 1000); if (s >= ROOM[1]) { end(); return; } black(); const k = part(s, ROOM); if (k > 0) g.drawImage(sift(room.canvas, k), 0, 0); id = requestAnimationFrame((n) => step(n, now)); };
-    id = requestAnimationFrame((n) => step(n, n));
+    let id = 0; const end = () => { cancelAnimationFrame(id); off(); done(); }; const off = press(() => { sfx.still(); end(); });
+    const step = (now) => {
+      const s = (now - born) / 1000; if (s >= END) { end(); return; } black();
+      if (lit(s)) g.drawImage(room.canvas, 0, 0);
+      else if (s < LAMP && !dark(s)) {
+        const [x, y] = spot(s); d2.globalCompositeOperation = 'source-over'; d2.clearRect(0, 0, W, H); d2.drawImage(cone, x - REACH, y - REACH);
+        d2.globalCompositeOperation = 'source-in'; d2.drawImage(s < 4 ? room.canvas : eyes.canvas, 0, 0); g.drawImage(d2.canvas, 0, 0);
+      }
+      id = requestAnimationFrame(step);
+    };
+    id = requestAnimationFrame(step);
   });
   opened();
 }
@@ -71,6 +87,7 @@ function frame(now, last) {
     g.drawImage(A.wall, 0, 0);
     const f = t % 9; const off = (f > 6 && f < 6.07) || (f > 6.16 && f < 6.4);                                  // 전등이 깜빡. 그때만 마을 사람들 눈이 빛난다
     if (off && A.dim) { g.drawImage(A.dim, 0, 0); if (A.grin) { const [x, y, sx, sy, w, h] = VILLAGE; g.drawImage(A.grin, sx, sy, w, h, x, y, w, h); } }
+    const lap = Math.floor((t + 11) / 13); if (lap > passed) { passed = lap; if (lap % 3 === 1) sfx.siren(5, 0.5); }            // 사이렌은 세 번에 한 번만, 멀리서
     const car = t % 13; if (sweep.blue && car > 2 && car < 7) {                                                  // 경찰차가 지나간다: 다가왔다가 멀어진다
       const near = 1 - Math.abs(car - 4.5) / 2.5; const turn = (t * 1.1) % 1; const k = Math.sin((turn % 0.5) * 2 * Math.PI) * near; const n = Math.floor(k * 3.99) - 1;
       if (n >= 0) g.drawImage(sweep[turn < 0.5 ? 'red' : 'blue'][Math.min(2, n)], 0, 0);
@@ -125,4 +142,4 @@ export async function homeScreen(items, start = null) {
 }
 /** 첫 클릭이나 키 입력 전에는 브라우저가 소리를 막는다. 풀렸을 때 메인 화면이면 다시 튼다 */
 export function homeSound() { if (showing) bgm('maze'); }
-export function closeHome() { showing = false; cancelAnimationFrame(raf); root.classList.add('hidden'); root.classList.remove('on'); }
+export function closeHome() { showing = false; sfx.still(); cancelAnimationFrame(raf); root.classList.add('hidden'); root.classList.remove('on'); }
