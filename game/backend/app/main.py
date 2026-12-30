@@ -344,7 +344,7 @@ def create_app(content: Content | None = None, store: Store | None = None, memor
             topic, fact = hear.match(content, s, req.npc, text, [t for t in ch["topics"] if unlocked(t, s)]) or (None, None)
         out = agent.run(s, req.npc, player_text=text, topic=topic, present=req.present,
                         share=req.share, nearby=nearby, room=req.room if interro else None, said=fact, blank=alone and not topic,
-                        think=SCRIPT.reply if spent or s.beat and (topic or not text) else None)      # 2일차부터 AI 는 직접 친 말에만 답한다
+                        think=SCRIPT.reply if spent or topic and not shown or s.beat and (topic or not text) else None)      # 화제 단추는 늘 대본이다. AI 는 직접 친 말에, 첫날에는 내민 증거에도 답한다
         if out.get("failed"):                         # 답을 못 들었다. 질문 횟수를 쓰지 않은 것으로
             used, s = s.flags.get("ai_calls"), load(req.sid)
             if used:                                  # 그래도 AI 를 부른 횟수는 남긴다

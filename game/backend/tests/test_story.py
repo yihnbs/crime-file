@@ -210,6 +210,30 @@ def test_forbidden_words_never_reach_the_ai(p):
     assert "치울 시간" in bars("sua", "당신이 범인이죠") and "치울 시간" in bars("sua", "노란 목도리 누구 거예요")
 
 
+def test_buttons_on_the_first_day_are_scripted(tmp_path):
+    """첫날도 화제 단추는 대본이다. 친 말과 내민 증거는 AI 에게 간다"""
+    from tests.test_suspect import Fake, look, say
+    from fastapi.testclient import TestClient
+    from app.main import create_app
+    from app.memory import FakeEmbedder, Memory
+    game = Play(tmp_path, REAL)
+    see(game, "sua_desk")
+    llm = Fake([look()], [say("글쎄요.")])
+    game.http = TestClient(create_app(content=REAL, store=game.store, memory=Memory(days.shelf(REAL), FakeEmbedder()), llm=llm))
+    for npc in ("sua", "boss", "sunja"):
+        topics = game.post("/api/talk", npc=npc)["choices"]      # 첫인사는 단추가 아니다
+        llm.sent.clear()
+        for t in topics:
+            game.post("/api/talk", npc=npc, choice=t["id"])
+        assert topics and llm.sent == []
+    game.post("/api/talk", npc="boss", text="요즘 잠은 잘 주무세요?")
+    typed = len(llm.sent)
+    assert typed
+    llm.turns[:] = [[look()], [say("글쎄요.")]]
+    game.post("/api/talk", npc="boss", present={"clue": game.clues[0]})
+    assert len(llm.sent) > typed
+
+
 def test_only_typed_words_go_to_the_ai(p, monkeypatch):
     """2일차부터 화제 단추와 내민 증거는 대본으로만 답한다"""
     from app.llm import MockLLM
