@@ -13,9 +13,10 @@ function frame(now, last, [city, face]) {
   g.fillStyle = '#f1ede2'; g.fillRect(28, 70, face.width + 6, face.height + 6); g.drawImage(face, 31, 73);       // 숨진 사람의 사진
   raf = requestAnimationFrame((n) => frame(n, now, [city, face]));
 }
-/** 뉴스를 켠다. 지직거리며 켜지고, 빨간 「뉴스 속보」가 쿵 뜬 다음 옆으로 걷히며 현장과 자막이 나온다 (움직임은 css/ui.css) */
+/** 뉴스를 켠다. 아래 띠가 가로로 열리며 「뉴스 속보」가 뜨고, 그 자리에 제목과 흐르는 자막이 밀려 들어온다 (움직임은 css/ui.css) */
 export async function openNews() {
   A ??= Promise.all([load('news'), load('news_face')]); const a = await A; cancelAnimationFrame(raf); raf = requestAnimationFrame((t) => frame(t, t, a));
-  root.classList.remove('hidden', 'off'); sfx.static(); sfx.alert(); await wait(1900);
+  root.classList.remove('hidden', 'off', 'told'); sfx.static(); sfx.alert(); await wait(1750);
+  root.classList.add('told'); await wait(550);
 }
 export async function closeNews() { if (!raf) return; root.classList.add('off'); await wait(600); cancelAnimationFrame(raf); raf = 0; root.classList.add('hidden'); }
