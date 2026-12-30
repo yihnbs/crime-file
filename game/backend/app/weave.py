@@ -1,6 +1,6 @@
 """이어지는 대화. 고른 화제 하나를 한 줄이 아니라 주고받는 말로 한다. 쓰는 법: 대본/이어지는_대화_쓰는법.md
 
-글은 content/talks.json (상장 전야), content/witness/talks.json (목격자) 에 두 언어를 나란히 적는다.
+글은 content/talks.json (상장 전야), content/witness/talks.json (목격자) 에 두 언어를 나란히 적는다. content/village/talks.json (수상한 마을) 은 아직 한국어만 있다.
 여기서는 새 증언을 만들지 않는다. {"fact": id} {"lie": id} {"told": true} 자리에서 원래 규칙대로 말하게 하고(do), 그 말을 끼워 넣는다.
 다음에 고를 데까지 한 토막씩만 내보낸다. 뒤에 무슨 말이 오는지 미리 나가지 않는다.
 적어 두지 않은 화제는 전처럼 나온다. 다 들은 화제를 또 물으면 again, 없으면 전처럼 짧은 대답이다.
@@ -23,6 +23,11 @@ def book(name: str) -> dict:
     f = CONTENT_DIR / f"{name}.json"
     raw = json.loads(f.read_text(encoding="utf-8")) if f.exists() else {}
     return {n: {t: v if isinstance(v, list) else [v] for t, v in ts.items()} for n, ts in raw.items()}
+
+
+def shelf(s: GameState) -> str:
+    """이 판의 대화 파일"""
+    return "village/talks" if s.flags.get("case") == "village" else "talks"
 
 
 def words(o: dict, lang: str | None = None) -> str:

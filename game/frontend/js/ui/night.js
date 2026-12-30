@@ -35,18 +35,20 @@ export function strokes(ch) {
   return [FIRST[a], ...(HALF[v] ? [put(HALF[v])] : []), put(v), ...(HALF_END[t] ? [put(v, HALF_END[t])] : []), ...(t ? [put(v, t)] : [])];
 }
 
-/** 하루나 이야기의 끝. sum: [[아이콘, 글], ...], acts: [[단추 글, 할 일], ...], remark: 형사의 한마디 (늦게 올 수 있는 약속). 치우는 함수를 돌려준다.
- *  키보드로 치듯 자음과 모음이 하나씩 나온다: 제목 → sum → note → 한마디 → 단추. 누르면 바로 다 나온다. 한마디가 늦으면 단추가 먼저 나온다 */
-export function dayEnd({ title, sum, note = '', remark = null, acts = [] }) {
+/** 하루나 이야기의 끝. sum: [[아이콘, 글], ...], acts: [[단추 글, 할 일], ...], remark: 형사의 한마디 (늦게 올 수 있는 약속), met: 그 밑에 놓이는 만난 사람들 {lead, pairs: [[이름, 이름], ...], tail}. 치우는 함수를 돌려준다.
+ *  키보드로 치듯 자음과 모음이 하나씩 나온다: 제목 → sum → note → 한마디 → 만난 사람들 → 단추. 누르면 바로 다 나온다. 한마디가 늦으면 단추가 먼저 나온다 */
+export function dayEnd({ title, sum, note = '', remark = null, met = null, acts = [] }) {
+  const people = met ? [met.lead, ...met.pairs.map((p) => p.join(' ─ ')), ...(met.tail ? [met.tail] : [])] : [];
   const d = document.createElement('div'); d.className = 'end'; stage.append(d);
-  d.innerHTML = `<b class="ticket"></b><p class="sum">${sum.map(([i]) => `<span class="wait">${ico(i)}<span></span></span>`).join('')}</p>${note ? '<p class="muted"></p>' : ''}${remark ? '<p class="remark" aria-live="polite"></p>' : ''}<p class="acts wait">${acts.map(([t]) => `<button class="btn">${t}</button>`).join('')}</p>`;
+  d.innerHTML = `<b class="ticket"></b><p class="sum">${sum.map(([i]) => `<span class="wait">${ico(i)}<span></span></span>`).join('')}</p>${note ? '<p class="muted"></p>' : ''}${remark ? '<p class="remark" aria-live="polite"></p>' : ''}${met ? `<div class="met">${people.map(() => '<p></p>').join('')}</div>` : ''}<p class="acts wait">${acts.map(([t]) => `<button class="btn">${t}</button>`).join('')}</p>`;
   const $ = (s) => d.querySelector(s); d.querySelectorAll('.acts .btn').forEach((b, i) => { b.onclick = acts[i][1]; });
   let fast = false; let wake = () => {};
   const wait = (ms) => (fast ? null : new Promise((r) => { wake = r; setTimeout(r, ms); }));
   // 자리는 다 친 글로 미리 잡아 둔다. 치는 동안 글이 옆으로 밀리지 않게
   const draw = (el, done, rest) => el.replaceChildren(done, Object.assign(document.createElement('span'), { className: 'later', textContent: rest }));
   const lines = [[$('.ticket'), title], ...[...d.querySelectorAll('.sum > span')].map((el, i) => [el.lastChild, sum[i][1]]), ...(note ? [[$('.muted'), note]] : [])];
-  lines.forEach(([el, text]) => draw(el, '', text));
+  const after = [...d.querySelectorAll('.met p')].map((el, i) => [el, people[i]]);
+  [...lines, ...after].forEach(([el, text]) => draw(el, '', text));
   async function type(el, text) {
     el.closest('.wait')?.classList.remove('wait'); const all = [...text];
     for (let i = 0; i < all.length && !fast && d.isConnected; i++) {
@@ -61,6 +63,7 @@ export function dayEnd({ title, sum, note = '', remark = null, acts = [] }) {
     for (const [el, text] of lines) await type(el, text);
     const said = remark && Promise.resolve(remark).catch(() => ''); const line = said && await Promise.race([said, wait(2500) ?? new Promise((r) => { setTimeout(r); })]);
     if (line) await type($('.remark'), line);
+    for (const [el, text] of after) await type(el, text);
     listen(false); if (!d.isConnected) return; $('.acts').classList.remove('wait'); table = d;
     if (said && !line) { fast = false; const late = await said; if (late && d.isConnected) await type($('.remark'), late); }
   })();

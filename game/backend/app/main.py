@@ -10,7 +10,7 @@ from fastapi import FastAPI, HTTPException
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 
-from . import days, extras, hear, lives, rules, weave
+from . import closing, days, extras, hear, lives, lookback, rules, weave
 from .content import Content, load_content, load_village
 from .lang import BASE, LangHeader, PerLang, tr
 from .llm import Health, MockLLM, get_llm
@@ -409,7 +409,7 @@ def create_app(content: Content | None = None, store: Store | None = None, memor
             raise HTTPException(400, tr("err.not_clue"))
         req.present = lie_of(content, s, req.npc, req.present)
         text = (req.text or "").strip()[:200]
-        woven = weave.Talk("talks", s, req.npc, req.topic, lambda w: days.holds(w, s)) if req.topic else None
+        woven = weave.Talk(weave.shelf(s), s, req.npc, req.topic, lambda w: days.holds(w, s)) if req.topic else None
         if req.reply is not None and not (woven and woven.waits(req.reply)):
             stuck()
         topic = req.topic or (extras.guess(content, s, req.npc, text, witness.memory) if text else None)
@@ -529,6 +529,25 @@ def create_app(content: Content | None = None, store: Store | None = None, memor
         if s.phase != "evening" or s.flags.get("case") == "village":
             stuck()
         return {"text": remark(store, load, now, req.sid, llm, health), "ai": health.public()}
+
+    @app.post("/api/close")
+    def close_day(req: SidReq):
+        """하루 마감 화면이 떴다. 그동안 인물끼리 이야기한다 (app/closing.py). 무슨 말을 했는지는 돌려주지 않는다"""
+        s = load(req.sid)
+        b = days.beat(book(s), s)
+        if not b or b["kind"] != "close":
+            stuck()
+        closing.talk(store, load, req.sid, b, days.people(now(s)), llm, health)
+        return {"ok": True, "ai": health.public()}
+
+    @app.post("/api/lookback")
+    def look_back(req: SidReq):
+        """결말 뒤의 되돌아보기 (app/lookback.py). 결말을 본 판에만 준다. 보여 줄 것이 없으면 null"""
+        s = load(req.sid)
+        b = days.beat(book(s), s)
+        if not b or b["kind"] != "end":
+            stuck()
+        return {"look": lookback.look(now(s), s)}
 
     @app.post("/api/quiz")
     def quiz(req: QuizReq):

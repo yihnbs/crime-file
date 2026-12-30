@@ -47,7 +47,7 @@ def topics(content: Content, s: GameState, npc: str) -> list[dict]:
     rows = [{"id": t["id"], "label": t["label"], "heard": t["id"] in heard,
              "new": bool(t.get("unlock")) and t["id"] not in heard}
             for t in content.extras[npc]["topics"] if _open(t, s, npc)]
-    return rows if s.flags.get("case") == "village" else weave.mark(rows, "talks", s, npc, lambda w: days.holds(w, s))
+    return weave.mark(rows, weave.shelf(s), s, npc, lambda w: days.holds(w, s))
 
 
 def nearest(text: str, rows: list[dict], memory) -> str | None:
@@ -113,6 +113,8 @@ def talk(content: Content, s: GameState, npc: str, topic: str | None = None,
             _heard(s, npc).append(topic)
         face = faces.get(topic, 0)
         new_t = _testify(s, npc, topic, t.get("testimony"))
+        if t.get("note"):
+            days.note(s, t["note"], npc)
         if t.get("breaks") and t["breaks"] not in _broken(s, npc):
             _broken(s, npc).append(t["breaks"])
             contradiction = True

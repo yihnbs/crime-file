@@ -123,6 +123,10 @@ class Play(Base):
             b = self.s["beat"]
             if b["kind"] == "end" or b["id"] == until:
                 return b
+            if b["kind"] == "close":
+                assert self.post("/api/close")["ok"]
+                self.next()
+                continue
             if b["kind"] == "free":
                 if self.done:
                     self.next()
@@ -407,7 +411,7 @@ def test_the_hall_is_searched_by_hand(tmp_path):
     p.scene()
     p.next()
     pick(hall(), "out")
-    assert p.post("/api/beat")["lines"][0]["text"].startswith("말숙 할머니가 우산을")
+    assert "v2_mal" in p.store.load(p.sid).flags
 
 
 def test_the_second_evening_is_quiet(tmp_path):

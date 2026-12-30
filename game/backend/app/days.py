@@ -1,7 +1,8 @@
 """2일차부터 결말까지. 무엇이 언제 바뀌는지는 전부 content/days.json 에 있고, 여기는 그것을 돌리기만 한다.
 
-- beats   : 차례대로 지나가는 토막. scene 정해진 장면 · free 돌아다니는 낮 · night 고르는 심문 · final 지목 · end 끝 화면
+- beats   : 차례대로 지나가는 토막. scene 정해진 장면 · free 돌아다니는 낮 · night 고르는 심문 · final 지목 · close 하루 마감 (app/closing.py) · end 끝 화면
 - patches : 조건(when)이 맞는 동안 1일차 내용 위에 덮어쓰는 것. 물건, 문서, 인물, 조연, 자리(stage)
+- lookback: 결말 뒤의 되돌아보기 (app/lookback.py). 물음이나 줄이나 화제에 note 가 있으면 그 이름으로 고른 것과 들은 말을 적어 둔다
 - clues, people : 새 단서와, 대화 상대가 아닌 사람의 이름
 
 장면은 다음 물음까지 한 토막씩만 화면으로 보낸다. 답이 맞는지도 서버가 정한다. 정답이 미리 나가지 않게.
@@ -19,7 +20,7 @@ from .lang import again
 from .state import GameState, Testimony
 
 SEARCHES = 10                              # 새날에 다시 차는 노트북 검색 횟수 (state.py 의 처음 값과 같다)
-KINDS = {"scene": "scene", "free": "day", "night": "evening", "final": "scene", "end": "end"}      # 토막 → state.phase
+KINDS = {"scene": "scene", "free": "day", "night": "evening", "final": "scene", "close": "scene", "end": "end"}      # 토막 → state.phase
 
 
 class Stuck(Exception):
@@ -143,6 +144,11 @@ def clue_text(content: Content, s: GameState, c: str) -> dict:
     return {"name": content.clues[c]["name"], "text": _words(content, s, content.clues[c]["text"])}
 
 
+def note(s: GameState, key: str, value, **more) -> None:
+    """되돌아보기에 쓸 것을 적어 둔다. 되돌아간 자리에는 redo 가 적힌다"""
+    s.notes.append({"key": key, "value": value, **more})
+
+
 def _effects(content: Content, s: GameState, line: dict, text: str) -> list[str]:
     """줄 하나가 남기는 것: 단서 give, 깃발 flag, 증언 say, 깨진 거짓말 broken. 새로 얻은 단서를 돌려준다"""
     new = [c for c in _all(line.get("give", [])) if c not in s.clues]
@@ -156,6 +162,8 @@ def _effects(content: Content, s: GameState, line: dict, text: str) -> list[str]
         tid = say.get("id") or lie or f"d_{zlib.crc32(said.encode()):x}"
         if not any(t.id == tid or (lie and t.lie_id == lie) for t in s.testimonies):
             s.testimonies.append(Testimony(id=tid, npc=npc, text=said, lie_id=lie))
+    if line.get("note"):
+        note(s, line["note"], line.get("who"))
     for npc, lies in line.get("broken", {}).items():
         had = s.npc[npc].contradicted if npc in s.npc else s.flags.setdefault("xbroken", {}).setdefault(npc, [])
         had += [l for l in lies if l not in had]
@@ -246,6 +254,8 @@ def enter(content: Content, s: GameState, bid: str) -> None:
                 lives.morning(s)
             if b.get("mark"):
                 s.mark = lives.shot(s)
+            if b["kind"] == "close":
+                settle(s, b)
             if b.get("save"):                            # 대결 바로 앞
                 lives.before(s)
             if b["kind"] != "scene" or any(holds(l.get("when"), s) for l in b["lines"]):
@@ -254,12 +264,18 @@ def enter(content: Content, s: GameState, bid: str) -> None:
     raise Stuck(bid)
 
 
+def settle(s: GameState, b: dict) -> None:
+    """하루 마감. 퍼지는 말은 대본이 정했으므로 깃발은 여기서 바로 켜고, 나눈 말은 미리 써 둔 것으로 채워 둔다. AI 가 쓴 말은 나중에 갈아 끼운다 (app/closing.py)"""
+    s.flags[b["close"]["flag"]] = True
+    s.nights.setdefault(b["id"], {"talks": [p["lines"] for p in b["close"]["pairs"]], "asked": False})
+
+
 def rewind(content: Content, s: GameState) -> GameState:
     """나쁜 결말에서, 표시해 둔 토막의 처음으로. 그 뒤에 고른 것과 쓴 것은 다 없던 일이 된다"""
     b = beat(content, s)
     if not b or not b.get("again") or not s.mark:
         raise Stuck(s.beat)
-    return GameState.model_validate_json(s.mark).model_copy(update={"mark": s.mark, "dawn": s.dawn})
+    return GameState.model_validate_json(s.mark).model_copy(update={"sid": s.sid, "mark": s.mark, "dawn": s.dawn, "notes": [*s.notes, {"key": "redo", "value": s.beat}], "nights": s.nights})
 
 
 def start(content: Content, s: GameState) -> None:
@@ -396,6 +412,8 @@ def answer(content: Content, s: GameState, i: int, pick) -> dict:
         k = next((k for k, o in opts if k == pick and holds(o.get("when"), s)), None)
         if k is None:
             raise KeyError(pick)
+    if usable and l.get("note") and "pick" in l:
+        note(s, l["note"], pick, ok=k is not None and l_ok(l, k), beat=s.beat)
     if not usable:                                           # 맞는 것을 하나도 안 가졌다. 막히지 않게 아무거나 받는다
         k = -1
     elif k is None or not l_ok(l, k):
@@ -406,6 +424,8 @@ def answer(content: Content, s: GameState, i: int, pick) -> dict:
     if k >= 0 and l.get("set"):
         o = _choices(l)[k]
         s.flags[l["set"]] = o.get("id") or o.get("text") or pick
+    if k >= 0 and l.get("note") and "pick" not in l:
+        note(s, l["note"], _choices(l)[k].get("id", k), text=_choices(l)[k]["text"])
     s.at, s.chose, s.miss = i + 1, [i, k], 0
     return {"ok": True, "lines": []}
 
@@ -538,6 +558,9 @@ def public(content: Content, s: GameState) -> dict:
     row = {"id": b["id"], "kind": b["kind"], **{k: b[k] for k in ("place", "with", "time", "places", "closed", "title", "note", "seats", "open", "me", "walk", "mute", "face", "focus", "tight", "desk") if k in b}}
     if b["kind"] == "free":
         row["due"] = due(content, s)
+    if b["kind"] == "close":                                 # 무슨 말을 했는지는 안 보낸다. 누가 만났는지뿐이다
+        c, known = b["close"], people(content)
+        row |= {"remark": b.get("remark", ""), "met": {"lead": c["lead"], "tail": c.get("tail", ""), "pairs": [[known[n]["name"] for n in pair(p)] for p in c["pairs"]]}}
     if b["kind"] == "end" and b.get("again") and s.mark:
         row["again"] = True
     if b["kind"] == "night":
@@ -551,6 +574,11 @@ def public(content: Content, s: GameState) -> dict:
                 "closing": b["blank"] if not who else b["short"].format(slots=", ".join(empty)) if empty else b.get("thin", b["blank"]) if part else b["full"],
                 "back": bool(b.get("back")) and not s.flags.get("looked_back")}
     return out | {"beat": row}
+
+
+def pair(p: dict) -> list[str]:
+    """하루 마감에 만난 두 사람. 먼저 말한 사람부터"""
+    return list(dict.fromkeys(l["who"] for l in p["lines"]))
 
 
 def lead(content: Content, s: GameState) -> str:
@@ -611,6 +639,9 @@ def problems(content: Content) -> list[str]:
             bad.append(f"{b['id']}: 꼭 할 것(must)이 없다")
         if b.get("kind") not in KINDS:
             bad.append(f"{b['id']}: 모르는 종류 {b.get('kind')}")
+        for p in b.get("close", {}).get("pairs", []):
+            if len(pair(p)) != 2 or [l["who"] for l in p["lines"]] != pair(p) * 2 or not set(pair(p)) <= set(known) & set(b["close"]["cast"]):
+                bad.append(f"{b['id']}: 두 사람이 번갈아 두 번씩이 아니다 {pair(p)}")
         for i, l in enumerate(b.get("lines", [])):
             if _choices(l) and "look" not in l and not any(o.get("ok") for o in _choices(l)):
                 bad.append(f"{b['id']}.lines.{i}: 맞는 답이 없다")

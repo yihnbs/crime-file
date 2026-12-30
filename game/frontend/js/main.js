@@ -147,7 +147,8 @@ async function goDays(from) {
   await days.follow({
     busy() { phase = 'cutscene'; mood.suspend(true); hide('#hud'); hide('#prompt'); },
     play() { phase = 'play'; showLives(); mood.suspend(false); mood.dayBgm(); },
-    night, home: goHome,
+    night, home: goHome, save: saveNow,
+    ended() { phase = 'end'; },
   });
 }
 let leaving = false;

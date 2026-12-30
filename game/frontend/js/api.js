@@ -65,6 +65,8 @@ export const api = {
   endDay: () => insist(() => post('/api/end_day')),                 // 1일차에 경찰서로 돌아간다
   hint: () => post('/api/hint'),                                   // 막힌 자리에서 「힌트를 본다」를 골랐을 때만
   remark: () => post('/api/remark'),                               // 하루 끝 화면의 형사 한마디. 하루에 한 번만 지어진다
+  close: () => post('/api/close'),                                 // 하루 마감 화면이 떠 있는 동안 인물끼리 이야기한다. 무슨 말을 했는지는 안 온다
+  lookback: () => post('/api/lookback'),                           // 결말 뒤의 되돌아보기 (js/ui/lookback.js)
   quiz: (scene, at, pick) => insist(() => post('/api/quiz', { scene, at, pick })),      // 전화 대본 속의 물음. at = 대본의 몇 번째 줄
   back: (to) => insist(() => post('/api/back', { to })),             // 생명칸이 다 꺼진 뒤 (js/ui/lives.js)
   rewind: () => insist(() => post('/api/rewind')),                 // 나쁜 결말 뒤에 마지막 밤의 처음으로

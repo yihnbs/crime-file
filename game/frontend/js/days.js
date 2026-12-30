@@ -1,5 +1,5 @@
 // 1일차 밤 다음부터 결말까지. 무엇이 나오고 무엇이 맞는지는 전부 서버가 정하고(backend/app/days.py), 여기는 지금 토막을 보여 주기만 한다.
-// 장면(scene) · 돌아다니는 낮(free) · 고르는 심문(night) · 지목(final) · 끝 화면(end)
+// 장면(scene) · 돌아다니는 낮(free) · 고르는 심문(night) · 지목(final) · 하루 마감(close) · 끝 화면(end)
 import { tr } from './i18n.js';
 import { api, store } from './api.js';
 import { bgm, sfx, stopBgm } from './audio.js';
@@ -8,6 +8,7 @@ import { answer, closeDialog, say, tale } from './ui/dialog.js';
 import { closeUp } from './ui/closeup.js';
 import { fadeOut, fadeIn } from './ui/fx.js';
 import { choose, dayEnd } from './ui/night.js';
+import { lookBack } from './ui/lookback.js';
 import { lapse } from './ui/lives.js';
 import { notebook } from './ui/notebook.js';
 import { laptop } from './ui/laptop.js';
@@ -135,7 +136,7 @@ async function envelope(b) {
 }
 
 /** 지금 토막부터 이어 간다. 돌아다니는 낮이 나오면 play() 를 부르고 끝난다. 할 일은 js/main.js 가 준다 */
-export async function follow({ busy, play, night, home }) {
+export async function follow({ busy, play, night, home, ended, save }) {
   for (;;) {
     const b = now();
     if (b.kind === 'free') {
@@ -143,8 +144,14 @@ export async function follow({ busy, play, night, home }) {
       await move(b, true); play(); return;
     }
     busy();
+    if (b.kind === 'close') {      // 하루 마감: 그동안 인물끼리 만난다. 화면에는 누가 만났는지만 나온다
+      await move(b); ended(); api.close().catch(() => {}); const s = store.state; let go = null; const on = new Promise((r) => { go = r; });
+      const off = dayEnd({ title: b.title, sum: [...(s.clues.length ? [['pin', tr('sum.clues', s.clues.length)]] : []), ['quill', tr('sum.said', s.testimonies.length)]], remark: b.remark, met: b.met, acts: [[tr('day.go'), go], [tr('pause.save'), save], [tr('go.home'), home]] });
+      await on; busy(); await fadeOut(); await api.next(b.id); off(); $('#lids').className = ''; where = 'dark'; continue;
+    }
     if (b.kind === 'end') {
-      await move({}); const s = store.state; let gone = null; const redo = new Promise((r) => { gone = r; });
+      await move({}); if (store.state.case === 'village') { hear(b); await lookBack(); }
+      const s = store.state; let gone = null; const redo = new Promise((r) => { gone = r; });
       const off = dayEnd({ title: b.title, sum: [['pin', tr('sum.clues', s.clues.length)], ['quill', tr('sum.said', s.testimonies.length)]], note: b.note ?? '', acts: [...(b.again ? [[tr('village.redo'), gone]] : []), [tr('go.home'), home]] });
       if (!hear(b)) bgm('lullaby'); if (!b.again) return;
       await redo; await api.rewind(); off(); stopBgm(); where = 'dark'; continue;

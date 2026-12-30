@@ -3,7 +3,7 @@ import { bgm, sfx } from '../audio.js';
 
 // 첫날은 밝고 포근하다. 둘째 날은 조금 비고, 으스스한 것은 밤과 셋째 날부터.
 const TIMES = [
-  [/^v1_(floor|bell)|^v2_door|^v3_confess/, 'village_night'], [/^v1_dinner/, 'village_feast'], [/^v4_table/, 'village_table'],
+  [/^v1_(floor|bell|close)|^v2_door|^v3_confess/, 'village_night'], [/^v1_dinner/, 'village_feast'], [/^v4_table/, 'village_table'],
   [/^v4_/, 'village_pick'], [/^v_(end|fin)_/, 'village_end'], [/^v1_/, 'village_first'], [/^v2_/, 'village_day'], [/^v3_/, 'village_late'],
 ];
 const DRY = /^v1_(stop|wake|walk|sot|cat|bus|door|room|dinner)|^v_/;            // 첫날 밤에 비가 오기 시작해서 월요일에 그친다

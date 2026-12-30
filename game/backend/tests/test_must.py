@@ -98,7 +98,8 @@ def walked(tmp_path_factory):
             p.steps = getattr(p, "steps", 0) + 1
             p.free(b["open"][p.steps % len(b["open"]):] + b["open"][:p.steps % len(b["open"])])
             continue
-        p.scene()
+        if b["kind"] == "scene":                         # 하루 마감(close)은 볼 장면이 없다
+            p.scene()
         if p.beat == b["id"]:
             p.next()
     raise AssertionError(p.beat)

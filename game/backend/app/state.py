@@ -50,6 +50,9 @@ class GameState(BaseModel):
     lives: int = 5
     dawn: str | None = None           # 오늘(목격자는 이 장)의 처음. 「오늘 처음부터」가 여기로 돌아간다
     check: str | None = None          # 대결 바로 앞
+    # 되돌아보기 (app/lookback.py, app/closing.py). 되돌아가도 안 지워지고, 결말을 보기 전에는 화면으로 안 나간다
+    notes: list[dict] = Field(default_factory=list)      # 고른 것과 들은 말, 일어난 차례로 [{key, value, ...}]
+    nights: dict = Field(default_factory=dict)           # 하루 마감에 인물끼리 나눈 말 {토막: {talks, asked}}
     mark: str | None = None           # mark 가 달린 토막에 들어선 순간의 판. 끝 화면에서 여기로 되돌아간다
 
 
