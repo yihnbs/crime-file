@@ -1,6 +1,7 @@
 // 까만 화면 위의 두 장면: 여럿 가운데 한 사람 고르기, 하루의 끝. 글은 부르는 쪽이 준다
 import { photo } from './board_art.js';
 import { covered, ico, menu, peek } from './kit.js';
+import { sfx } from '../audio.js';
 
 const stage = document.getElementById('stage'); const SIZE = [90, 84];       // 사진 크기 (도트 칸)
 let table = null;
@@ -29,5 +30,10 @@ export function dayEnd({ title, sum, note, acts = [] }) {
   const d = document.createElement('div'); d.className = 'end'; stage.append(d);
   d.innerHTML = `<b class="ticket">${title}</b><p class="sum">${sum.map(([i, t]) => `<span>${ico(i)}${t}</span>`).join('')}</p><p class="muted">${note}</p><p class="acts">${acts.map(([t]) => `<button class="btn">${t}</button>`).join('')}</p>`;
   d.querySelectorAll('.acts .btn').forEach((b, i) => { b.onclick = acts[i][1]; }); table = d;
-  return () => { table = null; d.remove(); };
+  // 제목은 타자기로 한 글자씩 친다. 자리는 처음부터 잡아 두고, 단추는 바로 누를 수 있다
+  const head = d.querySelector('.ticket'); const all = [...title]; let n = 0; head.setAttribute('aria-label', title);
+  const show = () => { head.replaceChildren(all.slice(0, n).join(''), Object.assign(document.createElement('span'), { className: 'later', textContent: all.slice(n).join('') })); };
+  const hit = () => { n++; show(); if (all[n - 1] !== ' ') sfx.clack(); if (n < all.length) timer = setTimeout(hit, 90 + Math.random() * 60); else timer = setTimeout(() => sfx.ding(), 220); };
+  show(); let timer = setTimeout(hit, 500);
+  return () => { clearTimeout(timer); table = null; d.remove(); };
 }
