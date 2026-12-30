@@ -9,6 +9,7 @@
 두 사람은 따로 부른다. 자기가 아는 것과 제가 한 말, 상대가 방금 한 말만 받는다. never 는 AI 에게 알리지 않는다: 숨길 게 있다고 하면 수상하게 군다.
 늦거나 실패하거나 하면 안 되는 말을 한 쌍은 미리 써 둔 대화다. 나눈 말은 판(nights)에만 두고 결말 뒤 되돌아보기에서만 나간다.
 """
+import re
 import time
 from concurrent.futures import ThreadPoolExecutor, wait
 
@@ -19,6 +20,7 @@ from .npc_agent import GAME_CALLS, _has
 from .psych import limit_sentences
 
 WAIT = 8.0                         # 두 쌍을 다 합쳐 이만큼만 기다린다 (초)
+ORDER = re.compile(r"반말|존댓말|말투|한두 문장|문장으로|\d+ ?자 |대사|해야 한다")      # 말이 아니라 받은 지시를 되풀이했다 (이 대화는 한국어로만 쓴다)
 MAX = 100                          # 한 번에 하는 말이 이보다 길면 버린다
 
 
@@ -50,7 +52,7 @@ def _written(c: dict, p: dict, names: dict, llm, until: float, lang: str, used: 
             raise Bad("slow")
         used.append(who)
         line = limit_sentences(llm.say(*_turn(c, p, names, said, lang), left), 2)
-        if not line or len(line) > MAX or "\n" in line or any(_has(w, line) for w in c["never"] + c["cast"][who].get("never", [])):
+        if not line or len(line) > MAX or "\n" in line or ORDER.search(line) or any(_has(w, line) for w in c["never"] + c["cast"][who].get("never", [])):
             raise Bad("line")
         said.append({"who": who, "text": line})
     for who in days.pair(p):

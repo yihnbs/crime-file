@@ -413,18 +413,22 @@ def create_app(content: Content | None = None, store: Store | None = None, memor
         woven = weave.Talk(weave.shelf(s), s, req.npc, req.topic, lambda w: days.holds(w, s)) if req.topic else None
         if req.reply is not None and not (woven and woven.waits(req.reply)):
             stuck()
-        topic = req.topic or (extras.guess(content, s, req.npc, text, witness.memory) if text else None)
+        own = bool(desk and text and s.flags.get("case") == "village" and lang_now.get() == BASE and s.flags.get("ai_calls", 0) < GAME_CALLS)      # 스스로 답할 수 있으면 비슷한 화제로 넘겨짚지 않는다
+        topic = req.topic or (extras.guess(content, s, req.npc, text, None if own else witness.memory) if text else None)
         aimed = next((l for l in content.extras[req.npc].get("lies", []) if req.present and l["id"] == req.present.get("lie_id")), None)
         broke = aimed and aimed["id"] in s.flags.get("xbroken", {}).get(req.npc, [])
         said, tried = None, False      # 아는 화제가 아닌, 직접 친 말: AI 가 켜져 있으면 그 사람이 스스로 답한다 (app/village_minds.py). 마을은 한국어만
-        if (desk and text and not topic and not req.present and s.flags.get("case") == "village" and lang_now.get() == BASE
-                and s.flags.get("ai_calls", 0) < GAME_CALLS):
+        if own and not topic and not req.present:
             tried = True
             said = village_minds.answer(content, s, req.npc, text, first, llm, Player("village"), health, trace)
+            topic = None if said else extras.guess(content, s, req.npc, text, witness.memory)
+        label = next((t["label"] for t in extras.topics(content, s, req.npc) if t["id"] == topic), None)
         try:
             out = said or (extras.trade(content, s, req.npc, topic, woven, req.reply) if woven else extras.talk(content, s, req.npc, topic=topic, present=req.present, text=text))
         except KeyError:
             raise HTTPException(400, tr("err.no_topic"))
+        if desk and s.flags.get("case") == "village" and topic and not said:
+            village_minds.heard(s, req.npc, content.extras[req.npc]["name"], Player("village").me, None if woven else text or label, out.get("weave") or out["lines"])
         if aimed and not broke and not out["contradiction"] and not out["new_testimonies"] and not out["then"] and "enter" not in out:      # 거짓말에 맞대 봤는데 안 맞는다
             lives.lose(s)
         after = days.run(content, s, out.pop("then"), name=req.npc)

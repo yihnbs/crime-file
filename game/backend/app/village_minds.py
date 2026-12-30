@@ -25,8 +25,15 @@ def gate(data: dict, s: GameState, npc: str, text: str) -> list | None:
     for g in data["gates"]:
         if days.holds(g["when"], s) and _says([w for w in g["say"] if not (npc == "tak" and w == "신고")], text):      # "신고할 거 있어?" 는 탁 형사의 인사다
             return [{"who": "", "text": g["line"]}]
-    q = data["sound"]
-    return [q["line"]] if npc == q["npc"] and _says(q["say"], text) else None
+    return next(([q["line"]] for q in data["said"] if npc == q["npc"] and days.holds(q.get("when"), s) and _says(q["say"], text)), None)
+
+
+def heard(s: GameState, npc: str, name: str, me: str, asked: str | None, rows: list) -> None:
+    """화제 단추로 나눈 말도 대화 기록에 적는다. 안 그러면 조금 전에 제가 한 말을 모른다"""
+    said = [{"who": me, "text": asked}] if asked else []
+    said += [{"who": name, "text": r} if isinstance(r, str) else {"who": me if r["who"] == "me" else name, "text": r["text"]} for r in rows if isinstance(r, str) or r["who"] in ("me", npc)]
+    talk = s.flags.setdefault("ai_talk", {}).setdefault(npc, {})
+    talk["history"] = [*talk.get("history", []), *said][-12:]
 
 
 def character(data: dict, s: GameState, npc: str) -> dict:
@@ -86,7 +93,7 @@ def answer(content: Content, s: GameState, npc: str, text: str, memory, llm, pla
     hidden = ch["facts"][-1]["keywords"]
     copy = GameState(sid=s.sid, day=s.day, beat=s.beat, flags={"ai_calls": s.flags.get("ai_calls", 0)},
                      npc={npc: NpcState(trust=50, suspicion=0, history=list(was.get("history", [])), contradicted=ch["broken"], revealed=list(was.get("revealed", [])), psych={"press": was.get("press", 0)})},
-                     testimonies=[t.model_copy(update={"lie_id": None}) for t in days.noted(content, s) if t.npc == npc and not _says(hidden, t.text)])
+                     testimonies=[t.model_copy(update={"lie_id": None, "text": t.text if s.day == 1 else t.text.replace("오늘 아침", "금요일 아침")}) for t in days.noted(content, s) if t.npc == npc and not _says(hidden, t.text)])
     agent = VillageAgent(Content(characters={npc: ch}, clues={}, objects={}, docs=[], scenes={}, extras=content.extras), _Memory(memory), llm, player, health=health, desk=Suspect, trace=trace)
     try:
         res = agent.run(copy, npc, player_text=text)

@@ -256,6 +256,9 @@ async function question(text, face) {
   await wait(BEAT);
 }
 
+/** 조연과 목격자의 사람들. 답을 기다리는 점(■■■) */
+function mull(id, name) { if (!el.classList.contains('asked')) return; nameEl.textContent = name; textEl.textContent = ''; el.classList.add('thinking'); setPortrait(`${id}_f1`); look(id); }
+
 /** 대답이 아직 안 왔다: 상대가 눈을 돌리고 생각하는 모습을 보여 준다 */
 function ponder(npc) {
   if (!el.classList.contains('asked')) return;
@@ -451,8 +454,10 @@ export async function chatExtra(id) {
       } else {
         ask = { body: { topic: pick.topic }, echo: pick.talk ? null : pick.label.endsWith('?') ? pick.label : tr('talk.ask', pick.label), face: 'think' };
       }
-      if (ask.echo) await question(ask.echo, ask.face);      // 이어지는 대화는 내 첫마디부터 적혀 있다
-      try { r = await api.extra(id, ask.body); } catch (e) { if (!pick.text) throw e; giveBack(pick.text, id, x.name); continue; }
+      let back = false; const reply = api.extra(id, ask.body).finally(() => { back = true; }); setBusy(true);
+      try { [r] = await Promise.all([reply, ask.echo && question(ask.echo, ask.face).then(() => back || mull(id, x.name))]); }      // 이어지는 대화는 내 첫마디부터 적혀 있다
+      catch (e) { typing?.(); setBusy(false); if (!pick.text) throw e; giveBack(pick.text, id, x.name); continue; }
+      setBusy(false);
       if (r.contradiction && !r.weave) { notebook.proven(ask.body.present); await strike(id); }
       if (r.weave) { r = await trade(r, { id, name: x.name }, (reply) => api.extra(id, { topic: pick.topic, reply })); if (r.weave.length) await waitAdvance(); }
       else { await speakLines(id, x.name, r.lines, r.face); jot(r.new_testimonies); }
@@ -464,7 +469,7 @@ export async function chatExtra(id) {
     sfx.deny();
     toast(e.message, 'warn');
   } finally {
-    extraPick = null;
+    extraPick = null; setBusy(false);
     el.classList.remove('extra');
     sfx.close();
     close();
@@ -490,7 +495,7 @@ export async function converse(c) {
       else if (got.text) { ask = { text: got.text }; echo = got.text; face = 'normal'; } else { ask = { topic: got.topic }; echo = got.talk ? null : tr('talk.ask', got.label); }
       let back = false; const reply = c.send(ask).finally(() => { back = true; }); setBusy(true);
       let r;
-      try { [r] = await Promise.all([reply, echo && question(echo, face).then(() => { if (!back) { nameEl.textContent = name; textEl.textContent = ''; el.classList.add('thinking'); setPortrait(`${id}_f1`); look(id); } })]); }
+      try { [r] = await Promise.all([reply, echo && question(echo, face).then(() => back || mull(id, name))]); }
       catch (e) { typing?.(); setBusy(false); sfx.deny(); toast(e.message, 'warn'); await first(c.greeting); if (got.text) freeInput.value = got.text; continue; }
       setBusy(false);
       if (r.failed) { setPortrait(`${id}_f0`); giveBack(got.text ?? '', id, name); continue; }

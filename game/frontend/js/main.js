@@ -46,7 +46,7 @@ document.querySelectorAll('[data-open]').forEach((b) => b.addEventListener('clic
 }));
 
 /** 다른 화면을 띄워도 되는 때인가. 대화나 심문 중에는 되고, 컷신이나 화면이 바뀌는 동안에는 안 된다 */
-const calm = () => (guest ? witness.calm() : ['play', 'night'].includes(phase)) && !document.querySelector('.modal:not(.hidden)') && !$('#lids').className && $('#black').classList.contains('hidden');
+const calm = () => !$('#dialog').classList.contains('asked') && (guest ? witness.calm() : ['play', 'night'].includes(phase)) && !document.querySelector('.modal:not(.hidden)') && !$('#lids').className && $('#black').classList.contains('hidden');
 let saving = false;
 /** 저장 칸을 골라 저장한다. 게임 중 메뉴에서 불렀으면 끝나고 메뉴로 돌아간다 */
 async function saveNow() {
@@ -357,7 +357,7 @@ async function main() {
 
 /** 「수상한 마을」. 처음부터 끝까지 정해진 토막이라 js/days.js 가 다 끌고 간다 */
 async function villageCase(old) {
-  playAs('sodam', ['']);
+  playAs('sodam', [0, 1, 2, 3].map((n) => tr(`village.eg.${n}`)));
   if (old) resume(old); else { await api.newGame('village'); store.seen.clear(); }
   tellClues(store.state.clues, true); phase = 'cutscene'; mood.suspend(true);
   await start(old?.spot?.place?.startsWith('village') ? old.spot : VILLAGE_START); rest();

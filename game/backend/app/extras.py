@@ -51,7 +51,7 @@ def topics(content: Content, s: GameState, npc: str) -> list[dict]:
 
 
 def nearest(text: str, rows: list[dict], memory) -> str | None:
-    """직접 친 말이 가리키는 화제. 이름이나 정해 둔 말(say)이 들어 있으면 그것, 아니면 뜻이 가장 가까운 것"""
+    """직접 친 말이 가리키는 화제. 이름이나 정해 둔 말(say)이 들어 있으면 그것, 아니면 뜻이 가장 가까운 것 (memory 가 없으면 여기까지는 안 본다)"""
     flat = text.replace(" ", "").lower()
     label = {t["id"]: t["label"].replace(" ", "").lower() for t in rows}
     for t in rows:
@@ -59,7 +59,7 @@ def nearest(text: str, rows: list[dict], memory) -> str | None:
             return max((i for i, l in label.items() if l in flat and label[t["id"]] in l), key=lambda i: len(label[i]))
         if t.get("say") and re.search(t["say"], text, re.I):
             return t["id"]
-    return memory.classify(text, [(t["id"], q) for t in rows for q in (t["label"], t.get("prompt")) if q], SAME)
+    return memory and memory.classify(text, [(t["id"], q) for t in rows for q in (t["label"], t.get("prompt")) if q], SAME)
 
 
 def guess(content: Content, s: GameState, npc: str, text: str, memory) -> str | None:

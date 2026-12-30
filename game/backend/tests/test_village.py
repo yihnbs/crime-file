@@ -668,3 +668,31 @@ def test_a_broken_lie_is_not_told_again(tmp_path):
     g.put(day=3, clues=["V_SEEN"], flags={"ai_talk": {"eunchan": {"history": [{"who": "은찬", "text": old}]}}})
     assert g.tell("eunchan")["lines"][0] != old
     assert "같이 가기로 했는데" in str(g.llm.sent) and g.llm.sent
+
+
+def test_typed_words_are_not_guessed_when_the_agent_can_answer(tmp_path):
+    """이름을 부른 화제만 대본으로. 나머지는 비슷해 보여도 그 사람이 스스로 답한다"""
+    g = talker(tmp_path, reply("간장에 찍어 먹어!"))
+    assert g.tell("gapsu", "제일 맛있게 먹는 방법은 뭐예요?")["lines"] == ["간장에 찍어 먹어!"]
+
+
+def test_he_remembers_what_the_buttons_made_him_say(tmp_path):
+    g = talker(tmp_path, reply("글쎄."))
+    topic = g.tell("gapsu", "여기는 뭐가 맛있어요?")
+    said = topic["lines"] or [w["text"] for w in topic["weave"] if w["who"] == "gapsu"]
+    assert said and not g.llm.sent
+    g.tell("gapsu")
+    assert said[0] in str(g.llm.sent)
+
+
+def test_the_bus_stop_and_the_thud_have_set_answers(tmp_path):
+    g = talker(tmp_path, reply("글쎄."))
+    assert "밥부터" in g.tell("boksun", "밤에 쿵 하는 거 났어요?")["lines"][0]
+    g.put(day=3)
+    assert "우편" in g.tell("chunho", "정류장에 계셨죠? 저 봤어요.")["lines"][0] and g.llm.sent == []
+
+
+def test_quotes_in_the_lookback_were_really_said():
+    data = json.dumps([{k: v for k, v in V.days.items() if k != "lookback"}, V.extras, V.objects], ensure_ascii=False)
+    quotes = [q for m in V.days["lookback"]["moments"] for l in m["lines"] for q in re.findall(r"에게 「([^」{]+)」", l["text"])]
+    assert quotes and not [q for q in quotes if q not in data]
