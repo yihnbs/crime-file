@@ -249,14 +249,14 @@ body.village #hud { --rail: #2a1c14e6; --rule: #7a5634; }
 /* ---------------------------------------------------------------- 글자 크기 (환경설정). t-small · t-mid · t-large(css/kit.css 의 크기 그대로) · big. 수첩의 보드는 카드 크기가 정해져 있어 그대로 둔다 */
 #stage.t-small { --dot: 8.25; --dot-small: 7.5; --dot-title: 8.25; --dot-big: 11.25; }
 #stage.t-mid { --dot: 9.75; --dot-small: 8.25; --dot-title: 9.75; --dot-big: 13; }
-/* 수사 기록은 한 화면에 읽을 것이 많아 다른 창보다 한 단계씩 작다 */
-#records { --b: calc(var(--dot) * var(--u)); --s: calc(var(--dot-small) * var(--u)); --T: calc(var(--dot-big) * var(--u)); }
-#stage.t-small #records { --dot: 7.5; --dot-small: 6.75; --dot-big: 9.75; }
-#stage.t-mid #records { --dot: 8.25; --dot-small: 7.5; --dot-big: 11.25; }
-#stage.t-large #records { --dot: 9.75; --dot-small: 8.25; --dot-big: 13; }
+/* 수사 기록과 노트북은 한 화면에 읽을 것이 많아 다른 창보다 한 단계씩 작다 */
+#records, #laptop { --b: calc(var(--dot) * var(--u)); --s: calc(var(--dot-small) * var(--u)); --T: calc(var(--dot-big) * var(--u)); }
+#stage.t-small :is(#records, #laptop) { --dot: 7.5; --dot-small: 6.75; --dot-big: 9.75; }
+#stage.t-mid :is(#records, #laptop) { --dot: 8.25; --dot-small: 7.5; --dot-big: 11.25; }
+#stage.t-large :is(#records, #laptop) { --dot: 9.75; --dot-small: 8.25; --dot-big: 13; }
 #stage:is(.t-small, .t-mid) #notebook .board { --dot: 11.25; --dot-small: 9; --dot-title: 11.25; --dot-big: 15; }
 /* ---------------------------------------------------------------- 가장 크게 (작은 창에서 '크게'): 읽는 글만 한 단계 키운다. 크기는 도트 글씨가 딱 맞는 칸 수 */
-#stage.big :is(#dialog, #prompt, #toast, #closeup, #laptop, #panel, #hud, #whud, #agents, #log, #recall, #film, #home .ai-note, #notebook .read, #notebook .foot, #wbook .low) { --b: calc(15 * var(--u)); --s: calc(12 * var(--u)); --t: calc(15 * var(--u)); }
+#stage.big :is(#dialog, #prompt, #toast, #closeup, #panel, #hud, #whud, #agents, #log, #recall, #film, #home .ai-note, #notebook .read, #notebook .foot, #wbook .low) { --b: calc(15 * var(--u)); --s: calc(12 * var(--u)); --t: calc(15 * var(--u)); }
 #stage.big #notebook .foot { --s: calc(11 * var(--u)); } #stage.big #dialog .text { line-height: 1.35; } #stage.big #panel { width: calc(224 * var(--u)); }
 /* 이름과 낱말이 긴 언어: 사람 이름 칸과 AI 모니터를 넓힌다 */
 html:not([lang=ko]) #panel { width: calc(204 * var(--u)); } html:not([lang=ko]) #stage.big #panel { width: calc(236 * var(--u)); } html:not([lang=ko]) #stage:has(#dialog:not(.hidden)):has(#panel:not(.hidden)) #toast { right: calc(214 * var(--u)); }
