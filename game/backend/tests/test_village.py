@@ -44,6 +44,8 @@ class Play(Base):
                 assert self.post("/api/answer", at=ask["at"], pick=self.words.get(ask["write"], "파란색"))["ok"]
             elif "look" in ask:
                 self.look(ask)
+                if self.beat != here:                    # 고른 것이 곁길로 데려갔다
+                    return here
             elif ask["pick"]:
                 for c in reversed(self.clues):
                     r = self.post("/api/answer", at=ask["at"], pick=c)
@@ -62,17 +64,21 @@ class Play(Base):
         raise AssertionError((here, "장면이 안 끝난다"))
 
     def look(self, ask):
-        for o in sorted(ask["look"], key=lambda o: o["id"] in ("out", "box", "f5") or o["id"] == "sweater" and len(ask["look"]) < 5):      # 나가는 것은 맨 나중에
+        here = self.beat
+        for o in sorted(ask["look"], key=lambda o: o["id"] in ("out", "box", "f5", "gran") or o["id"] == "sweater" and len(ask["look"]) < 5):      # 나가는 것은 맨 나중에
             if "talk" in o:
                 self.meet(o["talk"])
+                if self.beat != here:
+                    return
                 continue
             r = self.post("/api/answer", at=ask["at"], pick=o["id"])
             self.tell(r["lines"])
-            if r["ok"]:
+            if r["ok"] or r["state"]["beat"]["id"] != here:
                 return
 
     def meet(self, npc):
         """모든 화제를 두 번씩 묻고 가진 것을 다 내민다"""
+        here = self.beat
         r = self.post("/api/extra", npc=npc)
         for t in r["topics"] * 2:
             r = self.post("/api/extra", npc=npc, topic=t["id"])
@@ -82,6 +88,8 @@ class Play(Base):
             r = self.post("/api/extra", npc=npc, present={"clue": c})
             self.heard += r["lines"]
             self.tell(r["after"])
+            if self.beat != here:                        # 내밀었더니 장면이 시작됐다
+                return
 
     def touch(self, obj):
         r = self.post("/api/investigate", object=obj)
@@ -97,6 +105,8 @@ class Play(Base):
         here = self.beat
         for who in SEATS.get(self.s["beat"].get("seats"), []):
             self.meet(who)
+            if self.beat != here or self.s["beat"]["due"]:
+                return
         for o in order or self.s["beat"]["open"]:
             if o == "gran" or self.beat != here or self.went.get((here, o), 0) > 1:      # 같은 문은 두 번까지만
                 continue
@@ -122,11 +132,13 @@ class Play(Base):
                     self.next()
                 continue
             self.scene()
-            self.next()
+            if self.beat == b["id"]:
+                self.next()
         raise AssertionError((self.beat, "막혔다"))
 
 
-SEATS = {"v1_walk": [], "v2_day": ["jeongsik", "gapsu", "eunchan"], "v3_day": ["jeongsik", "malsuk", "gapsu", "suncheol", "eunchan", "boksun"], "v3_mayor": ["chunho", "eunchan"]}
+EVERY = ["eunchan", "jeongsik", "malsuk", "suncheol", "gapsu", "boksun", "chunho", "tak", "hyesuk"]
+SEATS = {"v1_walk": EVERY, "v2_day": ["jeongsik", "gapsu", "eunchan"], "v3_day": ["jeongsik", "malsuk", "gapsu", "suncheol", "eunchan", "boksun"], "v3_mayor": ["chunho", "eunchan"]}
 RIGHT = ["펜을 내려놓는다", "혜숙", "뒷마당"]
 
 
@@ -155,26 +167,26 @@ def test_all_the_endings(tmp_path, picks, end):
                                         ("🌻🌻", "some"), ("\"'<b>x</b>", "some"), ("{nick}{me}", "some"), ("chunho", "some"), ("가" * 500, "some"), ("a\nb\x00", "some")])
 def test_what_the_player_writes(tmp_path, color, kind):
     p = Play(tmp_path, {"좋아하는 색": color}, RIGHT)
-    p.run(until="v1_walk")
+    p.run(until="v1_room")
     s = p.store.load(p.sid)
     kept = s.flags["wrote"]["color"]
     assert s.flags["color_is"] == kind and len(kept) <= 10
     if kind == "some":
-        assert f"「{kept}」…." in p.said                   # 친 그대로. 사람 이름표나 {자리}로 읽지 않는다
+        assert f"「{kept}」? 그래, 내가 한번 찾아볼게." in p.said                   # 친 그대로. 사람 이름표나 {자리}로 읽지 않는다
         assert kept == " ".join(color.replace("\x00", "").split())[:10].strip()
     p.run(until="v3_confess")
     book = next(c["text"] for c in p.s["clues"] if c["id"] == "V_BOOK")
     assert {"some": f"내가 말한 색: 「{kept}」", "blank": "나는 색을 말한 적이 없다.", "yellow": "처음 혼자 온 여행이라고는 말한 적이 없다."}[kind] in book
-    assert ("저, 그 색 아닌데요." in p.said) == (kind == "some")
+    assert ("어제 내가 말한 색" in p.said) == (kind == "some")
 
 
 def test_food_and_nickname_branches(tmp_path):
     p = Play(tmp_path, {"좋아하는 색": "노란색", "좋아하는 음식": "호박죽", "어릴 때 별명": ""}, RIGHT)
     p.run(until="v2_move")
-    assert "혼자 하는 여행은 이번이 처음이지?" in p.said and "「소담이」 일어났네!" in p.said and "만난 지 하루도 안 됐는데" in p.said
+    assert "혼자 하는 여행은 이번이 처음이지?" in p.said and "그럼 소담이. 이름이 벌써 귀엽네." in p.said and "만난 지 하루도 안 됐는데" in p.said
     p = Play(tmp_path, {"좋아하는 색": "노랑", "좋아하는 음식": "호박죽 말고 다", "어릴 때 별명": "x"}, RIGHT)
     p.run(until="v2_move")
-    assert "호박죽 달라고는 안 했는데요" in p.said
+    assert "호박죽이잖아. 어제 그렇게 말했잖아." in p.said
 
 
 def test_answers_never_reach_the_browser(tmp_path):
@@ -189,11 +201,92 @@ def test_answers_never_reach_the_browser(tmp_path):
 
 def test_the_picture_comes_back_in_the_middle_of_a_scene(tmp_path):
     p = Play(tmp_path)
-    assert p.beat == "v1_stop"
+    p.run("v2_gran")
     r = p.post("/api/beat")
-    assert r["pic"] == "" and "v_stop" in [l.get("pic") for l in r["lines"]] and r["ask"]["write"]
-    p.post("/api/answer", at=r["ask"]["at"], pick="파랑")
-    assert p.post("/api/beat")["pic"] == "v_stop"
+    assert r["pic"] == "v_gran" and all("box" in o for o in r["ask"]["look"])
+    p.post("/api/answer", at=r["ask"]["at"], pick="gran")
+    r = p.post("/api/beat")
+    p.post("/api/answer", at=r["ask"]["at"], pick=1)
+    assert p.post("/api/beat")["pic"] == "v_photo"
+
+
+def test_the_first_evening_is_free(tmp_path):
+    """눈을 뜨면 바로 걷는다. 아홉 명 모두 저마다 다른 말을 하고, 혜숙에게 방을 물어야 넘어간다"""
+    p = Play(tmp_path)
+    assert p.beat == "v1_stop" and p.run("v1_walk")
+    hello = [p.post("/api/extra", npc=n)["lines"][0] for n in EVERY]
+    assert len(set(hello)) == 9 and hello[-1] == "어서 와요. 춥죠? 밥은 먹었어요?" and not p.s["beat"]["due"]
+    odd = {n: [p.post("/api/extra", npc=n, text="ㅁㄴㅇㄹ")["lines"][0] for _ in range(4)] for n in EVERY}
+    assert len({t for v in odd.values() for t in v}) == 36
+    assert "주운 장기말" not in str(p.post("/api/extra", npc="suncheol")["topics"])
+    assert p.touch("v_bus") and p.beat == "v1_bus"
+    p.scene()
+    p.next()
+    assert p.beat == "v1_walk" and "주운 장기말" in str(p.post("/api/extra", npc="suncheol")["topics"])
+    assert p.post("/api/extra", npc="hyesuk", topic="room")["event"] == {"type": "beat"}
+
+
+def test_counting_the_bowls(tmp_path):
+    """열한 그릇은 플레이어가 센다. 틀리면 다시 세고, 많다고 먼저 말하지 않는다"""
+    p = Play(tmp_path)
+    p.run("v1_dinner")
+    for _ in range(20):
+        q = p.post("/api/beat")
+        assert "열하나다" not in str(q["lines"]) and "하나 많" not in str(q["lines"])
+        ask = q["ask"]
+        if ask.get("bare"):
+            break
+        for o in ask.get("look") or ask.get("options") or [{"id": "x"}]:
+            if p.post("/api/answer", at=ask["at"], pick=o["id"])["ok"]:
+                break
+    assert [p.post("/api/answer", at=ask["at"], pick=n)["ok"] for n in (0, 2, 1)] == [False, False, True]
+
+
+def test_an_old_save_goes_on(tmp_path):
+    """대본이 바뀌기 전에 저장한 판. 줄 번호가 안 맞으니 보던 장면을 처음부터 하고, 끝까지 간다"""
+    old = ["v1_stop", "v1_walk", "v1_door", "v1_room", "v1_dinner", "v1_floor", "v1_bell", "v2_morning", "v2_move", "v2_day", "v2_eve", "v2_hall", "v2_yard", "v2_gran", "v2_door", "v3_confess", "v3_go", "v3_call",
+           "v3_day", "v3_cop", "v3_note", "v3_mayor", "v3_shed", "v3_bag", "v3_ground", "v4_table", "v4_say", "v4_hyesuk", "v4_where", "v4_stone", "v_end_rice"]
+    p = Play(tmp_path, picks=RIGHT)
+    seen, done = {}, 0
+    for _ in range(400):                                 # 새 대본을 하며 토막마다 판을 떠 둔다
+        seen.setdefault(p.beat, p.store.load(p.sid).model_copy(deep=True))
+        b = p.s["beat"]
+        if b["kind"] == "end":
+            break
+        if b["kind"] == "free" and not b["due"]:
+            p.steps = getattr(p, "steps", 0) + 1
+            p.free(b["open"][p.steps % len(b["open"]):] + b["open"][:p.steps % len(b["open"])])
+        else:
+            if b["kind"] == "scene":
+                p.scene()
+            if p.beat == b["id"]:
+                p.next()
+    for bid in old:
+        if bid not in seen:
+            continue
+        s = seen[bid].model_copy(deep=True)
+        s.flags.pop("rev")
+        s.flags["looks"] = {f"{bid}:{n}": ["h_book", "a0", "l3"] for n in range(30)}
+        s.at, s.sid = 7, f"old_{bid}"
+        p.store.save(s)
+        p.sid, p.went, p.steps = s.sid, {}, 0
+        p.s = p.http.get("/api/state", params={"sid": s.sid}).json()["state"]
+        for _ in range(40):                              # 그 토막을 벗어난다. 곁길은 돌아온다
+            b = p.s["beat"]
+            if b["id"] != bid or b["kind"] == "end":
+                break
+            if b["kind"] == "free" and not b["due"]:
+                p.free()
+            else:
+                if b["kind"] == "scene":
+                    p.scene()
+                if p.beat == bid:
+                    p.next()
+        assert p.beat != bid, bid
+        if bid in ("v1_dinner", "v3_cop"):
+            assert p.run()["kind"] == "end"
+        done += 1
+    assert done > 25
 
 
 def test_the_third_day_asks_for_the_phone_first(tmp_path):
@@ -258,18 +351,47 @@ def test_words_after_they_have_told(tmp_path):
     assert (r["lines"], r["face"]) == (["이 버스에 있었어요. …기다렸어요, 밤새."], 2)
     assert "일찍 잤어요" not in str([x for x in p.s["testimonies"] if x["npc"] == "eunchan"])
     assert ask("tak")["lines"] == ["1, 1, 2. …눌렀다가 지웠어. 조금만 기다려."]
-    for who in ("malsuk", "gapsu", "jeongsik", "suncheol"):
-        assert ask(who)["after"][0]["text"].endswith("잘 웃고 있지?")
-        assert ask(who, topic="thu")["after"][0] | {"who": ""} == {"id": "gapsu", "who": "", "text": "넷이서 떡 쪘지. 저녁까지는 일찍 잔 걸로 할게.", "face": "f1"}
+    p.edit(clues=[*p.clues, "V_BUS", "V_LETTER"])
+    said = [str((q["lines"], q["after"])) for q in (ask(w, **kw) for w in ("malsuk", "gapsu", "jeongsik", "suncheol") for kw in ({}, {"topic": "thu"}, {"present": {"clue": "V_LETTER"}}))]
+    assert len(set(said)) == 12 and not any("일찍 잤어요" in t or "초저녁" in t for t in said) and "잘 웃고 있지?" in said[0]
+    r = ask("eunchan", present={"clue": "V_BUS"})        # 긴 장면은 한 번만. 그 뒤로는 한마디
+    assert (r["event"] or {}).get("type") != "scene" and r["lines"] == ["0명이요. 지우려다가 못 지웠어요."]
 
 
-def test_the_ledger_opens_once(tmp_path):
+def test_showing_the_right_thing_starts_a_scene(tmp_path):
+    p = Play(tmp_path)
+    p.run("v3_day")
+    p.edit(clues=[*p.clues, "V_BUS"])
+    assert p.post("/api/extra", npc="eunchan", present={"clue": "V_BUS"})["event"] == {"type": "scene"} and p.beat == "v3_eunchan"
+    p.scene()
+    p.next()
+    assert p.beat == "v3_day" and "V_SEEN" in p.clues
+
+
+def test_the_hall_is_searched_by_hand(tmp_path):
+    """장부는 노란 가방 줄과 다른 줄 하나, 사진은 둘을 찾아봐야 한다. 닮은 사람이 없다고 먼저 말하지 않는다"""
     p = Play(tmp_path)
     p.run("v2_hall")
-    q = p.post("/api/beat")
-    assert "말숙이도 조금 있으면 와." in str(q["lines"])
-    look = lambda: [r["text"] for r in p.post("/api/answer", at=q["ask"]["at"], pick="h_book")["lines"]]      # noqa: E731
-    assert look() and look() == ["서랍이 잠겨 있다. 열쇠는 이장 앞치마 주머니에 있다."]
+    hall = lambda: p.post("/api/beat")["ask"]            # noqa: E731
+    pick = lambda q, o: p.post("/api/answer", at=q["at"], pick=o)      # noqa: E731
+    pick(hall(), "h_book")
+    assert p.beat == "v2_book"
+    assert [pick(hall(), o)["ok"] for o in ("l0", "l1", "l3")] == [False, False, True]
+    p.scene()
+    p.next()
+    assert p.beat == "v2_hall" and "V_BOOK" in p.clues
+    q = hall()
+    assert next(o for o in q["look"] if o["id"] == "h_book")["seen"]
+    assert pick(q, "h_book")["lines"][0]["text"] == "서랍이 잠겨 있다. 열쇠는 이장 앞치마 주머니에 있다." and p.beat == "v2_hall"
+    pick(hall(), "h_photo")
+    assert [pick(hall(), o)["ok"] for o in ("p0", "p0", "p2")] == [False, False, True]
+    p.scene()
+    p.next()
+    pick(hall(), "h_mailbag")
+    p.scene()
+    p.next()
+    pick(hall(), "out")
+    assert p.post("/api/beat")["lines"][0]["text"].startswith("말숙 할머니가 우산을")
 
 
 def test_every_scene_picture_exists():
@@ -277,20 +399,6 @@ def test_every_scene_picture_exists():
     at = Path(__file__).parents[2] / "frontend/assets/village"
     named = set(re.findall(r'"pic": "(\w+)"', json.dumps(V.days)))
     assert "v_table" in named and all((at / f"{n}.png").exists() for n in named)
-
-
-def test_malsuk_can_be_met_before_the_evening(tmp_path):
-    """장부, 우편 가방, 액자를 다 보고 나가려 하면 말숙이 들어온다. 말을 걸 수 있고, 한 번 더 나가야 나간다"""
-    p = Play(tmp_path)
-    p.run("v2_hall")
-    at = p.post("/api/beat")["ask"]["at"]
-    for o in ("h_book", "h_mailbag", "h_photo", "out"):
-        p.post("/api/answer", at=at, pick=o)
-    r = p.post("/api/beat")
-    assert r["lines"][0]["text"].startswith("말숙 할머니가 들어온다") and r["ask"]["at"] != at
-    assert "malsuk" in [o.get("talk") for o in r["ask"]["look"]]
-    p.post("/api/answer", at=r["ask"]["at"], pick="out")
-    assert p.post("/api/beat")["ask"] is None
 
 
 def test_every_sound_in_the_script_exists():

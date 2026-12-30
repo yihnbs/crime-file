@@ -6,7 +6,7 @@ const TIMES = [
   [/^v1_(floor|bell)|^v2_door|^v3_confess/, 'village_night'], [/^v1_dinner/, 'village_feast'], [/^v4_table/, 'village_table'],
   [/^v4_/, 'village_pick'], [/^v_(end|fin)_/, 'village_end'], [/^v1_/, 'village_first'], [/^v2_/, 'village_day'], [/^v3_/, 'village_late'],
 ];
-const DRY = /^v1_(stop|walk|door|room|dinner)|^v_/;            // 첫날 밤에 비가 오기 시작해서 월요일에 그친다
+const DRY = /^v1_(stop|wake|walk|sot|cat|bus|door|room|dinner)|^v_/;            // 첫날 밤에 비가 오기 시작해서 월요일에 그친다
 
 /** 이 토막의 음악과 비를 튼다. 이미 나는 것은 그대로 이어진다. 마을 토막이 아니면 false */
 export function hear(b) {

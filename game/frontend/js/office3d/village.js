@@ -28,9 +28,34 @@ export const V = {
   hill: ['#2c1838', '#45204a', '#66294f'],
   moss: ['#4d5a3a', '#66744a'],
   rain: ['#4a5264', '#5d6878', '#76828e', '#929c9f'],
+  pet: ['#7a4428', '#c47c3a', '#e8a650', '#fbe8c8'], leaf: ['#3f6b3c', '#66a04c'],
   night: ['#0d1226', '#131b34', '#1b2745', '#263556', '#34476a'],
 };
-const C = V; const flat = (c) => `${c}/flat`; const pl = (c) => `${c}/plain`;
+/** 첫째 날과 둘째 날의 밝은 색표. 열쇠와 칸 수는 V 와 같다. 땅은 볕에 마른 황토, 벽은 크림색, 기와는 푸른 회색 */
+export const SUN = { ...V,
+  ink: ['#3a2c38', '#4a3a44'],
+  dirt: ['#b5865a', '#cfa068', '#e2bd84', '#f0d6a0'], low: '#b9bd72', turf: ['#8f9c4e', '#a9b262', '#c8c97e'],
+  road: ['#7e7c92', '#9896aa', '#aeacbd', '#c0bccb'],
+  mark: ['#f4ead2', '#f0b850'],
+  roof: ['#4b5a74', '#65779a', '#7f93b4', '#a2b4cc'],
+  wall: ['#c49a72', '#dfbe90', '#f3dfb6', '#fcf0d2'],
+  wood: ['#6e4a38', '#96694a', '#b98a5e', '#d8ae7c'],
+  lit: ['#e08a3c', '#f8b850', '#ffdf8e', '#fff6d2'],
+  stone: ['#7d7380', '#9c929c', '#b9b0b2', '#d2cac4'],
+  tin: ['#7690a0', '#93aab4', '#b4c8cc', '#d8e4de'],
+  rust: ['#c07a58', '#dc9a68'],
+  bus: ['#2f7058', '#439a76', '#64b88e', '#a4dcb2'],
+  cream: ['#c8b898', '#f0e2c2', '#fff8e4'],
+  dry: ['#7f9446', '#a3ae50', '#c9c060', '#e6d27a'],
+  cop: ['#a8b0c4', '#ccd4de', '#eef0ea'],
+  navy: ['#4a6ca0', '#7ca0cc'],
+  red: ['#b8483e', '#e2695a'],
+  dusk: ['#8fbfe0', '#aacde2', '#c8dadc', '#e6dcc8', '#f8d8a8', '#fde2a0', '#fff0c0'],
+  hill: ['#7f9a68', '#9db27c', '#bcc592'],
+  moss: ['#7fa050', '#9cba62'],
+  rain: ['#a9bccb', '#bccdd8', '#d0dde2', '#e6eeec'],
+};
+let C = V; const flat = (c) => `${c}/flat`; const pl = (c) => `${c}/plain`;
 const S = 3.8; const CP = Math.cos((38 * Math.PI) / 180); const SP = Math.sin((38 * Math.PI) / 180);
 
 /** 기울어진 면(지붕): 앞쪽 처마 (z1, y1) 에서 용마루 (z0, y0) 까지. 화면에서 차지하는 만큼의 그림을 받는다 */
@@ -51,7 +76,7 @@ const sky = (mode) => P(`v_sky_${mode}`, (g, w, h) => {
   g.r(0, 0, w, h, c[0]);
   cut.forEach((q, i) => { const y = Math.round(h * q); g.r(0, y, w, h - y, c[i]); if (i) for (let x = 0; x < w; x += 4) { const u = Math.sin(x / 63 + i * 2) + Math.sin(x / 23 + i); const d = Math.round(u * 2) * 2; if (d < 0) g.r(x, y + d, 4, -d, c[i]); else g.r(x, y, 4, d, c[i - 1]); } });
   if (mode === 'dusk') for (const [x, y, l, i] of [[60, 0.17, 150, 3], [420, 0.23, 170, 5], [760, 0.18, 210, 4], [980, 0.26, 160, 6], [560, 0.31, 220, 6], [1100, 0.13, 120, 3]]) { const Y = Math.round(h * y); g.r(x, Y, l, 4, c[i]); g.r(x + 18, Y - 4, l * 0.6, 4, c[i]); g.r(x + 30, Y + 4, l * 0.5, 2, c[i]); }
-  const m = eve ? [C.night[4], C.night[3], C.night[2]] : day ? [C.rain[1], C.rain[0], C.tin[0]] : night ? [C.night[2], C.night[1], C.night[0]] : [C.hill[2], C.hill[1], C.hill[0]]; const e = eve ? [C.rain[0], C.night[4], C.night[3]] : day ? [C.rain[2], C.rain[1], C.rain[0]] : night ? [C.night[3], C.night[2], C.night[1]] : [C.dusk[3], C.hill[2], C.hill[1]];
+  const m = eve ? [C.night[4], C.night[3], C.night[2]] : day ? [C.rain[1], C.rain[0], C.tin[0]] : night ? [C.night[2], C.night[1], C.night[0]] : [C.hill[2], C.hill[1], C.hill[0]]; if (day && C.low) { m[0] = C.rain[0]; m[1] = C.hill[2]; m[2] = C.hill[0]; } const e = eve ? [C.rain[0], C.night[4], C.night[3]] : day ? [C.rain[2], C.rain[1], C.rain[0]] : night ? [C.night[3], C.night[2], C.night[1]] : [C.low ? C.hill[2] : C.dusk[3], C.hill[2], C.hill[1]]; if (day && C.low) { e[1] = C.dry[2]; e[2] = C.hill[1]; }
   ridge(g, w, h, h * 0.42, 34, 1.2, m[0], e[0]); ridge(g, w, h, h * 0.56, 26, 4.4, m[1], e[1]);
   // 앞산의 숲: 뾰족한 나무 줄
   const r = rng('숲'); for (let x = 0; x < w; x += 10) { const t = h * 0.66 - 10 * Math.sin(x / 80) - r() * 14; for (let i = 0; i < 9; i++) g.r(x + 5 - i, t + i * 4, i * 2 + 1, 4, m[2]); g.r(x, t + 30, 12, h, m[2]); }
@@ -66,7 +91,8 @@ const ground = (mode) => P(`v_ground_${mode}`, (g, w, h) => {
   const blob = (x, z, a, b, c) => { for (let y = -b; y <= b; y += 2) { const l = Math.round((a * Math.sqrt(1 - (y / b) ** 2)) / 4) * 4; g.r(X(x) - l, Z(z) + y, l * 2, 2, c); } };
   // 문 앞에서 정류장, 찻길까지 밟혀 다져진 길. 가장자리는 울퉁불퉁하다
   const trod = (c, z0, z1, x0, x1, q) => { for (let y = Z(z0); y < Z(z1); y += 4) { const t = (y - Z(z0)) / (Z(z1) - Z(z0)); const n = (u) => Math.round((Math.sin(y / 9 + u) + Math.sin(y / 23 + u * 3)) * 3) * 4; const round = Math.round((1 - Math.sin(Math.PI * Math.min(1, Math.max(0, t)))) ** 2 * q / 4) * 4; const l = X(x0) + round + n(1); g.r(l, y, X(x1) - round + n(2) - l, 4, c); } };
-  trod(C.dirt[1], 178, 250, -14, 192, 200); trod(C.dirt[3], 146, 262, 4, 40, 8); trod(C.dirt[3], 100, 152, 24, 200, 150); trod(C.dirt[3], 80, 116, 50, 74, 16); trod(C.dirt[3], 84, 116, 0, 22, 12); trod(C.dirt[3], 72, 112, 97, 108, 4); trod(C.dirt[3], 96, 128, 252, 320, 60);
+  trod(C.low ?? C.dirt[1], 178, 250, -14, 192, 200); trod(C.dirt[3], 146, 184, 4, 40, 8); trod(C.dirt[3], 100, 152, 24, 200, 150); trod(C.dirt[3], 80, 116, 50, 74, 16); trod(C.dirt[3], 84, 116, 0, 22, 12); trod(C.dirt[3], 72, 112, 97, 108, 4); trod(C.dirt[3], 96, 128, 252, 320, 60);
+  if (C.turf) for (let i = 0; i < 80; i++) { const x = r() * w; const y = Z(196 + r() * 46); if (x > X(ROAD[0]) - 60) continue; g.r(x, y, 14, 4, C.turf[i % 3 ? 2 : 0]); g.r(x + 6, y - 4, 10, 4, C.turf[i % 3 ? 2 : 0]); }
   for (let i = 0; i < 90; i++) { const x = r() * w; const y = r() * h; const c = r() < 0.6 ? C.dirt[1] : C.dirt[3]; g.r(x, y, 8, 2, c); g.r(x + 4, y + 2, 8, 2, c); }
   // 아스팔트 길: 뒤는 고개로, 앞은 화면 아래로
   const a = X(ROAD[0]); const b = X(ROAD[1]); g.r(a, 0, b - a, h, C.road[1]);
@@ -77,7 +103,7 @@ const ground = (mode) => P(`v_ground_${mode}`, (g, w, h) => {
   // 물건 밑의 그늘
   const sh = (x0, x1, z0, z1, c = C.dirt[0]) => g.r(X(x0), Z(z0), X(x1) - X(x0), Z(z1) - Z(z0), c);
   sh(-10, 26, 57, 85); sh(26, 98, 57, 84); sh(98, 126, 57, 73); sh(133, 183, 57, 85); sh(107, 130, 73, 90); sh(258, 332, 57, 83); sh(199, 253, 76, 124, C.road[0]);
-  const wet = { day: [C.tin[1], C.tin[2]], eve: [C.tin[0], C.tin[1]], night: [C.stone[1], C.stone[2]] }[mode]; if (wet) for (const [x, z, a2, b2] of [[92, 136, 64, 8], [112, 139, 40, 6], [168, 156, 48, 6], [288, 118, 46, 7], [226, 172, 50, 6], [40, 176, 52, 7]]) { blob(x, z, a2, b2, wet[0]); blob(x - 2, z - 1, a2 * 0.6, 2, wet[1]); }
+  const wet = { day: [C.tin[1], C.tin[2]], eve: [C.tin[0], C.tin[1]], night: [C.stone[1], C.stone[2]] }[mode]; if (wet && C.low) { wet[0] = C.rain[0]; wet[1] = C.rain[2]; } if (wet) for (const [x, z, a2, b2] of [[92, 136, 64, 8], [112, 139, 40, 6], [168, 156, 48, 6], [288, 118, 46, 7], [226, 172, 50, 6], [40, 176, 52, 7]]) { blob(x, z, a2, b2, wet[0]); blob(x - 2, z - 1, a2 * 0.6, 2, wet[1]); }
   // 마른 풀: 앞쪽 가장자리에만
   for (let i = 0; i < 150; i++) { const x = r() * w; const y = Z(204 + r() * 40); if ((x > a - 14 && x < b + 6) || (x > X(2) && x < X(42))) continue; const c = C.dry[(r() * 3) | 0]; for (let j = -2; j <= 2; j++) line(g, x + j * 2, y, x + j * 5, y - 16 - r() * 10, c, 2); }
 });
@@ -156,8 +182,43 @@ const slabs = (k, list, moss) => { for (const [x, z, r, h, u] of list) { k.cyl(x
 /** 진흙에 끌린 자국: (x0, z0) 에서 (x1, z1) 까지 움푹 팬 띠. 가장자리는 울퉁불퉁하다 */
 const drag = (k, x0, z0, x1, z1, w) => { const n = Math.round((z1 - z0) / 1.6); for (let i = 0; i < n; i++) { const p = (j) => [x0 + ((x1 - x0) * j) / n + Math.sin(j * 0.55) * 0.7, z0 + ((z1 - z0) * j) / n]; const [a, c] = p(i); const [b, d] = p(i + 1); const q = w * (0.85 + 0.15 * Math.sin(i * 2.1)) * Math.min(1, (n - i) / 5); k.poly([[a - q, 0.05, d], [a + q, 0.05, d], [a + q, 0.05, c], [a - q, 0.05, c]], [[0, 0], [1, 0], [1, 1], [0, 1]], null, C.dirt[0]); k.poly([[a + q, 0.05, d], [a + q + 0.6, 0.05, d], [a + q + 0.6, 0.05, c], [a + q, 0.05, c]], [[0, 0], [1, 0], [1, 1], [0, 1]], null, C.dirt[3]); } };
 
+/** 마을회관의 앞벽: 아래는 초록 띠, 노란 불이 켜진 창 셋. 방 안(v_hall_day)과 같은 크림색 벽, 회색 창틀이다 */
+const hallWall = (n) => P(`v_hallwall_${n}`, (g, w, h) => {
+  g.r(0, 0, w, h, C.cream[1]); g.r(0, 0, w, 4, C.cream[0]); g.r(0, h - 17, w, 17, C.bus[2]); g.r(0, h - 19, w, 2, C.bus[1]); g.r(0, h - 4, w, 4, C.stone[1]);
+  for (const x of [0.07, 0.4, 0.73]) { const X = Math.round(w * x); g.r(X - 4, 6, 50, 27, C.tin[0]); g.r(X, 10, 42, 19, n ? C.lit[1] : C.navy[0]); if (n) g.r(X, 18, 42, 11, C.lit[2]); else line(g, X + 5, 26, X + 16, 12, C.navy[1], 3); g.r(X + 20, 10, 2, 19, C.tin[0]); g.r(X - 6, 33, 54, 3, C.tin[2]); if (x === 0.4) { g.r(X + 26, 25, 8, 6, C.rust[1]); g.r(X + 24, 19, 12, 6, C.leaf[1]); g.r(X + 28, 16, 4, 4, C.leaf[0]); } }
+});
+const hallRoof = P('v_hallroof', (g, w, h) => {      // 옥상: 초록 방수 칠, 물 고인 자국
+  g.r(0, 0, w, h, C.bus[2]); for (const [x, y, l] of [[0.1, 0.24, 40], [0.62, 0.5, 46], [0.3, 0.72, 34]]) { g.r(w * x, h * y, l, 4, C.bus[1]); g.r(w * x + 8, h * y + 4, l - 14, 2, C.bus[1]); } for (let x = 52; x < w; x += 54) g.r(x, 0, 2, h, C.bus[1]);
+});
+const mat = P('v_mat', (g, w, h) => { g.r(0, 0, w, h, C.bus[1]); g.r(2, 2, w - 4, h - 4, C.bus[2]); for (let x = 6; x < w - 4; x += 6) g.r(x, 4, 2, h - 8, C.bus[1]); });
+/** 점 그림 한 장을 세운다. 한 점 = 화면 2칸. rows 의 글자마다 색 하나, 점(.)은 비어 있다 */
+const dots = (k, x, y, z, rows, ink, sx = 0.5, sy = 0.635) => k.hold(z, () => rows.forEach((row, j) => { for (let a = 0; a < row.length;) { let b = a + 1; while (b < row.length && row[b] === row[a]) b++; const c = ink[row[a]]; const t = y + (rows.length - j) * sy; if (c) k.poly([[x + a * sx, t - sy, z], [x + b * sx, t - sy, z], [x + b * sx, t, z], [x + a * sx, t, z]], [[0, 0], [1, 0], [1, 1], [0, 1]], null, c); a = b; } }));
+/** 눌러 보는 물건 다섯. 날마다 달라지는 것은 decal:first(첫째 날) 와 decal:later(둘째 날부터) 로 나눠 placeOn 이 고른다 */
+function things(k, wet) {
+  k.part('spot:sot', () => {                       // 가마솥 건 아궁이와 까맣게 탄 국솥
+    k.box(47.5, 0, 180, 13, 5.4, 9, { f: P('v_stove', (g, w, h) => { g.r(0, 0, w, h, C.rust[0]); for (let y = 0, i = 0; y < h; y += 6, i++) for (let x = (i % 2) * -6; x < w; x += 12) g.r(x + 1, y + 1, 10, 4, C.rust[1]); g.r(w / 2 - 9, h - 13, 18, 13, C.ink[0]); if (!wet) { g.r(w / 2 - 6, h - 6, 12, 6, C.lit[0]); g.r(w / 2 - 4, h - 8, 5, 8, C.lit[1]); g.r(w / 2 - 2, h - 5, 6, 5, C.lit[2]); } }), t: flat(C.stone[2]), all: null });
+    k.cyl(54, 5.4, 184.6, 4.6, 5.2, 2.4, 16, flat(C.ink[1]), { top: flat(C.ink[0]) }); k.cyl(54, 7.8, 184.6, 4.7, 3.4, 1.1, 16, flat(C.tin[0]), { top: flat(C.tin[1]) }); k.box(53.2, 8.9, 184.2, 1.6, 1.3, 1, flat(C.wood[0]));
+    k.cyl(66.4, 0, 186, 4.1, 3.7, 4.6, 14, flat(V.ink[1]), { top: flat(V.ink[0]) }); k.cyl(66.4, 0, 186, 4.6, 4.6, 0.9, 14, flat(C.rust[0]), { top: null }); for (const x of [61.6, 70]) k.box(x, 1.2, 186, 1.3, 1.2, 1.4, flat(V.ink[1]));
+    if (!wet) dots(k, 51.2, 10.6, 184, ['..ss.......', '...ss...ss.', '...ss..ss..', '..ss..ss...', '.ss...ss...', '.ss....ss..', '..ss...ss..', '..ss..ss...'], { s: C.cream[2], t: C.cream[1] });
+  });
+  k.part('spot:cat', () => dots(k, 13, 2.4, 79.6, ['...........k...k..', '..........kok.kok.', '..........kooooook', '...kkkkkkkkododook', '..koodoodookoeooek', '..koodoodooowwpwwk', '.koooodoooookwwwk.', '.kooooooooooggggk.', '.koooooooooookggk.', '.kwwooooooooowwwk.', '..kkkkkkkkkkkkkk..'], { k: C.pet[0], o: C.pet[2], d: C.pet[1], w: C.pet[3], p: C.red[1], e: V.ink[1], g: C.leaf[1] }, 0.5, 0.6));
+  k.part('spot:laundry', () => { for (const x of [28.4, 49]) { k.box(x, 0, 80.4, 1, 18, 1, pl(C.wood[2])); k.box(x - 1.2, 17, 80.4, 3.4, 0.8, 1, pl(C.wood[1])); } k.rod([29, 16.6, 81], [39, 15.9, 81], 0.16, flat(C.cream[1])); k.rod([39, 15.9, 81], [49.4, 16.6, 81], 0.16, flat(C.cream[1])); for (const x of [31, 34.6, 37.2, 40.6, 43.4, 46.6]) k.box(x, 15.2, 81.2, 0.6, 1.6, 0.5, flat(C.red[1])); });
+  const quilt = (n) => P(`v_quilt${n}`, (g, w, h) => { g.r(0, 0, w, h, C.lit[1]); g.r(0, 0, w, 5, C.cream[2]); g.r(w - 4, 5, 4, h, C.lit[0]); g.r(3, 5, 3, h, C.lit[2]); g.r(0, h - 3, w, 3, C.lit[0]); for (const [x, y] of [[8, 10], [15, 18], [7, 25]]) { g.r(x, y + 2, 6, 2, C.cream[2]); g.r(x + 2, y, 2, 6, C.cream[2]); } });
+  k.part('decal:first', () => { [30.3, 36.6, 42.9].forEach((x, i) => k.box(x, [5.4, 4.8, 5.4][i], 81.4, 5.7, 10.9, 0.5, { f: quilt(i), all: flat(C.lit[1]) })); });
+  k.part('spot:pyeong', () => { k.box(116, 3.2, 183, 34, 1.4, 15, { f: pl(C.wood[1]), t: P('v_pyeong', (g, w, h) => { g.r(0, 0, w, h, C.wood[3]); for (let y = 0; y < h; y += 9) g.r(0, y, w, 1, C.wood[1]); for (const [x, y] of [[20, 4], [70, 13], [100, 22], [40, 31]]) g.r(x, y, 16, 2, C.wood[2]); }), all: null }); for (const x of [117, 146.6]) k.box(x, 0, 195, 2.4, 3.2, 2, pl(C.wood[0])); });
+  k.part('decal:first', () => {
+    k.box(127, 4.6, 185.6, 12, 1.2, 10, { f: flat(C.wood[1]), t: P('v_janggi', (g, w, h) => { g.r(0, 0, w, h, C.lit[2]); g.r(0, 0, w, 1, C.wood[1]); g.r(0, h - 1, w, 1, C.wood[1]); for (let i = 1; i < 6; i++) g.r((w * i) / 6, 2, 1, h - 4, C.wood[2]); for (let i = 1; i < 5; i++) g.r(2, (h * i) / 5, w - 4, 1, C.wood[2]); }), all: null });
+    for (const [x, z, c] of [[129, 187, 0], [135, 187, 0], [133, 190, 0], [131, 194, 1], [137, 194, 1]]) k.cyl(x, 5.8, z, 0.9, 0.9, 0.7, 8, flat(C.wood[2]), { top: flat(c ? C.red[1] : C.cream[2]) }); k.box(128.6, 5.8, 191.4, 0.9, 0.7, 0.8, flat(C.leaf[1]));   // 졸 자리의 콩
+  });
+  k.part('decal:later', () => {                    // 비 오는 날: 비닐을 덮고 돌로 눌러 둔다
+    k.box(115, 2.2, 182.6, 36, 3.4, 16, { f: P('v_vinyl_f', (g, w, h) => { g.r(0, 0, w, h, C.tin[1]); for (let x = 5; x < w; x += 13) g.r(x, 0, 2, h, C.tin[2]); }), t: P('v_vinyl', (g, w, h) => { g.r(0, 0, w, h, C.tin[2]); g.r(w * 0.34, h * 0.24, w * 0.34, h * 0.5, C.tin[1]); g.r(w * 0.34, h * 0.24, w * 0.34, 2, C.tin[3]); for (const [x, y, l] of [[8, 6, 30], [60, 32, 40], [100, 8, 26], [16, 24, 16]]) { g.r(x, y, l, 2, C.tin[3]); g.r(x + 6, y + 2, l - 8, 2, C.tin[3]); } }), all: null });
+    for (const [x, z] of [[118, 185.4], [148, 185.4], [118, 196], [148, 196]]) k.cyl(x, 5.6, z, 1.5, 1.2, 1.2, 7, flat(C.stone[1]), { top: flat(C.stone[3]) });
+  });
+  k.part('spot:pot', () => { k.cyl(300, 0, 81.6, 2.6, 3.4, 4.2, 12, flat(C.rust[0]), { top: null }); k.cyl(300, 4.2, 81.6, 3.7, 3.7, 1, 12, flat(C.rust[1]), { top: flat(V.dirt[0]) }); dots(k, 296.6, 4.8, 81.8, ['....l....l....', '.l..l....l..l.', '.l..ll..ll..l.', '..l..l..l..l..', '..l..l..l.ll..', '..ll.l.gl.l...', '...l.lgg.ll...', '...glgggllg...', '....ggwggg....', '....wwwwww....'], { l: C.leaf[1], g: C.leaf[0], w: C.cream[2] }, 0.5, 0.8); k.box(302.2, 5.6, 82.6, 3.4, 3.2, 0.2, { f: P('v_note', (g, w, h) => { g.r(0, 0, w, h, C.cream[2]); g.r(2, 3, w - 5, 2, C.red[1]); g.r(2, 6, w - 6, 1, C.cream[0]); }), all: null }); });
+}
+
 export function buildVillage(k, look) {
-  const N = !!look.night; const day = look.sky === 'day'; const on = { glow: { f: N ? 0.8 : 0.12 } };
+  C = look.tone ?? V; const N = !!look.night; const day = look.sky === 'day'; const on = { glow: { f: N ? 0.8 : 0.12 } };
   k.part('shell', () => {
     k.box(-10, 0, 56, 340, 104, 0.5, { f: sky(look.sky), all: null }, on);
     k.floor(-10, 57, 330, 244, 0.01, k.atlas.face(ground(look.sky), 340, 187, 't'));
@@ -179,13 +240,20 @@ export function buildVillage(k, look) {
     k.box(100, 0, 57, 33, 12, 1, { f: fence, all: null }); k.box(100, 0, 58, 24, 21, 10, { f: shed, all: null }); slope(k, 97.5, 126.5, 20, 72, 26, 58, tin, 0); k.box(97.5, 18.8, 72, 29, 1.4, 0.4, flat(C.rust[0]));
     k.cyl(117.5, 0, 79, 12, 10, 1.4, 14, flat(C.dirt[0]), { top: flat(C.dirt[1]) });
     for (const [x, z, r, h] of [[125, 95, 4.2, 6.8], [117.4, 96, 3.4, 5.2], [111, 95, 2.8, 4]]) { k.cyl(x, 0, z, r * 0.7, r, h * 0.6, 12, flat(C.wood[1]), { top: null }); k.cyl(x, h * 0.6, z, r, r * 0.7, h * 0.4, 12, flat(C.wood[2]), { top: null }); k.cyl(x, h, z, r * 0.85, r * 0.85, 1, 12, flat(C.wood[1]), { top: flat(C.wood[3]) }); }
-    // 마을회관 가는 길: 길 위에 문처럼 선 간판
-    for (const x of [2, 39]) k.box(x, 0, 180, 2.6, 25, 2, pl(C.wood[1])); k.box(0, 24, 180, 43.6, 2, 2, pl(C.wood[2])); k.box(6, 11.5, 181, 31.6, 11, 1, { f: board('마을회관', C.cream[2], C.ink[1], C.wood[1]), t: flat(C.wood[3]), all: null }, { snap: true });
     // 정류장
     k.box(137, 0, 62, 43, 46, 2, { f: shelter, all: null }); for (const x of [136, 178]) k.box(x, 0, 80, 2.4, 41, 2, pl(C.wood[1])); k.box(135, 39.6, 80, 47, 2, 2, pl(C.wood[2]));
     slope(k, 133, 184, 41, 83, 50, 62, tin, 0); k.box(133, 39.8, 83, 51, 1.4, 0.4, flat(C.rust[0]));
     k.box(142, 5.4, 68, 30, 1.6, 7, { f: pl(C.wood[1]), t: pl(C.wood[3]), all: null }); for (const x of [144, 167]) k.box(x, 0, 70, 2.4, 5.4, 4, pl(C.wood[0]));
   });
+  // 마을회관: 야트막한 한 층 건물. 문은 위쪽(z 178)에 나 있고, 그 앞에 신발 벗는 깔개가 있다. 옥상 높이는 문 앞에 선 사람을 안 가리는 만큼만
+  k.part('room', () => {
+    k.box(-10, 0, 180, 55, 15, 35, { f: hallWall(true), t: hallRoof, all: flat(C.cream[0]) }); for (const [x, z, w, d] of [[-10, 180, 55, 1.6], [-10, 213.6, 56, 1.8], [43.6, 180, 1.8, 35]]) k.box(x, 15, z, w, 1.8, d, { f: flat(C.cream[1]), t: flat(C.cream[2]), all: flat(C.cream[0]) });
+    k.box(2, 16.8, 214.6, 36, 11, 1, { f: board('마을회관', C.cream[2], C.ink[1], C.bus[1]), t: flat(C.bus[2]), all: null }, { snap: true });
+    k.cyl(-2, 15, 194, 4.6, 4.6, 7, 14, flat(C.lit[1]), { top: flat(C.lit[2]) }); k.cyl(-2, 22, 194, 1.6, 1.4, 0.8, 10, flat(C.lit[0]));                       // 노란 물탱크
+    k.box(36.6, 15, 192, 1, 12, 1, pl(C.tin[1])); dots(k, 29.2, 23, 193, ['cc...........cc', 'ccc.........ccc', 'cgccc..k..cccgc', 'cggccckkkcccggc', 'cggccckkkcccggc', 'cgccc..k..cccgc', 'ccc.........ccc', 'cc...........cc'], { c: C.cream[2], g: C.tin[1], k: C.tin[0] }, 0.5, 0.75);   // 마을 방송 나팔
+    k.floor(14, 150, 30, 157.4, 0.04, k.atlas.face(mat, 16, 7.4, 't')); for (const [x, c] of [[8.4, C.red[1]], [10, C.red[1]], [32, C.navy[0]], [33.7, C.navy[0]], [36, C.cream[2]], [37.6, C.cream[2]]]) k.box(x, 0, 153, 1.1, 0.9, 2.6, { f: flat(c), t: flat(c), all: null });
+  });
+  things(k, !!look.wet);
   // 돌이 덮인 자리 셋. 무엇이 언제 보이는지는 맨 아래 placeOn 이 정한다
   k.part('spot:yard', () => slabs(k, [[112.6, 74.6, 4.6, 1.9, 0.3], [122.4, 74.4, 4.7, 2.2, 0.9], [113.4, 82.4, 4.5, 2, 0.6], [123, 82.2, 4.6, 1.8, 0.1]]));
   k.part('decal:yard_soil', () => { k.cyl(117.9, 1.3, 78.6, 10.6, 9.8, 1.35, 14, flat(C.dirt[1]), { top: flat(C.dirt[2]) }); for (const [x, z, r, u] of [[117.5, 78.6, 2.7, 0.2], [117.6, 73.4, 1.7, 0.9], [118.2, 83.6, 2, 0.5], [112.4, 78.7, 1.9, 0.4], [123.2, 78.5, 1.9, 1.1]]) k.cyl(x, 2.6, z, r, r * 0.7, 0.95, 9, flat(C.dirt[2]), { top: flat(C.dirt[3]), turn: u }); });
@@ -221,7 +289,7 @@ export function buildVillage(k, look) {
     // 앞쪽 돌담: 화면 아래를 막아 준다. 회관 가는 길만 비어 있다
     k.box(46, 0, 232, 40, 9, 7, { f: rocks, t: pl(C.stone[2]), all: null }); k.box(286, 0, 232, 44, 9, 7, { f: rocks, t: pl(C.stone[2]), all: null });
     // 마른 풀 다발
-    const r = rng('풀'); for (const [x, z] of [[136, 91], [260, 84], [294, 86], [326, 96], [25, 84], [1, 184], [44, 185], [84, 236], [96, 238], [280, 237], [150, 240], [160, 238]]) k.hold(z, () => { for (let i = 0; i < 13; i++) { const u = x + r() * 7 - 3.5; const h = 4 + r() * 5; k.poly([[u - 0.6, 0, z], [u + 0.6, 0, z], [u + (u - x) * 0.9, h, z]], [[0, 0], [1, 0], [0.5, 1]], null, C.dry[(r() * 4) | 0]); } });
+    const r = rng('풀'); for (const [x, z] of [[136, 91], [260, 84], [284, 84], [326, 96], [84, 236], [96, 238], [280, 237], [150, 240], [160, 238]]) k.hold(z, () => { for (let i = 0; i < 13; i++) { const u = x + r() * 7 - 3.5; const h = 4 + r() * 5; k.poly([[u - 0.6, 0, z], [u + 0.6, 0, z], [u + (u - x) * 0.9, h, z]], [[0, 0], [1, 0], [0.5, 1]], null, C.dry[(r() * 4) | 0]); } });
   });
   if (look.wet) for (let i = 0; i < 3; i++) k.part(`blink:rain${i}`, () => rain(k, i, !N));
 }
@@ -231,8 +299,10 @@ const ALL = Object.values(V).flat(); const D = [0.74, 0.66, 0.82]; const N1 = [0
 const base = { yaw: 0, pitch: 38, ppu: 1.9, target: [160, 0, 87], walls: [], hemi: ['#ffffff', '#cfcfcf', 3.2], front: ['#ffffff', 0], lights: [], grade: { uExposure: 1, uContrast: 1, uSat: 1, uVig: 0, uBloom: 0, uAO: 0.5, uLevels: 32, uChroma: 72, uDither: 0 } };
 const G1 = [0.66, 0.74, 0.86]; const G2 = [0.46, 0.53, 0.68]; const E1 = [0.4, 0.4, 0.6]; const E2 = [0.27, 0.27, 0.45];
 const soak = (a, b, more) => [...new Set([...ALL.map((c) => mul(c, a)), ...ALL.map((c) => mul(c, b)), ...more])];
-export const DUSK = { ...base, name: '종점, 노을', sky: 'dusk', toon: { edge: 2.2, tint: 0, steps: [[0.84, D], [9, [1, 1, 1]]] }, fill: [-0.02, -0.12, -0.08], palette: [...new Set(ALL)] };
-export const DAY = { ...base, name: '종점, 비 오는 낮', sky: 'day', wet: true, toon: { edge: 2.2, tint: 0, steps: [[0.84, G2], [9, G1]] }, fill: [0, 0, 0.02], palette: soak(G1, G2, V.rain) };
+const SUNNY = Object.values(SUN).flat(); const S1 = [0.86, 0.8, 0.84]; const R1 = [0.94, 0.96, 0.98]; const R2 = [0.76, 0.8, 0.88];
+export const DUSK = { ...base, name: '종점, 볕 드는 저녁', sky: 'dusk', tone: SUN, toon: { edge: 2.2, tint: 0, steps: [[0.84, S1], [9, [1, 1, 1]]] }, fill: [0.05, 0.03, 0], palette: [...new Set([...SUNNY, ...SUNNY.map((c) => mul(c, S1)), ...V.ink])] };
+export const DAY = { ...base, name: '종점, 환한 비', sky: 'day', wet: true, tone: SUN, toon: { edge: 2.2, tint: 0, steps: [[0.84, R2], [9, R1]] }, fill: [0.04, 0.04, 0.05], palette: [...new Set([...SUNNY.map((c) => mul(c, R1)), ...SUNNY.map((c) => mul(c, R2)), ...SUN.rain, ...V.ink])] };
+export const DAY3 = { ...base, name: '종점, 비 오는 낮', sky: 'day', wet: true, toon: { edge: 2.2, tint: 0, steps: [[0.84, G2], [9, G1]] }, fill: [0, 0, 0.02], palette: soak(G1, G2, V.rain) };
 export const EVE = { ...base, name: '종점, 비 오는 해 질 녘', sky: 'eve', wet: true, toon: { edge: 2.2, tint: 0, steps: [[0.84, E2], [9, E1]] }, fill: [0.02, 0.02, 0.06], palette: soak(E1, E2, [...V.rain, ...V.lit]) };
 export const NIGHT = { ...base, name: '종점, 비 오는 밤', sky: 'night', night: true, wet: true, toon: { edge: 2.2, tint: 0, steps: [[0.17, N2], [9, N1]] }, hemi: ['#707c9c', '#666f8c', 3.2], fill: [0.05, 0.08, 0.16], palette: [...new Set([...ALL.map((c) => mul(c, N1)), ...V.night, ...V.lit, ...V.ink])] };
 export const LIFE = { rhythm: { rain: flip(3) } };         // rooms.js 의 그 칸에 펼쳐 넣는다
@@ -246,7 +316,8 @@ export const PLACE = {
   ],
   spots: [
     { id: 'yard', x: 113, y: 87, r: 15 }, { id: 'v_mail', x: 171, y: 92, r: 12 }, { id: 'v_sign', x: 188, y: 95, r: 11 }, { id: 'v_phone', x: 155, y: 82, r: 13 },
-    { id: 'v_bus', x: 212, y: 121, r: 14 }, { id: 'bus_log', x: 238, y: 121, r: 13 },
+    { id: 'sot', x: 55, y: 174, r: 13 }, { id: 'cat', x: 20, y: 87, r: 9 }, { id: 'laundry', x: 40, y: 86, r: 11 }, { id: 'pyeong', x: 133, y: 174, r: 15 }, { id: 'pot', x: 299, y: 86, r: 8 },
+    { id: 'board', x: 140, y: 86, r: 11 }, { id: 'jang', x: 97, y: 92, r: 11 }, { id: 'v_bus', x: 212, y: 121, r: 14 }, { id: 'bus_log', x: 238, y: 121, r: 13 },
   ],
   doors: { inn: { x: 62, y: 80, r: 13 }, gran: { x: 9, y: 84, r: 14 }, shed: { x: 104, y: 73, r: 12 }, cop: { x: 311, y: 81, r: 14 }, hall: { x: 22, y: 160, r: 13 } },
 };
@@ -255,18 +326,22 @@ const THIRD = ['spot:stone_cop', 'decal:cop_drag'];
 export const placeOn = (day) => ({ ...PLACE,
   blocks: day > 2 ? [...PLACE.blocks, [263, 81, 287, 104]] : PLACE.blocks,
   spots: [...PLACE.spots, { id: 'stone_gran', x: 14, y: 106, r: 15 }, ...(day > 2 ? [{ id: 'stone_cop', x: 276, y: 96, r: 15 }] : [])].filter((s) => s.id !== (day > 2 ? 'v_bus' : 'bus_log')),
-  hide: day > 2 ? [] : day > 1 ? THIRD : [...THIRD, 'decal:yard_soil'] });
+  hide: day > 2 ? ['decal:first'] : day > 1 ? [...THIRD, 'decal:first'] : [...THIRD, 'decal:yard_soil', 'decal:later'] });
 /** 안내 글씨가 붙는 곳 [x, 높이, z] */
 export const ANCHOR = {
+  board: [142, 26, 72], jang: [94, 10, 78],
+  sot: [54, 12, 185], cat: [17, 10, 80], laundry: [39, 19, 81], pyeong: [133, 8, 190], pot: [300, 13, 82],
   yard: [118, 5, 79], stone_gran: [10, 5, 105], stone_cop: [275, 5, 93], v_mail: [171, 17, 93], v_sign: [188, 52, 94], v_phone: [155, 14, 70], v_bus: [212, 26, 117], bus_log: [234, 32, 117],
   inn: [62, 22, 76], gran: [6, 17, 74], shed: [106, 15, 68], cop: [311, 24, 78], hall: [22, 27, 181],
 };
 const at = (id, x, y, row = 'down', flip = false) => ({ id, x, y, row, flip });
 /** 장면마다 사람이 서는 자리. places 의 npcs 에 그대로 넣는다 */
 export const SEATS = {
-  v1_walk: [at('hyesuk', 150, 114, 'side', true), at('boksun', 118, 118), at('eunchan', 186, 138, 'side', true), at('jeongsik', 64, 134), at('gapsu', 86, 142), at('suncheol', 108, 138), at('malsuk', 132, 130), at('chunho', 74, 92)],
+  v1_walk: [at('eunchan', 186, 138, 'side', true), at('jeongsik', 148, 92, 'side'), at('malsuk', 119, 171, 'side'), at('suncheol', 148, 171, 'side', true), at('gapsu', 98, 104), at('boksun', 32, 97, 'side', true), at('hyesuk', 54, 95, 'side', true), at('chunho', 76, 168, 'side', true), at('tak', 298, 97, 'side')],
   v2_day: [at('jeongsik', 138, 108), at('gapsu', 84, 92), at('eunchan', 186, 138)],
   v3_day: [at('jeongsik', 146, 90), at('malsuk', 160, 92), at('gapsu', 140, 106), at('suncheol', 164, 110), at('eunchan', 186, 138), at('boksun', 34, 98, 'side', true)],
   v3_mayor: [at('chunho', 158, 94), at('eunchan', 186, 138)],
+  v3_plan: [at('tak', 158, 92, 'side', true)],
+  v4_push: [at('tak', 106, 102, 'side')],
   v3_ground: [at('boksun', 34, 98, 'side', true), at('tak', 158, 92)],
 };

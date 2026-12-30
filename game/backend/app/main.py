@@ -246,9 +246,12 @@ def create_app(content: Content | None = None, store: Store | None = None, memor
                 res = rules.investigate(s, content, req.object)
             except rules.NoAP:
                 no_ap("investigate")
-        if old and obj.get("again"):
+        then = obj.get("then")
+        if old and isinstance(obj.get("again"), list):      # 다시 볼 때는 옆 사람이 말한다
+            res["text"], then = "", obj["again"]
+        elif old and obj.get("again"):
             res["text"] = obj["again"]
-        after = days.run(content, s, obj.get("then"))
+        after = days.run(content, s, then)
         event = day_event(s)
         if obj.get("talk"):                                 # 문 안에 한 사람만 있다. 바로 말을 건다
             event = {"type": "talk", "npc": obj["talk"]}
@@ -353,8 +356,11 @@ def create_app(content: Content | None = None, store: Store | None = None, memor
         except KeyError:
             raise HTTPException(400, tr("err.no_topic"))
         after = days.run(content, s, out.pop("then"), name=req.npc)
+        go = out.pop("enter", None)
+        if go:
+            days.enter(book(s), s, go)
         content = now(s)
-        event = day_event(s) if s.beat else None
+        event = {"type": "scene"} if go else day_event(s) if s.beat else None
         store.save(s)
         return {**out, "topics": extras.topics(content, s, req.npc), "after": after, "event": event, "state": public_state(content, s)}
 

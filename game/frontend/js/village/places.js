@@ -1,10 +1,10 @@
-// 「수상한 마을」의 맵. 때마다 색이 다른 네 장소이고 자리는 하나다. 숫자는 office3d/village.js 의 것을 그대로 불러다 쓴다.
+// 「수상한 마을」의 맵. 때마다 색이 다른 다섯 장소이고 자리는 하나다. 숫자는 office3d/village.js 의 것을 그대로 불러다 쓴다.
 import { tr } from '../i18n.js';
 import { store } from '../api.js';
 import { SEATS, placeOn } from '../office3d/village.js';
 import { PLACES } from '../places.js';
 
-const IDS = ['village_dusk', 'village_day', 'village_eve', 'village_night'];
+const IDS = ['village_dusk', 'village_day', 'village_day3', 'village_eve', 'village_night'];
 for (const id of IDS) PLACES[id] = { name: tr('village.name'), deep: true, me: 'sodam', tint: 0xffffff, fg: [], blocks: [], spots: [], exits: [], npcs: [], extras: [], spawn: { _: { x: 170, y: 130, facing: 'side' } } };
 
 export const VILLAGE_START = { place: 'village_dusk', x: 170, y: 130, row: 'side', flip: true };

@@ -249,6 +249,8 @@ def rewind(content: Content, s: GameState) -> GameState:
 def start(content: Content, s: GameState) -> None:
     """1일차부터 토막으로 된 사건의 처음"""
     enter(content, s, _beats(content)[0]["id"])
+    if rev := content.days.get("rev"):
+        s.flags["rev"] = rev
 
 
 def _after(beats: list[dict], i: int) -> int:
@@ -263,6 +265,8 @@ def _after(beats: list[dict], i: int) -> int:
 
 def heal(content: Content, s: GameState) -> None:
     """저장한 뒤에 대본이 바뀌어 그 토막이 없어졌으면 그날의 처음으로 간다"""
+    if s.beat and _beats(content) and s.flags.get("rev") != (rev := content.days.get("rev")):      # 줄 번호가 다 바뀌었다. 보던 장면을 처음부터
+        s.flags["rev"], s.flags["looks"], s.at, s.chose, s.miss = rev, {}, 0, None, 0
     if s.beat and not beat(content, s) and _beats(content):
         enter(content, s, next((b["id"] for b in _beats(content) if b.get("day") == s.day), _beats(content)[0]["id"]))
 
@@ -320,15 +324,19 @@ def _looked(s: GameState, i: int) -> list:
 
 
 def _look(content: Content, s: GameState, l: dict, i: int, pick) -> dict:
-    """하나를 본다. 몇 개든 볼 수 있고, need 를 다 보았거나 out 이 달린 것을 고르면 넘어간다"""
+    """하나를 본다. 몇 개든 볼 수 있고, need 를 다(그리고 count 개 이상) 보았거나 out 이 달린 것을 고르면 넘어간다.
+    enter 가 달린 것은 처음 고를 때 그 곁길로 들어간다. 다녀오면 다시 여기다"""
     o = next((o for o in l["look"] if o["id"] == pick and holds(o.get("when"), s)), None)
     if not o:
         raise KeyError(pick)
     seen = _looked(s, i)
     rows = run(content, s, o["again"] if pick in seen and "again" in o else o.get("then", []))
-    if pick not in seen:
+    if first := pick not in seen:
         seen.append(pick)
-    done = bool(o.get("out") or l.get("need") and set(l["need"]) <= set(seen))
+    if first and o.get("enter"):
+        enter(content, s, o["enter"])
+        return {"ok": True, "lines": rows}
+    done = bool(o.get("out") or (l.get("need") or l.get("count")) and set(l.get("need", [])) <= set(seen) and len(seen) >= l.get("count", 0))
     if done:
         s.at, s.chose, s.miss = i + 1, None, 0
     return {"ok": done, "lines": rows}
@@ -343,9 +351,9 @@ def question(content: Content, s: GameState, l: dict | None) -> dict | None:
     if "look" in l:
         seen = _looked(s, s.at)
         return _line(content, s, l) | {"at": s.at, **{k: l[k] for k in ("bag", "also", "inside") if k in l}, "look": [
-            {"id": o["id"], "text": _words(content, s, o["text"]), "seen": o["id"] in seen, **{k: o[k] for k in ("talk",) if k in o}}
+            {"id": o["id"], "text": _words(content, s, o["text"]), "seen": o["id"] in seen, **{k: o[k] for k in ("talk", "box", "out") if k in o}}
             for o in l["look"] if holds(o.get("when"), s)]}
-    return _line(content, s, l) | {"at": s.at, "pick": "pick" in l, **({"book": True} if l.get("book") else {}),      # book: 고르는 동안 수첩을 펴 볼 수 있다
+    return _line(content, s, l) | {"at": s.at, "pick": "pick" in l, **{k: True for k in ("book", "bare") if l.get(k)},      # book: 고르는 동안 수첩을 펴 볼 수 있다 · bare: 그림이 다 보이게 글을 내린다
                                    "options": [{"id": i, "text": o["text"]} for i, o in enumerate(l.get("ask", [])) if holds(o.get("when"), s)]}
 
 
@@ -540,6 +548,9 @@ def problems(content: Content) -> list[str]:
         for k in ("to", "back"):
             if k in b and b[k] not in ids:
                 bad.append(f"{b['id']}.{k}: 없는 토막 {b[k]}")
+        for o in [o for l in b.get("lines", []) for o in l.get("look", [])]:
+            if "enter" in o and o["enter"] not in ids:
+                bad.append(f"{b['id']}.{o['id']}: 없는 토막 {o['enter']}")
         if b.get("kind") not in KINDS:
             bad.append(f"{b['id']}: 모르는 종류 {b.get('kind')}")
         for i, l in enumerate(b.get("lines", [])):

@@ -82,6 +82,8 @@ def talk(content: Content, s: GameState, npc: str, topic: str | None = None,
     contradiction = False
     new_t: list[str] = []
     follow: list = []                            # 그 말에 뒤따르는 줄 (days.py 의 run)
+    if present and isinstance(to := x["present"].get(present.get("clue")), dict) and "enter" in to:      # 내밀면 장면이 시작된다
+        return {"lines": [], "face": 0, "topics": topics(content, s, npc), "new_testimonies": [], "contradiction": False, "then": [], "enter": to["enter"]}
     if present and isinstance(to := x["present"].get(present.get("clue")), dict):      # 내밀면 어떤 화제와 같은 대답을 한다
         present, topic = None, to["topic"]
     if present:

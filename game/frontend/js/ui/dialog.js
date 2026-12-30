@@ -423,7 +423,7 @@ export async function chatExtra(id) {
       } else if (pick.text) {
         ask = { body: { text: pick.text }, echo: pick.text, face: 'think' };
       } else {
-        ask = { body: { topic: pick.topic }, echo: tr('talk.ask', pick.label), face: 'think' };
+        ask = { body: { topic: pick.topic }, echo: pick.label.endsWith('?') ? pick.label : tr('talk.ask', pick.label), face: 'think' };
       }
       await question(ask.echo, ask.face);
       try { r = await api.extra(id, ask.body); } catch (e) { if (!pick.text) throw e; giveBack(pick.text, id, x.name); continue; }

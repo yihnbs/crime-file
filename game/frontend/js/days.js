@@ -14,6 +14,8 @@ import { chatExtra, write } from './ui/dialog.js';
 import { dress } from './village/places.js';
 import { openBag } from './village/bag.js';
 import { scenery } from './village/show.js';
+import { pointAt } from './village/room.js';
+import { tellClues } from './ui/fx.js';
 import { hear } from './village/sound.js';
 
 const $ = (s) => document.querySelector(s);
@@ -26,6 +28,7 @@ let last = null;                 // 마지막으로 돌아다닌 토막. 문에 
 /** 화면을 바꾼다. 눈을 감은 사이에 갈아 끼운다. free = 돌아다니는 낮이라 사람과 물건을 새로 세운다 */
 async function move(b, free = false) {
   sfx.still(); const own = hear(b);
+  if (!free && b.place === 'village_day' && view()?.world?.id === 'village_eve') b = { ...b, place: 'village_eve' };      // 저녁에 다시 들여다본 뒷마당과 장독은 저녁 빛이다
   const to = free ? 'world' : !b.place ? 'dark' : b.place === 'interro' ? 'room' : 'world';
   if (to === where && (to === 'dark' || (to === 'world' && !free && !b.seats && !b.face && !b.me && view()?.world?.id === b.place))) return;
   await closeEyes(500); $('#dialog').classList.toggle('interro', to === 'room');
@@ -56,10 +59,11 @@ async function scene(b) {
     if (!ask) break;
     if ('pic' in ask) scenery(ask.pic);
     if ('write' in ask) { await api.answer(ask.at, await write({ id: ask.id === 'me' ? 'sodam' : ask.id, name: ask.who, face: ask.face, text: ask.text, label: ask.write, max: ask.max })); continue; }
-    if (ask.look) { await look(ask); continue; }
+    if (ask.look) { await look({ ...ask, beat: b.id }); if (now().id !== b.id) { closeDialog(); return; } continue; }      // 고른 것이 곁길로 데려갔다
     for (let ok = false; !ok;) {
       const name = ask.id === 'me' ? tr('me') : ask.id === 'senior' ? tr('who.senior') : ask.who; const face = where !== 'room' && !['me', 'senior'].includes(ask.id) ? ask.id : null;
-      let pick = await answer({ id: face, name, text: ask.text, face: ask.face, options: ask.pick ? [{ id: 'book', text: tr('day.pick') }] : [...ask.options, ...(ask.book ? [{ id: 'note', text: tr('keys.book') }] : [])], stay: true });
+      if (ask.bare) closeDialog();
+      let pick = ask.bare ? await pointAt(ask.options, ask.text) : await answer({ id: face, name, text: ask.text, face: ask.face, options: ask.pick ? [{ id: 'book', text: tr('day.pick') }] : [...ask.options, ...(ask.book ? [{ id: 'note', text: tr('keys.book') }] : [])], stay: true });
       if (pick === null) continue;
       if (pick === 'note') { await leafThrough(); continue; }
       if (ask.pick) { pick = await evidence(); if (!pick) continue; }
@@ -67,6 +71,7 @@ async function scene(b) {
       if (!ok) { sfx.deny(); await tell(r.lines); }
     }
   }
+  if (store.state.case === 'village') tellClues(store.state.clues);      // 글 없이 얻은 단서도 있다
   closeDialog();
 }
 
@@ -79,10 +84,11 @@ async function look(ask) {
   }
   for (let ok = false; !ok;) {
     const name = ask.id === 'me' ? tr('me') : ask.who;
-    const id = await answer({ id: ask.id === 'me' ? 'sodam' : ask.id, name, face: ask.face, text: ask.text, options: ask.look.map((o) => ({ id: o.id, text: o.text === '@out' ? tr('village.out') : o.text, heard: o.seen })), stay: true });
+    if (ask.look.some((o) => o.box)) closeDialog();
+    const id = ask.look.some((o) => o.box) ? await pointAt(ask.look.map((o) => ({ ...o, text: o.text === '@out' ? tr('village.out') : o.text }))) : await answer({ id: ask.id === 'me' ? 'sodam' : ask.id, name, face: ask.face, text: ask.text, options: ask.look.map((o) => ({ id: o.id, text: o.text === '@out' ? tr('village.out') : o.text, heard: o.seen })), stay: true });
     if (id === null) continue; const o = ask.look.find((v) => v.id === id);
     if (o.talk) { closeDialog(); await api.answer(ask.at, id); await chatExtra(o.talk); return; }      // 얘기하는 동안 볼 것이 늘었을 수 있다. 다시 받아 온다
-    const r = await api.answer(ask.at, id); ok = r.ok; o.seen = true; await tell(r.lines);
+    const r = await api.answer(ask.at, id); ok = r.ok; o.seen = true; await tell(r.lines); if (r.state && now().id !== ask.beat) return;
   }
 }
 
