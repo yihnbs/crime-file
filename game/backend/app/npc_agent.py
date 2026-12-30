@@ -139,6 +139,7 @@ def attitude(ns) -> str | None:
 
 class NpcAgent:
     sentences = 3            # 한 대답에 몇 문장까지
+    fact_rows = 4                 # 한 번 찾을 때 보여 주는 사실의 수
     tools = None             # 책상에서 쓰는 도구. None 이면 suspect.TOOLS
     strict = False           # 비밀이 나오면 다시 시키지 않고 바로 정해 둔 대사로 (app/village_minds.py)
 

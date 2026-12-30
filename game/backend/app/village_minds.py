@@ -37,11 +37,14 @@ def character(data: dict, s: GameState, npc: str) -> dict:
     if nick and npc in ("malsuk", "gapsu") and day >= 2:
         call = nick
     elif day == 3:
-        call = {"eunchan": "소담 씨", "jeongsik": "소담 씨", "hyesuk": "소담아"}.get(npc, call)
+        call = {"eunchan": "소담 씨", "jeongsik": "소담 씨"}.get(npc, call)
+    if npc == "hyesuk" and day >= 2:
+        call = "소담아"
     cases = "\n".join(f"- {k}: {v.replace('{nick}', nick or '아가씨')}" for k, v in p["cases"].items())
+    shows = "\n".join(f"- \"{e['q']}\" → \"{e['a']}\"" for e in p.get("examples", []) if days.holds(e.get("when"), s))
     persona = "\n".join([data["days"].get(f"{day}_{npc}", data["days"][str(day)]), p["persona"], f"믿는 것: {p['belief']}",
                          "마을 앞에는 버스 정류장이 있다.",      # 이 줄이 없으면 「버스 정류장」이 지어낸 장소로 걸린다
-                         f"손님을 부를 때는 '{call}'." if call else "손님을 이름으로 부르지 않는다.", "이럴 때는 이렇게 받는다(본보기):", cases])
+                         f"손님을 부를 때는 '{call}'." if call else "손님을 이름으로 부르지 않는다.", "이럴 때는 이렇게 받는다(본보기):", cases, *(["너는 이런 식으로 말한다(보기. 같은 것을 물으면 이대로, 다른 것을 물으면 이 말투로):", shows] if shows else [])])
     open_ = lambda rows: [r for r in rows if days.holds(r.get("when"), s)]      # noqa: E731
     facts = [{"id": f["id"], "text": f["text"], "reveal": {"always": True}} for f in open_(p["facts"])]
     words = [w for k in ("who", "pit", "mail", "name") for w in data["words"][k]]
@@ -65,7 +68,7 @@ class _Memory:
 
 
 class VillageAgent(NpcAgent):
-    sentences, strict = 2, True
+    sentences, strict, fact_rows = 2, True, 12      # 아는 게 열 줄 남짓이라 다 보여 준다. 넷만 보면 가족 얘기가 밀려난다
     tools = [t | {"description": t["description"].replace("detective", "visitor")} for t in TOOLS if t["name"] != "look_evidence"]
 
     def remembered(self, t, query: str) -> list[dict]:

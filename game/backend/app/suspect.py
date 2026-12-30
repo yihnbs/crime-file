@@ -208,7 +208,7 @@ class Suspect:
         t, told = self.t, set(self.ns.revealed)
         facts = sorted((f for f in t["allowed"] if t.get("topic") and f.get("topic") == t["topic"]), key=lambda f: f["id"] in told)
         rest = [f for f in t["allowed"] if f not in facts]
-        facts += self.agent.memory.near(query, rest, lambda f: f["text"], max(0, 4 - len(facts)))
+        facts += self.agent.memory.near(query, rest, lambda f: f["text"], max(0, self.agent.fact_rows - len(facts)))
         mixes = "contamination" in self.ch.get("psych", {})
         hearsay = {m["text"] for m in self.ch["memories"] if mixes and m["belief_align"] > 0}      # 남의 말이 섞인 기억. 사람이 그렇게 써 둔 것이다
         mems = [self._tag("m", m["text"], "섞인 기억" if m["text"] in hearsay else "근거") for m in self.agent.remembered(t, query)]
