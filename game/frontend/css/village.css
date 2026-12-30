@@ -1,5 +1,5 @@
-/* 「수상한 마을」. 생명칸, 검색, 노트북, 직접 묻기가 없는 사건 */
-body.village #hud :is(.lives, .search, [data-open="laptop"]) { display: none; }
+/* 「수상한 마을」. 검색, 노트북, 직접 묻기가 없는 사건 */
+body.village #hud :is(.search, [data-open="laptop"]) { display: none; }
 body.village #agents { display: none; }
 body.village #dialog:not(.pen) .free { display: none; }
 body.village #dialog .ai { display: none; }

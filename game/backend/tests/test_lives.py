@@ -195,13 +195,14 @@ def test_calls_to_the_ai_are_not_forgotten(p):
     assert p.store.load(p.sid).flags["ai_calls"] == 40
 
 
-def test_the_village_has_no_lives(tmp_path):
+def test_the_village_has_goodwill(tmp_path):
     c = TestClient(create_app(content=REAL, store=Store(tmp_path / "v.db"), memory=Memory(days.shelf(REAL), FakeEmbedder()), llm=MockLLM()))
     s = c.post("/api/new", json={"case": "village"}).json()["state"]
-    assert "lives" not in s and "ready" not in s
+    assert s["lives"] == 5
     g = Store(tmp_path / "v.db").load(s["sid"])
     lives.lose(g)
-    assert g.lives == 5 and g.dawn is None
+    assert g.lives == 4
+    assert len(c.get("/api/scene/over_village").json()["lines"]) == 3
 
 
 # ------------------------------------------------------------------ 목격자

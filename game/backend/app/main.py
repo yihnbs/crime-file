@@ -171,7 +171,7 @@ def public_state(content: Content, s: GameState) -> dict:
                      for nid, ch in content.characters.items()},
         "met": met(content, s), "lead": lead(content, s),
         "interro": s.interro, "can_interrogate": can_interrogate(s),
-        **days.public(content, s), **(village_people(content) if s.flags.get("case") == "village" else {"lives": s.lives}),
+        **days.public(content, s), "lives": s.lives, **(village_people(content) if s.flags.get("case") == "village" else {}),
     }
 
 

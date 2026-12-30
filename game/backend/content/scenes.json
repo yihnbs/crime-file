@@ -70,5 +70,10 @@
     {"who": "@", "text": "@"},
     {"who": "", "text": "@"}
   ],
+  "over_village": [
+    {"who": "", "text": "@"},
+    {"who": "", "text": "@"},
+    {"who": "", "text": "@"}
+  ],
   "to_be_continued": "@"
 }

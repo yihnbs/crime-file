@@ -1,4 +1,4 @@
-// 생명칸: 전구 다섯. 몇 칸인지는 서버가 정하고(backend/app/lives.py) 여기는 보여 주기만 한다. 수상한 마을에는 없다.
+// 생명칸: 전구 다섯. 몇 칸인지는 서버가 정하고(backend/app/lives.py) 여기는 보여 주기만 한다. 수상한 마을은 마을 인심이다.
 // 줄어들 때는 바로 안 그린다. 상대의 반응을 다 들은 다음에 부르는 쪽이 lapse() 를 부르면 하나가 지직거리다 나간다.
 // 한 칸 남으면 낮은 심장 소리가 되풀이되고, 0 이면 짧은 장면(content/scenes.json 의 over) 다음에 돌아갈 곳을 고른다.
 import { tr } from '../i18n.js';
@@ -20,8 +20,9 @@ const wait = (ms) => new Promise((r) => { setTimeout(r, ms); });
 const own = document.createElement('div'); own.id = 'lives'; own.className = 'hidden'; document.getElementById('hud').after(own);      // 위쪽 표시가 없는 화면(심문, 장면, 목격자)에서 같은 자리에
 let lit = null; let pulse = 0;
 
+const kind = () => (['witness', 'village'].includes(store.state.case) ? store.state.case : 'ipo');
 function paint(n, was = n) {
-  const html = `<span>${tr(`lives.${store.state.case === 'witness' ? 'witness' : 'ipo'}`)}</span>${Array.from({ length: FULL }, (_, i) => ico(i < n ? 'bulb' : i < was ? 'dead gone' : 'dead')).join('')}`;
+  const html = `<span>${tr(`lives.${kind()}`)}</span>${Array.from({ length: FULL }, (_, i) => ico(i < n ? 'bulb' : i < was ? 'dead gone' : 'dead')).join('')}`;
   for (const el of [own, document.querySelector('.hud-left .lives')]) { el.innerHTML = html; el.setAttribute('aria-label', tr('lives.left', n)); }
   lit = n; clearInterval(pulse); pulse = n === 1 ? setInterval(() => { if (!document.hidden && !store.over) sfx.heart(0.45); }, HEART) : 0;
 }
@@ -45,9 +46,9 @@ async function over() {
   await fadeOut(900); closeDialog(); store.busy = true; showLives(false);
   document.querySelectorAll('#hud, #whud, #prompt, #aim, .modal').forEach((el) => el.classList.add('hidden')); document.getElementById('dialog').classList.remove('interro');
   document.getElementById('black').classList.remove('hidden'); rest(); document.getElementById('lids').className = ''; await wait(400);
-  await say((await (w ? witness : api).scene('over')).map((l) => ({ who: l.who, text: l.text, sfx: l.sfx, portrait: null })));
+  await say((await (w ? witness : api).scene(kind() === 'village' ? 'over_village' : 'over')).map((l) => ({ who: l.who, text: l.text, sfx: l.sfx, portrait: null })));
   const go = (n) => { sessionStorage.setItem(GO, n); location.reload(); };
-  const off = dayEnd({ title: tr(w ? 'over.witness' : 'over.ipo'), sum: [], note: '', acts: [
+  const off = dayEnd({ title: tr(`over.${kind()}`), sum: [], note: '', acts: [
     [tr('over.load'), async () => { const n = await pickSlot(); if (n !== null) go(n); }],
     [tr(w ? 'over.chapter' : 'over.day'), async () => { const { seen } = await api.back('dawn'); await restart(seen); go(0); }],
     [tr('go.home'), goHome]] });
