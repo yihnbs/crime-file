@@ -16,6 +16,8 @@ import * as days from './days.js';
 import { homeScreen, homeSound, closeHome, settled } from './ui/home.js';
 import { titleScreen, stopTitle } from './ui/title.js';
 import { chooseCase, closeCases } from './ui/cases.js';
+import { titleMenu } from './ui/plot.js';
+import { openNews, closeNews } from './ui/news.js';
 import { pause, goHome, quit } from './ui/pause.js';
 import * as mood from './mood.js';
 import { about, clock, loadFrom, resume, saveTo, slots, CASE } from './save.js';
@@ -23,8 +25,9 @@ import { pickSlot, slotsOpen } from './ui/slots.js';
 import { openOptions, optionsOpen } from './ui/options.js';
 import { logOpen } from './ui/log.js';
 import * as witness from './witness/main.js';
-import { VILLAGE_START } from './village/places.js';
+import { VILLAGE_START, edgeLine } from './village/places.js';
 import { witnessTitle, closeWitnessTitle } from './witness/title.js';
+import { villageTitle, closeVillageTitle } from './village/title.js';
 
 const $ = (s) => document.querySelector(s);
 const show = (s) => $(s).classList.remove('hidden');
@@ -92,6 +95,7 @@ document.addEventListener('keydown', (e) => {
 });
 
 bus.addEventListener('arrive', () => { if (!guest && phase === 'play' && !store.busy && !document.querySelector('.modal:not(.hidden)')) interact(); });   // 눌러서 걸어온 끝 (js/world.js)
+bus.addEventListener('edge', async ({ detail }) => { if (guest || phase !== 'play' || store.busy || interacting) return; interacting = true; try { await say([{ who: '', text: edgeLine(detail) }]); } finally { interacting = false; } });   // 맵 끝 (js/village/places.js)
 let phase = 'boot';
 let interacting = false;
 
@@ -274,9 +278,9 @@ async function opening() {
 /** 고른 사건의 첫 화면. 시작하면 true, 다른 사건을 고르러 가면 false */
 async function caseTitle(id) {
   stopBgm(0.6);
-  if (id === 'village') return true;                    // 첫 화면 그림이 아직 없다. 바로 종점에서 시작한다
-  if (id === 'witness') { if (await witnessTitle([{ id: 'go', label: tr('title.wake') }, { id: 'back', label: tr('title.other'), esc: true }]) === 'go') return true; closeWitnessTitle(); return false; }
-  if (await titleScreen([{ id: 'go', label: tr('title.start') }, { id: 'back', label: tr('title.other'), esc: true }]) === 'go') return true;
+  if (id === 'village') { if (await titleMenu(id, 'vtitle', tr('title.arrive'), villageTitle)) return true; closeVillageTitle(); return false; }
+  if (id === 'witness') { if (await titleMenu(id, 'wtitle', tr('title.wake'), witnessTitle)) return true; closeWitnessTitle(); return false; }
+  if (await titleMenu(id, 'title', tr('title.start'), titleScreen)) return true;
   stopTitle(); hide('#title'); return false;
 }
 
@@ -303,14 +307,27 @@ async function menu() {
   stopBgm(1.5);
   await fadeOut(400);
   show('#black');
-  stopTitle(); hide('#title'); closeWitnessTitle(); closeHome();
+  stopTitle(); hide('#title'); closeWitnessTitle(); closeVillageTitle(); closeHome();
   $('#lids').className = '';
   return { which: pick, old };
 }
 
 async function arrival() {
   const lines = await getScene('arrival');
-  await say(lines.map((l) => ({ ...l, portrait: l.portrait ?? (l.who === tr('me') ? 'det_think' : null) })));
+  for (const [i, l] of lines.entries()) {
+    if (!skipped() && AT[i]) view()?.focus?.(AT[i], AT[i] === 'body' ? 'look' : 'talk');
+    await say([{ ...l, portrait: l.portrait ?? null }], { keepOpen: true });
+  }
+  closeDialog();
+}
+const AT = ['body', 'boss', null, 'boss', 'sunja', null, 'sua', 'me'];      // 줄마다 카메라가 보는 곳. null 이면 말하는 사람 (dialog.js 의 look)
+
+/** 다음 날 아침 뉴스. 보는 동안 12층을 열어 두고, 뉴스가 꺼지면 그대로 현장이 보인다 */
+async function morning() {
+  const open = start(); const lines = await getScene('news');
+  if (!skipped()) await openNews();
+  await say(lines.map((l) => ({ ...l, portrait: null })));
+  await open; hide('#black'); await closeNews();
 }
 
 /** 브라우저는 처음 누르기 전까지 소리를 막는다. 어디든 처음 누르는 순간 켠다 */
@@ -331,11 +348,10 @@ async function main() {
   await intro(async () => {
     await opening();
     await api.newGame(); store.seen.clear(); tellClues(store.state.clues, true);
+    await morning();
     await arrival();
   });
-  // 사무실 시작
-  await start();
-  await wake();
+  toWork();
 }
 
 /** 「수상한 마을」. 처음부터 끝까지 정해진 토막이라 js/days.js 가 다 끌고 간다 */
@@ -365,6 +381,11 @@ async function wake() {
   hide('#black');
   show('#hud');
   await fadeIn();               // 천천히 밝아지며 현장이 보인다
+  toWork();
+}
+/** 여기서부터 직접 걷는다 */
+function toWork() {
+  show('#hud');
   phase = 'play'; showLives();
   mood.dayBgm();
   keysBar([[tr('keys.move'), tr('keys.walk')], ['Space', tr('keys.act')], ['N', tr('keys.book')], ['L', tr('keys.laptop')]]);

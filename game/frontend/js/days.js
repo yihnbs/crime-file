@@ -18,6 +18,7 @@ import { hanging, hung, scenery } from './village/show.js';
 import { pointAt } from './village/room.js';
 import { tellClues } from './ui/fx.js';
 import { hear } from './village/sound.js';
+import './village/jobs.js';
 
 const $ = (s) => document.querySelector(s);
 const now = () => store.state.beat;
@@ -29,7 +30,7 @@ let last = null;                 // 마지막으로 돌아다닌 토막. 문에 
 /** 화면을 바꾼다. 까매진 사이에 갈아 끼우고, 다 되면 밝힌다. free = 돌아다니는 낮이라 사람과 물건을 새로 세운다. pic = 까만 화면에 걸 그림 */
 async function move(b, free = false, pic = '') {
   sfx.still(); const own = hear(b);
-  if (!free && b.place === 'village_day' && view()?.world?.id === 'village_eve') b = { ...b, place: 'village_eve' };      // 저녁에 다시 들여다본 뒷마당과 장독은 저녁 빛이다
+  if (!free && b.place === 'village_day' && view()?.world?.id === 'village_eve') b = { ...b, place: 'village_eve', seats: null };      // 저녁에 다시 들여다본 뒷마당은 저녁 빛이고, 낮 사람들은 들어갔다
   const to = free ? 'world' : !b.place ? 'dark' : b.place === 'interro' ? 'room' : 'world';
   if (to === where && ((to === 'dark' && pic === hung) || (to === 'world' && !free && !b.seats && !b.face && !b.me && view()?.world?.id === b.place))) return;
   await fadeOut(); $('#dialog').classList.toggle('interro', to === 'room');
@@ -42,7 +43,7 @@ async function move(b, free = false, pic = '') {
   if (to === 'room') { await enterInterro(b.with, b.desk); bgm('interro'); }
   else {
     const w = view()?.world; const place = !free ? b.place : b.places && !b.places.includes(w?.id) ? b.places[0] : w?.id ?? 'office';
-    if (dress(b)) await reopen(place, b.me && last !== b.id ? { x: b.me[0], y: b.me[1], row: b.me[2] ? 'side' : 'down', flip: b.me[2] === 'left' } : w && { x: w.me.x, y: w.me.y, row: w.me.row, flip: w.me.flip });
+    if (dress(b)) await reopen(place, b.me && (!free || last !== b.id) ? { x: b.me[0], y: b.me[1], row: b.me[2] ? 'side' : 'down', flip: b.me[2] === 'left' } : w && { x: w.me.x, y: w.me.y, row: w.me.row, flip: w.me.flip });
     else await reopen(place, b.me ? { x: b.me[0], y: b.me[1], row: 'side', flip: false } : w?.id === place ? { x: w.me.x, y: w.me.y, row: w.me.row, flip: w.me.flip } : null);
   }
   $('#black').classList.add('hidden'); where = to; scenery(''); if (free) last = b.id; if (b.walk) view()?.world?.roam.guide(b.walk.id, b.walk.to);

@@ -33,3 +33,11 @@ html:not([lang=ko]) #cases .case.on b { font-size: var(--t); } html:not([lang=ko
 /* 화살표 안내는 맨 위 「뒤로 Esc」 왼쪽. 아래에 두면 「내 기록」 줄과 겹친다 */
 #cases .keys { position: absolute; right: calc(3.1% + 62 * var(--u)); top: 3.4%; padding: .3cqw 0; white-space: nowrap; margin: 0; font: var(--s) / 1.2 var(--font-small); color: #8d9ac4; }
 #cases button:focus-visible { outline: 0; } #cases .case:focus-visible b, #cases .acts :focus-visible, #cases .back:focus-visible { color: var(--lamp); }
+/* 도장을 찍은 뒤: 쿵 하고 한 번 흔들리고, 글자가 먼저 걷힌다. 그림은 캔버스가 이어서 움직인다 */
+#cases.going canvas { animation: case-hit .3s .12s steps(1); } @keyframes case-hit { 0% { transform: translate(0, calc(3 * var(--u))); } 25% { transform: translate(calc(-2 * var(--u)), calc(-2 * var(--u))); } 50% { transform: translate(calc(1 * var(--u)), calc(1 * var(--u))); } 75% { transform: none; } }
+#cases.going > :not(canvas) { opacity: 0; transition: opacity .3s .34s; }
+/* 줄거리 보기 (js/ui/plot.js) */
+#plot { position: absolute; inset: 0; z-index: 42; background: #070814; display: flex; align-items: center; justify-content: center; gap: calc(28 * var(--u)); cursor: pointer; opacity: 0; transition: opacity .35s; } #plot.on { opacity: 1; } #plot.hidden { display: none; }
+#plot .face { flex: none; width: calc(var(--w) * var(--u)); height: calc(196 * var(--u)); background: 0 100% / calc(4 * var(--w) * var(--u)) auto no-repeat; image-rendering: pixelated; }
+#plot .lines { width: calc(300 * var(--u)); min-height: calc(130 * var(--u)); color: #e6dfcf; word-break: keep-all; } #plot b, #plot p { display: block; margin: 0; font: var(--T) / 1.5 var(--font-title); } #plot b { color: #ffd9a0; min-height: 1.5em; margin-bottom: calc(8 * var(--u)); }
+#plot kbd { position: absolute; right: 4%; bottom: 5%; opacity: 0; } #plot.done kbd { opacity: 1; }

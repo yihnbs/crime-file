@@ -101,6 +101,8 @@ export const sfx = {
     for (const t of [4.8, 5.6, 6.3]) { tone(66, t, 0.16, { gain: 0.6, slide: 38, to }); tone(58, t + 0.2, 0.2, { gain: 0.42, slide: 34, to }); }
     buzz(6.85, 0.1, to); buzz(7.05, 0.1, to); lamp(7.27, to); boom(7.27, 0.9, to);
   },
+  /** 뉴스 속보: 쿵 하고 빠른 신호음이 올라간다 */
+  alert() { if (!ctx) return; boom(0.05, 0.6, fx); [[392, 0.05], [392, 0.2], [392, 0.35], [523, 0.5], [659, 0.65], [784, 0.8]].forEach(([f, t], i) => { const d = i === 5 ? 0.9 : 0.12; tone(f, t, d, { type: 'square', gain: 0.05 }); tone(f / 2, t, d, { type: 'sawtooth', gain: 0.06 }); }); },
   /** 도장: 휙 날아와서 쾅 */
   stamp() { if (!ctx) return; air(0, 0.16, 0.5, 300, 1500, { peak: 0.85 }); noise(0.12, 0.03, 0.9, 1200); noise(0.12, 0.2, 0.9, 210); tone(88, 0.12, 0.45, { type: 'sine', gain: 0.75, slide: 34 }); boom(0.12, 0.45, fx); },
   /** 멀리서 치는 천둥. 번개보다 조금 늦게 온다 */

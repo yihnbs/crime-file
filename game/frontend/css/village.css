@@ -26,12 +26,38 @@ body.village #dialog .ai { display: none; }
 #room .spot span { position: absolute; left: 50%; top: 100%; transform: translateX(-50%); white-space: nowrap; visibility: hidden; text-shadow: 0 0 calc(3 * var(--u)) #000, 0 calc(1 * var(--u)) 0 #000, 0 calc(-1 * var(--u)) 0 #000, calc(1 * var(--u)) 0 0 #000, calc(-1 * var(--u)) 0 0 #000; }
 #room .spot.low span { top: auto; bottom: 100%; }
 #room .spot.west span { left: calc(6 * var(--u)); transform: none; } #room .spot.east span { left: auto; right: calc(6 * var(--u)); transform: none; }
-#room .spot:hover span, #room .spot:focus span { visibility: visible; z-index: 2; }
-#room .spot:hover, #room .spot:focus { outline: none; z-index: 2; --l: calc(1 * var(--u)); --k: calc(7 * var(--u)); --c: #fff6d8;
-  background: linear-gradient(var(--c) 0 0) 0 0 / var(--k) var(--l), linear-gradient(var(--c) 0 0) 0 0 / var(--l) var(--k), linear-gradient(var(--c) 0 0) 100% 0 / var(--k) var(--l), linear-gradient(var(--c) 0 0) 100% 0 / var(--l) var(--k),
-    linear-gradient(var(--c) 0 0) 0 100% / var(--k) var(--l), linear-gradient(var(--c) 0 0) 0 100% / var(--l) var(--k), linear-gradient(var(--c) 0 0) 100% 100% / var(--k) var(--l), linear-gradient(var(--c) 0 0) 100% 100% / var(--l) var(--k); background-repeat: no-repeat; }
 #room .foot { position: absolute; left: 0; right: 0; bottom: 0; display: flex; flex-wrap: wrap; justify-content: center; align-items: baseline; gap: 0 calc(26 * var(--u)); padding: calc(22 * var(--u)) calc(20 * var(--u)) calc(9 * var(--u)); background: linear-gradient(transparent, #000c 55%); pointer-events: none; }
 #room .foot > * { pointer-events: auto; } #room .foot p { margin: 0; color: var(--ivory); font: var(--b) / 1.5 var(--font); }
-#room .foot button { padding: calc(3 * var(--u)) calc(4 * var(--u)); } #room .foot button:hover, #room .foot button:focus { outline: none; color: #ffd47a; } #room .foot button.seen { opacity: .65; }
+#room .foot button { padding: calc(3 * var(--u)) calc(4 * var(--u)); } #room .foot button.seen { opacity: .65; }
 #room .foot:empty { display: none; }
+/* 지금 고른 것: 둘레를 다 두른 노란 테와 이름. 나머지 그림은 어두워진다 */
+#room { overflow: hidden; }
+#room .spot { z-index: 1; }
+#room .spot.cur { z-index: 2; box-shadow: 0 0 0 calc(1 * var(--u)) #1c1118, 0 0 0 calc(3 * var(--u)) #ffd47a, 0 0 0 calc(4 * var(--u)) #1c1118, 0 0 0 calc(900 * var(--u)) rgba(8, 6, 18, .5); }
+#room .spot.cur::before { display: none; }
+#room .spot.cur .name { visibility: visible; color: #ffd47a; margin-top: calc(12 * var(--u)); }
+#room .spot.cur.low .name { margin: 0 0 calc(12 * var(--u)); }
+#room .foot { z-index: 3; }
+#room .foot button.cur { color: #ffd47a; opacity: 1; position: relative; }
+#room .foot small { flex-basis: 100%; text-align: center; color: #b9b2c4; font: var(--s) / 1.4 var(--font-small); }
+#room .cur .name::before { content: 'Space · '; color: var(--ivory); }
+/* 갈 수 있는 쪽 화살표: 테 위에 걸친다 */
+#room button.cur .ways.ways { position: absolute; top: calc(-2 * var(--u)); right: calc(-2 * var(--u)); bottom: calc(-2 * var(--u)); left: calc(-2 * var(--u)); transform: none; visibility: visible; pointer-events: none; }
+#room .ways i { position: absolute; display: none; width: calc(13 * var(--u)); height: calc(13 * var(--u)); background: #1c1118; }
+#room .ways i::after { content: ''; position: absolute; inset: calc(2 * var(--u)); background: #ffd47a; clip-path: inherit; }
+#room .ways[data-l='1'] .l, #room .ways[data-r='1'] .r, #room .ways[data-u='1'] .u, #room .ways[data-d='1'] .d { display: block; }
+#room .ways .l { right: calc(100% - 4 * var(--u)); top: calc(50% - 6.5 * var(--u)); clip-path: polygon(100% 0, 100% 100%, 15% 50%); }
+#room .ways .r { left: calc(100% - 4 * var(--u)); top: calc(50% - 6.5 * var(--u)); clip-path: polygon(0 0, 0 100%, 85% 50%); }
+#room .ways .u { bottom: calc(100% - 4 * var(--u)); left: calc(50% - 6.5 * var(--u)); clip-path: polygon(0 100%, 100% 100%, 50% 15%); }
+#room .ways .d { top: calc(100% - 4 * var(--u)); left: calc(50% - 6.5 * var(--u)); clip-path: polygon(0 0, 100% 0, 50% 85%); }
 #dialog.answer .text:empty { display: none; }      /* 물음 없이 고르기만 하는 때 빈 줄이 남지 않게 */
+/* 대사창 이름 옆의 하는 일 (js/village/jobs.js) */
+#dialog .name[data-job]::after { content: attr(data-job); margin-left: calc(8 * var(--u)); font: var(--s) / 1 var(--font-small); color: var(--slate); }
+
+/* 첫 화면 (js/village/title.js) */
+#vtitle { position: absolute; inset: 0; z-index: 40; background: #0d0713; opacity: 0; transition: opacity .7s; } #vtitle.on { opacity: 1; }
+#vtitle canvas { position: absolute; inset: 0; width: 100%; height: 100%; image-rendering: pixelated; }
+#vtitle .sub { position: absolute; left: 4.6%; top: 27.5%; margin: 0; font: var(--b) / 1.4 var(--font); color: #f0c9a8; text-shadow: var(--u) var(--u) 0 #12060f; }
+#vtitle .menu { position: absolute; left: 3.8%; bottom: 3%; display: flex; flex-direction: column; align-items: flex-start; }
+#vtitle .start { margin: 0; outline: 0; padding: 0 .4cqw; cursor: pointer; font: var(--T) / 1.25 var(--font-title); color: #b98a92; background: none; border: 0; white-space: nowrap; } #vtitle .start i { font-style: normal; color: var(--red); margin-right: .5cqw; visibility: hidden; } #vtitle .start small { display: none; }
+#vtitle .start.on { color: #fff3dc; } #vtitle .start.on i { visibility: visible; }

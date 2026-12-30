@@ -17,6 +17,7 @@
     {"who": "", "text": "@", "sfx": "busy"},
     {"who": "", "text": "@"}
   ],
+  "news": [{"who": "@", "text": "@"}, {"who": "@", "text": "@"}, {"who": "@", "text": "@"}, {"who": "@", "text": "@"}],
   "arrival": [
     {"who": "", "text": "@"},
     {"who": "", "text": "@", "sfx": "steps"},
