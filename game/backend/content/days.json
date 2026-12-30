@@ -5264,6 +5264,7 @@
       {
        "id": "above",
        "label": "월요일에 할 대답",
+       "unlock": {"flag": "dc2_above"},
        "note": "heard",
        "say": "기자|공지|밑에서|위에서는",
        "lines": [
@@ -5281,6 +5282,7 @@
       {
        "id": "above",
        "label": "월요일에 할 대답",
+       "unlock": {"flag": "dc2_above"},
        "note": "heard",
        "say": "기자|공지|밑에서|위에서는",
        "lines": [
@@ -5298,6 +5300,7 @@
       {
        "id": "above",
        "label": "월요일에 할 대답",
+       "unlock": {"flag": "dc2_above"},
        "note": "heard",
        "say": "기자|공지|밑에서|위에서는",
        "lines": [

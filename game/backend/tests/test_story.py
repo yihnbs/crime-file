@@ -352,7 +352,7 @@ def test_the_night_between_the_second_and_third_day(p):
     assert p.s["beat"]["met"]["pairs"] and "위에서는 몰랐" not in p.raw[-1]
     p.until("d3_am")
     assert "".join(p.heard).count("셋째 날, 일요일") <= 1
-    assert "above" in [t["id"] for t in p.post("/api/extra", npc="guard")["topics"]]
+    assert {"id": "above", "new": True}.items() <= next(t for t in p.post("/api/extra", npc="guard")["topics"] if t["id"] == "above").items()
     assert any("몰랐" in l for l in extra(p, "guard", "above"))
     assert not any(k in r for r in p.raw for k in ('"notes"', '"nights"', "lookback"))
     p.post("/api/lookback", code=409)
