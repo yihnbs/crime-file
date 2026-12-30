@@ -64,7 +64,7 @@
 
 /* 내 차례: 왼쪽에 내 얼굴, 오른쪽에 내가 할 수 있는 말. 물어볼 이야기 → 직접 치는 말 → 그 밖에 할 수 있는 일 */
 #dialog .talk { margin-top: calc(2 * var(--u)); padding-top: calc(4 * var(--u)); display: grid; grid-template: 'me choices' auto 'me free' auto 'row row' auto / calc(34 * var(--u)) 1fr; background: linear-gradient(var(--blue) 0 0) 0 0 / 100% calc(1 * var(--u)) no-repeat; }
-#dialog .ask-open { grid-area: me; align-self: end; width: calc(30 * var(--u)); height: calc(28 * var(--u)); padding: 0; border: 0; outline: 0; cursor: text; image-rendering: pixelated; background: var(--me) calc(-5 * var(--u)) calc(-2.7 * var(--u)) / calc(120 * var(--u)) calc(170 * var(--u)) no-repeat; }
+#dialog .ask-open { grid-area: me; align-self: end; width: calc(30 * var(--u)); height: calc(28 * var(--u)); padding: 0; border: 0; outline: 0; cursor: text; image-rendering: pixelated; background: var(--me) calc(-5 * var(--u)) calc(-2.7 * var(--u)) / calc(120 * var(--u)) calc(186 * var(--u)) no-repeat; }
 #dialog .choices { grid-area: choices; align-self: end; padding-bottom: calc(2 * var(--u)); } #dialog .row { grid-area: row; padding-top: calc(3 * var(--u)); align-items: center; column-gap: calc(11 * var(--u)) !important; }
 #dialog .choices, #dialog .row { display: flex; gap: calc(1 * var(--u)) calc(13 * var(--u)); flex-wrap: wrap; } #dialog .bye { margin-left: auto; }
 #dialog .choices { color: var(--light); } #dialog .choices .btn:not(.cur, .heard) { color: var(--ivory); }

@@ -76,6 +76,6 @@ export class Alive {
   drip(t, who) {
     const f = Math.floor(t / 0.25) % 5; this.drop.visible = !!who && f < 4; if (!who) return;
     const { rig, drop } = this; rig.snap(who.x + (WIDE * 0.36) / rig.ppu, 0, who.y + 0.2, drop.position, FINE);
-    drop.position.y += (Math.round(TALL * 0.8) - Math.min(f, 2)) / rig.ppu / Math.cos(rig.pitch); this.shift.value = rig.shift(who.y);
+    drop.position.y += (Math.round(TALL * 0.74) - Math.min(f, 2)) / rig.ppu / Math.cos(rig.pitch); this.shift.value = rig.shift(who.y);
   }
 }

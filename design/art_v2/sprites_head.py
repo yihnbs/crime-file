@@ -1,4 +1,5 @@
-"""조연 9명의 머리를 주연(형사·수아…)과 같은 비율로 키운 시트를 뽑는다. sprites_fine.py 를 돌린 다음에 돌린다.
+"""(옛 크기: 80도트. 지금 게임에 든 것은 sprites_tall.py 가 뽑는다)
+조연 9명의 머리를 주연(형사·수아…)과 같은 비율로 키운 시트를 뽑는다. sprites_fine.py 를 돌린 다음에 돌린다.
 원본 큰 그림에서 바로 뽑아서 도트가 안 뭉개진다. python sprites_head.py <저장 폴더>"""
 import sys; sys.path.insert(0,str(__import__('pathlib').Path(__file__).parent)); sys.dont_write_bytecode=True
 from pathlib import Path

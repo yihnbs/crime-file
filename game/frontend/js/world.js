@@ -32,7 +32,7 @@ let live = null;                 // 지금 화면에 보이는 세계 (마우스
 let mouse = null; let moved = 0;  // 마우스가 가리키는 자리 [가로, 세로] (0~1) 와 마지막으로 움직인 때. 가만히 두거나 방향키로 걷기 시작하면 잊는다
 
 /** 화면에 서는 사람. row = 보는 쪽(down·side·up), flip = 옆모습이 왼쪽을 보나, col = 걷는 그림 0~2, up = 숨쉬느라 1칸 들썩였나 */
-const person = (kind, p) => ({ kind, id: p.id, x: p.x, y: p.y, row: p.row, flip: !!p.flip, r: p.r ?? 22, col: 0, trip: 0, up: false, walking: false,
+const person = (kind, p) => ({ kind, id: p.id, x: p.x, y: p.y, row: p.row, flip: !!p.flip, r: p.r ?? 22, behind: p.behind, col: 0, trip: 0, up: false, walking: false,
   phase: Math.random(), period: 0.52 + Math.random() * 0.16 });
 
 export class World {
@@ -200,10 +200,11 @@ export class World {
     legend.classList.toggle('hidden', !smart.length);
   }
 
-  /** 화면의 그 자리에 있는 대상. 사람이 먼저고, 물건은 작은 것이 먼저다 */
+  /** 화면의 그 자리에 있는 대상. 사람이 먼저고, 물건은 작은 것이 먼저다. 사람 앞을 가린 물건(places.js 의 behind)은 그려진 모양 위에서만 사람보다 먼저다 */
   under(fx, fy) {
     const size = (t) => { const [a, b, c, d] = this.view.bounds(t); return (c - a) * (d - b); }; const rank = { npc: 0, extra: 0, spot: 1, exit: 2 };
-    return this.things().filter((t) => { const [a, b, c, d] = this.view.bounds(t); return fx > a - 0.006 && fx < c + 0.006 && fy > b - 0.01 && fy < d + 0.01; }).sort((a, b) => rank[a.kind] - rank[b.kind] || size(a) - size(b))[0] ?? null;
+    const all = this.things().filter((t) => { const [a, b, c, d] = this.view.bounds(t); return fx > a - 0.006 && fx < c + 0.006 && fy > b - 0.01 && fy < d + 0.01; }).sort((a, b) => rank[a.kind] - rank[b.kind] || size(a) - size(b));
+    const front = all.length > 1 && this.who(all[0].id)?.behind; return (front && all.find((t) => front.includes(t.id) && this.view.covers?.(t.id, fx, fy))) || (all[0] ?? null);
   }
   /** 화면의 한 점 → 바닥의 칸. 바닥은 거의 평평하게 찍히므로 몇 번 고쳐 가면 맞는다 */
   ground(fx, fy) {

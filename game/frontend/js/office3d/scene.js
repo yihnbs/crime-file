@@ -17,8 +17,8 @@ const THIN = 180;                // 물건을 가린 형사가 비쳐 보이기�
 // 다가가는 구도. at: 대상이 놓일 화면 자리 (아래쪽은 대화창이 덮는다), up: 발밑에서 볼 곳까지 (픽셀), slack: 그림 바깥을 [옆, 위, 아래] 로 얼마나 봐줄지 (방 위쪽에 까만 여백이 있어서 위는 음수), ms: 걸리는 시간
 const SHOT = {
   look: { at: [0.5, 0.42], slack: [24, -34, 80], ms: 340 },
-  talk: { zoom: 2, up: 22, at: [0.56, 0.38], slack: [68, -34, 60], ms: 320 },
-  close: { zoom: 3, up: 30, at: [0.5, 0.4], slack: [68, -34, 60], ms: 260 },
+  talk: { zoom: 2, up: 26, at: [0.56, 0.38], slack: [68, -34, 60], ms: 320 },
+  close: { zoom: 3, up: 34, at: [0.5, 0.4], slack: [68, -34, 60], ms: 260 },
 };
 
 /** parent 안에 캔버스를 만든다. looks: 장소의 look 을 바꿔 끼울 때 {장소 id: look} (시안 비교 페이지가 쓴다) */
@@ -130,6 +130,13 @@ class Rooms3D {
     const { rig, parts } = this.set; const n = this.world.who(t.id); const box = !n && this.boxOf(parts[`spot:${t.id}`]);
     if (box) { const { min, max } = box; const p = [rig.project(min.x, max.y, min.z), rig.project(max.x, max.y, min.z), rig.project(min.x, min.y, max.z), rig.project(max.x, min.y, max.z)]; const xs = p.map((q) => q[0]); const ys = p.map((q) => q[1]); return [...this.frac(Math.min(...xs), Math.min(...ys)), ...this.frac(Math.max(...xs), Math.max(...ys))]; }
     const [a, foot] = rig.project((n ?? t).x, 0, (n ?? t).y).map(Math.round); return n ? [...this.frac(a - 11, foot - TALL - 1), ...this.frac(a + 11, foot + 3)] : [...this.frac(a - 22, foot - 46), ...this.frac(a + 22, foot + 8)];
+  }
+  /** 화면의 한 점(0~1)이 물건의 네모가 아니라 그려진 모양 위인가. 삼각형을 하나씩 화면에 옮겨 본다 */
+  covers(id, fx, fy) {
+    const g = this.set.parts[`spot:${id}`]?.geometry; if (!g) return false; const { rig } = this.set; const { position: p, az } = g.attributes;
+    const at = (i) => { const z = p.getZ(i); const [u, v] = rig.project(p.getX(i), p.getY(i), z); const [x, y] = this.frac(u - rig.shift(z) + rig.shift(az.getX(i)), v); return [x - fx, y - fy]; };   // 시야가 돌면 물건은 az 깊이로 통째로 밀린다 (diorama.js 의 skew)
+    for (let i = 0; i < p.count; i += 3) { const [a, b, c] = [at(i), at(i + 1), at(i + 2)]; const s = [[a, b], [b, c], [c, a]].map(([u, v]) => u[0] * v[1] - u[1] * v[0]); if (s.every((k) => k > 0) || s.every((k) => k < 0)) return true; }
+    return false;
   }
   boxOf(m) { const g = m?.geometry; if (!g) return null; if (!g.boundingBox) g.computeBoundingBox(); return g.boundingBox; }
 
