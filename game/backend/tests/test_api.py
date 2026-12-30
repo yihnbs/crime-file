@@ -373,3 +373,13 @@ def test_search_finds_what_was_said(client, sid):
     assert said("집에서 쉬었습니다", other) == []                                    # 다른 판에서 들은 말
     client.put("/api/slots/1", json={"sid": sid})
     assert said("집에서 쉬었습니다", client.post("/api/slots/1/load").json()["sid"]) == got      # 저장 칸을 불러와도 찾는다
+
+
+def test_the_laptop_remembers_what_i_looked_up(client, sid):
+    """찾아본 말과 본 문서는 저장에 남고, 새것이 뒤에 온다. 못 찾은 말은 안 남고, 다시 찾으면 횟수가 안 준다"""
+    go = lambda q: client.post("/api/search", json={"sid": sid, "query": q}).json()      # noqa: E731
+    left = [go(q)["state"]["searches_left"] for q in ("강태오", "문지호", "강태오")]
+    assert left[1] == left[2] and left[0] - left[1] in (0, 1)
+    for d in ("d_access", "d_news1", "d_access", "d_member_raw"):                        # 마지막 것은 잠겨 있다
+        s = client.post("/api/open_doc", json={"sid": sid, "doc": d}).json()["state"]
+    assert s["searched"] == ["문지호", "강태오"] and [d["id"] for d in s["read"]] == ["d_news1", "d_access"] and all(d["title"] and "body" not in d for d in s["read"])

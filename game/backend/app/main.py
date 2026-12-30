@@ -159,6 +159,7 @@ def public_state(content: Content, s: GameState) -> dict:
     content = days.at(content, s)
     return {
         "sid": s.sid, "day": s.day, "searches_left": s.searches_left, "phase": s.phase,
+        "searched": s.flags.get("searched", []), "read": [{k: d[k] for k in ("id", "title", "type")} for d in map(content.doc, s.flags.get("read", [])) if d],      # 노트북의 지난 기록. 뒤가 새것이다
         "clues": [{"id": c, **days.clue_text(content, s, c)} for c in s.clues],
         "testimonies": public_testimonies(content, s),
         "npc": {nid: {"emotion": n.emotion, "trust": n.trust, "suspicion": n.suspicion,
@@ -483,9 +484,9 @@ def create_app(content: Content | None = None, store: Store | None = None, memor
         if not free and s.searches_left <= 0:
             raise HTTPException(409, {"error": "no_search", "message": tr("err.no_search")})
         found, heard = search(content, memory, s, q, near), said.find(s.model_copy(update={"testimonies": days.noted(content, s)}), q)
-        if (found or heard) and not free:             # 하나도 못 찾은 검색에는 횟수를 쓰지 않는다
-            s.searches_left -= 1
-            s.flags.setdefault("searched", []).append(q)
+        if found or heard:                            # 하나도 못 찾은 검색에는 횟수를 쓰지 않고, 기록도 안 남긴다
+            s.searches_left -= not free
+            s.flags["searched"] = [w for w in s.flags.get("searched", []) if w != q] + [q]
         store.save(s)
         return {"results": found, "said": heard, "free": free, "meant": None if found else near.meant(q), "state": public_state(content, s)}
 
@@ -499,6 +500,7 @@ def create_app(content: Content | None = None, store: Store | None = None, memor
         if not is_open(d, s):
             return {"doc": {k: d[k] for k in ("id", "title", "type", "date", "unlock")} | {"locked": True},
                     "clue": None, "related": [], "state": public_state(content, s)}
+        s.flags["read"] = [i for i in s.flags.get("read", []) if i != d["id"]] + [d["id"]]
         new = rules.add_clue(s, d.get("clue"))
         event = day_event(s)
         store.save(s)

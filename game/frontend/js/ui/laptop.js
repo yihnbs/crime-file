@@ -2,6 +2,7 @@
 // - 들은 말은 친 말과 뜻이 가까운 것만 그대로 보여 준다. 어긋나는지는 알려 주지 않는다
 // - 문서 속 밑줄 낱말: 누르면 검색창에 자동으로 타자가 쳐지고 검색된다 (무료)
 // - 관련 문서: 바로 연다. 어떤 문서는 검색에 안 뜨고 여기서만 이어진다
+// - 지난 기록: 찾아본 말과 본 문서가 저장과 함께 남는다. 다시 봐도 횟수를 쓰지 않는다
 // - 지나온 길(빵부스러기)로 되돌아간다. 본 문서는 보라색, 안 본 문서는 NEW
 import { LANG, tr } from '../i18n.js';
 import { api, store } from '../api.js';
@@ -25,7 +26,8 @@ let onEvent = () => {}; let later = null;      // later: 문서를 다 읽고 �
 let afterClose = () => {};
 let trail = [];            // [{kind:'search', q, results, free} | {kind:'doc', id, title}]
 let busy = false;
-const visited = new Set();
+let shown = null;          // 지금 화면이 어느 판의 것인가. 다른 판을 열면 처음 화면부터
+const visited = { has: (id) => !!store.state?.read?.some((d) => d.id === id) };
 let terms = [];
 let termRe = null;
 api.glossary().catch(() => null).then((list) => {
@@ -53,11 +55,12 @@ function refreshLeft() {
 
 // ---------------------------------------------------------------- 지나온 길
 function renderTrail() {
-  trailEl.innerHTML = trail.map((c, i) => {
+  trailEl.innerHTML = (trail.length ? `<a class="home"><span>${tr('laptop.past')}</span></a><span>›</span>` : '') + trail.map((c, i) => {
     const label = c.kind === 'search' ? `${ico('mag')}<span>${esc(c.q)}</span>` : `${ico('file')}<span>${esc(c.title)}</span>`;
     return i === trail.length - 1 ? `<b>${label}</b>` : `<a data-i="${i}">${label}</a>`;
   }).join('<span>›</span>');
-  trailEl.querySelectorAll('a').forEach((a) => {
+  trailEl.querySelector('.home')?.addEventListener('click', () => { if (busy) return; sfx.click(); showHome(); });
+  trailEl.querySelectorAll('a[data-i]').forEach((a) => {
     a.onclick = () => {
       sfx.click();
       const i = +a.dataset.i;
@@ -98,6 +101,19 @@ function showResults(crumb) {
   results.querySelectorAll('.meant').forEach((a) => { a.onclick = () => autoType(a.dataset.q); });
   for (const r of crumb.results) results.appendChild(resultRow(r));
   results.scrollTop = 0; if (crumb.results.length) pick(results.querySelector('.result'), true);   // 이어서 Enter 로 열 수 있게
+}
+
+/** 처음 화면: 쓰는 법과 지난 기록. 새것이 앞에 온다 */
+function showHome() {
+  trail = []; renderTrail(); input.value = '';
+  docEl.classList.add('hidden'); results.classList.remove('hidden');
+  const words = [...store.state.searched ?? []].reverse(); const docs = [...store.state.read ?? []].reverse();
+  results.innerHTML = `<p class="muted">${tr('laptop.intro')}</p>`
+    + (words.length ? `<h4>${tr('laptop.past_words')}</h4><p class="past">${words.map((q) => `<a class="kw meant" data-q="${esc(q)}">${esc(q)}</a>`).join('')}</p>` : '')
+    + (docs.length ? `<div class="related"><h4>${tr('laptop.past_docs')}</h4><ul>${docs.map((d) => `<li class="seen" data-id="${d.id}">${icon(d.type)}<span class="ty">${TYPE[d.type] ?? d.type}</span><span>${esc(d.title)}</span></li>`).join('')}</ul></div>` : '');
+  results.querySelectorAll('.meant').forEach((a) => { a.onclick = () => { if (busy) return; sfx.click(); input.value = a.dataset.q; runSearch(a.dataset.q); }; });
+  results.querySelectorAll('.related li').forEach((li) => { li.onclick = () => openDoc(li.dataset.id); });
+  results.scrollTop = 0;
 }
 
 async function runSearch(q) {
@@ -166,7 +182,6 @@ async function openDoc(id, { push: doPush = true } = {}) {
     docEl.querySelector('.warrant')?.addEventListener('click', () => warrant(d.id));
     return;
   }
-  visited.add(d.id);
   const rel = (r.related || []).map((x) => {
     const seen = visited.has(x.id);
     return `<li class="${x.locked ? 'locked' : ''} ${seen ? 'seen' : ''}" data-id="${x.id}">
@@ -208,7 +223,7 @@ el.querySelector('.close').addEventListener('click', () => laptop.close());
 
 menu({
   on: () => laptop.isOpen(), input, sent: () => lastQuery(), view: () => (docEl.classList.contains('hidden') ? results : docEl),
-  items: () => [input, ...el.querySelectorAll('.trail a, .results .meant, .result, .doc .warrant, .doc .kw, .related li')],
+  items: () => [input, ...el.querySelectorAll('.trail a, .results .meant, .result, .doc .warrant, .doc .kw, .related li')].filter((x) => x.getClientRects().length),
 });
 
 export const laptop = {
@@ -216,6 +231,6 @@ export const laptop = {
   onClose(fn) { afterClose = fn; },
   isOpen: () => !el.classList.contains('hidden'),
   toggle() { this.isOpen() ? this.close() : this.open(); },
-  open() { sfx.open(); refreshLeft(); renderTrail(); el.classList.remove('hidden'); input.focus(); },
+  open() { sfx.open(); refreshLeft(); if (shown !== store.sid || !trail.length) { shown = store.sid; showHome(); } else renderTrail(); el.classList.remove('hidden'); input.focus(); },
   close() { sfx.close(); el.classList.add('hidden'); input.blur(); afterClose(); const ev = later; later = null; if (ev) onEvent(ev); },
 };

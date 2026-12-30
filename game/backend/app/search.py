@@ -34,7 +34,7 @@ def related(content: Content, state: GameState, doc: dict) -> list[dict]:
 
 
 def is_free(content: Content, state: GameState, query: str) -> bool:
-    """문서 속 링크 낱말을 따라갔거나 오늘 이미 찾아본 말이면 횟수를 쓰지 않는다."""
+    """문서 속 링크 낱말을 따라갔거나 이미 찾아본 말이면 횟수를 쓰지 않는다."""
     return query in state.flags.get("searched", []) or any(g["q"] == query for g in content.glossary)
 
 
