@@ -1,6 +1,6 @@
 """생명칸. 다섯 칸이고, 틀린 증거를 거짓말에 맞대거나 답이 정해진 물음에 틀릴 때 한 칸씩 꺼진다.
 
-상장 전야는 과장의 믿음, 목격자는 정신력이다. 수상한 마을에는 아직 없다.
+상장 전야는 선배의 믿음, 목격자는 정신력이다. 수상한 마을에는 아직 없다.
 날이나 장이 바뀌면 다시 가득 찬다. 그때(dawn)와 대결 바로 앞(check)의 판을 베껴 두었다가, 0 이 되면 거기로 돌아간다.
 칸을 정하는 것은 서버뿐이다. 화면은 lives 를 보여 주기만 한다. 무엇이 틀렸는지는 어디에도 적지 않는다.
 """
@@ -9,7 +9,7 @@ import json
 from .state import GameState
 
 FULL = 5
-KEPT = {"mark", "dawn", "check"}       # 베껴 둔 판 안에는 베껴 둔 판을 넣지 않는다
+KEPT = {"mark", "dawn", "check", "notes", "nights"}       # 베껴 둔 판 안에는 베껴 둔 판을 넣지 않는다. 되돌아보기 기록은 되돌아가도 그대로다
 
 
 def on(s: GameState) -> bool:
@@ -59,7 +59,7 @@ def kept(s: GameState, to: str = "check") -> tuple[GameState, dict | None]:
     if not was:
         return s.model_copy(update={"lives": FULL}), None
     data = json.loads(was)
-    new = GameState.model_validate(data).model_copy(update={"sid": s.sid, "mark": s.mark, "dawn": s.dawn, "check": s.check if to == "check" else None})
+    new = GameState.model_validate(data).model_copy(update={"sid": s.sid, "mark": s.mark, "dawn": s.dawn, "notes": s.notes, "nights": s.nights, "check": s.check if to == "check" else None})
     if calls := s.flags.get("ai_calls"):                  # 이미 부른 AI 횟수는 없던 일이 안 된다 (돈)
         new.flags["ai_calls"] = calls
     return new, data.get("file")
