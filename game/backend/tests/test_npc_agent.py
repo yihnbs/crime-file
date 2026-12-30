@@ -56,8 +56,11 @@ def test_validator_blocks_unrevealed_secret_keyword(c, mem, s):
 
 
 def test_llm_error_falls_back_to_script(c, mem, s):
-    out = NpcAgent(c, mem, BrokenLLM()).run(s, "boss", "회사 얘기 좀 하죠", topic="company")
-    assert out["line"] == c.characters["boss"]["scripted"]["fallback"]
+    agent, script = NpcAgent(c, mem, BrokenLLM()), NpcAgent(c, mem, MockLLM())
+    assert agent.run(s.model_copy(deep=True), "boss", "", topic="company")["line"] == script.run(s.model_copy(deep=True), "boss", "", topic="company")["line"]
+    out = agent.run(s, "boss", "회사 얘기 좀 하죠")            # 직접 친 말은 없던 일로
+    assert out["failed"] and out["line"] == c.characters["boss"]["scripted"]["fallback"] and not s.npc["boss"].history
+    assert agent.health.public()["state"] == "lost"
 
 
 def test_lie_is_recorded_as_testimony(c, mem, s):
@@ -229,3 +232,69 @@ def test_players_talking_at_once_keep_their_own_testimony(c, mem):
     ts = [Thread(target=agent.run, args=(states[i], npc), kwargs={"topic": c.characters[npc]["topics"][0]["id"]}) for npc, i in asks]
     [t.start() for t in ts]; [t.join(20) for t in ts]
     assert [([t.npc for t in st.testimonies], len(st.npc[npc].history)) for st, (npc, _) in zip(states, asks)] == alone
+
+
+# ------------------------------------------------------------------ 같은 말 되풀이 막기, 물을수록 달라지는 태도
+def test_same_answer_is_sent_back_once(c, mem, s):
+    """시험 플레이에서 나온 막힘: 무엇을 물어도 같은 핑계. 한 번은 다시 시키고, 그래도 같으면 다른 대사로 바꾼다"""
+    same = "그건 월요일 지나고 천천히 말씀드리겠습니다."
+    agent = NpcAgent(c, mem, llm := ScriptedLLM([same]))
+    assert agent.run(s, "boss", "어디 계셨어요?")["line"] == same and llm.calls == 1
+    llm.lines = [same, "차 안에 있었다고 해 두죠."]
+    assert agent.run(s, "boss", "정말 집에 계셨어요?")["line"] == "차 안에 있었다고 해 두죠."
+    said = {same, "차 안에 있었다고 해 두죠."}
+    for q in ("왜 말을 돌리세요?", "누구를 만났죠?", "대답하세요."):         # 끝까지 고집 부리는 AI
+        llm.lines = [same, same]
+        line = agent.run(s, "boss", q)["line"]
+        assert line not in said, line
+        said.add(line)
+
+
+def test_repeat_is_allowed_when_nothing_else_is_left(c, mem, s):
+    """바꿀 말이 떨어지면 막지 않고 그대로 둔다. 대화가 멈추는 것보다 낫다"""
+    agent = NpcAgent(c, mem, llm := ScriptedLLM([]))
+    for i in range(12):
+        llm.lines = ["정말로 드릴 말씀이 하나도 없습니다."] * 2
+        assert agent.run(s, "boss", f"질문 {i}")["line"]
+
+
+def test_new_fact_is_not_a_repeat(c, mem, s):
+    class Facts(ScriptedLLM):
+        def reply(self, spec):
+            self.calls += 1
+            return NpcReply(action="answer", line="나올 때 인사드렸어요. 늘 제일 늦게까지 계시니까요.", emotion="normal",
+                            trust_delta=0, suspicion_delta=0, reveals=["sua_last_seen"], thought="t")
+    agent = NpcAgent(c, mem, llm := Facts([]))
+    s.npc["sua"].history = [{"who": "백수아", "text": "나올 때 인사드렸어요. 늘 제일 늦게까지 계시니까요."}]
+    agent.run(s, "sua", "마지막으로 본 게 언제예요?")
+    assert llm.calls == 1                       # 아직 수첩에 없는 사실이면 막지 않는다
+    agent.run(s, "sua", "그러니까 언제요?")
+    assert llm.calls == 3                       # 이미 알려 준 사실을 똑같이 또 말하면 다시 시킨다
+
+
+def test_pressing_changes_the_attitude(c, mem, s):
+    llm = Recorder()
+    agent = NpcAgent(c, mem, llm)
+    seen = []
+    for q in ("뭐 하셨어요?", "정말요?", "거짓말 같은데요.", "마지막으로 묻습니다."):
+        agent.run(s, "boss", q)
+        seen.append(next(i for i, note in enumerate(c.characters["boss"]["press"]) if note in llm.seen[-1]))
+    assert seen[0] == 0 and seen[-1] == 2 and seen == sorted(seen)
+
+
+def test_broken_lie_leaves_only_the_new_story(c, mem, s):
+    llm = Recorder()
+    agent = NpcAgent(c, mem, llm)
+    s.npc["boss"].contradicted.append("boss_home")
+    agent.run(s, "boss", "그날 어디 계셨어요?")
+    assert "들통난 거짓말" in llm.seen[-1] and c.lie("boss", "boss_home")["statement"] not in llm.seen[-1]
+
+
+def test_each_character_knows_what_they_do_not_know(c, mem, s):
+    llm = Recorder()
+    agent = NpcAgent(c, mem, llm)
+    for npc, ch in c.characters.items():
+        agent.run(s, npc, "그날 일을 말해 주세요")
+        assert all(u in llm.seen[-1] for u in ch["unknown"])
+        hidden = [w for f in ch["facts"] if f.get("secret") for w in f.get("keywords", [])]
+        assert not [w for w in hidden for x in [*ch["unknown"], *ch["press"], *ch["deflects"]] if w in x]

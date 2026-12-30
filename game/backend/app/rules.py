@@ -27,7 +27,7 @@ def investigate(state: GameState, content: Content, object_id: str) -> dict:
     """증거가 나오는 곳만 행동력을 쓴다. 그냥 둘러보는 소품은 공짜."""
     obj = content.objects[object_id]
     cost = 0
-    if obj.get("clue"):
+    if obj.get("clue") and not (obj.get("free_at_zero") and state.ap < COST["investigate"]):      # 꼭 볼 것은 힘이 없어도 볼 수 있다
         spend(state, "investigate")
         cost = COST["investigate"]
     if obj.get("flag"):
@@ -67,7 +67,7 @@ def _revealable(fact: dict, state: GameState, npc_id: str) -> bool:
     return False
 
 
-def _wording(fact: dict, state: GameState, npc_id: str) -> dict:
+def wording(fact: dict, state: GameState, npc_id: str) -> dict:
     """지금 할 말로 바꾼다. 섞여 있던 거짓이 깨졌으면 그걸 뺀 말(after_broken), 이미 한 말이면 짧은 말(again)."""
     ns = state.npc[npc_id]
     if fact.get("lie_id") in ns.contradicted and "after_broken" in fact:
@@ -78,7 +78,7 @@ def _wording(fact: dict, state: GameState, npc_id: str) -> dict:
 
 
 def allowed_facts(content: Content, state: GameState, npc_id: str) -> list[dict]:
-    return [_wording(f, state, npc_id) for f in content.characters[npc_id]["facts"] if _revealable(f, state, npc_id)]
+    return [wording(f, state, npc_id) for f in content.characters[npc_id]["facts"] if _revealable(f, state, npc_id)]
 
 
 def hidden_facts(content: Content, state: GameState, npc_id: str) -> list[dict]:

@@ -3,7 +3,7 @@ import * as THREE from 'three';
 import { CAST_LAYER, FINE } from './pixel.js';
 import { blob } from './art.js';
 
-const CW = 60; const CH = 85;                      // spr_*_fine.png 한 칸 (design/art_v2/sprites_fine.py). 인물 층에 1:1 로 그린다
+const CW = 60; const CH = 93;                      // spr_*_fine.png 한 칸 (design/art_v2/sprites_tall.py). 인물 층에 1:1 로 그린다
 export const WIDE = CW / FINE; export const TALL = CH / FINE;   // 화면에서 차지하는 크기 (640×360 픽셀)
 const ROW = { down: 0, side: 1, up: 2 };
 export const SHADOW_LAYER = 2;                     // 그림자 지도에만 그리는 것들
@@ -17,7 +17,7 @@ export function slide(s, shift) {
 function behind(s, depth) {
   s.uniforms.tRoom = { value: depth };
   s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nuniform highp sampler2D tRoom;')
-    .replace('void main() {', `void main() {\n if (texelFetch(tRoom, ivec2(gl_FragCoord.xy)/${FINE}, 0).r < gl_FragCoord.z-.0005) discard;`);
+    .replace('void main() {', `void main() {\n if (texelFetch(tRoom, ivec2(gl_FragCoord.xy)*textureSize(tRoom,0)/ivec2(1280,720), 0).r < gl_FragCoord.z-.0005) discard;`);
 }
 
 /** 인물 재질. 도트 그림의 색은 그대로 두고, 살짝 둥근 법선으로 옆에서 오는 빛만 얹는다 */
@@ -53,13 +53,13 @@ export class Actor {
     this.rig = rig; this.pos = { x: NaN, z: NaN }; this.lift = 0; this.shift = shift;
     this.geo = new THREE.PlaneGeometry(1, 1).translate(0, 0.5, 0);
     this.mesh = new THREE.Mesh(this.geo, material); this.mesh.layers.set(CAST_LAYER);
-    this.mesh.scale.set(WIDE / rig.ppu, TALL / rig.ppu / Math.cos(rig.pitch), 1);   // 선 채로 기울기만큼 늘려서, 인물 층에서는 정확히 60×85 픽셀
+    this.mesh.scale.set(WIDE / rig.ppu, TALL / rig.ppu / Math.cos(rig.pitch), 1);   // 선 채로 기울기만큼 늘려서, 인물 층에서는 정확히 60×93 픽셀
     this.mesh.rotation.y = rig.yaw; this.mesh.frustumCulled = false; this.mesh.name = 'actor';
     // 그림자용 판은 실제 키로
-    this.cgeo = new THREE.PlaneGeometry(18.4, 26.6).translate(0, 13.3, 0);
+    this.cgeo = new THREE.PlaneGeometry(18.4, 29.1).translate(0, 14.55, 0);
     this.caster = new THREE.Mesh(this.cgeo, new THREE.MeshBasicMaterial({ map: tex, alphaTest: 0.5, side: THREE.DoubleSide }));
     this.caster.customDepthMaterial = casterDepth(); this.caster.castShadow = true; this.caster.layers.set(SHADOW_LAYER); this.caster.frustumCulled = false;
-    const w = 14.2; const d = 8; const R = atlas.art('blob', Math.round(w * rig.ppu), Math.round(d * rig.ppu * Math.sin(rig.pitch)), blob);
+    const w = 14.2; const d = 8; const R = atlas.art('blob', Math.round(w * rig.ppu * rig.fine), Math.round(d * rig.ppu * rig.fine * Math.sin(rig.pitch)), blob);
     const g = new THREE.PlaneGeometry(w, d).rotateX(-Math.PI / 2); g.setAttribute('uv', new THREE.Float32BufferAttribute([R.u0, R.v1, R.u1, R.v1, R.u0, R.v0, R.u1, R.v0], 2));
     g.setAttribute('color', new THREE.Float32BufferAttribute(new Array(12).fill(1), 3));
     this.blob = new THREE.Mesh(g, floorMat); this.blob.rotation.y = rig.yaw; this.blob.renderOrder = 1;

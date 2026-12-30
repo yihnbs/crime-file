@@ -1,0 +1,165 @@
+// 1일차 밤 다음부터 결말까지. 무엇이 나오고 무엇이 맞는지는 전부 서버가 정하고(backend/app/days.py), 여기는 지금 토막을 보여 주기만 한다.
+// 장면(scene) · 돌아다니는 낮(free) · 고르는 심문(night) · 지목(final) · 끝 화면(end)
+import { tr } from './i18n.js';
+import { api, store } from './api.js';
+import { bgm, sfx, stopBgm } from './audio.js';
+import { enterInterro, leaveInterro, reopen, rest, view } from './stage.js';
+import { answer, closeDialog, say, tale } from './ui/dialog.js';
+import { closeUp } from './ui/closeup.js';
+import { closeEyes, openEyes } from './ui/fx.js';
+import { choose, dayEnd } from './ui/night.js';
+import { notebook } from './ui/notebook.js';
+import { laptop } from './ui/laptop.js';
+import { chatExtra, write } from './ui/dialog.js';
+import { dress } from './village/places.js';
+import { openBag } from './village/bag.js';
+import { scenery } from './village/show.js';
+import { pointAt } from './village/room.js';
+import { tellClues } from './ui/fx.js';
+import { hear } from './village/sound.js';
+
+const $ = (s) => document.querySelector(s);
+const now = () => store.state.beat;
+let where = 'dark';              // 지금 화면: dark 까만 화면 · room 심문실 · world 걸어 다니는 장소
+/** 까만 화면이나 걷는 화면에서 이야기를 넘겨받을 때, 지금 무엇이 보이는지 알려 준다 */
+export const from = (what, beat = null) => { where = what; if (beat) last = beat; };
+let last = null;                 // 마지막으로 돌아다닌 토막. 문에 들어갔다 나오면 있던 자리에 선다
+
+/** 화면을 바꾼다. 눈을 감은 사이에 갈아 끼운다. free = 돌아다니는 낮이라 사람과 물건을 새로 세운다 */
+async function move(b, free = false) {
+  sfx.still(); const own = hear(b);
+  if (!free && b.place === 'village_day' && view()?.world?.id === 'village_eve') b = { ...b, place: 'village_eve' };      // 저녁에 다시 들여다본 뒷마당과 장독은 저녁 빛이다
+  const to = free ? 'world' : !b.place ? 'dark' : b.place === 'interro' ? 'room' : 'world';
+  if (to === where && (to === 'dark' || (to === 'world' && !free && !b.seats && !b.face && !b.me && view()?.world?.id === b.place))) return;
+  await closeEyes(500); $('#dialog').classList.toggle('interro', to === 'room');
+  if (where === 'room') await leaveInterro();
+  if (to !== 'world') for (const id of ['#prompt', '#aim']) $(id)?.classList.add('hidden');      // 걷던 화면의 안내 글과 사람을 감싸던 모서리가 남지 않게
+  if (to === 'dark') { $('#black').classList.remove('hidden'); rest(); if (!own) stopBgm(); $('#lids').className = ''; where = to; return; }
+  if (to === 'room') { await enterInterro(b.with, b.desk); bgm('interro'); }
+  else {
+    const w = view()?.world; const place = !free ? b.place : b.places && !b.places.includes(w?.id) ? b.places[0] : w?.id ?? 'office';
+    if (dress(b)) await reopen(place, b.me && last !== b.id ? { x: b.me[0], y: b.me[1], row: b.me[2] ? 'side' : 'down', flip: b.me[2] === 'left' } : w && { x: w.me.x, y: w.me.y, row: w.me.row, flip: w.me.flip });
+    else await reopen(place, b.me ? { x: b.me[0], y: b.me[1], row: 'side', flip: false } : w?.id === place ? { x: w.me.x, y: w.me.y, row: w.me.row, flip: w.me.flip } : null);
+  }
+  $('#black').classList.add('hidden'); where = to; scenery(''); if (free) last = b.id; if (b.walk) view()?.world?.roam.guide(b.walk.id, b.walk.to);
+  if (view()) view().tight = !!b.tight;
+  if (b.face) view()?.world?.face(b.face);             // 누구와 마주 보고 시작하나
+  if (b.focus) view()?.focus(b.focus);                 // 무엇에 다가가서 시작하나
+  $('#hud').classList.toggle('hidden', !free);
+  await openEyes();
+}
+
+const tell = (lines) => tale(lines, where);
+
+/** 장면 하나를 끝까지. 답은 서버가 본다. 틀리면 왜 아닌지 듣고 다시 고른다 */
+async function scene(b) {
+  for (;;) {
+    const { lines, ask, pic } = await api.beat(); if (where === 'dark') scenery(pic ?? '');
+    await tell(lines);
+    if (!ask) break;
+    if ('pic' in ask) scenery(ask.pic);
+    if ('write' in ask) { await api.answer(ask.at, await write({ id: ask.id === 'me' ? 'sodam' : ask.id, name: ask.who, face: ask.face, text: ask.text, label: ask.write, max: ask.max })); continue; }
+    if (ask.look) { await look({ ...ask, beat: b.id }); if (now().id !== b.id) { closeDialog(); return; } continue; }      // 고른 것이 곁길로 데려갔다
+    for (let ok = false; !ok;) {
+      const name = ask.id === 'me' ? tr('me') : ask.id === 'senior' ? tr('who.senior') : ask.who; const face = where !== 'room' && !['me', 'senior'].includes(ask.id) ? ask.id : null;
+      if (ask.bare) closeDialog();
+      let pick = ask.bare ? await pointAt(ask.options, ask.text) : await answer({ id: face, name, text: ask.text, face: ask.face, options: ask.pick ? [{ id: 'book', text: tr('day.pick') }] : [...ask.options, ...(ask.book ? [{ id: 'note', text: tr('keys.book') }] : [])], stay: true });
+      if (pick === null) continue;
+      if (pick === 'note') { await leafThrough(); continue; }
+      if (ask.pick) { pick = await evidence(); if (!pick) continue; }
+      const r = await api.answer(ask.at, pick); ok = r.ok;
+      if (!ok) { sfx.deny(); await tell(r.lines); }
+    }
+  }
+  if (store.state.case === 'village') tellClues(store.state.clues);      // 글 없이 얻은 단서도 있다
+  closeDialog();
+}
+
+/** 몇 개든 볼 수 있는 것 가운데 하나씩. 다 봤거나 나가는 것을 고르면 끝난다. 끝났는지는 서버가 안다 */
+async function look(ask) {
+  if (ask.bag) {
+    closeDialog(); store.busy = true;
+    try { await openBag(ask, (id) => api.answer(ask.at, id)); } finally { store.busy = false; }
+    return;
+  }
+  for (let ok = false; !ok;) {
+    const name = ask.id === 'me' ? tr('me') : ask.who;
+    if (ask.look.some((o) => o.box)) closeDialog();
+    const id = ask.look.some((o) => o.box) ? await pointAt(ask.look.map((o) => ({ ...o, text: o.text === '@out' ? tr('village.out') : o.text }))) : await answer({ id: ask.id === 'me' ? 'sodam' : ask.id, name, face: ask.face, text: ask.text, options: ask.look.map((o) => ({ id: o.id, text: o.text === '@out' ? tr('village.out') : o.text, heard: o.seen })), stay: true });
+    if (id === null) continue; const o = ask.look.find((v) => v.id === id);
+    if (o.talk) { closeDialog(); await api.answer(ask.at, id); await chatExtra(o.talk); return; }      // 얘기하는 동안 볼 것이 늘었을 수 있다. 다시 받아 온다
+    const r = await api.answer(ask.at, id); ok = r.ok; o.seen = true; await tell(r.lines); if (r.state && now().id !== ask.beat) return;
+  }
+}
+
+/** 고르다 말고 수첩을 본다. 덮으면 돌아온다 */
+async function leafThrough() { notebook.open(); while (notebook.isOpen()) await new Promise((r) => { setTimeout(r, 80); }); }
+
+/** 수첩에서 증거 하나. 안 고르고 닫으면 null */
+async function evidence() {
+  const got = await notebook.pick('jaekyung', 'clue'); if (!got) return null;
+  const c = store.state.clues.find((v) => v.id === got.clue); closeUp(notebook.picture(c.id), c.name, { ms: 1100, away: 'them' }); return c.id;
+}
+
+/** 봉투: 이름 하나와 칸 셋. 칸에 맞는지만 말하고, 이름이 맞는지는 아무도 말하지 않는다 */
+async function envelope(b) {
+  const senior = (text) => tell([{ id: 'senior', text }]); const nameOf = (id) => store.state.clues.find((c) => c.id === id)?.name ?? id;
+  const ask = (text, options) => answer({ id: null, name: tr('who.senior'), text, options, stay: true, tools: true });
+  while (now().id === b.id) {
+    const f = now(); const who = f.suspects.find((p) => p.id === f.name);
+    const pick = await answer({ id: null, name: '', text: f.text, stay: true, tools: true, options: [
+      { id: 'name', text: tr('pick.name', who?.name ?? tr('pick.empty')) },
+      ...f.slots.map((x) => ({ id: x.id, text: tr('pick.slot', x.label, x.clues.map(nameOf).join(', ') || tr('pick.empty')) })), { id: 'close', text: tr('pick.close') }] });
+    if (pick === null) continue;
+    if (pick === 'name') {
+      closeDialog();
+      const id = await choose({ cls: 'interro-pick', title: tr('pick.title'), lead: f.text, people: f.suspects.map((p) => ({ ...p, role: tr(`role.${p.id}`) })), skip: f.none, tools: [[tr('keys.book'), 'N', () => notebook.open()], [tr('keys.laptop'), 'L', () => laptop.open()]] });
+      const r = await api.final({ do: 'name', name: id }); if (r.line) await tell([{ id: null, text: r.line }]);
+      if (id) continue;                               // 아무도 안 골랐으면 빈 봉투를 닫을지 바로 묻는다
+    } else if (pick !== 'close') {
+      const x = f.slots.find((v) => v.id === pick); let what = 'add';
+      if (x.clues.length) what = await answer({ id: null, name: '', text: x.label, stay: true, tools: true, options: [...(x.full ? [] : [{ id: 'add', text: tr('pick.add') }]), ...x.clues.map((c) => ({ id: `-${c}`, text: tr('pick.take', nameOf(c)) })), { id: 'back', text: tr('pick.again') }] });
+      if (what === 'add') { const clue = await evidence(); if (clue) { const r = await api.final({ do: 'put', slot: x.id, clue }); if (!r.ok) sfx.deny(); if (r.line) await senior(r.line); } }
+      else if (what?.startsWith('-')) await api.final({ do: 'take', slot: x.id, clue: what.slice(1) });
+      continue;
+    }
+    const g = now(); const gap = g.name && !g.slots.every((x) => x.full); const sure = await ask(g.closing, [...(gap && g.back ? [{ id: 'back', text: tr('pick.back') }] : []), { id: 'close', text: tr(gap ? 'pick.anyway' : 'pick.yes') }, { id: 'again', text: tr('pick.again') }]);
+    if (sure === 'close' || sure === 'back') await api.final({ do: sure });
+  }
+  closeDialog();
+}
+
+/** 지금 토막부터 이어 간다. 돌아다니는 낮이 나오면 play() 를 부르고 끝난다. 할 일은 js/main.js 가 준다 */
+export async function follow({ busy, play, night, home, quit }) {
+  for (;;) {
+    const b = now();
+    if (b.kind === 'free') {
+      if (b.due) { busy(); await api.next(b.id); continue; }
+      await move(b, true); play(); return;
+    }
+    busy();
+    if (b.kind === 'end') {
+      await move({}); const s = store.state; let gone = null; const redo = new Promise((r) => { gone = r; });
+      const off = dayEnd({ title: b.title, sum: [['pin', tr('sum.clues', s.clues.length)], ['quill', tr('sum.said', s.testimonies.length)]], note: b.note ?? '', acts: [...(b.again ? [[tr('village.redo'), gone]] : []), [tr('go.home'), home], [tr('go.quit'), quit]] });
+      if (!hear(b)) bgm('lullaby'); if (!b.again) return;
+      await redo; await api.rewind(); off(); stopBgm(); where = 'dark'; continue;
+    }
+    await move(b);
+    if (b.kind === 'final') { await envelope(b); continue; }
+    if (b.kind === 'night') { await night(b.people); where = 'dark'; } else await scene(b);
+    await api.next(b.id);
+  }
+}
+
+/** 경찰서로 돌아간다. 칸이 남았으면 한 번 묻는다 */
+export async function goBack() {
+  if (store.state.ap <= 0) return true;
+  const yes = await answer({ id: null, name: '', text: tr('day.back_ask'), options: [{ id: 'yes', text: tr('day.back') }, { id: 'no', text: tr('day.stay') }], stay: true });
+  closeDialog(); return yes === 'yes';
+}
+
+/** 지금은 못 가는 곳이면 까닭을 말하고 true */
+export async function shut(place) {
+  const b = now(); if (!b?.places || b.places.includes(place)) return false;
+  await say([{ who: '', text: b.closed ?? '…' }]); return true;
+}

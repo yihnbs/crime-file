@@ -14,3 +14,9 @@ game/backend/data/
 __pycache__/
 *.pyc
 .pytest_cache/
+
+# 해보기용 저장
+해보기_저장/
+
+# 수업 자료 (깃허브에 올리지 않는다)
+docs/lecture3.pdf

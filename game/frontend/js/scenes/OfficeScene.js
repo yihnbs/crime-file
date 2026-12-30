@@ -9,19 +9,19 @@ import { Fade, hidden } from '../lens.js';
 const SPRITES = ['det', 'sua', 'boss', 'sunja', 'guard', 'owner', 'kim', 'yeoreum', 'doyun', 'sera', 'mansu'];
 
 const ROW = { down: 0, side: 3, up: 6 };
-const sprOf = (k) => ({ file: `spr_${k}_fine.png`, w: 60, h: 85 });   // 캐릭터 시트 한 칸 (design/art_v2/sprites_fine.py)
+const sprOf = (k) => ({ file: `spr_${k}_fine.png`, w: 60, h: 93 });   // 캐릭터 시트 한 칸 (design/art_v2/sprites_tall.py)
 // 3배: 방 전체(960×540)가 1280×720 화면 가운데 액자처럼 들어온다. 배경 도트는 3픽셀, 인물 도트는 1픽셀이라 안 깨진다
 const ZOOM = 3;
 const SPR_SCALE = 1 / ZOOM;
-const HEAD = 30;                 // 인물 발밑에서 머리 위 안내 글씨까지 (칸)
+const HEAD = 33;                 // 인물 발밑에서 머리 위 안내 글씨까지 (칸)
 const px = (v) => Math.round(v * ZOOM) / ZOOM;   // 캔버스 픽셀에 맞춘다
 const THIN = 180;                // 물건을 가린 형사가 비쳐 보이기까지 (ms)
 const DARK = 0.76;               // 모순 조명: 대상 말고는 전부 이만큼 어두워진다
 // 다가가는 구도. at: 대상이 놓일 화면 자리 (아래쪽은 대화창이 덮는다), up: 발밑에서 볼 곳까지 (칸), slack: 방 바깥의 까만 곳을 [옆, 위, 아래] 로 얼마나 봐줄지 (칸), ms: 걸리는 시간
 const SHOT = {
   look: { at: [0.5, 0.42], slack: [12, 6, 40], ms: 340 },
-  talk: { zoom: 6, up: 14, at: [0.56, 0.38], slack: [36, 6, 40], ms: 320 },
-  close: { zoom: 9, up: 20, at: [0.5, 0.4], slack: [36, 6, 40], ms: 260 },
+  talk: { zoom: 6, up: 17, at: [0.56, 0.38], slack: [36, 6, 40], ms: 320 },
+  close: { zoom: 9, up: 23, at: [0.5, 0.4], slack: [36, 6, 40], ms: 260 },
 };
 
 // 장소마다 이 씬을 다시 시작한다 (키는 계속 'office'). 지도 데이터는 places.js
@@ -39,7 +39,7 @@ export default class OfficeScene extends Phaser.Scene {
   init({ world }) { this.world = world; this.placeId = world.id; this.P = world.place; }
 
   preload() {
-    for (const p of Object.values(PLACES)) {
+    for (const p of Object.values(PLACES)) { if (!p.bg) continue;                        // 3D 로만 있는 곳 (수상한 마을)
       this.load.image(p.bg, `assets/${p.bg}.png`);
       this.load.image(p.fgKey, `assets/${p.fgKey}.png`);
       for (const [key] of p.decals ?? []) this.load.image(key, `assets/${key}.png`);
@@ -59,7 +59,7 @@ export default class OfficeScene extends Phaser.Scene {
     // 맨 앞에 두면 키 큰 인물이 책상 앞에 섰을 때 모서리가 몸을 가로질러 '책상을 뚫은' 것처럼 보인다.
     for (const [x, y, w, h, d] of P.fg) this.add.image(0, 0, P.fgKey).setOrigin(0).setCrop(x, y, w, h).setDepth(d);
     for (const [key, depth, on] of P.decals ?? []) if (on()) this.add.image(0, 0, key).setOrigin(0).setDepth(depth);      // 이야기가 나아가면 생기는 것 (발자국, 보온병)
-    if (this.placeId === 'office') { this.drawBody(); this.ambient(); } else this.ambientPlace();
+    if (this.placeId === 'office') { if (!P.hide?.includes('spot:body')) this.drawBody(); this.ambient(); } else this.ambientPlace();
 
     this.sprites = this.world.people.map((p) => {
       const s = this.add.sprite(p.x, p.y, p.id).setScale(SPR_SCALE).setOrigin(0.5, 1).setTint(P.tint);
@@ -167,7 +167,7 @@ export default class OfficeScene extends Phaser.Scene {
     if (this.thin.step(dt)) this.sprites.at(-1).setAlpha(1 - 0.72 * this.thin.v);   // 형사는 늘 맨 끝 (world.people)
     if (this.dark.step(dt)) this.dim(this.dark.v);
     this.shine(w.glow);
-    w.prompt((t) => this.where(t));
+    w.prompt(this);
   }
 
   /** 조사할 물건의 테두리를 빛낸다 */
@@ -193,6 +193,13 @@ export default class OfficeScene extends Phaser.Scene {
     return this.cam.at(x, y);
   }
 
+  floor = (x, y) => this.cam.at(x, y);
+  /** 대상이 화면에서 차지한 네모 [x0, y0, x1, y1] (0~1) */
+  bounds(t) {
+    const n = this.world.who(t.id); const b = t.kind === 'spot' && boundsOf(t.id); if (b) return [...this.cam.at(b.x, b.y), ...this.cam.at(b.x + b.w, b.y + b.h)];
+    const { x, y } = n ?? t; return n ? [...this.cam.at(x - 7, y - 31), ...this.cam.at(x + 7, y + 2)] : [...this.cam.at(x - 15, y - 30), ...this.cam.at(x + 15, y + 5)];
+  }
+
   // ---------------------------------------------------------------- main.js · dialog.js · fx.js 가 부르는 것 (js/stage.js 머리말)
   get target() { return this.world.target; }
   face(id) { this.world.face(id); }
@@ -202,7 +209,7 @@ export default class OfficeScene extends Phaser.Scene {
     const s = SHOT[shot]; const p = id === 'me' ? this.world.me : this.world.who(id);
     if (p) return this.cam.focus(() => [p.x, p.y - s.up], s.zoom, s.at, s.slack, s.ms);
     const b = boundsOf(id); if (!b) return Promise.resolve(); const me = this.world.me;
-    this.thin.to(hidden([b.x, b.y, b.x + b.w, b.y + b.h], [me.x - 7, me.y - 27, me.x + 7, me.y]) > 0.2 ? 1 : 0, THIN);   // 형사가 물건을 가리고 섰으면 비쳐 보이게
+    this.thin.to(hidden([b.x, b.y, b.x + b.w, b.y + b.h], [me.x - 7, me.y - 30, me.x + 7, me.y]) > 0.2 ? 1 : 0, THIN);   // 형사가 물건을 가리고 섰으면 비쳐 보이게
     return this.cam.focus(() => [b.x + b.w / 2, b.y + b.h / 2], 6, s.at, s.slack, s.ms);   // ZOOM 의 정수배라야 인물 도트가 고르다
   }
   release(ms = 320) { this.thin.to(0, THIN); return this.cam.release(ms); }

@@ -1,5 +1,6 @@
 // 환경설정. 첫 화면과 게임 중 메뉴에서 연다. 값은 js/settings.js 가 이 브라우저에 남기고, 바꾸는 순간 바로 먹는다.
 // ↑ ↓ 로 줄을 고르고 ← → 로 바꾼다. 음량 줄에서 Space 를 누르면 그 소리만 껐다 켠다. 고르는 방법은 js/ui/kit.js 가 맡는다
+import { tr } from '../i18n.js';
 import { sfx } from '../audio.js';
 import { settings } from '../settings.js';
 import { menu } from './kit.js';
@@ -7,23 +8,24 @@ import { menu } from './kit.js';
 const STEPS = 10;
 // bar: 음량 막대 (0~1 을 열 칸으로) · pick: 고를 값들 [값, 이름] · try: 바꾼 뒤 들려줄 소리
 const ROWS = [
-  '소리',
-  { k: 'volume', name: '전체 음량', bar: true, try: () => sfx.click() },
-  { k: 'bgm', name: '배경음', bar: true },
-  { k: 'sfx', name: '효과음', bar: true, try: () => sfx.clue() },
-  { k: 'voice', name: '말소리', bar: true, try: () => [0, 90, 180].forEach((t, i) => setTimeout(() => sfx.talk(300 + i * 30), t)) },
-  { k: 'quiet', name: '다른 창을 볼 때', pick: [[true, '소리를 끈다'], [false, '소리가 계속 난다']] },
-  '화면',
-  { k: 'full', name: '전체 화면', pick: [[false, '끔'], [true, '켬']] },
-  { k: 'shake', name: '화면 흔들림', pick: [[0, '끔'], [0.5, '약하게'], [1, '보통']] },
-  { k: 'map', name: '장소 그림', pick: [['3d', '입체'], ['2d', '평면 (느린 컴퓨터용)']] },
-  '글',
-  { k: 'textSpeed', name: '글자 속도', pick: [[0.6, '느리게'], [1, '보통'], [2, '빠르게'], [99, '한 번에']] },
+  tr('opt.sound'),
+  { k: 'volume', name: tr('opt.volume'), bar: true, try: () => sfx.click() },
+  { k: 'bgm', name: tr('opt.bgm'), bar: true },
+  { k: 'sfx', name: tr('opt.sfx'), bar: true, try: () => sfx.clue() },
+  { k: 'voice', name: tr('opt.voice'), bar: true, try: () => [0, 90, 180].forEach((t, i) => setTimeout(() => sfx.talk(300 + i * 30), t)) },
+  { k: 'quiet', name: tr('opt.quiet'), pick: [[true, tr('opt.quiet_on')], [false, tr('opt.quiet_off')]] },
+  tr('opt.screen'),
+  { k: 'full', name: tr('opt.full'), pick: [[false, tr('opt.off')], [true, tr('opt.on')]] },
+  { k: 'shake', name: tr('opt.shake'), pick: [[0, tr('opt.off')], [0.5, tr('opt.weak')], [1, tr('opt.normal')]] },
+  { k: 'map', name: tr('opt.map'), pick: [['3d', tr('opt.map3d')], ['2d', tr('opt.map2d')]] },
+  tr('opt.text'),
+  { k: 'textSize', name: tr('opt.size'), pick: [['small', tr('opt.small')], ['mid', tr('opt.mid')], ['big', tr('opt.big')]] },
+  { k: 'textSpeed', name: tr('opt.speed'), pick: [[0.6, tr('opt.slow')], [1, tr('opt.normal')], [2, tr('opt.fast')], [99, tr('opt.at_once')]] },
 ];
 const KEYS = [
-  ['모든 사건', [['방향키 · WASD', '걷기, 고르기'], ['Space · Enter', '조사, 대화, 글 넘기기'], ['N', '수첩'], ['P', 'AI 패널'], ['⌘S · Ctrl+S', '저장'], ['Esc', '메뉴, 닫기, 도입부 건너뛰기']]],
-  ['상장 전야', [['L', '노트북 (검색)'], ['수첩에서 Z', '전체 보기'], ['수첩에서 T', '실 잇기']]],
-  ['기억을 잃은 목격자', [['R', '떠올리기']]],
+  [tr('help.all'), [[tr('help.arrows'), tr('help.walk')], [tr('help.mouse'), tr('help.mouse_do')], ['Space · Enter', tr('help.space')], ['N', tr('keys.book')], ['P', tr('pause.ai')], ['⌘S · Ctrl+S', tr('help.save')], ['Esc', tr('help.esc')]]],
+  [tr('case.ipo'), [['L', tr('help.laptop')], [tr('help.zoom'), tr('help.zoom_do')], [tr('help.tie'), tr('board.tie')], [tr('help.beside'), tr('help.beside_do')]]],
+  [tr('case.witness'), [['R', tr('keys.recall')], [tr('help.beside'), tr('help.beside_do')]]],
 ];
 
 const put = (tag, cls, text = '') => Object.assign(document.createElement(tag), { className: cls, textContent: text });
@@ -38,7 +40,7 @@ function set(o, v) {
   (v ? document.documentElement.requestFullscreen() : document.exitFullscreen()).catch(() => sfx.deny());
 }
 
-list.append(put('b', 'ticket', '환경설정'));
+list.append(put('b', 'ticket', tr('options.title')));
 const rows = new Map();          // 단추 → 그 줄
 for (const o of ROWS) {
   if (typeof o === 'string') { list.append(put('h3', '', o)); continue; }
@@ -53,19 +55,19 @@ for (const o of ROWS) {
 }
 const acts = put('div', 'acts'); list.append(acts);
 const act = (text, fn) => { const b = put('button', 'btn', text); b.type = 'button'; b.onclick = fn; acts.append(b); return b; };
-act('조작법 보기', () => page(true));
-const reset = act('처음 값으로', () => {
-  if (!reset.classList.contains('sure')) { reset.classList.add('sure'); reset.textContent = '전부 처음 값으로. 한 번 더 누르면 되돌린다'; sfx.deny(); return; }
+act(tr('opt.keys'), () => page(true));
+const reset = act(tr('opt.reset'), () => {
+  if (!reset.classList.contains('sure')) { reset.classList.add('sure'); reset.textContent = tr('opt.reset_ask'); sfx.deny(); return; }
   settings.reset(); calm(); sfx.clue();
 });
 const calm = () => { if (!reset.classList.contains('sure')) return; reset.classList.remove('sure');   // 아래의 지켜보기가 스스로를 끝없이 부르지 않게
-  reset.textContent = '처음 값으로'; };
-const back = act('뒤로', () => close()); back.append(put('kbd', '', 'Esc'));
-list.append(put('p', 'hint', '↑ ↓ 고르기 · ← → 바꾸기 · 음량 줄에서 Space 는 끄기와 켜기'));
+  reset.textContent = tr('opt.reset'); };
+const back = act(tr('go.back'), () => close()); back.append(put('kbd', '', 'Esc'));
+list.append(put('p', 'hint', tr('opt.hint')));
 
-help.append(put('b', 'ticket', '조작법'));
+help.append(put('b', 'ticket', tr('help.title')));
 for (const [title, keys] of KEYS) { help.append(put('h3', '', title)); for (const [k, what] of keys) { const p = put('p', ''); p.append(put('kbd', '', k), put('span', '', what)); help.append(p); } }
-const helpBack = put('button', 'btn', '뒤로'); helpBack.type = 'button'; helpBack.onclick = () => page(false); helpBack.append(put('kbd', '', 'Esc')); help.append(helpBack);
+const helpBack = put('button', 'btn', tr('go.back')); helpBack.type = 'button'; helpBack.onclick = () => page(false); helpBack.append(put('kbd', '', 'Esc')); help.append(helpBack);
 
 const was = {};                  // 끄기 전의 음량
 function change(o, v) { if (v === get(o)) return; set(o, v); sfx.tick(); o.try?.(); }
@@ -80,12 +82,16 @@ function step(o, d, wrap = true) {
 function draw() {
   for (const [b, o] of rows) {
     const v = get(o); const val = b.querySelector('.val');
-    if (o.bar) { const n = Math.round(v * STEPS); b.querySelectorAll('.bar i').forEach((i, k) => i.classList.toggle('on', k < n)); val.textContent = n ? n : '끔'; b.classList.toggle('mute', !n); continue; }
+    if (o.bar) { const n = Math.round(v * STEPS); b.querySelectorAll('.bar i').forEach((i, k) => i.classList.toggle('on', k < n)); val.textContent = n ? n : tr('opt.off'); b.classList.toggle('mute', !n); continue; }
     const at = Math.max(0, o.pick.findIndex(([x]) => x === v)); val.textContent = o.pick[at][1]; b.classList.toggle('lo', at === 0); b.classList.toggle('hi', at === o.pick.length - 1);
   }
 }
 for (const o of ROWS) if (o.k && o.k !== 'full') settings.on(o.k, draw);
 document.addEventListener('fullscreenchange', draw);
+/** 글자 크기 네 단계 (css/ui.css 의 t-small · t-mid · 그대로 · big). 화면 폭이 1100 보다 좁으면 읽히도록 한 단계씩 올린다 */
+const stage = document.getElementById('stage'); const LEVEL = ['t-small', 't-mid', 't-large', 'big'];
+const fitText = () => { const n = ['small', 'mid', 'big'].indexOf(settings.get('textSize')) + (stage.clientWidth < 1100 ? 1 : 0); LEVEL.forEach((c, i) => stage.classList.toggle(c, i === n)); };
+new ResizeObserver(fitText).observe(stage); settings.on('textSize', fitText);
 
 let done = null; let first = null;
 const on = () => !!done;

@@ -6,6 +6,7 @@ import * as THREE from 'three';
 import { Rig } from './rig.js';
 import { HOT, CAST_LAYER } from './pixel.js';
 import { Atlas } from './paint.js';
+import { dday } from './art.js';
 import { Kit } from './kit.js';
 import { Actor, actorMaterial, slide } from './actors.js';
 import { Alive } from './alive.js';
@@ -23,12 +24,22 @@ const skew = (s, sway) => {
   s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute float az; uniform vec4 uSway;').replace('#include <project_vertex>', '#include <project_vertex>\n gl_Position.x += floor(uSway.x*(az-uSway.y)*uSway.z+.5)*uSway.w;');
 };
 
-function materials(map, sway) {
+/**
+ * 도트식 빛. 물건 색 × 밝기를 그대로 곱하지 않고, 밝기를 단계(steps)로 끊어서 단계마다 정해 둔 색을 곱한다.
+ * steps: [[이 밝기 아래면, [r, g, b]], …] 어두운 것부터. tint: 빛의 색(노란 등, 푸른 창)을 얼마나 남기나
+ */
+const stepped = (s, { steps, tint = 0.5 }) => {
+  const v = (a) => `vec3(${a.map((n) => n.toFixed(3)).join(',')})`; const pick = steps.slice(0, -1).map(([t, c]) => `e < ${t.toFixed(3)} ? ${v(c)} : `).join('') + v(steps.at(-1)[1]);
+  s.fragmentShader = s.fragmentShader.replace('#include <opaque_fragment>', `if (vGlow <= 0.) { vec3 l = outgoingLight/max(diffuseColor.rgb, vec3(.004)); float e = dot(l, vec3(.3,.6,.1)); vec3 hue = mix(vec3(1.), l/max(e,.001), ${tint.toFixed(2)}); outgoingLight = diffuseColor.rgb*(${pick})*hue; }\n#include <opaque_fragment>`);
+};
+
+function materials(map, sway, toon) {
   const room = new THREE.MeshLambertMaterial({ map, vertexColors: true, shadowSide: THREE.DoubleSide });
   const lit = (s) => {   // glow: 화면·LED·전구처럼 스스로 빛나는 면
     skew(s, sway);
     s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute float glow; varying float vGlow;').replace('#include <begin_vertex>', '#include <begin_vertex>\n vGlow = glow;');
     s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vGlow;').replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n totalEmissiveRadiance += diffuseColor.rgb*vGlow;');
+    if (toon) stepped(s, toon);
   };
   room.onBeforeCompile = lit;
   // 지금 조사할 수 있는 물건: 같은 재질에 표시만 적는다 (테두리는 pixel.js 가 그린다)
@@ -57,17 +68,17 @@ const sheet = (assets, id) => { const key = assets + id; if (!sheets.has(key)) s
 
 /** pipe: 화면에 그리는 관(방끼리 같이 쓴다), room: rooms.js 의 한 칸, assets: 인물 그림이 있는 폴더 */
 export async function createDiorama(pipe, room, assets) {
-  const { look } = room; const rig = new Rig(look); pipe.palette(look.palette ?? null);   // 색 표는 만드는 데 0.3초쯤 걸려서 미리 만들어 둔다
+  const { look } = room; const rig = new Rig(look); pipe.palette(look.palette ?? null, true);   // 색 표는 만드는 데 0.3초쯤 걸려서 미리 만들어 둔다
   const atlas = new Atlas(rig); const kit = new Kit(atlas); room.build(kit, look);
   const pics = Object.fromEntries(await Promise.all(room.cast.map(async (id) => [id, await sheet(assets, id)])));
 
-  const scene = new THREE.Scene(); const map = atlas.texture(); const sway = { value: rig.sway }; const mat = materials(map, sway); const parts = {};
+  const scene = new THREE.Scene(); const map = atlas.texture(); const sway = { value: rig.sway }; const mat = materials(map, sway, look.toon); const parts = {};
   for (const name of kit.parts.keys()) {
     if (/^(wall|stub)/.test(name) && !look.walls.includes(name)) continue;
     const far = /^blink:(tower|window)/.test(name);
     const m = parts[name] = new THREE.Mesh(kit.geometry(name), far ? mat.city : mat[name] || mat.room); m.name = name; m.frustumCulled = false;
     if (far) m.renderOrder = -8; else if (name.startsWith('blink:')) m.receiveShadow = true; else if (name === 'mask') m.renderOrder = -10; else if (name === 'city') m.renderOrder = -9; else if (name === 'glass') m.renderOrder = 5;
-    else { m.receiveShadow = true; m.castShadow = !/^(lamp|decal)/.test(name); if (name === 'ceiling') m.layers.set(CEILING_LAYER); if (name === 'lid') m.layers.set(LID_LAYER); if (name === 'front') m.layers.set(FRONT_LAYER); if (name === 'shell') m.layers.enable(WINDOW_LAYER); }
+    else { m.receiveShadow = true; m.castShadow = !/^(lamp|decal)/.test(name); if (name === 'ceiling') m.layers.set(CEILING_LAYER); if (name === 'lid') m.layers.set(LID_LAYER); if (name === 'front') m.layers.set(FRONT_LAYER); if (name === 'shell' || (look.toon && /^wall/.test(name))) m.layers.enable(WINDOW_LAYER); }
     scene.add(m);
   }
   const L = (room.lights || roomLights)(scene, look, rig); scene.traverse((o) => { if (o.isLight) o.layers.enable(CAST_LAYER); }); parts.glass?.layers.enable(CAST_LAYER);   // 유리 너머에 서면 인물에도 유리 빛이 덮인다
@@ -80,7 +91,11 @@ export async function createDiorama(pipe, room, assets) {
   /** 조사 지점 하나에만 빛 표시를 켠다 (null 이면 끈다) */
   let lit = null; const mark = (id) => { const next = parts[`spot:${id}`] || null; if (next === lit) return; if (lit) lit.material = mat.room; if (next) next.material = mat.hot; lit = next; };
   /** 이 장소에 지금 있는 사람과 물건만 보이게 한다. 이야기가 나아가면 생기는 물건은 places 의 show 가 정한다 */
+  let gone = [];
+  let wrote = null;                // 벽과 입간판에 적힌 날 (화이트보드, 로비 입간판)
   const enter = async (world) => {
+    if (wrote !== dday.text) { wrote = dday.text; for (const n of ['whiteboard', 'dday_box']) if (atlas.redo(n)) map.needsUpdate = true; }
+    for (const n of gone) if (parts[n]) parts[n].visible = true; gone = world.place.hide ?? []; for (const n of gone) if (parts[n]) parts[n].visible = false;      // 날이 바뀌어 없어진 것 (시신)
     for (const p of world.people) if (!actors[p.id]) { add(p.id, await sheet(assets, p.id)); map.needsUpdate = true; }
     const here = new Set(world.people.map((p) => p.id)); for (const [id, a] of Object.entries(actors)) a.show(here.has(id));
     for (const [name, on] of Object.entries(world.place.show ?? {})) if (parts[name]) parts[name].visible = !!on();

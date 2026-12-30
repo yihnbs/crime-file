@@ -1,0 +1,149 @@
+{
+ "hush": {
+  "doyun": {
+   "keywords": "@"
+  },
+  "sera": {
+   "keywords": "@"
+  },
+  "mansu": {
+   "keywords": "@"
+  }
+ },
+ "stance": {
+  "doubt": "@",
+  "unsure": "@",
+  "believe": "@"
+ },
+ "again": {
+  "doubt": "@",
+  "unsure": "@",
+  "believe": "@"
+ },
+ "reply": {
+  "stand": "@",
+  "fix": "@",
+  "silent": "@",
+  "told": "@"
+ },
+ "ask_again": "@",
+ "note_open": "@",
+ "note_quiet": "@",
+ "scenes": {
+  "final": {
+   "doubt": {
+    "at": 1,
+    "text": "@"
+   },
+   "believe": {
+    "at": 1,
+    "text": "@"
+   }
+  },
+  "end_confess": {
+   "believe": {
+    "at": 1,
+    "text": "@"
+   }
+  }
+ },
+ "claims": [
+  {
+   "id": "no_roof",
+   "needs": [],
+   "change": -12,
+   "about": "@",
+   "say": "@",
+   "ask": "@",
+   "note": "@"
+  },
+  {
+   "id": "no_fight",
+   "needs": [
+    "FIGHT"
+   ],
+   "change": -12,
+   "about": "@",
+   "say": "@",
+   "ask": "@",
+   "note": "@"
+  },
+  {
+   "id": "no_msg",
+   "needs": [
+    "MSG"
+   ],
+   "change": -12,
+   "about": "@",
+   "say": "@",
+   "ask": "@",
+   "note": "@"
+  },
+  {
+   "id": "no_touch",
+   "needs": [
+    "BUTTON"
+   ],
+   "change": -12,
+   "about": "@",
+   "say": "@",
+   "ask": "@",
+   "note": "@"
+  },
+  {
+   "id": "guilt",
+   "needs": [],
+   "change": -8,
+   "about": "@",
+   "say": "@",
+   "ask": "@",
+   "note": "@",
+   "not": "@"
+  },
+  {
+   "id": "someone",
+   "needs": [],
+   "change": -4,
+   "about": "@",
+   "say": "@",
+   "ask": "@",
+   "note": "@"
+  }
+ ],
+ "untold": [
+  {
+   "id": "fight",
+   "change": -8,
+   "say": "@",
+   "ask": "@",
+   "note": "@"
+  },
+  {
+   "id": "hands",
+   "change": -8,
+   "say": "@",
+   "ask": "@",
+   "note": "@"
+  }
+ ],
+ "blank": {
+  "say": "@"
+ },
+ "other": {
+  "clues": [
+   "BRUISE",
+   "BREATH",
+   "FOOT",
+   "RAIL",
+   "M8"
+  ],
+  "say": "@",
+  "not": "@"
+ },
+ "blame": {
+  "say": "@"
+ },
+ "inner": {
+  "say": "@"
+ }
+}

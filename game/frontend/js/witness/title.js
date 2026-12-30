@@ -1,4 +1,5 @@
 // 「기억을 잃은 목격자」 첫 화면. 비 오는 옥상 위로 심장 소리가 뛰고, 뛸 때마다 잘린 기억이 한 조각씩 번쩍인다. 제목의 '잃은'은 자꾸 지워진다.
+import { tr } from '../i18n.js';
 import { bgm, sfx } from '../audio.js';
 import { choose } from '../ui/home.js';
 import { letters } from '../ui/kit.js';
@@ -9,7 +10,7 @@ const img = async (n) => { const im = new Image(); im.src = `assets/witness/${n}
 let A = null; let raf = 0; let beat = -1;
 const drops = Array.from({ length: 130 }, (_, i) => ({ x: Math.random() * 700, y: Math.random() * H, v: 300 + (i % 3) * 170 }));
 const ready = (async () => {
-  const [bg, a, b, c, l1, l2, l3] = await Promise.all([img('m1'), img('m3'), img('m2'), img('m5'), ...['기억을', '잃은', '목격자'].map((t) => letters(t, { k: 3, fill: '#f4fbf8', edge: '#0a1a22', shade: '#04060f' }))]);
+  const [bg, a, b, c, l1, l2, l3] = await Promise.all([img('m1'), img('m3'), img('m2'), img('m5'), ...[tr('wtitle.0'), tr('wtitle.1'), tr('wtitle.2')].map((t) => letters(t, { k: 3, fill: '#f4fbf8', edge: '#0a1a22', shade: '#04060f' }))]);
   const night = document.createElement('canvas'); night.width = W; night.height = H; const p = night.getContext('2d'); p.drawImage(bg, 0, 0); p.fillStyle = 'rgba(5, 14, 26, .5)'; p.fillRect(0, 0, W, H);
   p.fillStyle = '#050b16'; for (let y = 0; y < H; y += 2) for (let x = 0; x < W; x += 2) if (clamp(1.15 - x / 330) > (B4[((y >> 1) & 3) * 4 + ((x >> 1) & 3)] + 0.5) / 16) p.fillRect(x, y, 2, 2);
   A = { night, flash: [a, b, c], l1, l2, l3 };
@@ -20,7 +21,7 @@ const layer = document.createElement('canvas'); layer.width = 300; layer.height 
 function frame(t, last, t0) {
   const dt = Math.min(0.05, (t - last) / 1000); const s = (t - t0) / 1000; const n = Math.floor(s / 1.9); const f = s - n * 1.9;
   if (A) {
-    if (n !== beat) { beat = n; sfx.heart(); }
+    if (n !== beat) { beat = n; sfx.heart(); if (n % 6 === 2) sfx.thunder(0.6); }
     g.drawImage(A.night, 0, 0);
     const hit = n % 3 === 2 && f > 0.1 && f < 0.27; if (hit) g.drawImage(A.flash[Math.floor(n / 3) % 3], 0, 0);
     g.fillStyle = 'rgba(170, 200, 232, .4)'; for (const d of drops) { d.y += d.v * dt; d.x -= d.v * 0.2 * dt; if (d.y > H) { d.y = -8; d.x = Math.random() * 720; } g.fillRect(Math.round(d.x), Math.round(d.y), 1, d.v > 500 ? 7 : 4); }
@@ -38,4 +39,4 @@ export async function witnessTitle(items) {
   root.classList.remove('hidden'); await ready; beat = -1; cancelAnimationFrame(raf); raf = requestAnimationFrame((t) => frame(t, t, t)); sfx.rain(0.7); bgm('ward');
   const chosen = choose(root, items); await new Promise((r) => { setTimeout(r, 50); }); root.classList.add('on'); return chosen;
 }
-export function closeWitnessTitle() { cancelAnimationFrame(raf); sfx.rain(0); root.classList.add('hidden'); root.classList.remove('on'); }
+export function closeWitnessTitle() { cancelAnimationFrame(raf); sfx.still(); sfx.rain(0); root.classList.add('hidden'); root.classList.remove('on'); }

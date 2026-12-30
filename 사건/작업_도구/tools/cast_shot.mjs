@@ -1,0 +1,3 @@
+import { launch, toOffice } from './drive.mjs'; import { sleep, put } from './proto_game.mjs';
+const { browser, page, errors } = await launch(); const go = async (to) => { await page.evaluate(async (t) => { const s = await import('/js/stage.js'); await s.view().travel(t); }, to); await sleep(1300); };
+await toOffice(page, process.env.GAME); await go('lobby'); await put(page, 60, 92, 'down'); await page.screenshot({ path: 'cast/g/lobby.png' }); await go('gukbap'); await put(page, 200, 152, 'side'); await page.screenshot({ path: 'cast/g/gukbap.png' }); console.log(JSON.stringify(errors)); await browser.close();

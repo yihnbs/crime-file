@@ -48,7 +48,7 @@ button, input { font: inherit; }
 .btn:hover, .btn:focus-visible { color: var(--light); }
 .btn.cur { color: var(--lamp); }
 .btn:active, .btn.down { transform: translateY(calc(1 * var(--u))); color: var(--light); }
-.btn:disabled { color: #3f4c78; cursor: default; transform: none; } .btn:disabled .ico { opacity: .35; }
+.btn:disabled { color: #5f6d9c; cursor: default; transform: none; } .btn:disabled .ico { opacity: .35; }
 kbd { font: var(--s) / 1 var(--font-small); padding: calc(1 * var(--u)) calc(3 * var(--u)) 0; background: var(--blue); color: #93a2d0; }
 .cur > kbd { color: var(--lamp); }
 

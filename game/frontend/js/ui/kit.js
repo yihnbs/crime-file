@@ -3,13 +3,23 @@
 //  · 고르기: 방향키로 단추 사이를 옮겨 다니고, 고른 것 앞에 ▶ 가 선다. 화면마다 menu() 로 등록한다
 //  · 단추 소리: .btn 은 누를 때 '딸', 뗄 때 '깍'. 단추마다 따로 소리를 부르지 않는다
 //  · 도트 글씨: 큰 외침 글씨를 진짜 도트로 (letters)
+import { LANG } from '../i18n.js';
 import { sfx } from '../audio.js';
 
 // ------------------------------------------------------------------ 아이콘
 const INK = { '#': '#141a33', k: '#04060f', i: '#f1ede2', w: '#fffdf6', s: '#cfc7b4', g: '#a89f8d', b: '#8ea8e2', B: '#cfd6e8', d: '#7d8cb8', n: '#22315f', e: '#2a3a70', y: '#ffe9a8', o: '#d9a45e', r: '#ff4d55', m: '#a8263f', p: '#ffd9d4' };
 const LINE = { ...INK, '#': '#a3b8ea', w: '#0a0f24', i: '#cfd6e8' };      // 단추 앞의 선 그림: 어두운 바탕에 하늘빛 선
-const THIN = new Set(['pen', 'lens', 'show', 'tell', 'book', 'screen', 'quill', 'spot', 'next', 'disk']);
+const THIN = new Set(['t-log', 't-record', 't-mail', 't-notice', 't-chat', 't-news', 't-hr', 't-web', 't-file', 'pen', 'lens', 'show', 'tell', 'book', 'screen', 'quill', 'spot', 'next', 'disk']);
 const ART = {
+  't-log': ['..######..', '.#wwwwww#.', '#www#wwww#', '#www#wwww#', '#www####w#', '#wwwwwwww#', '.#wwwwww#.', '..######..'],                              // 시각이 찍힌 기록: 시계
+  't-record': ['##########', '#w#wwwwww#', '##########', '#w#wwwwww#', '##########', '#w#wwwwww#', '##########'],                                         // 조회 결과: 표
+  't-mail': ['##########', '##wwwwww##', '#w#wwww#w#', '#ww#ww#ww#', '#www##www#', '#wwwwwwww#', '##########'],
+  't-notice': ['....##....', '....##....', '##########', '#wwwwwwww#', '#w######w#', '#wwwwwwww#', '#w####www#', '##########'],                              // 압정으로 붙인 공지
+  't-chat': ['########..', '#wwwwww#..', '#w#w#ww#..', '#wwwwww###', '###w####w#', '..##wwwww#', '...####w##', '.......##.'],
+  't-news': ['##########', '#w######w#', '#wwwwwwww#', '#w###w##w#', '#w###w##w#', '#w###wwww#', '#wwwww##w#', '##########'],
+  't-hr': ['##########', '#www##www#', '#ww####ww#', '#www##www#', '#w######w#', '#w######w#', '##########'],                                              // 얼굴이 붙은 인사 기록
+  't-web': ['..######..', '.#ww#w#w#.', '#www#ww#w#', '##########', '#www#ww#w#', '.#ww#w#w#.', '..######..'],
+  't-file': ['####......', '#www#####.', '#wwwwwwww#', '#wwwwwwww#', '#wwwwwwww#', '#wwwwwwww#', '##########'],
   bulb: ['..yyyyy..', '.yywwyyy.', 'yywyyyyyo', 'yywyyyyyo', 'yyyyyyyoo', '.yyyyyoo.', '..yyyoo..', '..BBBBd..', '...ddd...', '...BBd...'],                           // 켜진 행동력
   dead: ['..ddddd..', '.d.....d.', 'd.......d', 'd.......d', 'd.......d', '.d.....d.', '..d...d..', '..nnnnn..', '...nnn...', '...nnn...'],                           // 꺼진 행동력
   mag: ['..BBBB....', '.B....B...', 'B..ww..B..', 'B.w....B..', 'B......B..', 'B......B..', '.B....B...', '..BBBBdd..', '.......ddd', '........dd'],
@@ -47,7 +57,7 @@ export const ico = (name) => `<i class="ico ${name}"></i>`;
 // ------------------------------------------------------------------ 도트 글씨
 /** 글자를 도트로 찍어 테두리와 그림자를 두른 캔버스. k = 글자 도트 하나가 몇 칸인가, lean = 몇 줄마다 한 칸씩 눕히나 */
 export async function letters(text, { fill = '#fffdf6', edge = '#ff4d55', shade = '#04060f', k = 4, lean = 4 } = {}) {
-  const px = 12; const font = `bold ${px}px Galmuri11`;
+  const px = 12; const font = `bold ${px}px ${LANG.small}`;
   await document.fonts.load(font, text); const t = document.createElement('canvas').getContext('2d', { willReadFrequently: true }); t.font = font; const w = Math.ceil(t.measureText(text).width) + 2; const h = px + 3;
   t.canvas.width = w; t.canvas.height = h; t.font = font; t.textBaseline = 'alphabetic'; t.fillText(text, 1, px); const a = t.getImageData(0, 0, w, h).data; const on = (x, y) => a[(y * w + x) * 4 + 3] > 110;
   const c = document.createElement('canvas'); const slip = lean ? Math.floor(h / lean) : 0; const m = 2; c.width = (w + slip) * k + m * 6; c.height = h * k + m * 6; const g = c.getContext('2d');
@@ -56,9 +66,12 @@ export async function letters(text, { fill = '#fffdf6', edge = '#ff4d55', shade 
 }
 
 // ------------------------------------------------------------------ 고르기
-// menu({ on, items, input, first, view, esc, short, side })
+// menu({ on, items, input, sent, empty, first, view, esc, short, side })
 //   on()     지금 이 화면이 맨 앞인가        items()  고를 수 있는 것들 (지금 눌러도 되는 것만 거른다)
 //   input    글 치는 칸 (있으면 늘 여기에 글자가 들어간다. 비어 있을 때만 방향키·Space 가 고르기로 쓰인다)
+//            쓰던 글이 있으면 그게 먼저다: 방향키나 스친 마우스가 선택을 가져가지 못하고, Enter 는 언제나 그 글을 보낸다. 다른 단추는 직접 눌러야만 눌린다
+//   sent()   벌써 보낸 글 (검색창처럼 보낸 말이 칸에 남는 화면). 칸의 글이 이것과 같으면 쓰던 글로 치지 않는다
+//   empty()  빈 칸에서 Enter 를 쳤을 때 대신 비출 것
 //   first()  처음에 비출 것 (없으면 글 치는 칸)   view()  길면 훑어 내릴 판
 //   side(d, cur)  ← → 를 눌렀을 때 (d = -1 · 1). 처리했으면 true: 값을 바꾸는 줄에서 쓴다 (js/ui/options.js)
 //   esc(full)  Esc 를 눌렀을 때. 처리했으면 true. full = 글자가 있나    short(e)  빈 칸에서만 먹는 단축키. 처리했으면 true
@@ -78,6 +91,11 @@ function toward(from, all, [dx, dy]) {
   const over = rest.filter(([, b]) => (b.cy - a.cy) * dy > Math.min(a.h, b.h) / 2); if (!over.length) return null; const line = Math.min(...over.map(([, b]) => Math.abs(b.cy - a.cy)));
   const gap = (b) => Math.max(0, b.x - a.x - a.w, a.x - b.x - b.w) + Math.abs(b.x - a.x) * 0.01; return over.filter(([, b]) => Math.abs(b.cy - a.cy) < line + Math.min(a.h, b.h) / 2).sort((p, q) => gap(p[1]) - gap(q[1]))[0][0];
 }
+/** 아직 안 보낸 글이 칸에 있나 */
+const drafting = () => typing() && !!now.input.value && now.input.value !== now.sent?.();
+/** 칸에 쓴 글을 보낸다. 한글을 조립하던 중의 Enter 는 글자가 다 붙은 뒤에 보낸다. 브라우저에 따라 진짜 Enter 가 한 번 더 오기도 해서, 먼저 온 쪽만 보낸다 */
+let late = 0;
+function send(m) { clearTimeout(late); late = 0; if (m !== now || !m.on()) return; if (m.input.value.trim()) m.input.form.requestSubmit(); else m.blank?.(); }
 const typing = () => !!now?.input && !now.input.disabled && now.input.getClientRects().length > 0;
 /** 고른 것을 누른다. 눌리는 모습이 보이게 잠깐 내려앉힌다 */
 function press(e) { if (e === now.input) return; e.classList.add('down'); setTimeout(() => e.classList.remove('down'), 90); sfx.press(); e.click(); }
@@ -86,17 +104,24 @@ function press(e) { if (e === now.input) return; e.classList.add('down'); setTim
     한 번 눌러도 앞 글자가 끝나고 새 글자가 시작되면서 input 이 두 번 올 수 있어, 바로 붙어 온 것은 한 타로 친다 */
 let struck = -99;
 addEventListener('input', (e) => {
-  if (!e.target.matches?.('input.field') || !e.inputType) return; const t = performance.now(); if (t - struck < 14) return; struck = t; sfx.key(e.data === ' ');
+  if (!e.target.matches?.('input.field') || !e.inputType) return; if (now?.input === e.target) pick(e.target, true); const t = performance.now(); if (t - struck < 14) return; struck = t; sfx.key(e.data === ' ');
 }, true);
 
 const ARROW = { ArrowUp: [0, -1], ArrowDown: [0, 1], ArrowLeft: [-1, 0], ArrowRight: [1, 0] };
 addEventListener('keydown', (e) => {
   const fire = e.code === 'Space' || e.key === 'Enter'; const last = tapped; if (fire) tapped = performance.now();
-  if (!now?.on() || e.metaKey || e.ctrlKey || e.altKey || e.isComposing) return;
-  const text = typing() ? now.input : null; const full = !!text?.value; const stop = () => { e.preventDefault(); e.stopImmediatePropagation(); };
+  if (!now?.on() || e.metaKey || e.ctrlKey || e.altKey) return;
+  if (e.isComposing || e.keyCode === 229) {
+    if (/Enter/.test(e.code) && typing()) { if (!e.repeat) { const m = now; clearTimeout(late); late = setTimeout(() => send(m), 60); } return; }
+    if (e.isComposing) return;
+  }
+  const text = typing() ? now.input : null; const full = !!text?.value; const draft = drafting(); const stop = () => { e.preventDefault(); e.stopImmediatePropagation(); };
   if (e.key === 'Escape') { if (now.esc?.(full)) stop(); return; }
   const tab = e.key === 'Tab'; const d = ARROW[e.code] ?? (tab ? [e.shiftKey ? -1 : 1, 0] : null);
-  if (d && (tab || !(full && d[0] && cur === text))) {                                  // 글자가 있으면 왼쪽·오른쪽은 글자 사이를 옮긴다
+  if (draft && (d || e.key === 'Enter')) {                                              // 쓰던 글이 먼저다. 왼쪽·오른쪽은 글자 사이를 옮긴다
+    if (!tab && d?.[0]) return; stop(); if (e.key === 'Enter' && !e.repeat) send(now); return;
+  }
+  if (d && (tab || !(full && d[0] && cur === text))) {
     stop(); calm = true; const all = list(now); if (!all.length) return; if (!tab && d[0] && all.includes(cur) && now.side?.(d[0], cur)) return; if (!all.includes(cur)) { pick(all[0]); return; }
     const to = tab ? all[(all.indexOf(cur) + d[0] + all.length) % all.length] : toward(cur, all, d); const v = d[1] && now.view?.();
     if (v && (to ? v.contains(to) : d[1] > 0)) {                                        // 다음 것이 판 밖에 있으면 먼저 훑어 내린다
@@ -106,8 +131,10 @@ addEventListener('keydown', (e) => {
     if (to) pick(to); return;
   }
   if (fire) {
-    if (full && (e.code === 'Space' || cur === text)) return;                           // 글자가 있는 동안 Space 는 글자, 글 치는 칸의 Enter 는 보내기
-    stop(); if (e.repeat || (!calm && tapped - Math.max(last, now.since) < CALM)) return; calm = true; if (cur && list(now).includes(cur)) press(cur); return;
+    if (e.code === 'Space' && (draft || (full && cur === text))) return;                // 글자가 있는 동안 Space 는 글자
+    stop(); if (e.repeat || (!calm && tapped - Math.max(last, now.since) < CALM)) return; calm = true;
+    if (cur && cur === text) { if (full) send(now); else { const to = now.empty?.(e); if (to) pick(to); } return; }
+    if (cur && list(now).includes(cur)) press(cur); return;
   }
   if (text && (e.key.length === 1 || e.key === 'Backspace' || e.key === 'Process')) {   // 어디를 고르고 있었든 치면 글 치는 칸으로
     if (!full && now.short?.(e)) { stop(); return; } if (document.activeElement !== text) text.focus({ preventScroll: true }); pick(text, true);
@@ -115,7 +142,7 @@ addEventListener('keydown', (e) => {
 }, true);
 
 // 마우스로 고른 것도 같은 표시가. 정말 움직였을 때만 (화면이 바뀌어 저절로 닿은 것은 고른 게 아니다)
-addEventListener('pointermove', (e) => { if (!now || (still && Math.hypot(e.clientX - still[0], e.clientY - still[1]) < 3)) return; still = [e.clientX, e.clientY]; const t = list(now).find((i) => i.contains(e.target)); if (t) pick(t); });
+addEventListener('pointermove', (e) => { if (!now || (still && Math.hypot(e.clientX - still[0], e.clientY - still[1]) < 3)) return; still = [e.clientX, e.clientY]; if (drafting()) return; const t = list(now).find((i) => i.contains(e.target)); if (t) pick(t); });
 addEventListener('mousedown', (e) => { if (now?.input && now.on() && e.target.closest('button, a, li, .result')) e.preventDefault(); });   // 단추를 눌러도 글 치는 칸이 초점을 잃지 않게
 addEventListener('pointerdown', (e) => { if (e.target.closest?.('.btn:not(:disabled)')) sfx.press(); }, true);
 addEventListener('click', (e) => { if (e.target.closest?.('.btn:not(:disabled)')) sfx.click(); }, true);
@@ -124,8 +151,8 @@ addEventListener('click', (e) => { if (e.target.closest?.('.btn:not(:disabled)')
   requestAnimationFrame(tick);
   const m = menus.findLast((k) => k.on()) ?? null;
   if (m !== now) { pick(null, true); now = m; calm = false; if (m) m.since = performance.now(); }
-  if (now) { const all = list(now); if (typing() && !document.activeElement?.matches('input')) now.input.focus({ preventScroll: true }); if (!cur || !all.includes(cur)) { const f = now.first?.() ?? (typing() ? now.input : null); pick(all.includes(f) ? f : all[0] ?? null, true); } }
-  const show = !!cur && cur.isConnected && !cur.matches('.kw'); hand.classList.toggle('hidden', !show); if (!show) { hand.dataset.at = ''; return; }
+  if (now) { const all = list(now); if (typing() && !document.activeElement?.matches('input')) now.input.focus({ preventScroll: true }); if (!cur || !all.includes(cur)) { const f = drafting() ? now.input : now.first?.() ?? (typing() ? now.input : null); pick(all.includes(f) ? f : all[0] ?? null, true); } }
+  const show = !!cur && cur.isConnected && !cur.matches('.kw, .bare'); hand.classList.toggle('hidden', !show); if (!show) { hand.dataset.at = ''; return; }
   const s = stage.getBoundingClientRect(); const u = s.width / 640; const b = box(cur); const x = Math.round((b.x - s.left + parseFloat(getComputedStyle(cur).paddingLeft)) / u) - 7; const y = Math.round((b.cy - s.top) / u) - 3; const v = now.view?.(); const r = v?.contains(cur) && v.getBoundingClientRect();
   hand.style.visibility = r && (b.cy < r.top || b.cy > r.bottom) ? 'hidden' : ''; const at = `${x} ${y}`; if (hand.dataset.at === at) return;
   hand.style.transition = hand.dataset.at ? '' : 'none'; hand.dataset.at = at; hand.style.transform = `translate(calc(${x} * var(--u)), calc(${y} * var(--u)))`;   // 처음 나타날 때는 날아오지 않고 그 자리에
@@ -135,3 +162,10 @@ addEventListener('click', (e) => { if (e.target.closest?.('.btn:not(:disabled)')
 // 글은 js/world.js 가 'Space · 이름' 으로 넣는다. 여기서는 그 글을 키 모양과 이름으로 갈라 보여 준다 (글 자체는 그대로 남는다)
 const prompt = document.getElementById('prompt'); const tag = (name, text) => { const e = document.createElement(name); e.textContent = text; return e; };
 new MutationObserver(() => { if (prompt.firstElementChild) return; const [key, ...rest] = prompt.textContent.split(' · '); if (rest.length) prompt.replaceChildren(tag('kbd', key), tag('i', ' · '), tag('span', rest.join(' · '))); }).observe(prompt, { childList: true });
+
+/** 고르다 말고 수첩이나 노트북을 편다. 덮으면 back 을 부르고, 고르던 자리로 돌아온다 */
+export const covered = () => !!document.querySelector('.modal:not(.hidden, .pick-one)');
+export function peek(show, back = () => {}) {
+  const was = cur; show();
+  const wait = setInterval(() => { if (covered()) return; clearInterval(wait); back(); setTimeout(() => { if (was?.isConnected) pick(was, true); }, 40); }, 40);
+}

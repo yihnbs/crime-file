@@ -94,10 +94,10 @@ def ipo():
     for nx, ny in ((178, 121), (88, 142)):
         p.poly([(nx, ny), (nx + 8, ny), (nx + 10, ny + 8), (nx - 2, ny + 8)], '#ffc879'); p.r(nx + 3, ny + 2, 2, 4, '#141a33'); p.r(nx - 2, ny + 8, 13, 1, '#7a5520')
     # 등을 보이고 선 형사 (게임 속 그림 그대로, 밤빛으로)
-    s = Image.open(ASSETS / 'spr_det_fine.png').convert('RGBA').crop((0, 170, 60, 255)); a = np.array(s).astype(float); lum = a[..., :3].mean(2, keepdims=True)
+    s = Image.open(ASSETS / 'spr_det_fine.png').convert('RGBA').crop((0, 186, 60, 279)); a = np.array(s).astype(float); lum = a[..., :3].mean(2, keepdims=True)
     a[..., :3] = (a[..., :3] * 0.55 + lum * 0.12) * np.array([.72, .74, 1.0]); s = Image.fromarray(a.clip(0, 255).astype(np.uint8)); al = np.array(s)[..., 3] > 120
     rim = al & ~np.roll(al, 1, 0) | al & ~np.roll(al, -1, 1); a = np.array(s); a[..., 3] = np.where(al, 255, 0); a[rim, :3] = rgb('#8ea8e2'); 
-    p.shade(np.where(((x - 206) / 24) ** 2 + ((y - 154) / 5) ** 2 < 1, .8, 0), '#05070f'); p.paste(Image.fromarray(a), 176, 72)
+    p.shade(np.where(((x - 206) / 24) ** 2 + ((y - 154) / 5) ** 2 < 1, .8, 0), '#05070f'); p.paste(Image.fromarray(a), 176, 64)
     # 출입 금지 테이프
     for i in range(0, W, 1):
         yy = round(150 + 6 * math.sin(i / W * math.pi) - i * 0.03); stripe = ((i + yy) // 9) % 2

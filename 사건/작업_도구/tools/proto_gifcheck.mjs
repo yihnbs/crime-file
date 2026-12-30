@@ -1,0 +1,10 @@
+// 크롬이 실제로 푸는 GIF 화면이 뽑아 둔 프레임과 같은지
+import fs from 'node:fs'; import { launch } from './drive.mjs';
+const G = '/Users/yubin/whiteout/design/3d_시안/시안_AB_걷기.gif'; const F = '/private/tmp/claude-501/s/604077061137/scratchpad/proto_work/gif';
+const { browser, page, errors } = await launch(); await page.goto('http://127.0.0.1:8741/proto3d/index.html?v=ab'); await page.waitForFunction(() => window.proto?.ready); await page.evaluate(() => window.proto.pause(true));
+try {
+  const info = await page.evaluate(async (b) => { const d = Uint8Array.from(atob(b), (c) => c.charCodeAt(0)); const dec = window.dec = new ImageDecoder({ data: d, type: 'image/gif' }); await dec.tracks.ready; await dec.completed; const n = dec.tracks.selectedTrack.frameCount; const starts = []; let t = 0; for (let i = 0; i < n; i++) { const { image } = await dec.decode({ frameIndex: i }); starts.push(Math.round(t / 40000)); t += image.duration; image.close(); } return { n, starts, sec: t / 1e6, loop: dec.tracks.selectedTrack.repetitionCount }; }, fs.readFileSync(G).toString('base64'));
+  const pick = [0, 20, 45, 70, 90, info.n - 1]; const out = [];
+  for (const i of pick) out.push(await page.evaluate(async ([i, b]) => { const { image } = await window.dec.decode({ frameIndex: i }); const c = Object.assign(document.createElement('canvas'), { width: 1280, height: 720 }); const g = c.getContext('2d'); g.drawImage(image, 0, 0); const a = g.getImageData(0, 0, 1280, 720).data; const im = new Image(); im.src = `data:image/png;base64,${b}`; await im.decode(); g.imageSmoothingEnabled = false; g.drawImage(im, 0, 0, 1280, 720); const p = g.getImageData(0, 0, 1280, 720).data; let bad = 0; let mx = 0; for (let k = 0; k < a.length; k++) { const d = Math.abs(a[k] - p[k]); if (d > 20) bad++; mx = Math.max(mx, d); } return [i, bad, mx]; }, [i, fs.readFileSync(`${F}/${String(info.starts[i]).padStart(3, '0')}.png`).toString('base64')]));
+  console.log('프레임', info.n, info.sec, '초 반복', info.loop, '[프레임, 20 넘게 다른 값, 가장 큰 차이]', JSON.stringify(out), errors.length);
+} finally { await browser.close(); }

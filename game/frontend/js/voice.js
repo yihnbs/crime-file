@@ -1,6 +1,7 @@
 // 말하는 박자와 목소리. 사람마다 높이와 결이 다르고, 감정마다 빠르기·떨림·크기·쉬는 길이가 다르다.
 // 서버가 주는 값 중에서는 표정(emotion, 조연은 표정 칸)만 쓴다. 거짓말이나 새 증언을 알려 주는 값을 여기에 섞으면
 // 소리만 듣고 범인을 맞힐 수 있게 되니 절대 넣지 않는다.
+import { LANG, tr } from './i18n.js';
 import { sfx } from './audio.js';
 import { settings } from './settings.js';
 
@@ -9,7 +10,9 @@ const CAST = {
   me: [152, 'sawtooth', 0.62], sua: [326, 'triangle', 1], boss: [112, 'sawtooth', 0.8], sunja: [228, 'triangle', 1.1],
   guard: [138, 'square', 0.5], owner: [268, 'triangle', 1.05], kim: [204, 'square', 0.42],
   det: [128, 'sawtooth', 0.72], yeoreum: [300, 'triangle', 0.95], doyun: [172, 'sawtooth', 0.55], sera: [282, 'triangle', 0.9], mansu: [118, 'square', 0.5],   // 기억을 잃은 목격자
-  '???': [182, 'square', 0.4], 선배: [124, 'sawtooth', 0.7],                       // 수화기 너머. 어느 용의자와도 닮지 않게 따로 둔다
+  sodam: [292, 'triangle', 0.95], hyesuk: [236, 'triangle', 1], chunho: [126, 'sawtooth', 0.7], eunchan: [176, 'sawtooth', 0.55], tak: [108, 'sawtooth', 0.75], boksun: [246, 'triangle', 0.8],   // 수상한 마을
+  jeongsik: [150, 'square', 0.45], gapsu: [122, 'square', 0.5], suncheol: [114, 'square', 0.48], malsuk: [258, 'triangle', 1.05], v_mom: [250, 'triangle', 0.8], v_phone_voice: [250, 'triangle', 0.8], v_police: [140, 'square', 0.45], v_jian: [304, 'triangle', 0.6],
+  '???': [182, 'square', 0.4], [tr('who.senior')]: [124, 'sawtooth', 0.7],                       // 수화기 너머. 어느 용의자와도 닮지 않게 따로 둔다
 };
 // ms: 한 글자, uneven: 박자가 들쭉날쭉한 정도, pitch: 높이, tune: 억양의 폭 (0 = 한 음으로), gain: 크기,
 // rest: 쉬는 길이, hitch: 낱말 사이에서 말이 걸릴 확률, fall: 한 음절이 끝나며 내려앉는 정도
@@ -29,7 +32,7 @@ const SAME = { f0: 'normal', f1: 'nervous', f2: 'sweat', f3: 'angry', annoyed: '
 const STILL = { ...MOOD.normal, rest: 0.6 };                                        // 지문. 고르게 찍힌다
 
 const DOT = /[.…]/;
-const LETTER = /[가-힣ㄱ-ㅎㅏ-ㅣ0-9A-Za-z]/;
+const LETTER = /[\p{L}\p{N}]/u;
 
 /** '나'의 목소리를 이 인물의 것으로 (사건마다 내가 다르다) */
 export const speakAs = (id) => { CAST.me = CAST[id]; };
@@ -45,7 +48,7 @@ export function voice(who, mood = 'normal') {
       else if ('.?!'.includes(c) && next === ' ') ms = 210 * m.rest;
       else if (c === ',' || c === '—') ms = 120 * m.rest;
       else if (c === ' ') ms = Math.random() < m.hitch ? 150 : ms * 0.6;
-      return ms / settings.get('textSpeed');
+      return ms / settings.get('textSpeed') / LANG.stretch;       // 같은 말도 언어마다 글자 수가 다르다
     },
     /** i 번째 글자의 소리. 쉬는 글자는 조용하다 */
     speak(text, i) {

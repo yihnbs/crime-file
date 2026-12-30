@@ -6,6 +6,8 @@ from typing import Literal
 import anthropic
 from pydantic import BaseModel
 
+from .lang import tr
+
 DEFAULT_MODEL = "claude-opus-5-5"
 
 
@@ -21,6 +23,31 @@ class NpcReply(BaseModel):
 
 class LLMError(Exception):
     pass
+
+
+WHY = ("network", "rate", "api 401", "api 403", "api 400", "api 5")          # 까닭. 글은 server.json 의 ai.* 에 있다
+
+
+class Health:
+    """AI 가 지금 대답하고 있나. 화면에 보여 줄 것만 담는다 (키나 오류 원문은 내보내지 않는다).
+
+    off 꺼짐(대본만) · ready 켜져 있고 아직 안 불러 봄 · on 마지막 부름이 됐음 · lost 마지막 부름이 안 됐음
+    """
+
+    def __init__(self, llm):
+        self.on = getattr(llm, "name", "") != "mock"
+        self.model = getattr(llm, "model", None)
+        self.state, self.why = ("ready" if self.on else "off"), None
+
+    def ok(self) -> None:
+        if self.on:
+            self.state, self.why = "on", None
+
+    def lost(self, e: Exception) -> None:
+        self.state, self.why = "lost", next((k for k in WHY if str(e).startswith(k)), "none")
+
+    def public(self) -> dict:
+        return {"state": self.state, "model": self.model, "why": self.why and tr(f"ai.{self.why}")}
 
 
 @dataclass
@@ -40,23 +67,15 @@ class ClaudeLLM:
 
     def __init__(self, model: str | None = None):
         self.model = model or os.getenv("WHITEOUT_MODEL") or DEFAULT_MODEL
-        self.client = anthropic.Anthropic()
+        self.client = anthropic.Anthropic(timeout=30.0, max_retries=1)     # 기본값은 10분이라 끊기면 게임이 멈춘 것처럼 보인다
 
-    def reply(self, spec: TurnSpec) -> NpcReply:
+    def _call(self, send, **kw):
+        """부르고, 오류는 LLMError 하나로 바꾼다"""
         # 서버 쪽 거절 대체(fallbacks)는 Opus/Sonnet/Fable만 된다. Haiku는 빼고 보낸다.
-        extra = {}
         if not self.model.startswith("claude-haiku"):
-            extra = {"betas": ["server-side-fallback-2026-07-01"], "fallbacks": "default"}
+            kw |= {"betas": ["server-side-fallback-2026-07-01"], "fallbacks": "default"}
         try:
-            resp = self.client.beta.messages.parse(
-                model=self.model,
-                max_tokens=4000,
-                **extra,
-                output_config={"effort": "low"},
-                system=[{"type": "text", "text": spec.system, "cache_control": {"type": "ephemeral"}}],
-                messages=[{"role": "user", "content": spec.prompt}],
-                output_format=NpcReply,
-            )
+            resp = send(model=self.model, output_config={"effort": "low"}, **kw)
         except anthropic.APIConnectionError as e:
             raise LLMError(f"network: {e}") from e
         except anthropic.RateLimitError as e:
@@ -65,9 +84,39 @@ class ClaudeLLM:
             raise LLMError(f"api {e.status_code}: {e.message}") from e
         if resp.stop_reason == "refusal":
             raise LLMError("refusal")
+        return resp
+
+    def reply(self, spec: TurnSpec) -> NpcReply:
+        resp = self._call(self.client.beta.messages.parse, max_tokens=4000, output_format=NpcReply,
+                          system=[{"type": "text", "text": spec.system, "cache_control": {"type": "ephemeral"}}],
+                          messages=[{"role": "user", "content": spec.prompt}])
         if resp.parsed_output is None:
             raise LLMError(f"no parsed output (stop_reason={resp.stop_reason})")
         return resp.parsed_output
+
+    def investigate(self, system: str | list, brief: str, tools: list[dict], use, done, turns: int, last: str, nudge: str | None = None) -> None:
+        """도구를 스스로 골라 쓰며 여러 번 생각한다 (app/detective.py). use(이름, 인자) → (결과, 잘못 불렀나). done() 이 참이면 끝.
+        turns 번 안에 못 끝내면 오류다. 마지막 차례 앞에서는 last 로 이제 정하라고 알린다.
+        nudge 가 있으면, 도구 없이 글로만 답했을 때 그 말로 한 번 더 시킨다"""
+        messages = [{"role": "user", "content": brief}]
+        for i in range(turns):
+            resp = self._call(self.client.beta.messages.create, max_tokens=8000, cache_control={"type": "ephemeral"}, system=system, tools=tools, messages=messages)
+            if nudge and resp.stop_reason == "end_turn" and i < turns - 1:
+                messages += [*([{"role": "assistant", "content": resp.content}] if resp.content else []), {"role": "user", "content": nudge}]
+                continue
+            if resp.stop_reason != "tool_use":
+                raise LLMError(f"no decision (stop_reason={resp.stop_reason})")
+            results = []
+            for b in resp.content:
+                if b.type == "tool_use":
+                    text, wrong = use(b.name, b.input)
+                    results.append({"type": "tool_result", "tool_use_id": b.id, "content": text, "is_error": wrong})
+            if done():
+                return
+            if i == turns - 2:
+                results.append({"type": "text", "text": last})
+            messages += [{"role": "assistant", "content": resp.content}, {"role": "user", "content": results}]
+        raise LLMError("no decision")
 
 
 class MockLLM:

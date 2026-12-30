@@ -1,0 +1,10 @@
+import { open, scan, G } from './lang_lib.mjs';
+const out = process.argv[2]; const { browser, page, errors } = await open('ko'); const st = () => page.evaluate(() => [document.documentElement.lang, document.querySelector('#home .lang')?.className, document.querySelector('#home .start.on')?.textContent, !!document.querySelector('#home .gate')]);
+await page.goto(G); await page.waitForTimeout(3000); await page.screenshot({ path: `${out}/note_1.png` }); console.log('처음', await st());
+await page.keyboard.press('ArrowRight'); console.log('→', await st()); await page.keyboard.press('Enter'); await page.waitForTimeout(200); await page.screenshot({ path: `${out}/note_2.png` }); console.log('Enter', await st());
+await page.keyboard.press('Escape'); await page.keyboard.press('Escape'); console.log('Esc Esc', await st()); await page.keyboard.press('ArrowDown'); console.log('↓', await st());
+await page.keyboard.press('ArrowRight'); await page.keyboard.press('Enter'); await page.keyboard.press('ArrowDown'); await page.keyboard.press('Enter'); await page.waitForTimeout(2500); console.log('영어로', await st()); await page.screenshot({ path: `${out}/note_3.png` });
+await page.reload(); await page.waitForTimeout(2500); console.log('새로고침', await st());
+await page.mouse.click(1180, 70); await page.waitForTimeout(200); console.log('마우스로 열기', await st()); await page.screenshot({ path: `${out}/note_4.png` }); await page.click('#home .lang .row[lang=ko]'); await page.waitForTimeout(2500); console.log('마우스로 한국어', await st());
+await page.mouse.click(1180, 70); await page.mouse.click(300, 700); await page.waitForTimeout(200); console.log('바깥 누르기', await st(), errors);
+await browser.close();

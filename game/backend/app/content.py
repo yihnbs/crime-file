@@ -1,10 +1,8 @@
 """고정 콘텐츠(진실, 인물, 단서, 문서)를 읽는다. 사람이 쓰고 LLM은 바꾸지 않는다."""
-import json
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from functools import lru_cache
-from pathlib import Path
 
-CONTENT_DIR = Path(__file__).resolve().parent.parent / "content"
+from .lang import BASE, CONTENT_DIR, fill  # noqa: F401  (CONTENT_DIR 은 다른 곳에서 여기서 가져다 쓴다)
 
 
 @dataclass(frozen=True)
@@ -17,6 +15,11 @@ class Content:
     glossary: list = ()   # 문서 속 링크가 되는 낱말 [{term, q}] — 누르면 무료 검색
     extras: dict = None   # 대본으로 말하는 조연 (경비원, 국밥집 사장 ...)
     places: dict = None   # 장소 {id: {name}}
+    lang: str = BASE      # 어느 언어로 채운 것인가. 사실은 모든 언어가 같다
+    days: dict = None     # 2일차부터 결말까지 (app/days.py). 비어 있으면 1일차에서 끝난다
+    stage: dict = None    # 아래 셋은 days.py 가 그 순간의 내용을 만들 때만 채운다: 바뀐 자리 · 바뀐 물건 · 바꾸기 전의 내용
+    marks: dict = field(default_factory=dict)
+    raw: "Content | None" = None
 
     def doc(self, doc_id: str) -> dict | None:
         return next((d for d in self.docs if d["id"] == doc_id), None)
@@ -28,19 +31,24 @@ class Content:
         return next((f for f in self.characters[npc_id]["facts"] if f["id"] == fact_id), None)
 
 
-def _read(name: str):
-    return json.loads((CONTENT_DIR / name).read_text(encoding="utf-8"))
+@lru_cache(maxsize=None)
+def load_village(lang: str = BASE) -> Content:
+    """「수상한 마을」. 처음부터 끝까지 정해진 대사라 AI 로 말하는 인물도, 찾아볼 문서도 없다"""
+    put = {n: fill(f"village/{n}", lang) for n in ("clues", "objects", "extras", "places", "days")}
+    return Content(lang=lang, characters={}, docs=[], scenes={}, **put)
 
 
-@lru_cache(maxsize=1)
-def load_content() -> Content:
+@lru_cache(maxsize=None)
+def load_content(lang: str = BASE) -> Content:
     return Content(
-        characters=_read("characters.json"),
-        clues=_read("clues.json"),
-        objects=_read("objects.json"),
-        docs=_read("docs.json"),
-        scenes=_read("scenes.json"),
-        glossary=_read("glossary.json"),
-        extras=_read("extras.json"),
-        places=_read("places.json"),
+        lang=lang,
+        characters=fill("characters", lang),
+        clues=fill("clues", lang),
+        objects=fill("objects", lang),
+        docs=fill("docs", lang),
+        scenes=fill("scenes", lang),
+        glossary=fill("glossary", lang),
+        extras=fill("extras", lang),
+        places=fill("places", lang),
+        days=fill("days", lang),
     )

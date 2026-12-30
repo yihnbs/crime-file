@@ -2,6 +2,8 @@
 // 누가 어디서 뭘 하는지는 js/world.js 가 정하고, 여기서는 그 값을 읽어 그리기만 한다.
 // main.js · dialog.js · fx.js 가 부르는 메서드는 js/stage.js 머리말에 적힌 것과 같다.
 import { settings } from '../settings.js';
+import { store } from '../api.js';
+import { dday } from './art.js';
 import { createDiorama } from './diorama.js';
 import { PixelPipeline } from './pixel.js';
 import { ROOMS } from './rooms.js';
@@ -14,11 +16,11 @@ const FONTS = ['12px Galmuri11', 'bold 12px Galmuri11', '10px Galmuri9'];   // �
 const HEAD = TALL + 3;                 // 인물 발밑에서 머리 위 안내 글씨까지 (픽셀)
 const TAG = [34, 12];            // 안내 글씨의 대략적인 크기: 절반 너비, 높이 (픽셀)
 const THIN = 180;                // 물건을 가린 형사가 비쳐 보이기까지 (ms)
-// 다가가는 구도. at: 대상이 놓일 화면 자리 (아래쪽은 대화창이 덮는다), up: 발밑에서 볼 곳까지 (픽셀), slack: 그림 바깥을 [옆, 위, 아래] 로 얼마나 봐줄지 (방 위쪽에 까만 여백이 있어서 위는 음수), ms: 걸리는 시간
+// 다가가는 구도. at: 대상이 놓일 화면 자리 (아래쪽은 대화창이 덮는다), up: 발밑에서 볼 곳까지 (픽셀), slack: 그림 바깥을 [옆, 위, 아래] 로 얼마나 봐줄지 (방 위쪽에 까만 여백이 있어서 위는 음수. 하늘이 있는 바깥 맵은 그림 밖을 안 비춘다), ms: 걸리는 시간
 const SHOT = {
   look: { at: [0.5, 0.42], slack: [24, -34, 80], ms: 340 },
-  talk: { zoom: 2, up: 22, at: [0.56, 0.38], slack: [68, -34, 60], ms: 320 },
-  close: { zoom: 3, up: 30, at: [0.5, 0.4], slack: [68, -34, 60], ms: 260 },
+  talk: { zoom: 2, up: 26, at: [0.56, 0.38], slack: [68, -34, 60], ms: 320 },
+  close: { zoom: 3, up: 34, at: [0.5, 0.4], slack: [68, -34, 60], ms: 260 },
 };
 
 /** parent 안에 캔버스를 만든다. looks: 장소의 look 을 바꿔 끼울 때 {장소 id: look} (시안 비교 페이지가 쓴다) */
@@ -60,9 +62,9 @@ class Rooms3D {
 
   /** 이 장소를 보여 주기 시작한다. 화면이 가려진 동안 부른다. 처음 가는 방이면 짓느라 조금 걸린다 */
   async open(world) {
-    const set = await this.build(world.id); await set.enter(world);
+    dday.text = `D-${4 - (store.state?.case ? 1 : store.state?.day ?? 1)}`; const set = await this.build(world.id); await set.enter(world);
     if (this.set && this.set !== set) this.set.sleep();
-    this.set = set; this.world = world; this.sway = set.sway; this.pipe.grade(set.look.grade); this.pipe.palette(set.look.palette ?? null);
+    this.set = set; this.world = world; this.sway = set.sway; this.pipe.fine(set.rig.fine, set.look.toon); this.pipe.grade(set.look.grade); this.pipe.palette(set.look.palette ?? null);
     this.sway.jump(world.me.x); this.quake = null; this.pipe.push(0, 0); this.lens.reset(); this.pipe.look(...this.lens.now); this.frozen = false; this.thin.reset(); this.dark.reset(); this.dim(0);
     const me = set.actors[world.me.id];
     if (!set.warm) { set.warm = true; set.mark(set.spots[0]); me.fade(1); this.dirty = true; this.draw(); }   // 나중에 쓸 재질을 미리 한 번 써 둔다. 처음 다가갔을 때 덜컥하지 않게
@@ -96,7 +98,7 @@ class Rooms3D {
   draw() {
     const { actors, walls } = this.set;
     for (const p of this.world.people) if (actors[p.id].pose(p)) this.dirty = true;
-    this.world.prompt((t) => this.where(t));
+    this.world.prompt(this);
     if (this.dirty) { walls(); this.set.render(); } else if (this.moved) this.set.pipe.show();
     this.dirty = this.moved = false;
   }
@@ -120,9 +122,25 @@ class Rooms3D {
     for (const { at, half, h } of [{ at: [me.x, 0, me.y], half: WIDE / 2, h: HEAD }, ...signs]) {
       const [c, d] = rig.project(...at); if (Math.abs(a - c) < half + TAG[0] && b > d - h && b - TAG[1] < d) b = d - h;
     }
-    const [z, x, y] = this.lens.now;   // 인물과 같은 도트 칸에 맞춘다. 안 그러면 걷는 사람 위에서 글씨가 떨린다
-    return [((Math.round(a * 2) / 2 - x) * z) / W + 0.5, ((Math.floor(b * 2 + 1e-4) / 2 - y) * z) / H + 0.5];
+    return this.frac(Math.round(a * 2) / 2, Math.floor(b * 2 + 1e-4) / 2);   // 인물과 같은 도트 칸에 맞춘다. 안 그러면 걷는 사람 위에서 글씨가 떨린다
   }
+  /** 640×360 그림의 한 점 → 지금 화면의 비율 0~1 */
+  frac(a, b) { const [z, x, y] = this.lens.now; return [((a - x) * z) / W + 0.5, ((b - y) * z) / H + 0.5]; }
+  floor = (x, y) => this.frac(...this.set.rig.project(x, 0, y));
+  /** 대상이 화면에서 차지한 네모 [x0, y0, x1, y1] (0~1) */
+  bounds(t) {
+    const { rig, parts } = this.set; const n = this.world.who(t.id); const box = !n && this.boxOf(parts[`spot:${t.id}`]);
+    if (box) { const { min, max } = box; const p = [rig.project(min.x, max.y, min.z), rig.project(max.x, max.y, min.z), rig.project(min.x, min.y, max.z), rig.project(max.x, min.y, max.z)]; const xs = p.map((q) => q[0]); const ys = p.map((q) => q[1]); return [...this.frac(Math.min(...xs), Math.min(...ys)), ...this.frac(Math.max(...xs), Math.max(...ys))]; }
+    const [a, foot] = rig.project((n ?? t).x, 0, (n ?? t).y).map(Math.round); return n ? [...this.frac(a - 11, foot - TALL - 1), ...this.frac(a + 11, foot + 3)] : [...this.frac(a - 22, foot - 46), ...this.frac(a + 22, foot + 8)];
+  }
+  /** 화면의 한 점(0~1)이 물건의 네모가 아니라 그려진 모양 위인가. 삼각형을 하나씩 화면에 옮겨 본다 */
+  covers(id, fx, fy) {
+    const g = this.set.parts[`spot:${id}`]?.geometry; if (!g) return false; const { rig } = this.set; const { position: p, az } = g.attributes;
+    const at = (i) => { const z = p.getZ(i); const [u, v] = rig.project(p.getX(i), p.getY(i), z); const [x, y] = this.frac(u - rig.shift(z) + rig.shift(az.getX(i)), v); return [x - fx, y - fy]; };   // 시야가 돌면 물건은 az 깊이로 통째로 밀린다 (diorama.js 의 skew)
+    for (let i = 0; i < p.count; i += 3) { const [a, b, c] = [at(i), at(i + 1), at(i + 2)]; const s = [[a, b], [b, c], [c, a]].map(([u, v]) => u[0] * v[1] - u[1] * v[0]); if (s.every((k) => k > 0) || s.every((k) => k < 0)) return true; }
+    return false;
+  }
+  boxOf(m) { const g = m?.geometry; if (!g) return null; if (!g.boundingBox) g.computeBoundingBox(); return g.boundingBox; }
 
   // ---------------------------------------------------------------- 밖에서 부르는 것
   get target() { return this.world.target; }
@@ -130,7 +148,8 @@ class Rooms3D {
   nearbyOf(id) { return this.world.nearbyOf(id); }
   travel(to) { return this.world.travel(to); }
   focus(id, shot = 'look') {
-    const { rig, pipe, parts } = this.set; const s = SHOT[shot]; const p = id === 'me' ? this.world.me : this.world.who(id);
+    const { rig, pipe, parts } = this.set; const s = SHOT[shot]; const slack = this.set.look.sky ? [0, s.slack[1], 0] : this.tight ? [0, ...s.slack.slice(1)] : s.slack;      // tight: 벽 끝에 선 장면이라 옆의 까만 곳을 안 비춘다 (days.js)
+    const p = id === 'me' ? this.world.me : this.world.who(id);
     let at = p && (() => { const [x, y] = rig.project(p.x, 0, p.y); return [x, y - s.up]; }); let zoom = s.zoom;
     if (!p) {
       const g = parts[`spot:${id}`]?.geometry; if (!g) return Promise.resolve();
@@ -139,7 +158,7 @@ class Rooms3D {
       const me = this.world.me; const [fx, fy] = rig.project(me.x, 0, me.y); const [x0, y0] = rig.project(min.x, max.y, min.z); const [x1, y1] = rig.project(max.x, min.y, max.z);
       this.thin.to(hidden([x0, y0, x1, y1], [fx - WIDE / 3, fy - TALL * 0.94, fx + WIDE / 3, fy]) > 0.2 ? 1 : 0, THIN);   // 형사가 물건을 가리고 섰으면 비쳐 보이게
     }
-    return this.lens.to(() => frame(pipe.crisp(zoom), ...at(), ...s.at, [W, H], [W, H], s.slack), s.ms);
+    return this.lens.to(() => frame(pipe.crisp(zoom), ...at(), ...s.at, [W, H], [W, H], slack), s.ms);
   }
   release(ms = 320) { this.thin.to(0, THIN); return this.lens.to(this.lens.home, ms, true); }
   freeze(on) { this.frozen = on; }

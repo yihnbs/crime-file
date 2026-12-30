@@ -1,0 +1,9 @@
+// 가만히 서 있을 때 6초 동안 어디가 얼마나 움직이나 (내부 640×360 그림으로)
+import fs from 'node:fs';
+import { begin, put, sleep, OUT } from './proto_game.mjs';
+const { browser, page } = await begin({ map: '3d' }); await sleep(600); await page.evaluate(async () => { const w = (await import('/js/stage.js')).view().world; Object.assign(w.who('boss'), { x: 140, y: 147, flip: false }); w.patrol.wait = 99; }); await put(page, 200, 146, 'side', false, 1500);
+const r = await page.evaluate(async () => { const v = (await import('/js/stage.js')).view(); const N = 640 * 360; const hot = new Uint16Array(N); let last = null; const per = []; const t0 = performance.now(); let keep = null;
+  while (performance.now() - t0 < 6000) { await new Promise((r) => { setTimeout(r, 125); }); const px = v.set.pipe.read(); if (last) { let n = 0; for (let i = 0; i < N; i++) { const d = Math.abs(px[i * 4] - last[i * 4]) + Math.abs(px[i * 4 + 1] - last[i * 4 + 1]) + Math.abs(px[i * 4 + 2] - last[i * 4 + 2]); if (d > 24) { hot[i]++; n++; } } per.push(n); } last = px; keep = px; }
+  const c = Object.assign(document.createElement('canvas'), { width: 640, height: 360 }); const g = c.getContext('2d'); const im = new ImageData(new Uint8ClampedArray(keep), 640, 360); for (let i = 0; i < N; i++) { if (hot[i]) { im.data[i * 4] = 255; im.data[i * 4 + 1] = Math.max(0, 200 - hot[i] * 12); im.data[i * 4 + 2] = 0; } else { im.data[i * 4] *= 0.6; im.data[i * 4 + 1] *= 0.6; im.data[i * 4 + 2] *= 0.6; } } g.putImageData(im, 0, 0);
+  per.sort((a, b) => a - b); return { png: c.toDataURL(), 프레임당바뀐픽셀: { 중앙: per[per.length >> 1], 최대: per[per.length - 1] }, 부품: v.set.alive.blinks.length, 종류: Object.entries(v.set.alive.blinks.reduce((o, b) => { const k = b.mesh.name.replace(/\d+$/, ''); o[k] = (o[k] || 0) + 1; return o; }, {})).map((e) => e.join(' ')).join(', ') }; });
+fs.writeFileSync(`${OUT}/idle.png`, Buffer.from(r.png.split(',')[1], 'base64')); delete r.png; console.log(JSON.stringify(r)); await browser.close();

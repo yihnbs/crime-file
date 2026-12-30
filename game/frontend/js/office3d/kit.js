@@ -77,7 +77,7 @@ export class Kit {
 
   /** 글씨가 있는 판: 앞면을 화면 픽셀에 딱 맞춘다. 반 칸 어긋나면 글자의 한 줄이 빠지거나 두 번 찍힌다. (돌아간 판은 그대로 둔다) */
   snap(x, y, z, w, h, d) {
-    const e = this.m.elements; const [a, b] = this.atlas.density.f; const { ppu, pitch } = this.atlas.rig; if (Math.abs(e[0] - 1) + Math.abs(e[5] - 1) + Math.abs(e[10] - 1) > 1e-6) return [x, y, w, h];
+    const e = this.m.elements; const [a, b] = this.atlas.density.f; const { pitch, fine } = this.atlas.rig; const ppu = this.atlas.rig.ppu * fine; if (Math.abs(e[0] - 1) + Math.abs(e[5] - 1) + Math.abs(e[10] - 1) > 1e-6) return [x, y, w, h];
     const down = (z + d + e[14]) * ppu * Math.sin(pitch);
     return [Math.round((x + e[12]) * a) / a - e[12], (Math.round((y + e[13]) * b - down) + down) / b - e[13], Math.round(w * a) / a, Math.round(h * b) / b];
   }

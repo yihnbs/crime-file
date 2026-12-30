@@ -42,6 +42,12 @@ class GameState(BaseModel):
     interrogated: dict[str, str] = Field(default_factory=dict)  # {"1": npc} 하루 한 번
     interro: dict | None = None       # 진행 중인 심문 {"npc": id, "left": 5}
     log: list[dict] = Field(default_factory=list)
+    # 2일차부터 (app/days.py). 기본값이 있어서 옛 저장도 그대로 열린다
+    beat: str = ""                    # 지금 토막. 1일차에는 비어 있다
+    at: int = 0                       # 장면에서 몇 번째 줄까지 왔나
+    chose: list | None = None         # 방금 고른 답 [줄, 답]. 딸린 말을 아직 안 봤다
+    miss: int = 0                     # 이 물음에 몇 번 틀렸나
+    mark: str | None = None           # mark 가 달린 토막에 들어선 순간의 판. 끝 화면에서 여기로 되돌아간다
 
 
 def new_state(content: Content) -> GameState:
@@ -58,6 +64,7 @@ class Store:
         Path(self.path).parent.mkdir(parents=True, exist_ok=True)
         with sqlite3.connect(self.path) as db:
             db.execute("CREATE TABLE IF NOT EXISTS sessions (sid TEXT PRIMARY KEY, json TEXT NOT NULL)")
+            db.execute("CREATE TABLE IF NOT EXISTS casefiles (sid TEXT PRIMARY KEY, json TEXT NOT NULL)")
             db.execute("CREATE TABLE IF NOT EXISTS slots (n INTEGER PRIMARY KEY, sid TEXT NOT NULL, json TEXT NOT NULL)")
 
     def save(self, state: GameState) -> None:
@@ -73,6 +80,17 @@ class Store:
     def delete(self, sid: str) -> None:
         with sqlite3.connect(self.path) as db:
             db.execute("DELETE FROM sessions WHERE sid = ?", (sid,))
+            db.execute("DELETE FROM casefiles WHERE sid = ?", (sid,))
+
+    # 형사의 사건철 (app/detective.py). 내가 노는 동안 뒤에서 적히므로 판과 따로 둔다. 같이 두면 늦게 저장한 쪽이 덮어쓴다
+    def put_casefile(self, sid: str, file: dict) -> None:
+        with sqlite3.connect(self.path) as db:
+            db.execute("INSERT OR REPLACE INTO casefiles (sid, json) VALUES (?, ?)", (sid, json.dumps(file, ensure_ascii=False)))
+
+    def casefile(self, sid: str) -> dict | None:
+        with sqlite3.connect(self.path) as db:
+            row = db.execute("SELECT json FROM casefiles WHERE sid = ?", (sid,)).fetchone()
+        return json.loads(row[0]) if row else None
 
     # 저장 칸 (app/slots.py). json 에는 서 있던 자리, 본 물건, 저장한 때가 들어간다
     def put_slot(self, n: int, sid: str, extra: dict) -> None:

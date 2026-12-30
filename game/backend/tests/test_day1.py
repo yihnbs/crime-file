@@ -41,6 +41,8 @@ def strings(o, path=""):
 def day1_texts(c):
     """플레이어가 보거나 AI에게 넘어가는 글 전부. 검열용 keywords와 1일차에 못 얻는 K1만 뺀다."""
     for f in fields(Content):
+        if f.name == "days":
+            continue                    # 2일차부터의 글. 그날이 되기 전에 안 새는지는 test_days.py 가 본다
         for path, text in strings(getattr(c, f.name), f.name):
             if ".keywords" not in path and not path.startswith("clues.K1"):
                 yield path, text
@@ -141,7 +143,8 @@ def test_lines_are_short_enough_to_say(c):
             assert limit_sentences(t) == t, t
     lines = [l for x in c.extras.values() for t in x["topics"] for l in t["lines"]]
     lines += [l for x in c.extras.values() for v in x["present"].values() for l in v]
-    lines += [l["text"] for n in ("arrival", "autopsy") for l in c.scenes[n]]
+    asks = [o for l in c.scenes["autopsy"] for o in l.get("ask", [])]
+    lines += [l["text"] for n in ("arrival", "autopsy") for l in c.scenes[n]] + [o["text"] for o in asks] + [l["text"] for o in asks for l in o["then"]]
     assert not [l for l in lines if len(l) > 60]
 
 
@@ -176,3 +179,13 @@ def test_sunja_speaks_one_way(c):
     dialect = re.compile(r"니께|잖여|이여[.?!, ]|구먼|했슈")
     bad = [(p, t[:40]) for p, t in day1_texts(c) if dialect.search(t) and not p.endswith("speech_style")]
     assert not bad, bad
+
+
+def test_autopsy_leaves_the_deduction_to_the_player(c):
+    """전화가 가짜라는 것과 누구 말이 안 맞는지는 플레이어가 고른다. 대본이 먼저 말해 버리지 않는다"""
+    lines = c.scenes["autopsy"]
+    asks = [i for i, l in enumerate(lines) if "ask" in l]
+    assert len(asks) == 2
+    for i in asks:
+        assert sum(bool(o.get("ok")) for o in lines[i]["ask"]) == 1 and all(o["then"] for o in lines[i]["ask"])
+    assert not [l for l in lines[:asks[0] + 1] if "가짜" in l["text"] or "인 척" in l["text"]]

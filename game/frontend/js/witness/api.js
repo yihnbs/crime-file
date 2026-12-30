@@ -1,11 +1,12 @@
 // 「기억을 잃은 목격자」 서버 API (backend/app/witness.py). 상태는 store.state 를 같이 쓰되, 바뀌면 'witness' 이벤트를 쏜다
-import { ApiError, bus, insist, reach, store } from '../api.js';
+import { SPEAK } from '../i18n.js';
+import { ApiError, bus, insist, reach, setAi, store } from '../api.js';
 
 function put(s) { store.state = s; store.sid = s.sid; bus.dispatchEvent(new CustomEvent('witness', { detail: s })); }
 async function read(r) { const j = await r.json().catch(() => ({})); if (!r.ok) throw new ApiError(r.status, j.detail); return j; }
 async function post(path, body = {}) {
-  const j = await read(await reach(`/api/w/${path}`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ sid: store.sid, ...body }) }));
-  put(j.state); return j;
+  const j = await read(await reach(`/api/w/${path}`, { method: 'POST', headers: { 'Content-Type': 'application/json', ...SPEAK }, body: JSON.stringify({ sid: store.sid, ...body }) }));
+  put(j.state); setAi(j.ai); return j;
 }
 const get = async (path) => read(await reach(`/api/w/${path}`));
 
@@ -14,8 +15,15 @@ export const witness = {
   resume: put,
   look: async (spot) => { const r = await post('look', { spot }); store.seen.add(spot); return r; },
   talk: (npc, ask) => post('talk', { npc, ...ask }),
-  recall: (text) => post('recall', { text }),
+  recall: (text, proof) => post('recall', { text, proof }),
   questions: () => get(`questions?sid=${encodeURIComponent(store.sid)}`),
   finish: (body) => post('finish', body),
-  scene: (name) => insist(async () => (await get(`scene/${name}`)).lines),
+  scene: (name) => insist(async () => (await get(`scene/${name}${store.sid && store.state?.case === 'witness' ? `?sid=${encodeURIComponent(store.sid)}` : ''}`)).lines),
+  /** 형사가 따져 물은 데 대한 대답: stand 그대로다 · fix 고쳐 말한다 · silent 입을 다문다 */
+  settle: (how) => post('settle', { how }),
+  /** 형사 혼자 하는 수사. 뒤에서 도는 동안 나는 계속 돌아다니므로 상태는 형사 것만 바꾼다. 안 되면 다음에 또 부르면 된다 */
+  async investigate() {
+    const sid = store.sid; const j = await read(await reach('/api/w/detective', { method: 'POST', headers: { 'Content-Type': 'application/json', ...SPEAK }, body: JSON.stringify({ sid }) }));
+    if (store.sid !== sid || !store.state) return null; const was = store.state.detective; store.state.detective = j.detective; setAi(j.ai); return { was, now: j.detective };
+  },
 };

@@ -1,11 +1,12 @@
 // 저장 칸 고르기. 저장할 때와 불러올 때 같은 화면을 쓴다. 고르는 방법(방향키·Space·마우스)은 js/ui/kit.js 가 맡는다
+import { tr } from '../i18n.js';
 import { sfx } from '../audio.js';
 import { PLACES } from '../places.js';
 import { CASE, about, clock, erase, slots } from '../save.js';
 import { menu } from './kit.js';
 
 const m = document.createElement('div'); m.id = 'slots'; m.className = 'modal hidden';
-m.innerHTML = '<div class="list"><b class="ticket"></b><div class="rows"></div><button class="btn back">뒤로<kbd>Esc</kbd></button><p class="hint">Delete 를 누르면 고른 칸을 지운다</p></div>';
+m.innerHTML = `<div class="list"><b class="ticket"></b><div class="rows"></div><button class="btn back">${tr('go.back')}<kbd>Esc</kbd></button><p class="hint">${tr('slots.hint')}</p></div>`;
 document.getElementById('stage').append(m);
 const rows = m.querySelector('.rows');
 let done = null; let first = null; let mode = false; let last = 0;                    // last = 이번에 마지막으로 저장한 칸
@@ -20,7 +21,7 @@ const put = (tag, cls, text) => Object.assign(document.createElement(tag), { cla
 function row(n, d) {
   const b = document.createElement('button'); b.type = 'button'; b.className = `btn slot${d ? '' : ' empty'}`; b.dataset.n = n;
   const where = d && d.state.phase !== 'evening' && !d.state.ending && PLACES[d.spot?.place]?.name;
-  b.append(put('i', 'no', n || '자동'), put('span', 'what', d ? CASE[d.case] : '비어 있음'), put('time', '', d ? clock(d.time) : ''), put('small', '', d ? [about(d), where].filter(Boolean).join(' · ') : '')); return b;
+  b.append(put('i', 'no', n > 0 ? n : tr('slots.auto')), put('span', 'what', d ? CASE[d.case] : tr('slots.empty')), put('time', '', d ? clock(d.time) : ''), put('small', '', d ? [about(d), where].filter(Boolean).join(' · ') : '')); return b;
 }
 
 /** 칸을 고른다. 고른 번호, 뒤로 가면 null. saving 이면 자동 저장 칸은 빠지고, 차 있는 칸은 한 번 더 물어본다 */
@@ -31,13 +32,13 @@ export async function pickSlot({ saving = false } = {}) {
 /** 칸들을 서버에서 다시 읽어 그린다. at = 그린 뒤 골라 둘 칸 */
 async function fill(at = null) {
   const saving = mode; const { count, slots: full } = await slots(); const by = Object.fromEntries(full.map((d) => [d.n, d]));
-  m.querySelector('.ticket').textContent = saving ? '어디에 저장할까' : '어디서부터 이어할까';
-  rows.replaceChildren(...Array.from({ length: count + 1 }, (_, n) => n).filter((n) => !saving || n).map((n) => {
+  m.querySelector('.ticket').textContent = saving ? tr('slots.where_save') : tr('slots.where_load');
+  rows.replaceChildren(...[...(saving ? [] : full.filter((d) => d.n <= 0).map((d) => d.n)), ...Array.from({ length: count }, (_, i) => i + 1)].map((n) => {
     const b = row(n, by[n]); const note = b.querySelector('small'); const said = note.textContent;
     b.disabled = !saving && !by[n];
     b.onclick = () => {
       const sure = b.classList.contains('sure') && !b.classList.contains('del'); calm();
-      if (saving && by[n] && !sure) { b.classList.add('sure'); note.textContent = '덮어쓴다. 한 번 더 누르면 저장'; b.calm = () => { b.classList.remove('sure'); note.textContent = said; }; sfx.deny(); return; }
+      if (saving && by[n] && !sure) { b.classList.add('sure'); note.textContent = tr('slots.over'); b.calm = () => { b.classList.remove('sure'); note.textContent = said; }; sfx.deny(); return; }
       if (saving) last = n; end(n);
     };
     return b;
@@ -49,8 +50,8 @@ async function fill(at = null) {
 addEventListener('keydown', async (e) => {
   if (!on() || (e.key !== 'Delete' && e.key !== 'Backspace') || e.repeat) return; e.preventDefault();
   const b = m.querySelector('.slot.cur:not(.empty)'); if (!b) { sfx.deny(); return; }
-  if (!b.classList.contains('del')) { calm(); const note = b.querySelector('small'); const said = note.textContent; b.classList.add('sure', 'del'); note.textContent = '지운다. Delete 를 한 번 더 누르면 지워진다'; b.calm = () => { b.classList.remove('sure', 'del'); note.textContent = said; }; sfx.deny(); return; }
-  try { await erase(+b.dataset.n); sfx.slack(); await fill(+b.dataset.n + 1); } catch { sfx.deny(); }
+  if (!b.classList.contains('del')) { calm(); const note = b.querySelector('small'); const said = note.textContent; b.classList.add('sure', 'del'); note.textContent = tr('slots.erase'); b.calm = () => { b.classList.remove('sure', 'del'); note.textContent = said; }; sfx.deny(); return; }
+  try { await erase(+b.dataset.n); sfx.slack(); await fill(+b.dataset.n > 0 ? +b.dataset.n + 1 : null); } catch { sfx.deny(); }
 }, true);
 /** 다른 줄로 옮기면 덮어쓰기는 없던 일 */
 function calm(but = null) { for (const b of rows.children) if (b !== but && b.calm) { b.calm(); b.calm = null; } }

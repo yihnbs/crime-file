@@ -1,0 +1,15 @@
+// 진짜 키보드로 8초쯤 마구 걸어 보기: 오류, 이름표, 시야 세기 키, 주소 옵션, 멈춘 뒤 정지 확인
+import { open, URL0 } from './proto_lib.mjs';
+const { browser, page, errors, warns } = await open('ab'); const K = ['ArrowRight', 'ArrowLeft', 'ArrowUp', 'ArrowDown', 'KeyW', 'KeyA', 'KeyS', 'KeyD'];
+try {
+  await page.evaluate(() => { window.proto.pause(false); window.seen = new Set(); window.maxTurn = [0, 0]; const { play, stage } = window.proto; const d = play.draw.bind(play); play.draw = () => { d(); if (play.near) window.seen.add(play.near.label); window.maxTurn[0] = Math.min(window.maxTurn[0], stage.rig.turn); window.maxTurn[1] = Math.max(window.maxTurn[1], stage.rig.turn); if (play.hit(play.walker.x, play.walker.y)) window.stuck = [play.walker.x, play.walker.y]; }; });
+  let s = 5; const rnd = () => ((s = (s * 1103515245 + 12345) & 0x7fffffff) / 0x7fffffff);
+  for (let i = 0; i < 26; i++) { const a = K[(rnd() * 8) | 0]; const b = rnd() < 0.4 ? K[(rnd() * 8) | 0] : null; await page.keyboard.down(a); if (b) await page.keyboard.down(b); await page.waitForTimeout(150 + rnd() * 350); await page.keyboard.up(a); if (b) await page.keyboard.up(b); }
+  console.log('마구 걷기', JSON.stringify(await page.evaluate(() => ({ 이름표: [...window.seen], 각도범위: window.maxTurn.map((v) => +v.toFixed(1)), 벽에낌: window.stuck || '없음' }))));
+  // 멈춘 뒤: 숨쉬기를 끄고 라이브 루프에서 40프레임이 완전히 같은가
+  await page.waitForTimeout(700); const still = await page.evaluate(async () => { const { stage: S } = window.proto; for (const a of Object.values(S.actors)) a.breathe = () => {}; await new Promise((r) => setTimeout(r, 50)); const a = S.pipe.read(); let diff = 0; for (let i = 0; i < 40; i++) { await new Promise((r) => requestAnimationFrame(r)); const b = S.pipe.read(); for (let k = 0; k < a.length; k++) if (a[k] !== b[k]) diff++; } return diff; }); console.log('멈춘 뒤 40프레임 동안 바뀐 값', still);
+  for (let i = 0; i < 12; i++) await page.keyboard.press('['); const t0 = await page.evaluate(() => [window.proto.play.sway.strength, document.getElementById('tip').textContent]); for (let i = 0; i < 30; i++) await page.keyboard.press(']'); const t1 = await page.evaluate(() => [window.proto.play.sway.strength, document.getElementById('tip').textContent]); console.log('세기 키', JSON.stringify(t0), JSON.stringify(t1));
+  await page.goto(`${URL0}?turn=0`); await page.waitForFunction(() => window.proto?.ready); console.log('?turn=0', JSON.stringify(await page.evaluate(() => [window.proto.id, window.proto.play.sway.strength, (window.proto.play.put(8, 130), window.proto.stage.rig.turn)])));
+  await page.keyboard.press('3'); await page.waitForFunction(() => window.proto?.id === 'b' && window.proto.ready, null, { timeout: 20000 }); console.log('숫자키 3 →', await page.title()); await page.keyboard.press('1'); await page.waitForFunction(() => window.proto?.id === 'ab' && window.proto.ready, null, { timeout: 20000 }); console.log('숫자키 1 →', await page.title());
+  console.log('오류', errors.length, errors.slice(0, 3), '경고', warns.length, warns.slice(0, 3));
+} finally { await browser.close(); }

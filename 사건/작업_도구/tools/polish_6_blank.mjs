@@ -1,0 +1,1 @@
+import { launch, fps } from './drive.mjs'; const { browser, page } = await launch(); await page.setContent('<p>빈 화면</p>'); console.log('빈 화면 fps', await fps(page), await fps(page)); await browser.close();

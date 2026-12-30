@@ -1,32 +1,35 @@
-// 사건 고르기: 메인 화면에서 '새로 시작'을 누르면 나온다. 도트 그림 카드가 나란히 서고, 고른 사건만 넓어지며 움직인다.
+// 사건 고르기: 메인 화면에서 '새로 시작'을 누르면 나온다. 도트 그림 카드가 나란히 서고, 고른 사건이 조금 넓어지고 환해지며 움직인다. 나머지도 무슨 사건인지는 읽힌다.
 // 그림은 240×160 도트 (design/art_v2/cases.py 가 만든다). 화면 전체는 640×360 칸이고 여기서는 눈, 눈꺼풀, 깜빡임만 그린다.
 // 사건을 더하려면 CASES 에 한 칸을 넣고 assets/cases/<id>.png 를 두면 된다. open: true 인 것만 시작할 수 있다.
+import { tr } from '../i18n.js';
 import { sfx } from '../audio.js';
+import { about, clock } from '../save.js';
+import { ico } from './kit.js';
 
 const CASES = [
   {
-    id: 'ipo', name: '상장 전야', kind: '살인 수사', open: true, art: ['ipo', 'ipo_b'],
-    plot: '밤 11시 40분, 모르는 번호로 전화가 왔다. "장부가 조작됐습니다." 다음 날 아침, 전화를 건 재무이사가 회사에서 죽은 채 발견됐다.',
-    role: '형사. 죽은 사람이 마지막으로 전화한 상대다.',
-    play: '현장을 뒤지고, 사람마다 다른 말에서 거짓말을 찾는다.',
+    id: 'ipo', name: tr('case.ipo'), kind: tr('ipo.kind'), open: true, art: ['ipo', 'ipo_b'],
+    plot: tr('ipo.plot'),
+    role: tr('ipo.role'),
+    play: tr('ipo.play'),
   },
   {
-    id: 'witness', name: '기억을 잃은 목격자', kind: '기억 추적', open: true, art: ['witness'],
-    plot: '어젯밤 친구가 옥상에서 떨어져 죽었다. 병실에서 눈을 뜬 나는 유일한 목격자다. 그런데 떠오르는 기억마다 나를 범인으로 가리킨다.',
-    role: '한여름, 스물한 살. 그날 밤의 기억을 잃었다.',
-    play: '떠오르는 말을 직접 치면 기억이 돌아온다. 같은 기억도 앞뒤를 알면 뜻이 바뀐다.',
+    id: 'witness', name: tr('case.witness'), kind: tr('witness.kind'), open: true, art: ['witness'],
+    plot: tr('witness.plot'),
+    role: tr('witness.role'),
+    play: tr('witness.play'),
   },
   {
-    id: 'village', name: '수상한 마을', kind: '잠입과 탈출', open: false, art: ['village', 'village_b'],
-    plot: '폭우로 다리가 끊겨 산골 마을에 갇혔다. 모두가 웃으며 밥을 차려 준다. 그런데 누구에게 물어도 토씨까지 똑같은 대답이 돌아온다.',
-    role: '혼자 여행하다 마을에 갇힌 외지인.',
-    play: '내가 한 말이 소문이 되어 돈다. 바깥으로 통하는 전화를 찾아 진짜 경찰을 부른다.',
+    id: 'village', name: tr('case.village'), kind: tr('village.kind'), open: true, art: ['village', 'village_b'],
+    plot: tr('village.plot'),
+    role: tr('village.role'),
+    play: tr('village.play'),
   },
 ];
 
 const W = 640; const H = 360;
-const TOP = 36; const TALL = 160; const WIDE = 240; const GAP = 12;                      // 카드 자리 (칸)
-const SLIM = (W - 40 - WIDE - GAP * (CASES.length - 1)) / (CASES.length - 1);            // 고르지 않은 카드의 폭
+const TOP = 36; const TALL = 160; const WIDE = 240; const OPEN = 220; const GAP = 12;                      // 카드 자리 (칸). WIDE = 그림의 폭, OPEN = 고른 카드의 폭
+const SLIM = (W - 40 - OPEN - GAP * (CASES.length - 1)) / (CASES.length - 1);            // 고르지 않은 카드의 폭
 const root = document.getElementById('cases');
 const g = root.querySelector('canvas').getContext('2d');
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -81,15 +84,30 @@ const LIFE = {
 // ---------------------------------------------------------------- 화면
 const GLOW = { ipo: '#1b2850', witness: '#123f45', village: '#4a2236' };
 let at = 0; let since = 0; let raf = 0; let width = [];
+let inked = 0;                                                     // 도장을 찍기 시작한 때. 0 이면 안 찍는다
+/** 고른 사건 위에 빨간 도장. 크게 날아와 제 크기로 찍힌다 */
+function ink(s, mid) {
+  const k = s < 0.04 ? 4 : s < 0.08 ? 3 : s < 0.12 ? 2 : 1; const jolt = s > 0.12 && s < 0.4 ? Math.round(Math.sin(s * 95) * 4 * (1 - (s - 0.12) / 0.28)) : 0;
+  const c = seal(); g.imageSmoothingEnabled = false; g.drawImage(c, Math.round(mid - c.width * k / 2), Math.round(TOP + TALL / 2 - c.height * k / 2) + jolt, c.width * k, c.height * k);
+}
+let sealed = null;
+function seal() {
+  if (sealed) return sealed; const font = `22px ${getComputedStyle(root).getPropertyValue('--font-title') || 'Galmuri11'}`; const c = document.createElement('canvas'); const p = c.getContext('2d', { willReadFrequently: true }); const text = tr('cases.stamp');
+  p.font = font; c.width = Math.ceil(p.measureText(text).width) + 28; c.height = 44; p.font = font; p.textBaseline = 'middle'; p.textAlign = 'center';
+  p.fillStyle = '#efe6d6'; p.fillRect(0, 0, c.width, c.height); p.fillStyle = '#d8303f'; p.fillRect(2, 2, c.width - 4, c.height - 4); p.fillStyle = '#efe6d6'; p.fillRect(5, 5, c.width - 10, c.height - 10); p.fillStyle = '#d8303f'; p.fillText(text, c.width / 2, c.height / 2 + 1);
+  const d = p.getImageData(0, 0, c.width, c.height);                                        // 흐린 가장자리는 없애고, 잉크가 덜 묻은 곳을 남긴다
+  for (let i = 0; i < d.data.length; i += 4) { const red = d.data[i + 1] < 140; const [r, gg, b] = red && (i * 7919 >> 4) % 23 ? [216, 48, 63] : [239, 230, 214]; d.data[i] = r; d.data[i + 1] = gg; d.data[i + 2] = b; }
+  p.putImageData(d, 0, 0); sealed = c; return c;
+}
 const cards = CASES.map((c) => {
   const b = document.createElement('button'); b.type = 'button'; b.className = `case${c.open ? '' : ' soon'}`;
-  b.append(Object.assign(document.createElement('b'), { textContent: c.name }), Object.assign(document.createElement('small'), { textContent: c.open ? c.kind : '만드는 중' })); return b;
+  b.append(Object.assign(document.createElement('b'), { textContent: c.name }), Object.assign(document.createElement('small'), { innerHTML: c.open ? c.kind : `${ico('lock')}${tr('cases.making')}` })); return b;
 });
 root.querySelector('.cards').append(...cards);
 
 function frame(now, last) {
   const ease = 1 - Math.exp(-Math.min(0.05, (now - last) / 1000) * 16);
-  width = width.map((w, i) => { const to = i === at ? WIDE : SLIM; return Math.abs(to - w) < 0.6 ? to : w + (to - w) * ease; });
+  width = width.map((w, i) => { const to = i === at ? OPEN : SLIM; return Math.abs(to - w) < 0.6 ? to : w + (to - w) * ease; });
   g.fillStyle = '#060814'; g.fillRect(0, 0, W, H);
   let x = 20; const xs = width.map((w) => { const v = x; x += w + GAP; return v; });
   // 고른 카드 뒤로 번지는 사건의 색
@@ -98,45 +116,61 @@ function frame(now, last) {
   CASES.forEach((c, i) => {
     const l = Math.round(xs[i]); const w = Math.round(xs[i] + width[i]) - l; const on = i === at;
     g.save(); g.beginPath(); g.rect(l, TOP, w, TALL); g.clip(); g.translate(l + Math.round((w - WIDE) / 2), TOP); LIFE[c.id](on ? (now - since) / 1000 : null); g.restore();
-    if (!on) { g.fillStyle = 'rgba(6, 8, 20, .58)'; g.fillRect(l, TOP, w, TALL); }
+    if (!on) { g.fillStyle = 'rgba(6, 8, 20, .38)'; g.fillRect(l, TOP, w, TALL); }
     Object.assign(cards[i].style, { left: pct(l, W), width: pct(w, W) });
   });
+  if (inked) ink((now - inked) / 1000, mid);
   raf = requestAnimationFrame((n) => frame(n, now));
 }
 
-/** 사건을 고른다. 고른 사건의 id, 뒤로 가면 null. wipe: 하던 판이 있으면 한 번 더 물어본다 */
-export async function chooseCase({ wipe = false } = {}) {
+/** 사건을 고른다. {id: 고른 사건, old: 이어서 할 판 (처음부터면 null)}, 뒤로 가면 null. saves: 사건마다의 자동 저장 {id: 판}.
+ *  화살표는 두 층이다. 위층(사건 그림)에서는 ← → 로 사건을 고르고, ↓ 나 Space 로 내려가면 ← → 로 「이어서 하기 / 처음부터 다시」를 고른다. ↑ 나 Esc 로 올라온다.
+ *  하던 판이 없는 사건은 위층에서 바로 시작한다. 「처음부터 다시」는 한 번 더 물어본다. 다른 사건의 기록은 건드리지 않는다 */
+export async function chooseCase({ saves = {} } = {}) {
   await ready;
-  const go = root.querySelector('.go'); let sure = false;
+  const go = root.querySelector('.go'); const again = root.querySelector('.again'); const keys = root.querySelector('.keys');
+  let sure = false; let down = false; let low = 0;      // down: 아래층(단추)에 있는가 · low: 두 단추 가운데 어느 쪽 (0 이어서 · 1 처음부터)
+  const old = () => (CASES[at].open ? saves[CASES[at].id] : null);
+  const draw = () => {
+    const c = CASES[at]; go.textContent = !c.open ? tr('cases.soon') : old() ? tr('cases.resume') : tr('cases.take'); go.className = `go${c.open ? '' : ' soon'}${down && !low ? ' on' : ''}`;
+    again.classList.toggle('hidden', !old()); again.classList.toggle('on', down && !!low); root.classList.toggle('up', !down); again.classList.toggle('sure', sure); again.textContent = sure ? tr('cases.sure') : tr('cases.again');
+    keys.textContent = down ? tr(old() ? 'cases.keys_down_old' : 'cases.keys_down') : tr(!c.open ? 'cases.keys_soon' : old() ? 'cases.keys_old' : 'cases.keys');
+  };
   const mark = (i) => {
-    at = i; since = performance.now(); sure = false; const c = CASES[i];
+    at = i; since = performance.now(); sure = down = false; low = 0; const c = CASES[i]; const d = old();
     cards.forEach((b, k) => { b.classList.toggle('on', k === i); b.setAttribute('aria-pressed', k === i); });
     root.querySelector('.plot').textContent = c.plot; root.querySelector('.role').textContent = c.role; root.querySelector('.play').textContent = c.play;
-    go.textContent = c.open ? '이 사건 맡기' : '아직 만드는 중'; go.className = c.open ? 'go' : 'go soon';
+    root.querySelector('.mine').textContent = !c.open ? tr('cases.cannot') : d ? `${about(d)} · ${clock(d.time)}` : tr('cases.none'); draw();
   };
-  width = CASES.map((_, i) => (i === 0 ? WIDE : SLIM)); mark(0);
+  mark(Math.max(0, CASES.findIndex((c) => c.id === Object.values(saves)[0]?.case))); width = CASES.map((_, i) => (i === at ? OPEN : SLIM));
   root.classList.remove('hidden'); cancelAnimationFrame(raf); raf = requestAnimationFrame((n) => frame(n, n));
   await wait(30); root.classList.add('on');
   return new Promise((done) => {
-    const end = (id) => { document.removeEventListener('keydown', key, true); root.onclick = null; sfx[id ? 'click' : 'close'](); done(id); };
+    const end = (got) => { document.removeEventListener('keydown', key, true); root.onclick = root.onpointermove = null; sfx[got ? 'click' : 'close'](); done(got); };
     const start = () => {
-      if (!CASES[at].open) { sfx.deny(); go.classList.remove('no'); void go.offsetWidth; go.classList.add('no'); return; }
-      if (wipe && !sure) { sure = true; go.textContent = '하던 게 지워진다. 한 번 더 누르면 시작'; go.classList.add('sure'); sfx.deny(); return; }
-      end(CASES[at].id);
+      const c = CASES[at]; const d = old(); if (!c.open) { sfx.deny(); go.classList.remove('no'); void go.offsetWidth; go.classList.add('no'); return; }
+      if (d && !down) { put(true, 0); return; }
+      if (d && !low) { end({ id: c.id, old: d }); return; }
+      if (d && !d.kept && !sure) { sure = true; draw(); sfx.deny(); return; }
+      if (inked) return; inked = performance.now(); sfx.stamp(); document.removeEventListener('keydown', key, true); root.onclick = root.onpointermove = null; const hush = (e) => { e.preventDefault(); e.stopPropagation(); }; document.addEventListener('keydown', hush, true);
+      setTimeout(() => { document.removeEventListener('keydown', hush, true); done({ id: c.id, old: null }); }, 950);
     };
-    const move = (i) => { if (i === at) return; mark(i); sfx.type(); };
+    const move = (i) => { if (i === at) return; mark(i); sfx.type(); }; 
+    const put = (d, n) => { if ((d === down && n === low) || !CASES[at].open || (n && !old())) return; down = d; low = n; sure = false; draw(); sfx.type(); };
     const key = (e) => {
-      const step = { ArrowLeft: -1, KeyA: -1, ArrowRight: 1, KeyD: 1 }[e.code];
-      if (step) { e.preventDefault(); move((at + step + CASES.length) % CASES.length); }
+      const step = { ArrowLeft: -1, KeyA: -1, ArrowRight: 1, KeyD: 1 }[e.code]; const floor = { ArrowUp: false, KeyW: false, ArrowDown: true, KeyS: true }[e.code];
+      if (step) { e.preventDefault(); if (down && old()) put(true, step > 0 ? 1 : 0); else move((at + step + CASES.length) % CASES.length); }
+      if (floor !== undefined && !e.metaKey && !e.ctrlKey) { e.preventDefault(); if (floor !== down) put(floor, 0); } if (e.key === 'Tab') { e.preventDefault(); if (!down) put(true, 0); else if (!low && old()) put(true, 1); else put(false, 0); }
       if ((e.code === 'Space' || e.key === 'Enter') && !e.repeat) { e.preventDefault(); start(); }
-      if (e.key === 'Escape') { e.preventDefault(); end(null); }
+      if (e.key === 'Escape') { e.preventDefault(); if (down) put(false, 0); else end(null); }
     };
     root.onclick = (e) => {
       const i = cards.indexOf(e.target.closest('.case'));
-      if (i >= 0) { if (i === at) start(); else move(i); } else if (e.target.closest('.go')) start(); else if (e.target.closest('.back')) end(null);
+      if (i >= 0) { if (i === at) start(); else move(i); } else if (e.target.closest('.go')) { put(true, 0); start(); } else if (e.target.closest('.again')) { put(true, 1); start(); } else if (e.target.closest('.back')) end(null);
     };
+    root.onpointermove = (e) => { if (!(e.movementX || e.movementY)) return; if (e.target.closest('.go')) put(true, 0); else if (e.target.closest('.again')) put(true, 1); };
     document.addEventListener('keydown', key, true);
   });
 }
 
-export function closeCases() { cancelAnimationFrame(raf); root.classList.add('hidden'); root.classList.remove('on'); }
+export function closeCases() { inked = 0; cancelAnimationFrame(raf); root.classList.add('hidden'); root.classList.remove('on'); }

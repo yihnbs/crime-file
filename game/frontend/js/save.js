@@ -1,6 +1,7 @@
-// 저장과 이어하기. 전부 서버 DB에 남는다 (backend/app/slots.py): 0번 칸은 자동 저장, 1~5번은 직접 저장한 순간의 판.
+// 저장과 이어하기. 전부 서버 DB에 남는다 (backend/app/slots.py): 자동 저장은 사건마다 하나씩(번호가 0 이하), 1~5번은 직접 저장한 순간의 판.
 // 증거·증언·행동력은 서버가 행동마다 저장하고, 여기서는 화면 쪽 일(장소, 서 있던 자리, 이미 본 물건)을 같이 보낸다.
 // 저절로도 저장되므로 저장 버튼을 안 누르고 창을 닫아도 하던 데서 이어진다.
+import { SPEAK, tr } from './i18n.js';
 import { api, bus, store } from './api.js';
 import { view } from './stage.js';
 
@@ -9,8 +10,8 @@ let spot = null;                 // 낮에 마지막으로 서 있던 곳. 심�
 let sent = '';
 
 async function call(path, method = 'GET', body = null) {
-  const r = await fetch(`/api/slots${path}`, { method, keepalive: !!body, headers: { 'Content-Type': 'application/json' }, body });
-  if (!r.ok) throw new Error('저장 칸을 못 불러왔다'); return r.json();
+  const r = await fetch(`/api/slots${path}`, { method, keepalive: !!body, headers: { 'Content-Type': 'application/json', ...SPEAK }, body });
+  if (!r.ok) throw new Error(tr('save.slots_fail')); return r.json();
 }
 /** 지금 판에서 남길 것 */
 function shot() {
@@ -26,11 +27,11 @@ export async function keep(always = false) {
 /** n번 칸에 저장한다. 못 하면 오류 */
 export const saveTo = (n) => call(`/${n}`, 'PUT', shot());
 
-/** 차 있는 칸들 {count, slots: [{n, case, spot, seen, time, state}]}. 0번이 자동 저장이다 */
+/** 차 있는 칸들 {count, slots: [{n, case, spot, seen, time, state}]}. n 이 0 이하면 그 사건의 자동 저장이고, 가장 최근 것이 먼저다. 저장할 때는 0번으로 보내면 서버가 사건에 맞는 칸에 넣는다 */
 export async function slots() {
   try {
     let got = await call(''); const old = localStorage.getItem(OLD);
-    if (old && !got.slots.some((s) => s.n === 0)) { const { sid, spot, seen } = JSON.parse(old); await call('/0', 'PUT', JSON.stringify({ sid, spot, seen })).catch(() => {}); got = await call(''); }
+    if (old && !got.slots.some((s) => s.n <= 0)) { const { sid, spot, seen } = JSON.parse(old); await call('/0', 'PUT', JSON.stringify({ sid, spot, seen })).catch(() => {}); got = await call(''); }
     if (old) localStorage.removeItem(OLD);
     return got;
   } catch (e) { console.warn(e); return { count: 5, slots: [] }; }
@@ -43,14 +44,15 @@ export const loadFrom = (n) => call(`/${n}/load`, 'POST', '{}');
 /** 저장된 판으로 돌아간다 */
 export function resume(d) { spot = d.spot && { ...d.spot, sid: d.sid }; store.seen = new Set(d.seen); api.resume(d.sid, d.state); }
 
-export const CASE = { ipo: '상장 전야', witness: '기억을 잃은 목격자' };
+export const CASE = { ipo: tr('case.ipo'), witness: tr('case.witness'), village: tr('case.village') };
 /** 어디까지 했나: 1일차 낮 · 증거 5 */
 export function about({ state: s }) {
-  if (s.case === 'witness') return `기억 ${s.clues.filter((c) => c.kind === 'memory').length}/8`;
-  const part = s.phase === 'day' ? '낮' : s.can_interrogate || s.interro ? '밤' : '끝';
-  return `${s.day}일차 ${part} · 증거 ${s.clues.length}`;
+  if (s.case === 'witness') return tr('save.witness', s.clues.filter((c) => c.kind === 'memory').length);
+  if (s.case === 'village') return tr('save.village', tr(`village.day.${s.day}`), s.clues.length);
+  const part = s.beat ? tr(s.beat.kind === 'end' ? 'save.end' : s.beat.kind === 'night' || s.beat.time === 'night' ? 'save.night' : 'save.day') : s.phase === 'day' ? tr('save.day') : s.can_interrogate || s.interro ? tr('save.night') : tr('save.end');
+  return tr('save.ipo', s.day, part, s.clues.length);
 }
-export function clock(time) { const t = new Date(time); return `${t.getMonth() + 1}월 ${t.getDate()}일 ${String(t.getHours()).padStart(2, '0')}:${String(t.getMinutes()).padStart(2, '0')}`; }
+export function clock(time) { const d = new Date(time); return tr('save.clock', d.getMonth() + 1, d.getDate(), String(d.getHours()).padStart(2, '0'), String(d.getMinutes()).padStart(2, '0')); }
 
 ['state', 'witness'].forEach((n) => bus.addEventListener(n, () => keep(true)));
 setInterval(keep, 5000);

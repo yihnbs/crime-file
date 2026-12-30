@@ -1,6 +1,10 @@
-// 떠올리기: 눈을 감고 낱말 하나를 친다. 가운데 친 말이 뜨고, 뜻이 가까운 기억일수록 가까이에서 밝게 빛난다 (서버의 벡터 검색 점수 그대로).
+// 떠올리기: 눈을 감고 낱말 하나를 친다. 화면 한가운데에 곧장 써지고 (검색창이 아니라 머릿속이다), 못 떠올리면 그 말이 흩어진다. 떠오르면 빛이 전부 가운데로 모인다.
+// 뜻이 가까운 기억일수록 가까이에서 밝게 빛난다 (서버의 벡터 검색 점수 그대로).
+import { LANG, tr } from '../i18n.js';
+import { store } from '../api.js';
 import { witness } from './api.js';
-import { film } from './film.js';
+import { book } from './book.js';
+import { film, thumb } from './film.js';
 import { sfx } from '../audio.js';
 import { toast } from '../ui/fx.js';
 import { panel } from '../ui/panel.js';
@@ -10,7 +14,7 @@ import { voice } from '../voice.js';
 const W = 640; const H = 360; const CX = 320; const CY = 150;
 const root = document.getElementById('recall'); const g = root.querySelector('canvas').getContext('2d'); const form = root.querySelector('form'); const input = root.querySelector('input'); const say = root.querySelector('.say'); const lead = root.querySelector('.lead');
 const B4 = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5]; const wait = (ms) => new Promise((r) => { setTimeout(r, ms); });
-const ANG = [-0.35, 2.75, 0.62, 3.75]; const FAR = 230; let raf = 0; let word = ''; let lights = []; let born = 0; let asking = false; let done = null; let turn = 0; let since = 0;
+const ANG = [-0.35, 2.75, 0.62, 3.75]; const FAR = 230; let raf = 0; let word = ''; let lights = []; let born = 0; let asking = false; let done = null; let turn = 0; let since = 0; let gone = 0; let bits = []; let hit = 0;      // gone: 말이 흩어지기 시작한 때, bits: 흩어지는 점들, hit: 빛이 모이기 시작한 때
 
 const motes = Array.from({ length: 60 }, () => ({ a: Math.random() * 6.28, r: 40 + Math.random() * 330, v: 0.02 + Math.random() * 0.05, s: Math.random() }));
 function glow(x, y, r, k, col) { g.fillStyle = col; for (let j = -r; j <= r; j += 2) for (let i = -r; i <= r; i += 2) { const d = 1 - Math.hypot(i, j) / r; const px = (Math.round(x + i) >> 1) << 1; const py = (Math.round(y + j) >> 1) << 1; if (d * k > (B4[((py >> 1) & 3) * 4 + ((px >> 1) & 3)] + 0.5) / 16) g.fillRect(px, py, 2, 2); } }
@@ -19,18 +23,28 @@ function frame(t) {
   g.fillStyle = '#04070f'; g.fillRect(0, 0, W, H);
   for (const m of motes) { m.a += m.v * 0.02; const pull = asking ? 0.985 : 1; m.r = m.r * pull < 30 ? 360 : m.r * pull; g.fillStyle = m.s > 0.7 ? '#5f93a5' : '#24465a'; g.fillRect(Math.round(CX + Math.cos(m.a) * m.r), Math.round(CY + Math.sin(m.a) * m.r * 0.6), 1, 1); }
   const k = Math.min(1, (t - born) / 700);
-  if (word) glow(CX, CY, 46, 0.3 + 0.05 * Math.sin(t / 400), '#1b4655');
+  const full = word || input.value; const pull = hit ? Math.min(1, (t - hit) / 900) : 0; glow(CX, CY, 56 + Math.min(40, full.length * 5) + pull * 60, (full ? 0.3 : 0.2) + 0.05 * Math.sin(t / 400) + pull * 0.6, pull > 0.5 ? '#5f93a5' : '#1b4655');
   g.textBaseline = 'middle'; g.textAlign = 'center';
   if (lights.length) lights.forEach((l, i) => {
-    const near = (1 - l.score) ** 0.75; const r = (64 + near * FAR) * (1.6 - 0.6 * (1 - (1 - k) ** 3)); const x = CX + Math.cos(ANG[i]) * r; const y = CY + Math.sin(ANG[i]) * r * 0.55; const s = l.score;
+    const near = (1 - l.score) ** 0.75; const r = (64 + Math.max(0, full.length - 2) * 14 + near * FAR) * (1.6 - 0.6 * (1 - (1 - k) ** 3)) * (1 - pull ** 2); const x = CX + Math.cos(ANG[i]) * r; const y = CY + Math.sin(ANG[i]) * r * 0.55; const s = l.score;
     for (let d = 14; d < r - 10; d += 6) { g.fillStyle = s > 0.52 ? '#4b8a8b' : '#1b3444'; g.fillRect(Math.round(CX + Math.cos(ANG[i]) * (d + 30)), Math.round(CY + Math.sin(ANG[i]) * (d + 30) * 0.55), 1, 1); }
     glow(x, y, 10 + Math.round(s * 22), 0.25 + s * 0.55, s > 0.52 ? '#ffdf94' : '#3f7285'); g.fillStyle = s > 0.52 ? '#fffdf6' : '#8fb7c4'; g.fillRect(Math.round(x) - 1, Math.round(y) - 1, 3, 3);
-    g.font = '11.25px Galmuri14'; g.fillStyle = s > 0.52 ? '#ffdf94' : '#7f9fae'; g.fillText(l.name, Math.round(x), Math.round(y) + 19);
+    g.font = `11.25px ${LANG.font}`; g.fillStyle = s > 0.52 ? '#ffdf94' : '#7f9fae'; const half = g.measureText(l.name).width / 2 + 4; if (!hit) g.fillText(l.name, Math.round(Math.max(half, Math.min(W - half, x))), Math.round(y) + (s > 0.52 ? 20 + Math.round(s * 22) : 19));   // 밝은 빛에 이름이 묻히지 않게 빛 아래로 내린다
   });
-  if (word) { g.font = '15px Galmuri14'; g.fillStyle = '#fffdf6'; g.fillText(word, CX, CY); }
+  if (word && !gone) { g.font = BIG; g.fillStyle = '#fffdf6'; g.fillText(word, CX, CY); }
+  if (gone) { const q = (t - gone) / 1300; if (q >= 1) { gone = 0; word = ''; root.classList.remove('spoke'); } else for (const b of bits) if (q < b.live) { g.fillStyle = q > b.live * 0.6 ? '#3f7285' : '#cfe3e8'; g.fillRect(Math.round(b.x + b.dx * q * q), Math.round(b.y + b.dy * q * q + q * 6), 1, 1); } }
   g.textAlign = 'left'; raf = requestAnimationFrame(frame);
 }
 
+const BIG = `22.5px ${LANG.font}`;
+/** 친 말을 점으로 풀어 흩는다 */
+function scatter() {
+  const c = document.createElement('canvas'); c.width = W; c.height = 60; const p = c.getContext('2d', { willReadFrequently: true }); p.font = BIG; p.textBaseline = 'middle'; p.textAlign = 'center'; p.fillText(word, CX, 30); const d = p.getImageData(0, 0, W, 60).data; bits = [];
+  for (let y = 0; y < 60; y++) for (let x = 0; x < W; x++) if (d[(y * W + x) * 4 + 3] > 110) { const a = Math.random() * 6.28; const v = 30 + Math.random() * 90; bits.push({ x, y: CY - 30 + y, dx: Math.cos(a) * v + (x - CX) * 0.5, dy: Math.sin(a) * v * 0.6, live: 0.35 + Math.random() * 0.65 }); }
+  gone = performance.now();
+}
+/** 새로 쓰기 시작하면 앞의 말은 바로 비킨다 */
+input.addEventListener('input', () => { if (word && !asking && input.value) { word = ''; gone = 0; root.classList.remove('spoke'); } });
 const suggest = () => { say.textContent = ''; root.classList.remove('told'); };
 async function tell(lines, me) {
   root.classList.add('told'); say.textContent = '';
@@ -39,12 +53,29 @@ async function tell(lines, me) {
 
 form.addEventListener('submit', async (e) => {
   e.preventDefault(); const t = input.value.trim(); if (!t || asking) return;
-  const me = ++turn; input.value = ''; word = t; lights = []; asking = true; suggest(); sfx.enter();
-  let r; try { [r] = await Promise.all([witness.recall(t), wait(650)]); } catch (err) { asking = false; sfx.deny(); toast(err.message, 'warn'); return; }
+  const me = ++turn; input.value = ''; word = t; gone = 0; hit = 0; lights = []; root.classList.add('spoke'); asking = true; suggest(); sfx.enter();
+  let r; try { [r] = await Promise.all([witness.recall(t), wait(650)]); } catch (err) { asking = false; word = ''; root.classList.remove('spoke'); input.value = t; sfx.deny(); toast(err.message, 'warn'); return; }
   asking = false; born = performance.now(); lights = r.trace; panel.trace(t, r.trace); sfx[r.kind === 'none' ? 'lift' : 'blip']();
-  if (r.kind !== 'memory') { tell(r.lines, me); return; }
-  await wait(1100); close(); await film(r.id, r.lines, { name: r.name }); toast(`기억이 돌아왔다: ${r.name}`, 'clue'); finish(r.event);
+  if (r.kind === 'ask') { r = await why(t, r, me); if (!r) return; }
+  if (r.kind !== 'memory') { tell(r.lines, me); setTimeout(() => { if (me === turn && word) scatter(); }, r.kind === 'none' ? 250 : 1400); return; }
+  asking = true; await wait(700); hit = performance.now(); sfx.rush(); await wait(950); asking = false; hit = 0; close(); await film(r.id, r.lines, { name: r.name }); reel(r.id); finish(r.event);
 });
+/** 되찾은 기억이 그날 밤의 필름에 끼워진다. 잠깐 보여 주고 저절로 걷힌다 */
+const strip = document.getElementById('reel');
+function reel(id) {
+  const s = store.state; const mine = s.clues.filter((c) => c.kind === 'memory').sort((a, b) => a.order - b.order || a.id.localeCompare(b.id)); const frames = [...mine, ...Array.from({ length: s.memories_total - mine.length }, () => null)];
+  strip.querySelector('.strip8').replaceChildren(...frames.map((m) => { const d = document.createElement('span'); d.className = `frame${m ? '' : ' none'}${m?.id === id ? ' in' : ''}`; const i = document.createElement(m ? 'img' : 'i'); if (m) { i.src = thumb(m.art); i.alt = m.name; } else i.textContent = '?'; d.append(i); return d; }));
+  strip.querySelector('b').textContent = tr('recall.strip', mine.length, s.memories_total, mine.find((m) => m.id === id)?.name ?? ''); strip.className = ''; setTimeout(() => sfx.pin(), 420); setTimeout(() => { strip.className = 'bye'; }, 2600); setTimeout(() => { strip.className = 'hidden'; }, 3000);
+}
+/** 기억이 되묻는다. 수첩에서 답이 되는 것을 골라야 열린다. 못 열었으면 떠올리기 화면으로 돌아온다 */
+async function why(t, r, me) {
+  asking = true; await tell(r.lines, me); await wait(500); root.classList.add('hidden');
+  const c = await book.pick({ head: r.lines[0], label: tr('recall.this'), mixed: true }); let a = null;
+  if (c) try { a = await witness.recall(t, c.id); } catch (err) { sfx.deny(); toast(err.message, 'warn'); }
+  root.classList.remove('hidden'); asking = false;
+  if (a?.kind === 'memory') { asking = true; await tell([a.because], me); await wait(300); asking = false; return a; }
+  input.focus({ preventScroll: true }); if (a) tell(a.lines, me); else suggest(); return null;
+}
 function close() { root.classList.add('hidden'); cancelAnimationFrame(raf); input.blur(); turn++; }
 function finish(v) { const d = done; done = null; d?.(v ?? null); }
 const leave = () => { if (asking || !done) return; close(); sfx.close(); finish(null); };
@@ -55,7 +86,7 @@ export const recallOpen = () => !root.classList.contains('hidden');
 /** 떠올리기를 연다. 기억이 돌아와 장이 넘어가면 그 이벤트를, 그냥 닫으면 null 을 돌려준다. hint = 지금 마음에 걸리는 것 */
 export function recall(hint) {
   if (done) return Promise.resolve(null);
-  root.classList.remove('hidden'); word = ''; lights = []; suggest(); lead.textContent = hint; sfx.open(); since = performance.now(); cancelAnimationFrame(raf); raf = requestAnimationFrame(frame);
+  root.classList.remove('hidden'); word = ''; gone = 0; hit = 0; lights = []; root.classList.remove('spoke'); suggest(); lead.textContent = hint; sfx.open(); since = performance.now(); cancelAnimationFrame(raf); raf = requestAnimationFrame(frame);
   input.value = ''; setTimeout(() => { if (performance.now() - since < 400) input.value = ''; input.focus({ preventScroll: true }); }, 40);   // 연 글쇠(R)가 칸에 찍히지 않게
   return new Promise((r) => { done = r; });
 }

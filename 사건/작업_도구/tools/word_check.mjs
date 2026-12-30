@@ -1,0 +1,2 @@
+import { launch } from './drive.mjs';
+const { browser, page, errors } = await launch(); await page.goto('http://127.0.0.1:8871/'); await page.waitForFunction(() => document.getElementById('home').classList.contains('on')); await page.waitForTimeout(700); await page.locator('#home .start', { hasText: '새로 시작' }).click(); await page.waitForFunction(() => document.getElementById('cases').classList.contains('on')); await page.waitForTimeout(700); await page.screenshot({ path: '../word.png' }); console.log(errors.length); await browser.close();

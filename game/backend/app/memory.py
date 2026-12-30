@@ -5,12 +5,14 @@
 """
 import hashlib
 import math
+import re
 import uuid
 from pathlib import Path
 
 import chromadb
 
 from .content import Content
+from .lang import packed
 
 MODEL_CACHE = Path(__file__).resolve().parents[1] / "data" / "model_cache"    # 기본 자리(임시 폴더)는 저절로 지워져서 매번 다시 받게 된다
 MULTILINGUAL_MODEL = "sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2"
@@ -37,20 +39,39 @@ class FakeEmbedder:
 class FastEmbedder:
     """fastembed 다국어 임베딩 (CPU, 처음 한 번 모델을 내려받는다)."""
 
-    def __init__(self, model: str = MULTILINGUAL_MODEL):
+    def __init__(self, model: str = MULTILINGUAL_MODEL, **options):
         from fastembed import TextEmbedding
-        self.model = TextEmbedding(model_name=model, cache_dir=str(MODEL_CACHE))
+        self.model = TextEmbedding(model_name=model, cache_dir=str(MODEL_CACHE), **options)
 
     def embed(self, texts: list[str]) -> list[list[float]]:
         return [list(map(float, v)) for v in self.model.embed(texts)]
 
 
-def _bigrams(text: str) -> set[str]:
+COMMON = frozenset("a an the and or but of in on at to for from by with as is are was were be been am i you he she it we they me my your his her its our their this that these those do did does have has had not no so if then there here what who when where how why just very about into out up down".split())
+
+
+def _stem(word: str) -> str:
+    """영어 낱말의 앞부분만. 'heaters' 와 'heating' 이 만나게 한다"""
+    for end in ("ing", "ers", "ies", "ed", "er", "es", "s", "y"):
+        if word.endswith(end) and len(word) - len(end) >= 3:
+            return word[:-len(end)]
+    return word
+
+
+def grams(text: str, lang: str) -> set[str]:
+    """글자 겹침을 재는 조각. 한글·일본어·중국어는 글자 두 개씩, 나머지는 낱말 (흔한 말은 뺀다)"""
+    if not packed(lang):
+        return {_stem(w) for w in re.findall(r"[^\W_]+", text.lower().replace("’", "'").replace("'s ", " ")) if w not in COMMON}
     words = [w for w in text.replace("\n", " ").split() if w]
     out = set()
     for w in words:
         out |= {w[i:i + 2] for i in range(len(w) - 1)} or {w}
     return out
+
+
+def tag(lang: str) -> str:
+    """언어마다 따로 두는 서랍의 꼬리표. 한국어는 예전 이름 그대로라 옛 저장도 그대로 열린다"""
+    return "" if lang == "ko" else f"_{lang}"
 
 
 def cosine(a: list[float], b: list[float]) -> float:
@@ -61,56 +82,84 @@ def cosine(a: list[float], b: list[float]) -> float:
 
 
 class Memory:
-    def __init__(self, content: Content, embedder, path: str | None = None):
+    diary = None      # 놀면서 생긴 기억을 서버 밖에도 적어 두는 곳 (app/cloud.py). 서버가 여러 대이거나 자주 꺼질 때만 쓴다
+
+    def __init__(self, content: Content, embedder, path: str | None = None, client=None):
         self.content = content
         self.embedder = embedder
-        self.client = chromadb.PersistentClient(path=path) if path else chromadb.EphemeralClient()
+        self.client = client or chromadb.PersistentClient(path=path) if path else chromadb.EphemeralClient()
         self._seed()
 
     def _col(self, name: str):
         return self.client.get_or_create_collection(name=name, metadata={"hnsw:space": "cosine"},
                                                     embedding_function=None)
 
-    def _seed(self) -> None:
+    @property
+    def seed(self) -> str:
+        """처음부터 있던 기억의 표시. 언어마다 따로다. 플레이하며 생긴 기억(판 번호)은 모든 언어가 같이 쓴다"""
+        return "*" + tag(self.content.lang)
+
+    def _seed_people(self) -> None:
         for nid, ch in self.content.characters.items():
             col = self._col(f"mem_{nid}")
             texts = [m["text"] for m in ch["memories"]]
-            col.delete(where={"sid": "*"})             # 처음 기억이 바뀌거나 줄어도 옛 기억이 남지 않게
-            col.upsert(ids=[f"seed_{i}" for i in range(len(texts))], documents=texts,
+            col.delete(where={"sid": self.seed})       # 처음 기억이 바뀌거나 줄어도 옛 기억이 남지 않게
+            col.upsert(ids=[f"seed{tag(self.content.lang)}_{i}" for i in range(len(texts))], documents=texts,
                     embeddings=self.embedder.embed(texts),
-                    metadatas=[{"importance": m["importance"], "belief_align": m["belief_align"], "sid": "*",
+                    metadatas=[{"importance": m["importance"], "belief_align": m["belief_align"], "sid": self.seed,
                                 "gate": m.get("gate", "")}
                                for m in ch["memories"]])
-        if "docs" in [c.name for c in self.client.list_collections()]:
-            self.client.delete_collection("docs")      # 문서 내용이 바뀌어도 늘 최신으로
+
+    def _seed(self) -> None:
+        self._seed_people()
+        self.shelf = "docs" + tag(self.content.lang)
+        if self.shelf in [c.name for c in self.client.list_collections()]:
+            self.client.delete_collection(self.shelf)      # 문서 내용이 바뀌어도 늘 최신으로
         texts = [f'{d["title"]}\n{d["body"]}' for d in self.content.docs]
-        self._col("docs").add(ids=[d["id"] for d in self.content.docs], documents=texts,
+        self._col(self.shelf).add(ids=[d["id"] for d in self.content.docs], documents=texts,
                               embeddings=self.embedder.embed(texts),
                               metadatas=[{"type": d["type"]} for d in self.content.docs])
 
     def recall(self, npc_id: str, query: str, sid: str, belief_weight: float, k: int = 4,
-               blocked: set[str] = frozenset()) -> list[dict]:
+               blocked: set[str] = frozenset(), swap: dict | None = None) -> list[dict]:
         """blocked: 아직 공개 기준이 안 된 사실 id. 그 사실에 묶인 기억은 떠올리지 않는다."""
         col = self._col(f"mem_{npc_id}")
+        if self.diary:
+            self._catch_up(col, npc_id, sid)
         n = min(12, col.count())
         res = col.query(query_embeddings=self.embedder.embed([query]), n_results=n,
-                        where={"sid": {"$in": ["*", sid]}})
+                        where={"sid": {"$in": [self.seed, sid]}})
         scored = []
         for text, meta, dist in zip(res["documents"][0], res["metadatas"][0], res["distances"][0]):
             rel = 1.0 - dist
             score = 0.6 * rel + 0.2 * meta["importance"] / 5 + 0.2 * meta["belief_align"] * belief_weight
             scored.append({"text": text, "score": round(score, 3), "gate": meta.get("gate", "")})
         scored = [m for m in scored if m["gate"] not in blocked]
+        if swap:
+            scored = [{**m, "text": swap.get(m["text"], m["text"])} for m in scored if swap.get(m["text"], "") is not None]
         scored.sort(key=lambda m: m["score"], reverse=True)
         return scored[:k]
 
     def remember(self, npc_id: str, sid: str, text: str, importance: int = 2) -> None:
+        if self.diary:
+            return self.diary.note(uuid.uuid4().hex, npc_id, sid, text, importance)
         self._col(f"mem_{npc_id}").add(ids=[uuid.uuid4().hex], documents=[text],
                                        embeddings=self.embedder.embed([text]),
                                        metadatas=[{"importance": importance, "belief_align": 0, "sid": sid}])
 
+    def _catch_up(self, col, npc_id: str, sid: str) -> None:
+        """다른 서버에서 생긴 기억까지, 이 서버에 아직 없는 것만 넣는다"""
+        rows = {i: (text, importance) for i, text, importance in self.diary.notes(npc_id, sid)}
+        there = set(col.get(ids=list(rows), include=[])["ids"]) if rows else set()
+        new = [i for i in rows if i not in there]
+        if new:
+            col.upsert(ids=new, documents=[rows[i][0] for i in new], embeddings=self.embedder.embed([rows[i][0] for i in new]),
+                       metadatas=[{"importance": rows[i][1], "belief_align": 0, "sid": sid} for i in new])
+
     def copy(self, old: str, new: str) -> None:
         """한 판에서 인물들이 새로 기억한 것을 다른 판으로 베낀다 (저장 칸)."""
+        if self.diary:
+            return self.diary.copy_notes(old, new)
         for nid in self.content.characters:
             col = self._col(f"mem_{nid}")
             got = col.get(where={"sid": old}, include=["documents", "embeddings", "metadatas"])
@@ -119,27 +168,29 @@ class Memory:
                         metadatas=[{**m, "sid": new} for m in got["metadatas"]])
 
     def forget(self, sid: str) -> None:
+        if self.diary:
+            self.diary.drop_notes(sid)
         for nid in self.content.characters:
             self._col(f"mem_{nid}").delete(where={"sid": sid})
 
     def search_docs(self, query: str, k: int = 6) -> list[dict]:
         """하이브리드 검색: 0.6 × 의미(벡터) 유사도 + 0.4 × 글자 겹침. 제목 겹침은 두 배로 친다."""
-        col = self._col("docs")
+        col = self._col(self.shelf)
         res = col.query(query_embeddings=self.embedder.embed([query]), n_results=col.count())
-        qgrams = _bigrams(query)
+        qgrams = grams(query, self.content.lang)
         hits = []
         for i, doc, dist in zip(res["ids"][0], res["documents"][0], res["distances"][0]):
             title, _, body = doc.partition("\n")
             lex = 0.0
             if qgrams:
-                tg, bg = _bigrams(title), _bigrams(body)
+                tg, bg = grams(title, self.content.lang), grams(body, self.content.lang)
                 lex = min(1.0, sum(2 if g in tg else 1 if g in bg else 0 for g in qgrams) / len(qgrams))
             hits.append({"id": i, "score": round(0.6 * (1.0 - dist) + 0.4 * lex, 3)})
         hits.sort(key=lambda h: h["score"], reverse=True)
         return hits[:k]
 
     def classify(self, text: str, options: list[tuple[str, str]], threshold: float = 0.3) -> str | None:
-        """자유 입력이 어느 주제에 가까운지 (임베딩 유사도)."""
+        """직접 친 말이 어느 주제에 가까운지 (임베딩 유사도). options: [(id, 견줄 글)]. 글을 여러 개 견주려면 같은 id 를 여러 번 넣는다."""
         if not options:
             return None
         vecs = self.embedder.embed([text] + [o[1] for o in options])

@@ -2,6 +2,7 @@
 // 한밤의 로비: 불은 거의 꺼져 있고, 정문 유리로 가로등 빛이 길게 든다. 로고 벽만 금색으로 밝다.
 import * as ART from './art.js';
 import * as A2 from './art2.js';
+const DDAY = ART.P('dday_box', (...a) => A2.lightbox('상장까지', ART.dday.text)(...a));
 import { M, at, mug, sheet, stack, chair, blink, sign } from './office.js';
 import { shell, frontWall, entrance, doorway, vending, plant, extinguisher } from './parts.js';
 
@@ -79,7 +80,7 @@ function desk(k) {
     // 경비원 의자: 걸쳐 둔 방한 점퍼
     chair(k, 96, 91, Math.PI + 0.35, { color: '#4a5478/weave', coat: ART.COAT.parka, tone: '#55688f' });
     // 정문 옆 입간판: 불이 켜져 있다
-    at(k, 30, 152, 0, () => { for (const x of [-12, 10.6]) { k.box(x, 0, -1.6, 1.4, 5, 1.4, M.dsteel); k.box(x - 1.4, 0, -3, 4.2, 0.8, 5.6, M.ink); } k.box(-15, 5, -1.6, 30, 34, 2.4, { f: A2.lightbox('상장까지', 'D-3'), all: '#2a3046/metal' }, { glow: { f: 0.42 }, snap: true }); });
+    at(k, 30, 152, 0, () => { for (const x of [-12, 10.6]) { k.box(x, 0, -1.6, 1.4, 5, 1.4, M.dsteel); k.box(x - 1.4, 0, -3, 4.2, 0.8, 5.6, M.ink); } k.box(-15, 5, -1.6, 30, 34, 2.4, { f: DDAY, all: '#2a3046/metal' }, { glow: { f: 0.42 }, snap: true }); });
     // 구겨 버린 종이 하나
     k.ball(127.6, 0.9, 121.4, 1, 0.9, 1, '#d7dce7', { seg: 5, rows: 4, flat: true });
   });

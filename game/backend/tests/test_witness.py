@@ -1,5 +1,6 @@
 """「기억을 잃은 목격자」: 처음부터 세 결말까지 갈 수 있고, 답이 새지 않는다."""
 import json
+import re
 
 import pytest
 from fastapi.testclient import TestClient
@@ -52,8 +53,14 @@ def to_final(do):
     to_ch4(do)
     do("talk", npc="sunja", topic="sound")
     do("talk", npc="sunja", topic="where")
-    for word, m in (("놔", "M6"), ("붙잡았다", "M7"), ("신발", "M8")):
-        assert do("recall", text=word)["id"] == m
+    assert do("recall", text="놔")["id"] == "M6"
+    for word, m, bad, good in (("붙잡았다", "M7", "MSG", "NWA"), ("신발", "M8", "GATE", "BRUISE")):
+        r = do("recall", text=word)                             # 낱말만으로는 안 열리고, 무엇이 답인지도 안 알려 준다
+        assert r["kind"] == "ask" and m not in have(r) and "proof" not in r and good not in json.dumps(r["lines"])
+        r = do("recall", text=word, proof=bad)
+        assert r["kind"] == "miss" and m not in have(r)
+        r = do("recall", text=word, proof=good)
+        assert r["id"] == m and r["because"]
     r = do("talk", npc="det", topic="restore")
     assert r["state"]["final"]
     return r
@@ -64,17 +71,31 @@ RIGHT = {"gate": "inside", "button": "catch", "voice": "me", "msg": "cake", "han
 
 def test_hold_ending(play):
     to_final(play)
-    assert "say" in play("finish", answers=RIGHT, culprit="mansu", proof="KEY")
+    assert play("finish", answers=RIGHT | {"msg": "sorry"})["step"] == "answers"
+    assert "하나" in play("finish", answers=RIGHT | {"msg": "sorry"})["say"]
+    r = play("finish", answers=RIGHT)
+    assert r["step"] == "culprit" and r["state"]["stated"]
+    assert play("finish", culprit="mansu")["step"] == "proof"            # 이름만으로는 안 된다
+    for bad in ("KEY", "GATE", "RESTORE", "BRUISE", "M8"):               # 근거가 약하면 왜 약한지 말해 준다
+        r = play("finish", culprit="mansu", proof=bad)
+        assert r["step"] == "proof" and r["say"] and "ending" not in r
     play("look", spot="h_floor")
-    assert "say" in play("finish", answers=RIGHT | {"msg": "sorry"}, culprit="mansu", proof="FOOT")
-    r = play("finish", answers=RIGHT, culprit="mansu", proof="FOOT")
-    assert r["ending"] == "hold" and r["state"]["ending"] == "hold"
+    assert play("finish", culprit="mansu", proof="FOOT")["step"] == "motive"
+    assert play("finish", culprit="mansu", proof="FOOT", motive="KEY")["step"] == "motive"
+    assert play("finish", culprit="mansu", proof="FOOT", motive="SCREW")["step"] == "motive"     # 아직 안 찾은 증거
+    r = play("finish", culprit="mansu", proof="FOOT", motive="RESTORE")
+    assert r["ending"] == "hold" and r["state"]["ending"] == "hold" and r["state"]["stats"]["wrong"] >= 9
 
 
-@pytest.mark.parametrize("who", ["doyun", "sera"])
-def test_visitor_ending(play, who):
+@pytest.mark.parametrize("who,proof", [("doyun", "GATE"), ("sera", "RESTORE")])
+def test_visitor_ending(play, who, proof):
+    """엉뚱한 사람을 짚어도 똑같이 두 가지를 묻는다. 그 자리에서 틀렸다고 하지 않는다"""
     to_final(play)
-    assert play("finish", answers=RIGHT, culprit=who)["ending"] == "visitor"
+    first = [play("finish", answers=RIGHT, culprit=w) for w in ("mansu", who)]
+    assert first[0]["step"] == first[1]["step"] == "proof" and first[0]["ask"] == first[1]["ask"]
+    r = play("finish", culprit=who, proof=proof)
+    assert r["step"] == "motive"
+    assert play("finish", culprit=who, proof=proof, motive="RESTORE")["ending"] == "visitor"
 
 
 def test_confess_ending(play):
@@ -92,6 +113,65 @@ def test_lies_break(play):
     assert play("talk", npc="det", topic="rail")["clue"]["id"] == "RAIL"
     for n, c in (("sera", "RESTORE"), ("mansu", "RESTORE"), ("mansu", "BREATH")):
         assert play("talk", npc=n, present=c)["contradiction"]
+
+
+def test_spoken_evidence_breaks_lies(play):
+    """증거를 내밀지 않고 말로 대도 통한다. 단, 가진 증거라야 한다"""
+    to_ch4(play)
+    assert not play("talk", npc="mansu", text="숨이 하나도 안 찼다던데요")["contradiction"]          # 아직 도윤에게 못 들었다
+    r = play("talk", npc="doyun", text="현관 기록에 아홉 시에 들어온 걸로 찍혀 있어")
+    assert r["contradiction"] and r["clue"]["id"] == "BREATH"
+    assert play("talk", npc="mansu", text="도윤이가 그러는데 아저씨가 먼저 와 있었대요")["contradiction"]
+    play("talk", npc="det", topic="restore")
+    assert not play("talk", npc="mansu", text="아저씨가 제 문자 지웠죠")["contradiction"]             # 넘겨짚기
+    assert play("talk", npc="mansu", text="다인이가 구청에 신고한다고 문자 보냈잖아요")["contradiction"]
+    assert play("talk", npc="sera", text="그날 다인이한테 보증금 얘기 하자고 했잖아")["contradiction"]
+    assert play("look", spot="w_window")["state"]["stats"]["broke"] == 4
+
+
+def test_words_heard_from_others_break_a_lie(play):
+    to_ch4(play)
+    assert not play("talk", npc="mansu", text="'한 번만' 하고 비셨다면서요")["contradiction"]
+    play("talk", npc="det", topic="restore")
+    play("talk", npc="sera", present="RESTORE")
+    r = play("talk", npc="mansu", text="'한 번만' 하고 비셨다면서요")
+    assert r["contradiction"] and "세라" in r["lines"][1]["text"]
+
+
+def test_topics_change_after_the_lie_breaks(play):
+    """또 물으면 짧게, 들통난 뒤에는 옛말을 다시 하지 않는다"""
+    to_ch4(play)
+    first = play("talk", npc="det", topic="scene")["lines"]
+    assert play("talk", npc="det", topic="scene")["lines"] != first
+    again = play("talk", npc="doyun", topic="night")["lines"]
+    play("talk", npc="doyun", present="GATE")
+    after = play("talk", npc="doyun", topic="night")["lines"]
+    assert after != again and not any("안 만났" in l["text"] for l in after)
+
+
+def test_right_guess_too_early_is_not_called_wrong(play):
+    to_ch4(play)
+    r = play("recall", text="누가 손을 밟았다")
+    assert r["kind"] == "locked" and "그게 먼저다" in r["lines"][0]
+    play("talk", npc="sunja", topic="sound")
+    assert "할머니" in play("recall", text="너까지 떨어져")["lines"][0]
+
+
+def test_first_hand_memory_shows_no_face(play):
+    play("look", spot="w_hand")
+    play("recall", text="비")
+    for n in ("doyun", "sera", "mansu"):
+        play("talk", npc=n, topic="night")
+    play("recall", text="싸웠다"); play("recall", text="문자"); play("recall", text="단추")
+    r = play("recall", text="아저씨가 손을 밀었다")
+    assert r["kind"] == "miss" and "M3" not in have(r)
+    assert play("recall", text="손")["id"] == "M3"
+
+
+def test_bag_holds_the_screws_only_after_ch4(play):
+    assert not play("look", spot="h_bag")["clue"]
+    to_ch4(play)
+    assert play("look", spot="h_bag")["clue"]["id"] == "SCREW"
 
 
 def test_free_text_and_other_evidence_go_to_agent(play):
@@ -118,13 +198,21 @@ def test_lead_never_empty_before_final(play):
     assert to_final(play)["state"]["lead"]
 
 
+def test_recall_proof_must_be_owned(play):
+    to_ch4(play)
+    play("recall", text="붙잡았다", proof="SLEEVE", ok=False)
+
+
 def test_content_refs():
     clues, mems, cast, final = _read("clues"), _read("memories"), _read("cast"), _read("final")
     known = set(clues) | set(mems) | {f"ch{n}" for n in range(1, 5)}
     assert set(mems) == set(MEMORY_IDS)
     for m in mems.values():
         assert set(m["need"]) <= known and (not m["need"] or m["hint"])
+        if why := m.get("why"):
+            assert set(why["proof"]) | set(why.get("near", {})) <= known and not set(why["proof"]) & set(why.get("near", {}))
     given = {"BUTTON", "MSG", "GATE"} | {o["clue"] for o in _read("spots").values() if "clue" in o}
+    every_lie = {l["id"] for c in cast.values() for l in c["lies"]}
     for c in cast.values():
         lies = {l["id"] for l in c["lies"]}
         for t in c["topics"]:
@@ -133,10 +221,35 @@ def test_content_refs():
             assert k in known and p.get("breaks") in lies | {None}
         given |= {x["clue"] for x in [*c["topics"], *c["present"].values()] if "clue" in x}
         assert all(0 <= f <= 3 for x in [*c["topics"], *c["present"].values()] for f, _ in x["lines"])
+        for t in c["topics"]:
+            if then := t.get("then"):
+                assert then["after"] in known | every_lie and then["lines"]
+        for x in [*c["present"].values(), *c.get("cites", [])]:
+            assert re.compile(x.get("say", "")) and (not x.get("say") or x["breaks"] in lies)
+        for l in c["lies"]:                                        # 들통난 뒤에 할 말이 정해져 있다
+            assert l["after"]
+            broken_by = [k for k, p in c["present"].items() if p.get("breaks") == l["id"]]
+            assert broken_by == l["contradicted_by"]
+        assert len(c["press"]) == 3 and len(c["deflects"]) >= 3 and c["unknown"]
+        secret = [w for f in c["facts"] for w in f.get("keywords", [])]
+        assert not [w for w in secret for l in [*c["deflects"], *c["scripted"].values()] if w in l]
     assert given == set(clues)                                     # 모든 증거를 실제로 얻을 수 있다
+    assert set(final["grounds"]) == set(final["suspects"])
+    for g in final["grounds"].values():
+        assert set(g["proof"]) | set(g["motive"]) <= known
+    right = final["grounds"][final["culprit"]]
+    for step in ("proof", "motive"):                               # 진범에게 통하는 근거에 '약하다'는 말이 붙어 있으면 안 된다
+        assert not set(right[step]) & set(final["weak"][step])
     for a in final["ask"]:
         assert sum(bool(o.get("right")) for o in a["options"]) == 1
 
 
 def test_ipo_unaffected_by_witness_session(play):
     assert play.client.get("/api/w/state", params={"sid": play.client.post("/api/new").json()["sid"]}).status_code == 404
+
+
+def test_early_right_guess_is_heard(play):
+    """1장에서 벌써 '누가 밟았다'고 맞혀도 못 들은 척하지 않는다. 그렇다고 열리지도 않는다"""
+    play("look", spot="w_hand")
+    r = play("recall", text="누가 내 손등을 밟았다")
+    assert r["kind"] == "locked" and "못 믿겠다" in r["lines"][1] and "M8" not in have(r)
