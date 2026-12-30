@@ -7,7 +7,7 @@ import { bgm, sfx, stopBgm } from '../audio.js';
 import { PLACES } from '../places.js';
 import { answer, closeDialog, converse, intro, isOpen as talking, playAs, press, say } from '../ui/dialog.js';
 import { closeUp } from '../ui/closeup.js';
-import { INTO, fadeOut, keysBar, fadeIn, shake, toast } from '../ui/fx.js';
+import { INTO, fadeOut, fadeIn, shake, toast } from '../ui/fx.js';
 import { dayEnd } from '../ui/night.js';
 import { lapse, showLives } from '../ui/lives.js';
 import { goHome, pause } from '../ui/pause.js';
@@ -182,7 +182,7 @@ hud.addEventListener('click', (e) => {
 export async function play(old, save) {
   if (old) await begin(old, save); else await intro(() => begin(null, save));                                  // 새 판이면 1장의 첫 대화까지 건너뛸 수 있다
   if (store.state.ending) return;
-  playing = true; keysBar([[tr('keys.move'), tr('keys.walk')], ['Space', tr('keys.act')], ['R', tr('keys.recall')], ['N', tr('keys.book')]]);
+  playing = true;
 }
 async function begin(old, save) {
   saveNow = save; playAs('yeoreum', [tr('witness.eg.0'), tr('witness.eg.1'), tr('witness.eg.2'), tr('witness.eg.3')]); preload();
@@ -192,7 +192,7 @@ async function begin(old, save) {
   const s = store.state; seat(s.chapter);
   if (s.ending) { finale(s.ending); $('#black').classList.add('hidden'); bgm('lullaby'); return; }
   const spot = old?.spot && PLACES[old.spot.place] ? old.spot : { place: 'ward', ...BED };
-  await start(spot); await fadeOut(0); $('#black').classList.add('hidden'); hud.classList.remove('hidden'); showLives(); tune(); await fadeIn();
+  await start(spot); await fadeOut(0); $('#black').classList.add('hidden'); hud.classList.remove('hidden'); hud.querySelector('.hud-right').prepend($('#agents')); showLives(); tune(); await fadeIn();
   if (!old) { store.busy = true; view().face('det'); await tell('ch1'); }
 }
 /** 걸어 다닐 수 있는 때인가 */

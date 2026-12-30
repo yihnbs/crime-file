@@ -8,7 +8,7 @@ import { PLACES } from './places.js';
 import { notebook } from './ui/notebook.js';
 import { laptop } from './ui/laptop.js';
 import { panel, AI_SAID } from './ui/panel.js';
-import { toast, tellClues, keysBar, shake, fadeOut, fadeIn } from './ui/fx.js';
+import { toast, tellClues, shake, fadeOut, fadeIn } from './ui/fx.js';
 import { leaveWord, showHud } from './ui/hud.js';
 import { choose, dayEnd } from './ui/night.js';
 import { chosen, lapse, showLives } from './ui/lives.js';
@@ -363,7 +363,6 @@ async function villageCase(old) {
   await start(old?.spot?.place?.startsWith('village') ? old.spot : VILLAGE_START); rest();
   if (old) days.from('dark', store.state.beat.id);
   await goDays('dark');
-  if (!old || store.state.beat.kind === 'free') keysBar([[tr('keys.move'), tr('keys.walk')], ['Space', tr('keys.act')], ['N', tr('keys.book')]]);
 }
 
 /** 저장된 판을 이어서. 낮이면 서 있던 자리에서, 밤이면 부검 전화나 하던 심문부터 */
@@ -389,7 +388,6 @@ function toWork() {
   show('#hud');
   phase = 'play'; showLives();
   mood.dayBgm();
-  keysBar([[tr('keys.move'), tr('keys.walk')], ['Space', tr('keys.act')], ['N', tr('keys.book')], ['L', tr('keys.laptop')]]);
 }
 
 main();

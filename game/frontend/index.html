@@ -28,11 +28,17 @@
       </div>
       <div class="hud-right">
         <button class="btn hidden" data-back><!--t:day.back--></button>
-        <button class="btn" data-open="notebook"><!--t:keys.book--> <kbd>N</kbd></button>
-        <button class="btn" data-open="laptop"><!--t:keys.laptop--> <kbd>L</kbd></button>
-        <button class="btn" data-menu><!--t:hud.menu--> <kbd>Esc</kbd></button>
+        <button class="btn" data-menu><kbd>Esc</kbd> <!--t:hud.menu--></button>
       </div>
-      <p class="lead"></p>
+      <div class="rail">
+        <p class="lead"></p>
+        <div class="tools">
+          <span><kbd><!--t:keys.move--></kbd> <!--t:keys.walk--></span>
+          <span><kbd>Space</kbd> <!--t:keys.act--></span>
+          <button class="btn" data-open="notebook"><kbd>N</kbd> <!--t:keys.book--></button>
+          <button class="btn" data-open="laptop"><kbd>L</kbd> <!--t:keys.laptop--></button>
+        </div>
+      </div>
     </div>
     <div id="prompt" class="strip hidden"></div>
 
@@ -116,12 +122,18 @@
     </div>
     <!-- 기억을 잃은 목격자 (js/witness/) -->
     <div id="whud" class="hidden">
-      <div class="lead"></div>
-      <div class="tools">
+      <div class="hud-right">
         <button class="btn hidden" data-w="next"><!--t:witness.next--></button>
-        <button class="btn" data-w="recall"><!--t:keys.recall--> <kbd>R</kbd></button>
-        <button class="btn" data-w="book"><!--t:keys.book--> <kbd>N</kbd></button>
-        <button class="btn" data-w="menu"><!--t:hud.menu--> <kbd>Esc</kbd></button>
+        <button class="btn" data-w="menu"><kbd>Esc</kbd> <!--t:hud.menu--></button>
+      </div>
+      <div class="rail">
+        <p class="lead"></p>
+        <div class="tools">
+          <span><kbd><!--t:keys.move--></kbd> <!--t:keys.walk--></span>
+          <span><kbd>Space</kbd> <!--t:keys.act--></span>
+          <button class="btn" data-w="recall"><kbd>R</kbd> <!--t:keys.recall--></button>
+          <button class="btn" data-w="book"><kbd>N</kbd> <!--t:keys.book--></button>
+        </div>
       </div>
     </div>
     <div id="recall" class="modal hidden" role="dialog" data-t="aria-label:keys.recall">

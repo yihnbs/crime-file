@@ -50,16 +50,6 @@ export async function fadeIn(ms = 900) {
   await veil('open', ms); lids.className = '';
 }
 
-/** 조작 안내: 화면 아래에 [키, 하는 일] 을 늘어놓는다. 한 번 걸어 보고 한 번 조사하거나 말을 걸어 볼 때까지 남아 있는다 */
-export function keysBar(list, ms = 7000) {
-  const d = document.createElement('div'); d.id = 'keys'; d.innerHTML = list.map(([k, t]) => `<kbd>${k}</kbd><em>${t}</em>`).join(''); document.getElementById('keys')?.remove(); stage.append(d);
-  const me = () => view()?.world?.me; const [x, y] = [me()?.x, me()?.y]; const born = performance.now(); let walked = false; let acted = false; const talk = document.getElementById('dialog');
-  const look = setInterval(() => {
-    const m = me(); walked ||= !!m && Math.hypot(m.x - x, m.y - y) > 16; acted ||= !talk.classList.contains('hidden'); if (d.isConnected && !(walked && acted && performance.now() - born > ms)) return;
-    clearInterval(look); d.classList.add('bye'); setTimeout(() => d.remove(), 600);
-  }, 300);
-}
-
 const SHOUT = tr('fx.clash'); const drawn = {};
 const shout = (text) => (drawn[text] ||= letters(text, { k: 3 }).then((c) => { c.style.setProperty('--w', c.width); return c; })); shout(SHOUT);   // 처음 외칠 때 늦지 않게 미리 찍어 둔다
 export function bang(text = SHOUT) {
