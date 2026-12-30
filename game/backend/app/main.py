@@ -18,6 +18,7 @@ from .npc_agent import NpcAgent
 from .search import Near, Said, is_free, is_open, related, search
 from .slots import slot_routes
 from .state import GameState, Store, new_state
+from .suspect import Suspect
 from .witness import WORD_MODEL, Witness, witness_routes
 
 ROOT = Path(__file__).resolve().parents[2]          # game/
@@ -180,7 +181,9 @@ def create_app(content: Content | None = None, store: Store | None = None, memor
     village = PerLang(load_village)
     book = lambda s: (village if s.flags.get("case") == "village" else content)._get()      # noqa: E731  (이 판의 사건)
     memory = PerLang(lambda l: first if l == BASE else Memory(days.shelf(content._get()), first.embedder, client=first.client))
-    agent = PerLang(lambda l: NpcAgent(content._get(), memory._get(), llm, health=health))
+    desk = Suspect if hasattr(llm, "investigate") else None                     # 도구를 쓸 줄 아는 AI 일 때만. 대본(mock)은 전과 같다
+    trace = Path(store.path).with_name("suspect_turns.jsonl") if hasattr(store, "path") else None      # 저장 파일 옆. 깃에 안 올라간다
+    agent = PerLang(lambda l: NpcAgent(content._get(), memory._get(), llm, health=health, desk=desk, trace=trace))
     witness = PerLang(lambda l: Witness(store, first, llm, words, health, l))
     said = PerLang(lambda l: Said(content._get(), first, words))       # 짧은 낱말에 강한 모델을 같이 쓴다
     near = PerLang(lambda l: Near(days.shelf(content._get()), words))
@@ -284,6 +287,9 @@ def create_app(content: Content | None = None, store: Store | None = None, memor
         held = ch.get("hold", {}).get(shown["clue"]) if shown else days.barred(ch, text)
         if held:                                      # 지금은 못 내미는 증거, 못 꺼내는 말. 아무것도 안 쓴다
             return scripted(content, s, ch, days.run(content, s, held))
+        if shown and shown["clue"] not in (seen := s.flags.setdefault("shown", {}).setdefault(req.npc, [])):
+            seen.append(shown["clue"])                # 이 사람이 본 증거. 나중에 스스로 다시 떠올릴 수 있다
+        had = (s.ap, s.talk_session and dict(s.talk_session), s.interro and dict(s.interro))
         interro = req.room == "interrogation"
         if interro:
             if not s.interro or s.interro["npc"] != req.npc:
@@ -307,14 +313,20 @@ def create_app(content: Content | None = None, store: Store | None = None, memor
             s.npc[req.npc].history += [{"who": tr("player.ipo.me"), "text": tr("npc.line.present")}] + [{"who": r["who"], "text": r["text"]} for r in after if r["id"] == req.npc]
             return scripted(content, s, ch, after)
         nearby = [] if interro else [n for n in req.nearby if n in content.characters and n != req.npc]
-        if text and not topic and not health.on:      # AI 가 꺼져 있으면 친 말과 가장 가까운 화제의 대본으로 답한다
+        spent = agent.spent(s)
+        if text and not topic and (spent or not health.on):      # AI 가 꺼져 있거나 이 판의 횟수를 다 썼으면 친 말과 가장 가까운 화제의 대본으로 답한다
             topic = extras.nearest(text, [t for t in ch["topics"] if unlocked(t, s)], witness.memory)
         out = agent.run(s, req.npc, player_text=text, topic=topic, present=req.present,
                         share=req.share, nearby=nearby, room=req.room if interro else None,
-                        think=SCRIPT.reply if s.beat and (topic or not text) else None)      # 2일차부터 AI 는 직접 친 말에만 답한다
+                        think=SCRIPT.reply if spent or s.beat and (topic or not text) else None)      # 2일차부터 AI 는 직접 친 말에만 답한다
         if out.get("failed"):                         # 답을 못 들었다. 질문 횟수도 행동력도 쓰지 않은 것으로
-            s = load(req.sid)
+            used, s = s.flags.get("ai_calls"), load(req.sid)
+            if used:                                  # 그래도 AI 를 부른 횟수는 남긴다
+                s.flags["ai_calls"] = used
+                store.save(s)
             return {**out, "ai": health.public(), "choices": open_topics(ch, s), "event": None, "state": public_state(content, s)}
+        if out.pop("free", False):                    # 정해 둔 대사로 때웠다. 말은 남기고 질문 횟수만 돌려준다
+            s.ap, s.talk_session, s.interro = had
         follow = None
         if topic and topic not in (asked := s.flags.setdefault("asked", {}).setdefault(req.npc, [])):
             asked.append(topic)

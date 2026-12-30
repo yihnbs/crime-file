@@ -28,7 +28,7 @@ uvicorn app.main:app --port 8731
 | 이름 | 뜻 |
 |---|---|
 | `ANTHROPIC_API_KEY` | Claude API 키. 비우면 mock 모드 (대사는 대본으로 나오지만 게임 흐름은 그대로) |
-| `WHITEOUT_MODEL` | 지금 `claude-haiku-5-5`(싸다, 개발용). 발표 때 더 좋은 말투가 필요하면 `claude-opus-5-5` |
+| `WHITEOUT_MODEL` | 비우면 `claude-haiku-5-5`(싸고 빠르다). 더 좋은 말투가 필요하면 `claude-opus-5-5` |
 | `LLM_MODE` | `auto`(키 있으면 Claude) · `mock` · `claude` |
 
 `.env`는 git에 올라가지 않는다.

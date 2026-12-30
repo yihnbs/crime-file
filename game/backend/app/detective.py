@@ -103,11 +103,7 @@ class Desk:
         return " ".join([*([tr("w.showed", name=self.w.content.clues[x["clue"]]["name"])] if "clue" in x else []), *([x["text"]] if x.get("text") else [])])
 
     def _near(self, query: str, rows: list, text, k: int) -> list:
-        """뜻이 가까운 순으로 k 개"""
-        if not rows:
-            return []
-        q, *vecs = self.w.memory.embedder.embed([query] + [text(r) for r in rows])
-        return [r for _, r in sorted(zip((-cosine(q, v) for v in vecs), rows), key=lambda p: p[0])[:k]]
+        return self.w.memory.near(query, rows, text, k)
 
     def _log(self, tool: str, query: str, found: list[str], who: str | None = None) -> None:
         self.steps.append({"tool": tool, "query": query[:60], "found": [f[:70] for f in found[:3]], "count": len(found), **({"who": self.w.cast[who]["name"]} if who else {})})

@@ -24,13 +24,11 @@ from app import memory, rules  # noqa: E402
 from app.content import load_content  # noqa: E402
 from app.detective import LOOKS, hear  # noqa: E402
 from app.lang import every  # noqa: E402
-from app.llm import ClaudeLLM, MockLLM  # noqa: E402
+from app.llm import KINDS, PRICES, ClaudeLLM, MockLLM  # noqa: E402
 from app.npc_agent import contains_secret, plain  # noqa: E402
 from app.state import Store  # noqa: E402
 from app.witness import WORD_MODEL, Witness  # noqa: E402
 
-KINDS = ("input_tokens", "output_tokens", "cache_creation_input_tokens", "cache_read_input_tokens")      # 입력 · 출력 · 캐시 쓰기(5분) · 캐시 읽기
-PRICES = {"claude-opus-5-5": (4, 20, 5, 0.2), "claude-haiku-5-5": (0.1, 0.5, 0.125, 0.01)}               # Anthropic 공개 단가. Haiku 는 프롬프트 10만 토큰 이하
 STOP_COST, STOP_CALLS = 7.5, 290
 SAYS_SCORE = re.compile(r"점수|가설|도구|프롬프트|\blie\b|\bblank\b|\bother\b")
 log = threading.local()
