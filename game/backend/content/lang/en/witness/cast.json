@@ -205,7 +205,7 @@
  "doyun.present.GATE.lines.3.1": "I heard a thud and ran. Up to the 5th floor without stopping. I thought I'd throw up.",
  "doyun.present.GATE.lines.4.1": "But the caretaker was already standing at the roof door. Said he'd just come up. ...He didn't even look out of breath.",
  "doyun.present.GATE.lines.5.1": "I took a photo of the railing. I'll send it to the detective.",
- "doyun.present.GATE.say": "(front door|access|entry).{0,12}(log|record)|(log|record).{0,20}(front door|access|entry|shows)|\\bnine\\b|9 ?(p\\.?m|o'?clock)|21:?10|(no ?one|nobody) (else )?came in",
+ "doyun.present.GATE.say": "(front door|access|entry).{0,12}(log|record)|(log|record).{0,20}(front door|access|entry|shows)|(came|got in|were (there|here)|log(ged)?).{0,20}(\\bnine\\b|9 ?(p\\.?m|o'?clock)|21:?10)|(no ?one|nobody) (else )?came in",
  "doyun.present.M6.lines.0.1": "...That's Dain, all right.",
  "doyun.present.M6.lines.1.1": "I'm sorry. I thought you did it.",
  "doyun.present.M7.lines.0.1": "...You were holding on. You.",
