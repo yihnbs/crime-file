@@ -189,7 +189,7 @@ def test_looking_back_from_the_empty_village(tmp_path):
     p = Play(tmp_path, words={"좋아하는 색": "[이름] 파랑"}, picks=["너구리", "펜을 내려놓는다", "이장", "창고"])
     assert p.run()["id"] == "v_fin_empty"
     t = look(p)
-    assert "첫날 저녁, 「[이름] 파랑」라고 말했다. 둘째 날 아침, 노란 이불을 받았다." in t
+    assert "첫날 저녁, 「[이름] 파랑」이라고 말했다. 둘째 날 아침, 노란 이불을 받았다." in t
     assert "「너구리」를 골랐다." in t and "창고 돌 앞에서 끌린 진흙을 봤다." in t and "「이장」을 골랐다." in t
 
 

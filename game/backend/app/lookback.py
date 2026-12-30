@@ -40,7 +40,8 @@ def facts(content: Content, s: GameState, spec: dict) -> dict:
             "same": out.get("note_id") == out.get("who_id"), "redone": bool(keep("redo")), "missed": any(not n["ok"] for n in shown)}
     for a, b in zip(shown, shown[1:]):                               # 마지막 밤에 하나가 안 통하고 바로 다음 것이 통했다
         if a["beat"] in spec.get("last_night", []) and a["beat"] == b["beat"] and b["ok"] and not a["ok"]:
-            return out | {"swap": True, "show_bad": content.clues[a["value"]]["name"], "show_good": content.clues[b["value"]]["name"]}
+            name = lambda n: content.clues[n["value"]]["name"].replace("「", "『").replace("」", "』")   # noqa: E731  글이 「」 로 감싸니 안쪽은 『』
+            return out | {"swap": True, "show_bad": name(a), "show_good": name(b)}
     return out
 
 
