@@ -19,6 +19,8 @@ export const witness = {
   questions: () => get(`questions?sid=${encodeURIComponent(store.sid)}`),
   /** 「눈을 감는다」: n장에서 다음 장으로. 두 번 눌러도 한 번만 넘어간다 */
   next: (n) => insist(() => post('next', { n })),
+  /** 막힌 자리에서 「힌트를 본다」를 골랐을 때만. 판은 안 바뀐다 */
+  hint: async () => read(await reach('/api/w/hint', { method: 'POST', headers: { 'Content-Type': 'application/json', ...SPEAK }, body: JSON.stringify({ sid: store.sid }) })),
   finish: (body) => post('finish', body),
   scene: (name) => insist(async () => (await get(`scene/${name}${store.sid && store.state?.case === 'witness' ? `?sid=${encodeURIComponent(store.sid)}` : ''}`)).lines),
   /** 형사가 따져 물은 데 대한 대답: stand 그대로다 · fix 고쳐 말한다 · silent 입을 다문다 */

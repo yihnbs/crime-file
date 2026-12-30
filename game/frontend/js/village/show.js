@@ -5,7 +5,10 @@ const black = document.getElementById('black'); const stage = document.getElemen
 
 /** 까만 화면에 그림을 건다. 빈 글자면 도로 까맣게 */
 export let hung = '';            // 지금 걸린 그림
-export function scenery(name) { hung = name; black.style.backgroundImage = name ? `url(${new URL(`assets/village/${name}.png`, document.baseURI)})` : ''; }
+const file = (name) => new URL(`assets/village/${name}.png`, document.baseURI);
+export function scenery(name) { hung = name; black.style.backgroundImage = name ? `url(${file(name)})` : ''; }
+/** 그 그림이 다 불러와질 때까지. 못 불러와도 이야기는 이어진다 */
+export async function hanging(name) { if (!name) return; const im = new Image(); im.src = file(name); await im.decode().catch(() => {}); }
 
 /** 종이 한 장. 글은 글자로만 넣는다. 치우는 함수를 돌려준다. 넘기는 것은 대화창이 맡는다 (dialog.js 의 tale) */
 export function leaf(text) {

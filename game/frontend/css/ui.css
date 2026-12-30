@@ -134,11 +134,8 @@
   20% { transform: translate(calc(-1cqw * var(--shake, 1)), calc(.4cqw * var(--shake, 1))); } 40% { transform: translate(calc(1cqw * var(--shake, 1)), calc(-.4cqw * var(--shake, 1))); }
   60% { transform: translate(calc(-.6cqw * var(--shake, 1)), calc(.2cqw * var(--shake, 1))); } 80% { transform: translate(calc(.6cqw * var(--shake, 1)), 0); }
 }
-/* 눈꺼풀. 가장자리는 계단으로 (--lash 는 js/ui/fx.js 가 만든다) */
-#lids { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
-#lids::before, #lids::after { content: ''; position: absolute; left: 0; right: 0; top: 0; height: 58%; background: #000; clip-path: var(--lash); transform: translateY(-101%); transition: transform var(--lid, .45s) cubic-bezier(.6, 0, .4, 1); }
-#lids::after { top: auto; bottom: 0; transform: scaleY(-1) translateY(-101%); }
-#lids.shut::before { transform: none; } #lids.shut::after { transform: scaleY(-1); } #lids.half::before { transform: translateY(-45%); } #lids.half::after { transform: scaleY(-1) translateY(-45%); }
+/* 장면을 바꿀 때 덮는 어둠 (js/ui/fx.js 의 fadeOut · fadeIn) */
+#lids { position: absolute; inset: 0; background: #000; opacity: 0; pointer-events: none; transition: opacity var(--veil, .7s) linear; } #lids.shut { opacity: 1; }
 
 /* 알림. 걸어 다닐 때는 방 아래의 까만 자리에 (말 걸기 안내를 가리지 않게), 대화 중에는 위에, 노트북이나 수첩을 펴고 있으면 맨 아래에 */
 #toast { position: absolute; left: 0; right: 0; bottom: calc(20 * var(--u)); display: flex; flex-direction: column-reverse; align-items: center; gap: calc(2 * var(--u)); pointer-events: none; }
@@ -163,7 +160,7 @@
 .pick-one .cards { display: flex; gap: calc(26 * var(--u)); margin: calc(12 * var(--u)) 0 calc(9 * var(--u)); }
 .pick-one .cards button { display: grid; gap: calc(6 * var(--u)); background: none; border: 0; outline: 0; padding: 0; cursor: pointer; font: var(--t) / 1.4 var(--font-title); color: var(--sky); } .pick-one .cards button.cur { color: var(--lamp); }
 .pick-one .cards canvas { display: block; image-rendering: pixelated; width: calc(var(--w) * var(--u)); height: calc(var(--h) * var(--u)); filter: brightness(.45) saturate(.7); } .pick-one .cur canvas { filter: none; } .pick-one .cards span { display: grid; } .pick-one .cards small { font: var(--s) / 1.3 var(--font-small); color: var(--slate); }
-.end { position: absolute; inset: 0; background: var(--night); display: grid; place-content: center; justify-items: center; gap: calc(12 * var(--u)); color: var(--slate); text-align: center; } .end p { margin: 0; } .end .sum { color: var(--ivory); display: flex; gap: calc(16 * var(--u)); } .end .sum span { display: flex; align-items: center; gap: calc(5 * var(--u)); } .end .muted { font: var(--s) / 1.5 var(--font-small); }
+.end { position: absolute; inset: 0; background: var(--night); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: calc(12 * var(--u)); color: var(--slate); text-align: center; } .end :is(.later, .wait) { visibility: hidden; } .end p { margin: 0; } .end .sum { color: var(--ivory); display: flex; gap: calc(16 * var(--u)); } .end .sum span { display: flex; align-items: center; gap: calc(5 * var(--u)); } .end .muted { font: var(--s) / 1.5 var(--font-small); } .end .remark { min-height: 3em; max-width: calc(420 * var(--u)); font: var(--b) / 1.5 var(--font); color: var(--pale); word-break: keep-all; }
 
 /* 게임 중 메뉴 · 꺼진 화면 (js/ui/pause.js) */
 #pause { background: rgba(4, 6, 15, .88); }
@@ -174,7 +171,7 @@
 .end .acts { display: flex; gap: calc(28 * var(--u)); } .end .acts .btn { font: var(--t) / 1.3 var(--font-title); }
 
 /* 저장 칸 (js/ui/slots.js): 줄 사이에 얇은 선만 */
-#slots { background: rgba(4, 6, 15, .99); } #stage:has(#slots:not(.hidden)) #pause { visibility: hidden; }
+#slots { background: rgba(4, 6, 15, .99); } #stage:has(#slots:not(.hidden)) :is(#pause, .end, .end *) { visibility: hidden; }
 #slots .list { width: calc(400 * var(--u)); } #slots .ticket { display: block; font-size: var(--T); margin-bottom: calc(14 * var(--u)); } #slots .back { margin-top: calc(10 * var(--u)); font: var(--t) / 1.3 var(--font-title); } #slots .hint { margin-left: calc(3 * var(--u)); }
 .slot { width: 100%; height: calc(38 * var(--u)); display: grid; align-content: center; grid-template-columns: calc(36 * var(--u)) 1fr auto; gap: calc(4 * var(--u)) 0; align-items: baseline; text-align: left; padding: 0 calc(3 * var(--u)); border-bottom: calc(1 * var(--u)) solid var(--blue); font: var(--t) / 1 var(--font-title); color: var(--pale); }
 .slot .no { font-style: normal; color: var(--slate); } .slot time, .slot small { font: var(--s) / 1 var(--font-small); color: var(--slate); min-height: 1em; } .slot small { grid-column: 2 / 4; }
@@ -205,7 +202,7 @@
 #skip { position: absolute; right: calc(8 * var(--u)); top: calc(6 * var(--u)); z-index: 21; padding: calc(4 * var(--u)) calc(8 * var(--u)) calc(3 * var(--u)); background: var(--haze); } #skip:hover { color: var(--light); } #stage:has(#skip) :is(#hud, #whud, #agents) { visibility: hidden; }
 
 /* ---------- 층 순서 (위로 갈수록 앞) ---------- */
-#game { z-index: 0; transition: opacity .26s linear; }
+#game { z-index: 0; transition: opacity .5s linear; }
 #game.dark, #game:is(.dark, .dawn) ~ :is(#prompt, #aim, #marks, #bulbs, #agents, #flag) { opacity: 0; }   /* 장소를 옮길 때 까매졌다 밝아진다 (js/stage.js) */
 #game .off { visibility: hidden; }
 #hud, #prompt, #keys { z-index: 10; }
@@ -214,8 +211,8 @@
 #dialog { z-index: 20; }
 .modal { z-index: 30; } #slots { z-index: 43; }
 #title { z-index: 40; }
-.end { z-index: 45; } .end.over { z-index: 42; }      /* 저장 칸(#slots)이 위에 뜨게 */
- .end .later { visibility: hidden; }
+.end { z-index: 42; }      /* 저장 칸(#slots)이 위에 뜨게 */
+
 #bang { z-index: 50; }
 #toast { z-index: 60; }
 #lids { z-index: 65; }

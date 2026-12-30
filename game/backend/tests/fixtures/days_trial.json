@@ -1,5 +1,6 @@
 {
-  "leave": "ask",
+  "no": "시험. 아직 못 간다.",
+  "day1": {"must": [{"id": "clock", "when": {"looked": {"clock": 1}}, "hint": "시험. 시계."}]},
   "clues": {
     "Z1": {"name": "시험 통신사 답변", "text": "시험용 단서 1"},
     "Z2": {"name": "시험 통화 기록", "text": "시험용 단서 2"},
@@ -17,7 +18,7 @@
       {"who": "senior", "text": "시험 전화다.", "sfx": "pickup", "give": "Z1"},
       {"who": "", "text": "첫날 밤에 백수아를 불렀다.", "when": {"flag": "never_set"}}
     ]},
-    {"id": "t2_day", "kind": "free", "lead": [
+    {"id": "t2_day", "kind": "free", "must": [{"id": "phone", "when": {"clue": "Z2"}, "hint": "시험. 휴대폰."}], "lead": [
       {"when": {"clue": "Z2"}, "text": "시험. 돌아가도 된다."},
       {"text": "시험. 휴대폰을 본다."}
     ]},
@@ -40,12 +41,12 @@
     {"id": "t3_call", "kind": "scene", "day": 3, "lines": [
       {"who": "", "text": "시험. 셋째 날. 첫날 밤 심문은 끝났다."}
     ]},
-    {"id": "t3_am", "kind": "free", "places": ["office"], "closed": "시험. 여기부터 본다.", "until": {"any": [{"clue": "Z4"}, {"did": 3}]}, "lead": [{"text": "시험. 복합기를 본다."}]},
+    {"id": "t3_am", "kind": "free", "places": ["office"], "closed": "시험. 여기부터 본다.", "must": [{"id": "copier", "when": {"clue": "Z4"}, "hint": "시험. 복합기."}], "lead": [{"text": "시험. 복합기를 본다."}]},
     {"id": "t3_missed", "kind": "scene", "lines": [
       {"who": "", "text": "시험. 총무팀이 영상을 가져온다.", "when": {"not": {"clue": "Z4"}}, "give": "Z4"},
       {"who": "", "text": "시험. 표시를 한다.", "flag": "tape"}
     ]},
-    {"id": "t3_pm", "kind": "free", "lead": [{"text": "시험. 찾는다."}]},
+    {"id": "t3_pm", "kind": "free", "must": [{"id": "board", "when": {"looked": {"whiteboard": 3}}, "hint": "시험. 칠판."}], "lead": [{"text": "시험. 찾는다."}]},
     {"id": "t3_eve", "kind": "scene", "lines": [
       {"who": "", "text": "시험. 마지막 두 장이 온다.", "give": ["Z6", "Z7"]}
     ]},

@@ -1,0 +1,87 @@
+{
+ "no": "@",
+ "1": {
+  "lead": "@",
+  "must": [
+   {
+    "id": "BRUISE",
+    "when": {
+     "clue": "BRUISE"
+    },
+    "hint": "@"
+   },
+   {
+    "id": "M1",
+    "when": {
+     "clue": "M1"
+    },
+    "hint": "@"
+   }
+  ]
+ },
+ "2": {
+  "lead": "@",
+  "must": [
+   {
+    "id": "doyun",
+    "when": {
+     "told": {
+      "doyun": null
+     }
+    },
+    "hint": "@"
+   },
+   {
+    "id": "sera",
+    "when": {
+     "told": {
+      "sera": null
+     }
+    },
+    "hint": "@"
+   },
+   {
+    "id": "mansu",
+    "when": {
+     "told": {
+      "mansu": null
+     }
+    },
+    "hint": "@"
+   },
+   {
+    "id": "M2",
+    "when": {
+     "clue": "M2"
+    },
+    "hint": "@"
+   },
+   {
+    "id": "M4",
+    "when": {
+     "clue": "M4"
+    },
+    "hint": "@"
+   }
+  ]
+ },
+ "3": {
+  "lead": "@",
+  "must": [
+   {
+    "id": "M5",
+    "when": {
+     "clue": "M5"
+    },
+    "hint": "@"
+   },
+   {
+    "id": "M3",
+    "when": {
+     "clue": "M3"
+    },
+    "hint": "@"
+   }
+  ]
+ }
+}

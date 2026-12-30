@@ -9,7 +9,7 @@ import { rest } from '../stage.js';
 import { witness } from '../witness/api.js';
 import * as mood from '../mood.js';
 import { closeDialog, say } from './dialog.js';
-import { closeEyes } from './fx.js';
+import { fadeOut } from './fx.js';
 import { ico } from './kit.js';
 import { dayEnd } from './night.js';
 import { goHome } from './pause.js';
@@ -42,7 +42,7 @@ export async function lapse() {
 
 async function over() {
   store.over = true; const w = store.state.case === 'witness'; mood.suspend(true); stopBgm(0.6); sfx.rain(0); sfx.still();
-  await closeEyes(900); closeDialog(); store.busy = true; showLives(false);
+  await fadeOut(900); closeDialog(); store.busy = true; showLives(false);
   document.querySelectorAll('#hud, #whud, #prompt, #aim, .modal').forEach((el) => el.classList.add('hidden')); document.getElementById('dialog').classList.remove('interro');
   document.getElementById('black').classList.remove('hidden'); rest(); document.getElementById('lids').className = ''; await wait(400);
   await say((await (w ? witness : api).scene('over')).map((l) => ({ who: l.who, text: l.text, sfx: l.sfx, portrait: null })));
@@ -51,7 +51,7 @@ async function over() {
     [tr('over.load'), async () => { const n = await pickSlot(); if (n !== null) go(n); }],
     [tr(w ? 'over.chapter' : 'over.day'), async () => { const { seen } = await api.back('dawn'); await restart(seen); go(0); }],
     [tr('go.home'), goHome]] });
-  document.querySelector('#stage > .end').classList.add('over'); bgm('lullaby'); return off;
+  bgm('lullaby'); return off;
 }
 
 const GO = 'whiteout.go';

@@ -344,7 +344,6 @@ def test_a_set_line_gives_the_question_back(http, tmp_path):
     assert b["line"] and not b.get("failed") and "free" not in b and b["state"]["talk_session"] == a["state"]["talk_session"]
     d = g.ask(text="어디 있었어요?")
     assert d["line"] == "국밥집이요." and d["state"]["talk_session"] == {"npc": "sua"}
-    assert g.store.load(g.sid).flags["did"] == ["q:sua:0"]              # 정해 둔 대사로 때운 질문은 한 일로 안 센다
     assert g.store.load(g.sid).flags["ai_calls"] == 4 and len((tmp_path / "suspect_turns.jsonl").read_text(encoding="utf-8").splitlines()) == 3
 
 

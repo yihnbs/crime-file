@@ -64,11 +64,11 @@ def test_talk_flow_boss_first_win(client, sid):
     r = client.post("/api/talk", json={"sid": sid, "npc": "boss",
                                        "present": {"clue": "P1", "lie_id": "boss_home"}}).json()
     assert r["contradiction"] is True
-    assert r["event"] is None and r["state"]["phase"] == "day" and r["state"]["ready"]      # 저절로 안 넘어간다. 돌아갈 단추만 나온다
+    assert r["event"] is None and r["state"]["phase"] == "day"        # 저절로 안 넘어간다
     assert not {"K2", "T1"} & {c["id"] for c in r["state"]["clues"]}      # 부검 전화가 오기 전에는 안 보인다
     early = client.post("/api/talk", json={"sid": sid, "npc": "boss", "present": {"clue": "T1", "lie_id": "boss_out"}})
     assert early.status_code == 400
-    assert client.post("/api/end_day", json={"sid": sid}).json()["event"] == {"type": "autopsy"}
+    assert finish_day(client, sid)["event"] == {"type": "autopsy"}
     r = client.post("/api/interrogate", json={"sid": sid, "npc": "boss"}).json()
     assert {"K2", "T1"} <= {c["id"] for c in r["state"]["clues"]}
 
@@ -160,10 +160,16 @@ THINGS = ["body", "phone", "trophy", "diary", "whiteboard", "clock", "l_trash", 
 
 
 def finish_day(client, sid):
-    """여덟 군데를 보고 「경찰서로 돌아간다」"""
-    for obj in THINGS:
+    """첫날 꼭 할 것을 다 하고 「경찰서로 돌아간다」"""
+    for obj in ("body", "trophy", "server_door"):
         client.post("/api/investigate", json={"sid": sid, "object": obj})
-    assert client.post("/api/end_day", json={"sid": sid}).status_code == 200
+    for path, key, npc, topic in (("talk", "choice", "sua", "last_night"), ("talk", "choice", "boss", "last_night"), ("talk", "choice", "sunja", "discovery"), ("extra", "topic", "kim", "night")):
+        r = client.post(f"/api/{path}", json={"sid": sid, "npc": npc, key: topic}).json()
+        while r.get("ask"):
+            r = client.post(f"/api/{path}", json={"sid": sid, "npc": npc, key: topic, "reply": 0}).json()
+    r = client.post("/api/end_day", json={"sid": sid})
+    assert r.status_code == 200, r.text
+    return r.json()
 
 
 def now(client, sid):
@@ -177,14 +183,13 @@ def now(client, sid):
     + [("investigate", {"object": o}) for o in THINGS[:4]],                                           # 섞어서
 ])
 def test_the_day_never_ends_by_itself(client, sid, acts):
-    assert client.post("/api/end_day", json={"sid": sid}).status_code == 409      # 아직 단추가 없다
-    seen = []
+    assert client.post("/api/end_day", json={"sid": sid}).status_code == 409
     for path, body in acts:
         r = client.post(f"/api/{path}", json={"sid": sid, **body})
         assert r.status_code == 200 and r.json().get("event") is None and r.json()["state"]["phase"] == "day", (path, body)
-        seen.append(r.json()["state"]["ready"])
-    assert not seen[0] and seen[-1] and seen == sorted(seen)                       # 단추는 나중에 나오고, 나온 뒤에는 안 없어진다
-    assert client.post("/api/investigate", json={"sid": sid, "object": "gate"}).json()["state"]["phase"] == "day"      # 단추가 나와도 더 할 수 있다
+        assert r.json()["state"]["leave"]                                          # 단추는 늘 있다
+    assert client.post("/api/end_day", json={"sid": sid}).status_code == 409       # 많이 했다고 되는 것이 아니다
+    finish_day(client, sid)
     a, b = (client.post("/api/end_day", json={"sid": sid}).json() for _ in range(2))
     assert a["event"] == b["event"] == {"type": "autopsy"} and a["state"] == b["state"] and a["state"]["phase"] == "evening"      # 두 번 불러도 한 번
 
@@ -192,9 +197,8 @@ def test_the_day_never_ends_by_itself(client, sid, acts):
 def test_the_boss_can_be_broken_first(client, sid):
     client.post("/api/open_doc", json={"sid": sid, "doc": "d_parking"})
     client.post("/api/talk", json={"sid": sid, "npc": "boss", "choice": "last_night"})
-    assert not now(client, sid)["ready"]
     r = client.post("/api/talk", json={"sid": sid, "npc": "boss", "present": {"clue": "P1", "lie_id": "boss_home"}}).json()
-    assert r["contradiction"] and r["event"] is None and r["state"]["ready"] and r["state"]["phase"] == "day"
+    assert r["contradiction"] and r["event"] is None and r["state"]["phase"] == "day"
     assert client.post("/api/talk", json={"sid": sid, "npc": "sua", "choice": "victim"}).status_code == 200      # 남은 사람과 더 얘기한다
 
 
@@ -311,7 +315,7 @@ def test_warrant_gives_boss_card(client, sid):
     # 법인카드로도 '쭉 집에'가 깨진다
     client.post("/api/talk", json={"sid": sid, "npc": "boss", "choice": "last_night"})
     r = client.post("/api/talk", json={"sid": sid, "npc": "boss", "present": {"clue": "B1", "lie_id": "boss_home"}}).json()
-    assert r["contradiction"] and r["state"]["ready"]
+    assert r["contradiction"]
 
 
 def test_second_boss_lie_is_logged_and_broken_at_night(client, sid):
@@ -321,7 +325,7 @@ def test_second_boss_lie_is_logged_and_broken_at_night(client, sid):
     r = client.post("/api/talk", json={"sid": sid, "npc": "boss", "present": {"clue": "P1", "lie_id": "boss_home"}}).json()
     second = [t for t in r["state"]["testimonies"] if "한강에서" in t["text"]]
     assert len(second) == 1 and not second[0]["broken"]
-    client.post("/api/end_day", json={"sid": sid})
+    finish_day(client, sid)
     client.post("/api/interrogate", json={"sid": sid, "npc": "boss"})
     # 같은 화제를 다시 물어도 ②가 수첩에 두 번 적히지 않는다
     r = client.post("/api/talk", json={"sid": sid, "npc": "boss", "choice": "last_night", "room": "interrogation"}).json()

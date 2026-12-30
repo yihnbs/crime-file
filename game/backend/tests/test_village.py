@@ -100,12 +100,14 @@ class Play(Base):
             self.meet(ev["npc"])
         return ev.get("type") == "scene"
 
+    done = property(lambda self: days.ready(V, self.store.load(self.sid)))      # 화면은 모른다. 눌러 봐야 안다
+
     def free(self, order=None):
         """돌아다니는 낮: 열린 것을 다 눌러 보고 선 사람에게 다 말을 건다. 장면으로 들어가면 True"""
         here = self.beat
         for who in SEATS.get(self.s["beat"].get("seats"), []):
             self.meet(who)
-            if self.beat != here or self.s["beat"]["due"]:
+            if self.beat != here or self.done:
                 return
         for o in order or self.s["beat"]["open"]:
             if o == "gran" or self.beat != here or self.went.get((here, o), 0) > 1:      # 같은 문은 두 번까지만
@@ -122,13 +124,13 @@ class Play(Base):
             if b["kind"] == "end" or b["id"] == until:
                 return b
             if b["kind"] == "free":
-                if b["due"]:
+                if self.done:
                     self.next()
                     continue
                 n = self.steps = getattr(self, "steps", 0) + 1
                 opened = b["open"][n % len(b["open"]):] + b["open"][:n % len(b["open"])]
                 self.free(opened)
-                if self.s["beat"]["kind"] == "free" and self.s["beat"]["id"] == b["id"] and b.get("due"):
+                if self.s["beat"]["kind"] == "free" and self.s["beat"]["id"] == b["id"] and self.done:
                     self.next()
                 continue
             self.scene()
@@ -253,7 +255,7 @@ def test_an_old_save_goes_on(tmp_path):
         b = p.s["beat"]
         if b["kind"] == "end":
             break
-        if b["kind"] == "free" and not b["due"]:
+        if b["kind"] == "free" and not p.done:
             p.steps = getattr(p, "steps", 0) + 1
             p.free(b["open"][p.steps % len(b["open"]):] + b["open"][:p.steps % len(b["open"])])
         else:
@@ -275,7 +277,7 @@ def test_an_old_save_goes_on(tmp_path):
             b = p.s["beat"]
             if b["id"] != bid or b["kind"] == "end":
                 break
-            if b["kind"] == "free" and not b["due"]:
+            if b["kind"] == "free" and not p.done:
                 p.free()
             else:
                 if b["kind"] == "scene":

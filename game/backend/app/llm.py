@@ -72,13 +72,14 @@ class ClaudeLLM:
         self.model = model or os.getenv("WHITEOUT_MODEL") or DEFAULT_MODEL
         self.client = anthropic.Anthropic(timeout=30.0, max_retries=1)     # 기본값은 10분이라 끊기면 게임이 멈춘 것처럼 보인다
 
-    def _call(self, send, **kw):
+    def _call(self, send, model: str | None = None, **kw):
         """부르고, 오류는 LLMError 하나로 바꾼다"""
+        model = model or self.model
         # 서버 쪽 거절 대체(fallbacks)는 Opus/Sonnet/Fable만 된다. Haiku는 빼고 보낸다.
-        if not self.model.startswith("claude-haiku"):
+        if not model.startswith("claude-haiku"):
             kw |= {"betas": ["server-side-fallback-2026-07-01"], "fallbacks": "default"}
         try:
-            resp = send(model=self.model, output_config={"effort": "low"}, **kw)
+            resp = send(model=model, output_config={"effort": "low"}, **kw)
         except anthropic.APIConnectionError as e:
             raise LLMError(f"network: {e}") from e
         except anthropic.RateLimitError as e:
@@ -96,6 +97,11 @@ class ClaudeLLM:
         if resp.parsed_output is None:
             raise LLMError(f"no parsed output (stop_reason={resp.stop_reason})")
         return resp.parsed_output
+
+    def say(self, system: str, prompt: str, wait: float) -> str:
+        """짧은 글 하나. 늘 Haiku 가 쓴다. wait 초까지만 기다린다 (SDK 가 한 번 더 해 보므로 반씩)"""
+        resp = self._call(self.client.beta.messages.create, model=DEFAULT_MODEL, max_tokens=1000, system=system, messages=[{"role": "user", "content": prompt}], timeout=wait / 2)
+        return "".join(b.text for b in resp.content if b.type == "text").strip()
 
     def investigate(self, system: str | list, brief: str, tools: list[dict], use, done, turns: int, last: str, nudge: str | None = None,
                     until: float | None = None, watch=None) -> None:

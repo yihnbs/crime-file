@@ -18,7 +18,7 @@ from typing import Literal
 from fastapi import APIRouter, HTTPException
 from pydantic import BaseModel
 
-from . import detective, lives, weave
+from . import days, detective, lives, weave
 from .content import Content
 from .lang import BASE, PerLang, again, fill, packed, tr
 from .hear import fits
@@ -33,8 +33,8 @@ HIT, NEAR = 0.52, 0.4             # 떠올랐다 / 흐릿하다 (0~1)
 SAME_TOPIC = 0.6                  # 직접 친 말이 화제와 이만큼 가까우면 대본으로 답한다
 MEMORY_IDS = ("M1", "M2", "M3", "M4", "M5", "M6", "M7", "M8")
 PLAYER = Player("witness")
-# 지금 마음에 걸리는 것. 막혔을 때 갈 곳을 알려 준다. 안 끝난 첫 줄이 나온다 (글은 server.json 의 lead.<장>.<무엇>)
-LEADS = {1: ("BRUISE", "M1"), 2: ("met", "M2", "M4"), 3: ("M5", "M3"), 4: ("FIGHT", "NWA", "M6", "M7", "BRUISE", "M8", "RESTORE", "FOOT", "end")}
+# 4장에서 지금 마음에 걸리는 것. 안 끝난 첫 줄이 나온다 (글은 server.json 의 lead.4.<무엇>). 1~3장은 must.json: 장마다 늘 같은 한 줄이고, 남은 것은 힌트로만 나간다
+LEADS = {4: ("FIGHT", "NWA", "M6", "M7", "BRUISE", "M8", "RESTORE", "FOOT", "end")}
 
 
 def _read(name: str, lang: str = BASE):
@@ -135,6 +135,7 @@ class Witness:
     def __init__(self, store: Store, base: Memory, llm, embedder=None, health=None, lang: str = BASE):
         self.cast, self.clues, self.mine = weave.graft(_read("cast", lang), "witness/talks", lang), _read("clues", lang), _read("memories", lang)
         self.scraps, self.spots, self.scenes, self.final = (_read(n, lang) for n in ("scraps", "spots", "scenes", "final"))
+        self.must = _read("must", lang)                            # 장마다 꼭 할 것
         both = self.clues | {k: {"name": tr("w.memory", lang, name=m["name"]), "text": m["text"]} for k, m in self.mine.items()}
         self.content = Content(characters=self.cast, clues=both, objects={}, docs=[], scenes=self.scenes, lang=lang)
         self.memory = WitnessMemory(base, self.content, self.mine, self.scraps, embedder or base.embedder)
@@ -197,18 +198,18 @@ class Witness:
     def present_here(self, s: GameState) -> list[str]:
         return ["det", "sunja"] if s.flags["chapter"] == 1 else list(self.cast)
 
-    def _done(self, s: GameState, key: str) -> bool:
-        if key == "met":
-            return all(s.flags["heard"].get(n) for n in ("doyun", "sera", "mansu"))
-        return key in s.clues
+    def _here(self, s: GameState) -> dict | None:
+        """이 장에서 꼭 할 것이 적힌 자리. 4장은 형사에게 말하면 끝나므로 없다"""
+        return self.must.get(str(s.flags["chapter"]))
 
     def lead(self, s: GameState) -> str:
-        return next((tr(f"lead.{s.flags['chapter']}.{key}") for key in LEADS[s.flags["chapter"]] if not self._done(s, key)), "")
+        if here := self._here(s):
+            return here["lead"]
+        return next((tr(f"lead.{s.flags['chapter']}.{key}") for key in LEADS[s.flags["chapter"]] if key not in s.clues), "")
 
-    def ready(self, s: GameState) -> bool:
-        """이 장에서 꼭 볼 것이 찼나. 그러면 「눈을 감는다」가 나온다. 저절로 넘어가지는 않는다"""
-        need = {1: ("M1", "BRUISE"), 2: ("met", "M2", "M4"), 3: ("M5", "M3")}.get(s.flags["chapter"])
-        return bool(need) and all(self._done(s, k) for k in need)
+    def left(self, s: GameState) -> list[dict]:
+        """이 장에서 꼭 할 것 가운데 남은 것. 「눈을 감는다」는 늘 누를 수 있고, 남았으면 막는다"""
+        return days.left((self._here(s) or {}).get("must", []), s)
 
     def advance(self, s: GameState) -> dict:
         """다음 장으로"""
@@ -229,7 +230,7 @@ class Witness:
             return {"id": c, "kind": "clue", **self.clues[c]}
         case = self.det.public(s)
         return {"sid": s.sid, "case": "witness", "detective": case, "chapter": s.flags["chapter"], "clues": [row(c) for c in s.clues], "memories_total": len(self.mine),
-                "testimonies": [t.model_dump() | {"text": again(t.text)} for t in s.testimonies], "lead": self.lead(s), "lives": s.lives, "ready": self.ready(s), "final": "M8" in s.clues, "ending": s.flags.get("ending"),
+                "testimonies": [t.model_dump() | {"text": again(t.text)} for t in s.testimonies], "lead": self.lead(s), "lives": s.lives, "leave": self._here(s) is not None, "final": "M8" in s.clues, "ending": s.flags.get("ending"),
                 "stated": bool(s.flags.get("stated")), "stats": {**s.flags.get("stats", {}), "lies": sum(len(c["lies"]) for c in self.cast.values())},
                 "people": {k: {"name": c["name"], "role": c["role"], "here": k in self.present_here(s), "met": bool(s.flags["heard"].get(k)), "topics": self.topics(s, k),
                                "greeting": self.case["again"][case["stance"]] if k == "det" and case["runs"] else c["again"] if s.flags["heard"].get(k) else c["scripted"]["greeting"],
@@ -454,9 +455,14 @@ def witness_routes(w: PerLang) -> APIRouter:
         s = load(req.sid)
         if req.n != s.flags["chapter"]:
             return done(s, {})
-        if not w.ready(s):
-            raise HTTPException(409, {"error": "stuck", "message": tr("err.stuck")})
+        if w.left(s) or not w._here(s):
+            raise HTTPException(409, {"error": "stuck", "message": w.must["no"] if w._here(s) else tr("err.stuck")})
         return done(s, {"event": w.advance(s)})
+
+    @r.post("/hint")
+    def hint(req: Sid):
+        """막힌 자리에서 「힌트를 본다」를 눌렀다. 남은 것 하나만"""
+        return {"text": next((m["hint"] for m in w.left(load(req.sid))), "")}
 
     @r.post("/new")
     def new():

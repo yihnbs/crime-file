@@ -16,6 +16,7 @@ from .lang import BASE, LangHeader, PerLang, tr
 from .llm import Health, MockLLM, get_llm
 from .memory import FastEmbedder, Memory
 from .npc_agent import NpcAgent
+from .remark import remark
 from .search import Near, Said, is_free, is_open, related, search
 from .slots import slot_routes
 from .state import GameState, Store, new_state
@@ -129,7 +130,7 @@ def lead(content: Content, s: GameState) -> str:
     if len(s.clues) < 2:
         return tr("ipo.lead.scene")
     if left:
-        return tr("ipo.lead.people", n=len(left))
+        return tr("ipo.lead.people")
     if not any(n.contradicted for n in s.npc.values()) and not any(s.flags.get("xbroken", {}).values()):
         return tr("ipo.lead.doubt")
     return tr("ipo.lead.night")
@@ -170,7 +171,7 @@ def public_state(content: Content, s: GameState) -> dict:
                      for nid, ch in content.characters.items()},
         "met": met(content, s), "lead": lead(content, s),
         "interro": s.interro, "can_interrogate": can_interrogate(s),
-        **days.public(content, s), **(village_people(content) if s.flags.get("case") == "village" else {"lives": s.lives, "ready": days.ready(content, s)}),
+        **days.public(content, s), **(village_people(content) if s.flags.get("case") == "village" else {"lives": s.lives}),
     }
 
 
@@ -222,7 +223,7 @@ def create_app(content: Content | None = None, store: Store | None = None, memor
         return days.at(book(s), s)
 
     def day_event(s: GameState) -> dict | None:
-        """이야기가 끌고 가는 때인가. 상장 전야는 저절로 안 넘어간다: 돌아갈 단추만 나온다 (days.ready)"""
+        """이야기가 끌고 가는 때인가. 상장 전야는 저절로 안 넘어간다: 꼭 할 것을 다 하고 단추를 눌러야 한다 (days.ready)"""
         return {"type": "beat"} if days.due(now(s), s) else None
 
     def no_ap(kind: str):
@@ -266,7 +267,6 @@ def create_app(content: Content | None = None, store: Store | None = None, memor
                 res = rules.investigate(s, content, req.object)
             except rules.Spent:
                 no_ap("investigate")
-        rules.do(s, f"o:{req.object}")
         then = obj.get("then")
         if old and isinstance(obj.get("again"), list):      # 다시 볼 때는 옆 사람이 말한다
             res["text"], then = "", obj["again"]
@@ -331,7 +331,6 @@ def create_app(content: Content | None = None, store: Store | None = None, memor
         if wrong:
             lives.lose(s)
         if req.present and not breaks and fixed:      # 대답이 정해진 증거
-            rules.do(s, f"p:{req.npc}:{req.present['clue']}")
             after = days.run(content, s, fixed, name=req.npc)
             s.npc[req.npc].history += [{"who": tr("player.ipo.me"), "text": tr("npc.line.present")}] + [{"who": r["who"], "text": r["text"]} for r in after if r["id"] == req.npc]
             return scripted(content, s, ch, after)
@@ -353,8 +352,6 @@ def create_app(content: Content | None = None, store: Store | None = None, memor
             return {**out, "ai": health.public(), "choices": open_topics(ch, s), "event": None, "state": public_state(content, s)}
         if out.pop("free", False):                    # 정해 둔 대사로 때웠다. 말은 남기고 질문 횟수만 돌려준다
             s.talk_session, s.interro = had
-        elif not interro and (topic or text or shown):
-            rules.do(s, f"t:{req.npc}:{topic}" if topic else f"p:{req.npc}:{shown['clue']}" if shown else f"q:{req.npc}:{len(rules.did(s))}")
         follow = None
         if topic and topic not in (asked := s.flags.setdefault("asked", {}).setdefault(req.npc, [])):
             asked.append(topic)
@@ -389,7 +386,6 @@ def create_app(content: Content | None = None, store: Store | None = None, memor
         ns.history[:] = ns.history[-12:]
         after = []
         if ask is None:                               # 다 들었다. 여기부터는 다른 화제와 같다
-            rules.do(s, f"t:{npc}:{req.choice}")
             if req.choice not in (asked := s.flags.setdefault("asked", {}).setdefault(npc, [])):
                 asked.append(req.choice)
                 after = days.run(content, s, next((t.get("then") for t in ch["topics"] if t["id"] == req.choice), None), name=npc)
@@ -425,8 +421,6 @@ def create_app(content: Content | None = None, store: Store | None = None, memor
             raise HTTPException(400, tr("err.no_topic"))
         if aimed and not broke and not out["contradiction"] and not out["new_testimonies"] and not out["then"] and "enter" not in out:      # 거짓말에 맞대 봤는데 안 맞는다
             lives.lose(s)
-        if topic or req.present:
-            rules.do(s, f"x:{req.npc}:{topic or req.present['clue']}")
         after = days.run(content, s, out.pop("then"), name=req.npc)
         go = out.pop("enter", None)
         if go:
@@ -489,7 +483,6 @@ def create_app(content: Content | None = None, store: Store | None = None, memor
             return {"doc": {k: d[k] for k in ("id", "title", "type", "date", "unlock")} | {"locked": True},
                     "clue": None, "related": [], "state": public_state(content, s)}
         new = rules.add_clue(s, d.get("clue"))
-        rules.do(s, f"d:{d['id']}")
         event = day_event(s)
         store.save(s)
         clue = content.clues[d["clue"]] | {"id": d["clue"]} if new else None
@@ -514,20 +507,28 @@ def create_app(content: Content | None = None, store: Store | None = None, memor
         return {"event": event, "state": public_state(content, s)}
 
     # ------------------------------------------------------------------ 2일차부터 결말까지 (app/days.py)
-    def stuck():
-        raise HTTPException(409, {"error": "stuck", "message": tr("err.stuck")})
+    def stuck(why: str = ""):
+        raise HTTPException(409, {"error": "stuck", "message": why or tr("err.stuck")})
 
     @app.post("/api/end_day")
     def end_day(req: SidReq):
         """1일차에 「경찰서로 돌아간다」를 눌렀다. 두 번 불러도 한 번만 넘어간다"""
         s = load(req.sid)
         if s.phase == "day" and not s.beat:
-            if not rules.day1_ready(s):
-                stuck()
+            if not days.ready(now(s), s):
+                stuck(days.refusal(now(s)))
             rules.end_day(s)
             lives.before(s)                          # 부검 전화에서 물음이 나온다. 거기서 0 이 되면 전화를 다시 받는다
             store.save(s)
         return {"event": {"type": "autopsy"} if s.phase == "evening" and not s.beat else None, "state": public_state(book(s), s)}
+
+    @app.post("/api/remark")
+    def day_remark(req: SidReq):
+        """하루 끝 화면의 형사 한마디 (app/remark.py). 하루에 한 번만 짓는다"""
+        s = load(req.sid)
+        if s.phase != "evening" or s.flags.get("case") == "village":
+            stuck()
+        return {"text": remark(store, load, now, req.sid, llm, health), "ai": health.public()}
 
     @app.post("/api/quiz")
     def quiz(req: QuizReq):
@@ -561,9 +562,15 @@ def create_app(content: Content | None = None, store: Store | None = None, memor
             try:
                 days.forward(now(s), s)
             except days.Stuck:
-                stuck()
+                stuck(days.refusal(now(s)) if days.can_leave(now(s), s) else "")      # 무엇이 남았는지도, 몇 개인지도 말하지 않는다
             store.save(s)
         return {"state": public_state(book(s), s)}
+
+    @app.post("/api/hint")
+    def hint(req: SidReq):
+        """막힌 자리에서 「힌트를 본다」를 눌렀다. 남은 것 하나를 장소나 사람 이름까지만. 저절로는 안 나간다"""
+        s = load(req.sid)
+        return {"text": days.hint(now(s), s)}
 
     @app.post("/api/beat")
     def play(req: SidReq):

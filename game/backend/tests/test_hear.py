@@ -95,6 +95,7 @@ def test_later_days_answer_with_the_words_of_that_day(tmp_path):
     p = Play(tmp_path, REAL)
     p.end_day1()
     p.until("d2_day")
+    p.edit(testimonies=[])                                # 첫날 들은 것과 상관없이
     say = lambda npc, text: p.post("/api/talk", npc=npc, text=text)      # noqa: E731
     assert "안 올라갔습니다" in say("boss", "12층에 올라가셨죠?")["line"]
     assert say("boss", "목요일 밤에 어디 계셨어요?")["new_testimonies"] == ["boss_home"]

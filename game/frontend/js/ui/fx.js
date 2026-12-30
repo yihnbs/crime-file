@@ -39,35 +39,15 @@ export function shake() {
 }
 
 const lids = document.getElementById('lids');
-{ // 눈꺼풀 가장자리: 가운데가 처진 곡선을 두 칸짜리 계단으로
-  const N = 40; const p = ['0 0', '100% 0']; for (let i = N; i > 0; i--) { const y = `calc(100% - ${2 * Math.round(8 * ((2 * i - 1) / N - 1) ** 2)} * var(--u))`; p.push(`${(i * 100) / N}% ${y}`, `${((i - 1) * 100) / N}% ${y}`); }
-  lids.style.setProperty('--lash', `polygon(${p.join(',')})`);
-}
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
-function lid(state, ms) {
-  lids.style.setProperty('--lid', `${ms}ms`);
-  lids.className = state;
-  return sleep(ms);
-}
-
-/** 눈 감기: 위아래 눈꺼풀이 닫힌다 */
-export function closeEyes(ms = 450) { return lid('shut', ms); }
-
-/** 눈 뜨기: 반쯤 떴다가 한 번 깜빡이고 완전히 뜬다 */
-export async function openEyes() {
-  await lid('half', 520);
-  await sleep(160);
-  await lid('shut', 160);
-  await sleep(120);
-  await lid('', 620);
-}
-
-/** 장소·시간 전환: 감았다가 (그 사이에 change 실행) 다시 뜬다 */
-export async function blink(change) {
-  await closeEyes();
-  await sleep(250);
-  if (change) await change();
-  await openEyes();
+/** 화면을 바꾸는 단 하나의 방법: 까맣게 천천히 어두워지고(fadeOut), 그 사이에 갈아 끼우고, 천천히 밝아진다(fadeIn).
+ *  #lids 의 이름이 비어 있지 않은 동안에는 메뉴도 저장 칸도 못 연다 (js/main.js 의 calm) */
+function veil(state, ms) { lids.style.setProperty('--veil', `${ms}ms`); lids.className = state; return sleep(ms); }
+export const fadeOut = (ms = 700) => veil('shut', ms);
+/** 새 화면이 두 번은 그려진 다음에 밝힌다. 덜 된 화면이 비치지 않게 */
+export async function fadeIn(ms = 900) {
+  await Promise.race([new Promise((r) => { requestAnimationFrame(() => requestAnimationFrame(r)); }), sleep(200)]);      // 뒤에 가려진 창에서는 그리는 때가 안 온다
+  await veil('open', ms); lids.className = '';
 }
 
 /** 조작 안내: 화면 아래에 [키, 하는 일] 을 늘어놓는다. 한 번 걸어 보고 한 번 조사하거나 말을 걸어 볼 때까지 남아 있는다 */

@@ -90,24 +90,6 @@ def test_lie_with_when_stays_hidden_until_its_time(c, s):
     assert rules.active_lie(c, s, "boss", "last_night") is None
 
 
-def test_day_one_can_end_after_the_boss_breaks(c, s):
-    assert not rules.day1_ready(s)
-    s.flags["boss_contradicted"] = True
-    assert rules.day1_ready(s) and s.phase == "day"   # 끝내도 될 뿐, 저절로 끝나지 않는다
+def test_the_end_of_day_one_brings_the_autopsy(c, s):
     rules.end_day(s)
-    assert {"K2", "T1"} <= set(s.clues) and s.phase == "evening" and not rules.day1_ready(s)
-
-
-def test_day_one_can_end_after_enough_things(c, s):
-    for i in range(rules.ENOUGH):
-        assert not rules.day1_ready(s)
-        rules.do(s, f"o:{i}")
-        rules.do(s, f"o:{i}")                         # 같은 일을 또 해도 하나다
-    assert rules.day1_ready(s)
-
-
-def test_old_saves_count_what_was_already_done(c, s):
-    s.flags |= {"looked_day": {"body": 1, "phone": 1}, "asked": {"sua": ["victim"]}}
-    assert len(rules.did(s)) == 3
-    rules.do(s, "t:sua:victim")
-    assert len(rules.did(s)) == 3
+    assert {"K2", "T1"} <= set(s.clues) and s.phase == "evening"

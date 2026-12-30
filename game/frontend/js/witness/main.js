@@ -7,10 +7,11 @@ import { bgm, sfx, stopBgm } from '../audio.js';
 import { PLACES } from '../places.js';
 import { answer, closeDialog, converse, intro, isOpen as talking, playAs, press, say } from '../ui/dialog.js';
 import { closeUp } from '../ui/closeup.js';
-import { INTO, closeEyes, keysBar, openEyes, shake, toast } from '../ui/fx.js';
+import { INTO, fadeOut, keysBar, fadeIn, shake, toast } from '../ui/fx.js';
 import { dayEnd } from '../ui/night.js';
 import { lapse, showLives } from '../ui/lives.js';
-import { goHome, pause, quit } from '../ui/pause.js';
+import { goHome, pause } from '../ui/pause.js';
+import { goBack } from '../days.js';
 import { panel } from '../ui/panel.js';
 import { reopen, rest, start, view } from '../stage.js';
 import { witness } from './api.js';
@@ -28,7 +29,7 @@ const free = () => playing && !acting && !store.busy && !talking() && !recallOpe
 const cast = () => store.state.people;
 
 bus.addEventListener('arrive', () => { if (free()) interact(); });   // 눌러서 걸어온 끝 (js/world.js)
-bus.addEventListener('witness', ({ detail: s }) => { hud.querySelector('.lead').textContent = s.lead; hud.querySelector('[data-w=next]').classList.toggle('hidden', !s.ready); });
+bus.addEventListener('witness', ({ detail: s }) => { hud.querySelector('.lead').textContent = s.lead; hud.querySelector('[data-w=next]').classList.toggle('hidden', !s.leave); });
 /** 새로 얻은 것을 알린다 */
 const got = (r) => { if (r.clue) { sfx.clue(); closeUp(picture(r.clue.id), r.clue.name, { note: INTO(), ms: 1700 }); } };
 
@@ -44,8 +45,8 @@ async function act(work) {
 }
 
 const remember = () => act(() => recall(store.state.lead));
-/** 이 장은 여기까지. 저절로는 안 넘어간다 */
-const sleepOn = () => act(async () => (await witness.next(store.state.chapter)).event);
+/** 이 장은 여기까지. 저절로는 안 넘어가고, 덜 했으면 막힌다 */
+const sleepOn = () => act(async () => (await goBack(tr('witness.next'), () => witness.next(store.state.chapter), witness.hint))?.event);
 
 async function interact() {
   const v = view(); const t = v?.target; if (!t || !free()) return;
@@ -101,9 +102,9 @@ async function confront() {
 function tune() { if (!store.state) return; const n = store.state.chapter; bgm(n >= 4 ? 'maze' : n === 3 ? 'interro' : 'ward'); sfx.rain(n >= 4 ? 0.25 : 0.55); }
 
 async function chapter(n) {
-  playing = false; store.busy = true; prompt.classList.add('hidden'); await wait(300); await closeEyes(700);   // 대사가 나올 때까지 못 걷게
+  playing = false; store.busy = true; prompt.classList.add('hidden'); await wait(300); await fadeOut();   // 대사가 나올 때까지 못 걷게
   if (n > 2) stopBgm(0.6);
-  seat(n); await reopen('ward', BED); await wait(500); await openEyes(); view().face('det');
+  seat(n); await reopen('ward', BED); await wait(500); await fadeIn(); view().face('det');
   if (n === 4) { sfx.heart(); shake(); }
   await tell(`ch${n}`);
   if (n === 3) for (const c of store.state.clues.filter((k) => ['BUTTON', 'MSG', 'GATE'].includes(k.id))) toast(tr('fx.kept_name', c.name), 'clue');
@@ -147,17 +148,17 @@ async function ending(name) {
   playing = false; closeDialog(); hud.classList.add('hidden'); showLives(false);
   const all = await witness.scene(`end_${name}`); const plain = (rows) => rows.map((l) => (l.who ? `"${l.text}"` : l.text));
   if (name === 'hold') {
-    sfx.bang(); shake(); await say(lines(all)); stopBgm(1.5); await closeEyes(700); bgm('lullaby');
+    sfx.bang(); shake(); await say(lines(all)); stopBgm(1.5); await fadeOut(); bgm('lullaby');
     const more = await witness.scene('end_hold2'); $('#lids').className = ''; await film('hold', plain(more), { keep: true });
   } else {
-    const cut = name === 'visitor' ? 2 : 4; await say(lines(all.slice(0, cut))); stopBgm(1.5); await closeEyes(700); $('#lids').className = '';
+    const cut = name === 'visitor' ? 2 : 4; await say(lines(all.slice(0, cut))); stopBgm(1.5); await fadeOut(); $('#lids').className = '';
     if (name === 'visitor') sfx.steps(); await film(name === 'visitor' ? 'visitor' : 'bruise', plain(all.slice(cut)), { keep: true });
   }
-  await closeEyes(900); closeFilm(); rest(); sfx.rain(0); if (name !== 'hold') bgm('lullaby'); finale(name); await wait(300); $('#lids').className = '';
+  await fadeOut(900); closeFilm(); rest(); sfx.rain(0); if (name !== 'hold') bgm('lullaby'); finale(name); await wait(300); $('#lids').className = '';
 }
 function finale(name) {
   const s = store.state; const [title, note] = END[name]; const n = (k) => s.clues.filter((c) => c.kind === k).length; const st = s.stats ?? {};
-  dayEnd({ title, note, sum: [['quill', tr('sum.memories', n('memory'), s.memories_total)], ['pin', tr('sum.found', n('clue'))], ['quill', tr('sum.broke', st.broke ?? 0, st.lies ?? 4)], ['quill', tr('sum.asked', st.asked ?? 0)]], acts: [[tr('go.home'), goHome], [tr('go.quit'), quit]] });
+  dayEnd({ title, note, sum: [['quill', tr('sum.memories', n('memory'), s.memories_total)], ['pin', tr('sum.found', n('clue'))], ['quill', tr('sum.broke', st.broke ?? 0, st.lies ?? 4)], ['quill', tr('sum.asked', st.asked ?? 0)]], acts: [[tr('go.home'), goHome]] });
 }
 
 // ------------------------------------------------------------------ 입력
@@ -191,7 +192,7 @@ async function begin(old, save) {
   const s = store.state; seat(s.chapter);
   if (s.ending) { finale(s.ending); $('#black').classList.add('hidden'); bgm('lullaby'); return; }
   const spot = old?.spot && PLACES[old.spot.place] ? old.spot : { place: 'ward', ...BED };
-  await start(spot); await closeEyes(250); $('#black').classList.add('hidden'); hud.classList.remove('hidden'); showLives(); tune(); await openEyes();
+  await start(spot); await fadeOut(0); $('#black').classList.add('hidden'); hud.classList.remove('hidden'); showLives(); tune(); await fadeIn();
   if (!old) { store.busy = true; view().face('det'); await tell('ch1'); }
 }
 /** 걸어 다닐 수 있는 때인가 */

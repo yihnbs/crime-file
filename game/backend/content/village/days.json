@@ -1,4 +1,5 @@
 {
+ "no": "아직은 발이 안 떨어진다.",
  "beats": [
   {
    "id": "v1_stop",
@@ -102,7 +103,16 @@
    "until": {
     "flag": "v1_ask_room"
    },
-   "ap": 99
+   "ap": 99,
+   "must": [
+    {
+     "id": "room",
+     "when": {
+      "flag": "v1_ask_room"
+     },
+     "hint": "민박집에 들러야 한다."
+    }
+   ]
   },
   {
    "id": "v1_sot",
@@ -1627,27 +1637,33 @@
    ],
    "lead": [
     {
-     "when": {
-      "clue": [
-       "V_BOOK",
-       "V_STAMP",
-       "V_OLD"
-      ]
-     },
-     "text": "사진 속 사람들을 할머니에게 물어본다."
-    },
-    {
      "text": "앞에 살던 아가씨를 마을 사람들에게 물어본다."
     }
    ],
-   "until": {
-    "clue": [
-     "V_BOOK",
-     "V_STAMP",
-     "V_OLD"
-    ]
-   },
-   "ap": 99
+   "ap": 99,
+   "must": [
+    {
+     "id": "book",
+     "when": {
+      "clue": "V_BOOK"
+     },
+     "hint": "마을회관을 덜 둘러봤다."
+    },
+    {
+     "id": "stamp",
+     "when": {
+      "clue": "V_STAMP"
+     },
+     "hint": "마을회관을 덜 둘러봤다."
+    },
+    {
+     "id": "photo",
+     "when": {
+      "clue": "V_OLD"
+     },
+     "hint": "마을회관을 덜 둘러봤다."
+    }
+   ]
   },
   {
    "id": "v2_eve",
@@ -1690,7 +1706,13 @@
      "text": "앞에 살던 아가씨를 마을 사람들에게 물어본다."
     }
    ],
-   "ap": 99
+   "ap": 99,
+   "must": [
+    {
+     "id": "gran",
+     "hint": "할머니 집에 가 봐야 한다."
+    }
+   ]
   },
   {
    "id": "v2_hall",
@@ -3079,7 +3101,13 @@
     62,
     90
    ],
-   "ap": 99
+   "ap": 99,
+   "must": [
+    {
+     "id": "phone",
+     "hint": "내 휴대폰을 잊고 있었다."
+    }
+   ]
   },
   {
    "id": "v3_call",
@@ -3313,136 +3341,51 @@
    ],
    "lead": [
     {
-     "when": {
-      "not": {
-       "any": [
-        {
-         "clue": "V_SCARF"
-        }
-       ]
-      },
-      "clue": [
-       "V_SEEN"
-      ],
-      "flag": "tak_told"
-     },
-     "text": "목요일 밤, 다들 어디 있었는지 확인한다. 신고 얘기는 하지 않는다. 어른 넷"
-    },
-    {
-     "when": {
-      "not": {
-       "any": [
-        {
-         "flag": "tak_told"
-        }
-       ]
-      },
-      "clue": [
-       "V_SEEN",
-       "V_SCARF"
-      ]
-     },
-     "text": "목요일 밤, 다들 어디 있었는지 확인한다. 신고 얘기는 하지 않는다. 탁 형사"
-    },
-    {
-     "when": {
-      "not": {
-       "any": [
-        {
-         "clue": "V_SEEN"
-        }
-       ]
-      },
-      "flag": "tak_told",
-      "clue": [
-       "V_SCARF"
-      ]
-     },
-     "text": "목요일 밤, 다들 어디 있었는지 확인한다. 신고 얘기는 하지 않는다. 은찬"
-    },
-    {
-     "when": {
-      "not": {
-       "any": [
-        {
-         "flag": "tak_told"
-        },
-        {
-         "clue": "V_SCARF"
-        }
-       ]
-      },
-      "clue": [
-       "V_SEEN"
-      ]
-     },
-     "text": "목요일 밤, 다들 어디 있었는지 확인한다. 신고 얘기는 하지 않는다. 탁 형사 / 어른 넷"
-    },
-    {
-     "when": {
-      "not": {
-       "any": [
-        {
-         "clue": "V_SEEN"
-        },
-        {
-         "clue": "V_SCARF"
-        }
-       ]
-      },
-      "flag": "tak_told"
-     },
-     "text": "목요일 밤, 다들 어디 있었는지 확인한다. 신고 얘기는 하지 않는다. 은찬 / 어른 넷"
-    },
-    {
-     "when": {
-      "not": {
-       "any": [
-        {
-         "clue": "V_SEEN"
-        },
-        {
-         "flag": "tak_told"
-        }
-       ]
-      },
-      "clue": [
-       "V_SCARF"
-      ]
-     },
-     "text": "목요일 밤, 다들 어디 있었는지 확인한다. 신고 얘기는 하지 않는다. 은찬 / 탁 형사"
-    },
-    {
-     "when": {
-      "not": {
-       "any": [
-        {
-         "clue": "V_SEEN"
-        },
-        {
-         "flag": "tak_told"
-        },
-        {
-         "clue": "V_SCARF"
-        }
-       ]
-      }
-     },
-     "text": "목요일 밤, 다들 어디 있었는지 확인한다. 신고 얘기는 하지 않는다. 은찬 / 탁 형사 / 어른 넷"
+     "text": "목요일 밤, 다들 어디 있었는지 확인한다. 신고 얘기는 하지 않는다."
     }
    ],
-   "until": {
-    "clue": [
-     "V_SEEN",
-     "V_SCARF"
-    ],
-    "flag": "tak_told"
-   },
    "me": [
     118,
     114
    ],
-   "ap": 99
+   "ap": 99,
+   "must": [
+    {
+     "id": "bus",
+     "when": {
+      "clue": "V_BUS"
+     },
+     "hint": "버스를 덜 둘러봤다."
+    },
+    {
+     "id": "eunchan",
+     "when": {
+      "clue": "V_SEEN"
+     },
+     "hint": "은찬에게 물을 것이 남았다."
+    },
+    {
+     "id": "report",
+     "when": {
+      "clue": "V_REPORT"
+     },
+     "hint": "파출소를 덜 둘러봤다."
+    },
+    {
+     "id": "tak",
+     "when": {
+      "flag": "tak_told"
+     },
+     "hint": "탁 형사에게 물을 것이 남았다."
+    },
+    {
+     "id": "four",
+     "when": {
+      "clue": "V_SCARF"
+     },
+     "hint": "마을 어른들에게 물을 것이 남았다."
+    }
+   ]
   },
   {
    "id": "v3_hall",
@@ -4222,7 +4165,13 @@
      "text": "가방 이름표의 「윤선희」가 누구인지 아직 모른다."
     }
    ],
-   "ap": 99
+   "ap": 99,
+   "must": [
+    {
+     "id": "shed",
+     "hint": "창고에 가 봐야 한다."
+    }
+   ]
   },
   {
    "id": "v3_bag",

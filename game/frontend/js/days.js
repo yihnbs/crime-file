@@ -6,7 +6,7 @@ import { bgm, sfx, stopBgm } from './audio.js';
 import { enterInterro, leaveInterro, reopen, rest, view } from './stage.js';
 import { answer, closeDialog, say, tale } from './ui/dialog.js';
 import { closeUp } from './ui/closeup.js';
-import { closeEyes, openEyes } from './ui/fx.js';
+import { fadeOut, fadeIn } from './ui/fx.js';
 import { choose, dayEnd } from './ui/night.js';
 import { lapse } from './ui/lives.js';
 import { notebook } from './ui/notebook.js';
@@ -14,7 +14,7 @@ import { laptop } from './ui/laptop.js';
 import { chatExtra, write } from './ui/dialog.js';
 import { dress } from './village/places.js';
 import { openBag } from './village/bag.js';
-import { scenery } from './village/show.js';
+import { hanging, hung, scenery } from './village/show.js';
 import { pointAt } from './village/room.js';
 import { tellClues } from './ui/fx.js';
 import { hear } from './village/sound.js';
@@ -26,16 +26,19 @@ let where = 'dark';              // 지금 화면: dark 까만 화면 · room �
 export const from = (what, beat = null) => { where = what; if (beat) last = beat; };
 let last = null;                 // 마지막으로 돌아다닌 토막. 문에 들어갔다 나오면 있던 자리에 선다
 
-/** 화면을 바꾼다. 눈을 감은 사이에 갈아 끼운다. free = 돌아다니는 낮이라 사람과 물건을 새로 세운다 */
-async function move(b, free = false) {
+/** 화면을 바꾼다. 까매진 사이에 갈아 끼우고, 다 되면 밝힌다. free = 돌아다니는 낮이라 사람과 물건을 새로 세운다. pic = 까만 화면에 걸 그림 */
+async function move(b, free = false, pic = '') {
   sfx.still(); const own = hear(b);
   if (!free && b.place === 'village_day' && view()?.world?.id === 'village_eve') b = { ...b, place: 'village_eve' };      // 저녁에 다시 들여다본 뒷마당과 장독은 저녁 빛이다
   const to = free ? 'world' : !b.place ? 'dark' : b.place === 'interro' ? 'room' : 'world';
-  if (to === where && (to === 'dark' || (to === 'world' && !free && !b.seats && !b.face && !b.me && view()?.world?.id === b.place))) return;
-  await closeEyes(500); $('#dialog').classList.toggle('interro', to === 'room');
+  if (to === where && ((to === 'dark' && pic === hung) || (to === 'world' && !free && !b.seats && !b.face && !b.me && view()?.world?.id === b.place))) return;
+  await fadeOut(); $('#dialog').classList.toggle('interro', to === 'room');
   if (where === 'room') await leaveInterro();
   if (to !== 'world') for (const id of ['#prompt', '#aim']) $(id)?.classList.add('hidden');      // 걷던 화면의 안내 글과 사람을 감싸던 모서리가 남지 않게
-  if (to === 'dark') { $('#black').classList.remove('hidden'); rest(); if (!own) stopBgm(); $('#lids').className = ''; where = to; return; }
+  if (to === 'dark') {
+    $('#black').classList.remove('hidden'); if (where !== 'dark') rest(); if (!own) stopBgm(); where = to; scenery(pic); await hanging(pic);
+    if (pic) await fadeIn(); else $('#lids').className = ''; return;
+  }
   if (to === 'room') { await enterInterro(b.with, b.desk); bgm('interro'); }
   else {
     const w = view()?.world; const place = !free ? b.place : b.places && !b.places.includes(w?.id) ? b.places[0] : w?.id ?? 'office';
@@ -47,15 +50,15 @@ async function move(b, free = false) {
   if (b.face) view()?.world?.face(b.face);             // 누구와 마주 보고 시작하나
   if (b.focus) view()?.focus(b.focus);                 // 무엇에 다가가서 시작하나
   $('#hud').classList.toggle('hidden', !free);
-  await openEyes();
+  await fadeIn();
 }
 
 const tell = (lines) => tale(lines, where);
 
 /** 장면 하나를 끝까지. 답은 서버가 본다. 틀리면 왜 아닌지 듣고 다시 고른다 */
-async function scene(b) {
+async function scene(b, first) {
   for (;;) {
-    const { lines, ask, pic } = await api.beat(); if (where === 'dark') scenery(pic ?? '');
+    const { lines, ask, pic } = first ?? await api.beat(); first = null; if (where === 'dark') scenery(pic ?? '');
     await tell(lines);
     if (!ask) break;
     if ('pic' in ask) scenery(ask.pic);
@@ -131,7 +134,7 @@ async function envelope(b) {
 }
 
 /** 지금 토막부터 이어 간다. 돌아다니는 낮이 나오면 play() 를 부르고 끝난다. 할 일은 js/main.js 가 준다 */
-export async function follow({ busy, play, night, home, quit }) {
+export async function follow({ busy, play, night, home }) {
   for (;;) {
     const b = now();
     if (b.kind === 'free') {
@@ -141,21 +144,28 @@ export async function follow({ busy, play, night, home, quit }) {
     busy();
     if (b.kind === 'end') {
       await move({}); const s = store.state; let gone = null; const redo = new Promise((r) => { gone = r; });
-      const off = dayEnd({ title: b.title, sum: [['pin', tr('sum.clues', s.clues.length)], ['quill', tr('sum.said', s.testimonies.length)]], note: b.note ?? '', acts: [...(b.again ? [[tr('village.redo'), gone]] : []), [tr('go.home'), home], [tr('go.quit'), quit]] });
+      const off = dayEnd({ title: b.title, sum: [['pin', tr('sum.clues', s.clues.length)], ['quill', tr('sum.said', s.testimonies.length)]], note: b.note ?? '', acts: [...(b.again ? [[tr('village.redo'), gone]] : []), [tr('go.home'), home]] });
       if (!hear(b)) bgm('lullaby'); if (!b.again) return;
       await redo; await api.rewind(); off(); stopBgm(); where = 'dark'; continue;
     }
-    await move(b);
+    const first = b.kind === 'scene' ? await api.beat() : null;      // 무슨 그림이 걸릴지 먼저 알아야 어두운 사이에 걸어 둔다
+    await move(b, false, first?.pic ?? '');
     if (b.kind === 'final') { await envelope(b); continue; }
-    if (b.kind === 'night') { await night(b.people); where = 'dark'; } else await scene(b);
+    if (b.kind === 'night') { await night(b.people); where = 'dark'; } else await scene(b, first);
     await api.next(b.id);
   }
 }
 
-/** 경찰서로 돌아간다. 한 번 묻는다 */
-export async function goBack() {
-  const yes = await answer({ id: null, name: '', text: tr('day.back_ask'), options: [{ id: 'yes', text: tr('day.back') }, { id: 'no', text: tr('day.stay') }], stay: true });
-  closeDialog(); return yes === 'yes';
+/** 넘어가는 단추를 눌렀다. 한 번 묻고, go 로 넘어가 본다. 덜 했으면 서버가 막는다 (backend 의 must): 주인공이 한마디 하고, 힌트를 볼지 고른다.
+ *  무엇이 남았는지는 힌트를 골랐을 때만, 하나씩 나온다. label = 넘어가는 말. 돌려주는 것: 넘어갔으면 서버의 답, 아니면 null */
+export async function goBack(label, go, hint) {
+  const pick = (text, options) => answer({ id: null, name: '', text, options: [...options, { id: 'no', text: tr('day.stay') }], stay: true });
+  if (await pick(tr('day.back_ask'), [{ id: 'yes', text: label }]) !== 'yes') { closeDialog(); return null; }
+  try { const r = await go(); closeDialog(); return r; } catch (e) {
+    if (e.code !== 'stuck') { closeDialog(); throw e; }
+    if (await pick(e.message, [{ id: 'hint', text: tr('day.hint') }]) === 'hint') { const { text } = await hint(); if (text) await say([{ who: '', text }]); }
+    closeDialog(); return null;
+  }
 }
 
 /** 지금은 못 가는 곳이면 까닭을 말하고 true */

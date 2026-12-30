@@ -20,7 +20,7 @@ import { World } from './world.js';
 import OfficeScene from './scenes/OfficeScene.js';
 import InterroScene from './scenes/InterroScene.js';
 
-const FADE = 260;                // 장소를 옮길 때 어두워지는 시간 (ui.css 의 #game.dark 와 같다)
+const FADE = 500;                // 장소를 옮길 때 어두워지는 시간 (ui.css 의 #game.dark 와 같다)
 const box = document.getElementById('game');
 const wait = (ms) => new Promise((r) => { setTimeout(r, ms); });
 const forced = new URLSearchParams(location.search).get('map');           // 주소의 ?map=2d · ?map=3d 가 설정보다 먼저다

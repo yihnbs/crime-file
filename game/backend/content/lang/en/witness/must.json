@@ -1,0 +1,15 @@
+{
+ "no": "I can't close my eyes yet. Something is nagging at me.",
+ "1.lead": "My memory is blank. Let me start with this room.",
+ "1.must.BRUISE.hint": "The back of my hand throbs. Let me look in the mirror.",
+ "1.must.M1.hint": "I keep hearing rain. Where was I that night?",
+ "2.lead": "All three of them look at me differently. Let me talk to them one at a time.",
+ "2.must.doyun.hint": "I haven't talked with Doyun yet.",
+ "2.must.sera.hint": "I haven't talked with Sera yet.",
+ "2.must.mansu.hint": "I haven't talked with Mansu yet.",
+ "2.must.M2.hint": "Doyun says we had a fight.",
+ "2.must.M4.hint": "Where could my phone be? I was replying to someone.",
+ "3.lead": "The button, the message, the entry log. Let me think back, one at a time.",
+ "3.must.M5.hint": "They say I was holding a button.",
+ "3.must.M3.hint": "At the end of a sleeve there must have been a hand."
+}

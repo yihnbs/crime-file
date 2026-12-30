@@ -2,23 +2,9 @@
 from .content import Content
 from .state import GameState
 
-ENOUGH = 8                         # 1일차에 이만큼 해 봤으면 돌아가도 된다
-
 
 class Spent(Exception):
     """한 가지만 할 수 있는 때(once)에 이미 다른 것을 했다."""
-
-
-def did(state: GameState) -> list[str]:
-    """이 토막에서 해 본 일 (물건 하나, 물은 말 하나, 문서 하나). 이 칸이 없던 옛 저장은 남은 흔적으로 센다"""
-    old = lambda: [f"o:{o}" for o, d in state.flags.get("looked_day", {}).items() if d == state.day] + [f"t:{n}:{t}" for n, ts in state.flags.get("asked", {}).items() for t in ts]      # noqa: E731
-    return state.flags["did"] if "did" in state.flags else old()
-
-
-def do(state: GameState, key: str) -> None:
-    """한 일을 적는다. 같은 일을 또 해도 한 번이다"""
-    done = did(state)
-    state.flags["did"] = done if key in done else done + [key]
 
 
 def once(state: GameState, key: str) -> None:
@@ -116,11 +102,6 @@ def autopsy_report(state: GameState) -> None:
     """부검 전화로 들은 두 가지."""
     add_clue(state, "K2")
     add_clue(state, "T1")
-
-
-def day1_ready(state: GameState) -> bool:
-    """1일차를 끝내도 되나: 대표의 거짓말을 깼거나, 이것저것 해 볼 만큼 해 봤다"""
-    return state.phase == "day" and bool(state.flags.get("boss_contradicted") or len(did(state)) >= ENOUGH)
 
 
 def end_day(state: GameState) -> None:

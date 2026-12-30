@@ -5,6 +5,8 @@
 - clues, people : 새 단서와, 대화 상대가 아닌 사람의 이름
 
 장면은 다음 물음까지 한 토막씩만 화면으로 보낸다. 답이 맞는지도 서버가 정한다. 정답이 미리 나가지 않게.
+- must    : 그날(토막) 꼭 할 것 [{id, when, hint}]. 다 해야 「경찰서로 돌아간다」가 통한다. 1일차 것은 day1 에 있다.
+            막을 때는 no 한 줄만 말한다. 무엇이 남았는지는 플레이어가 힌트를 눌렀을 때만, 하나씩 나간다 (hint)
 days.json 이 비어 있으면 게임은 1일차 끝에서 멈춘다. 형식 설명: 대본/옮기는_법.md
 """
 import re
@@ -14,7 +16,6 @@ from dataclasses import replace
 from . import lives
 from .content import Content
 from .lang import again
-from .rules import day1_ready, did
 from .state import GameState, Testimony
 
 SEARCHES = 10                              # 새날에 다시 차는 노트북 검색 횟수 (state.py 의 처음 값과 같다)
@@ -34,6 +35,11 @@ def _broken(s: GameState) -> set[str]:
     return {l for n in s.npc.values() for l in n.contradicted} | {l for v in s.flags.get("xbroken", {}).values() for l in v}
 
 
+def _told(s: GameState, npc: str, topic: str | None) -> bool:
+    done = s.flags.get("asked", {}).get(npc, []) + s.flags.get("heard", {}).get(npc, [])
+    return topic in done if topic else bool(done)
+
+
 CHECK = {
     "day": lambda v, s: s.day in _all(v),
     "from": lambda v, s: s.day >= v,                                          # 그날부터 쭉
@@ -44,7 +50,8 @@ CHECK = {
     "is": lambda v, s: all(s.flags.get(k) == x for k, x in v.items()),
     "interrogated": lambda v, s: all(s.interrogated.get(d) == n for d, n in v.items()),      # {"1": "boss"} 첫날 밤에 대표를 불렀다
     "looked": lambda v, s: all(s.flags.get("looked_day", {}).get(o, 99) <= d for o, d in v.items()),      # {"body": 1} 그 물건을 1일차가 가기 전에 봤다
-    "did": lambda v, s: len(did(s)) >= v,                                     # 이 토막에서 해 본 일이 이만큼
+    "told": lambda v, s: all(_told(s, n, t) for n, t in v.items()),           # {"kim": "night"} 그 사람에게 그 화제를 물었다. null 이면 아무 화제나
+    "said": lambda v, s: any(v in (t.id, t.lie_id) for t in s.testimonies),   # 이 말이 증언으로 적혀 있다 (직접 친 말로 들었을 때)
     "not": lambda v, s: not holds(v, s),
     "any": lambda v, s: any(holds(w, s) for w in v),
 }
@@ -231,7 +238,6 @@ def enter(content: Content, s: GameState, bid: str) -> None:
             s.beat, s.at, s.chose, s.miss = b["id"], 0, None, 0
             s.phase, s.talk_session, s.interro = KINDS[b["kind"]], None, None
             if b["kind"] == "free":
-                s.flags["did"] = []
                 s.flags.pop("once", None)
                 if b.get("once"):                        # 한 가지만 할 수 있다 (rules.once)
                     s.flags["once"] = ""
@@ -409,21 +415,47 @@ def l_ok(line: dict, k: int) -> bool:
 
 
 def due(content: Content, s: GameState) -> bool:
-    """돌아다니는 낮이 저절로 끝날 때인가. "leave": "ask" 인 사건은 저절로 안 끝나고, 돌아갈 단추만 나온다 (ready)"""
+    """돌아다니는 낮이 저절로 이어질 때인가 (until 이 있는 토막만: 민박집에서 방을 물었다)"""
     b = beat(content, s)
-    return bool(b and b["kind"] == "free" and _raw(content).get("leave") != "ask" and b.get("until") and holds(b["until"], s))
+    return bool(b and b["kind"] == "free" and b.get("until") and holds(b["until"], s))
 
 
 def _raw(content: Content) -> dict:
     return (content.raw or content).days or {}
 
 
-def ready(content: Content, s: GameState) -> bool:
-    """이제 돌아가도 되나. 무엇이 남았는지는 말하지 않는다"""
+def left(must: list[dict], s: GameState) -> list[dict]:
+    """꼭 할 것 가운데 남은 것. when 이 없는 것은 문으로 들어가는 것처럼, 하면 바로 다음 장면이 되는 일이다"""
+    return [m for m in must if "when" not in m or not holds(m["when"], s)]
+
+
+def _here(content: Content, s: GameState) -> dict | None:
+    """꼭 할 것이 적힌 자리: 돌아다니는 토막이거나 1일차의 낮"""
     b = beat(content, s)
-    if not b:
-        return not s.beat and day1_ready(s)
-    return b["kind"] == "free" and (not b.get("until") or holds(b["until"], s))
+    if b:
+        return b if b["kind"] == "free" else None
+    return _raw(content).get("day1", {}) if not s.beat and s.phase == "day" else None
+
+
+def can_leave(content: Content, s: GameState) -> bool:
+    """넘어가는 단추를 눌러 볼 수 있는 때인가. 다 했는지와는 상관없다: 화면에는 이것만 나간다"""
+    return _here(content, s) is not None
+
+
+def ready(content: Content, s: GameState) -> bool:
+    """꼭 할 것을 다 했나. 이 답은 화면으로 안 나간다"""
+    b = _here(content, s)
+    return b is not None and not left(b.get("must", []), s)
+
+
+def hint(content: Content, s: GameState) -> str:
+    """플레이어가 힌트를 눌렀다. 남은 것 하나를, 장소나 사람 이름까지만"""
+    return next((m["hint"] for m in left((_here(content, s) or {}).get("must", []), s)), "")
+
+
+def refusal(content: Content) -> str:
+    """덜 했을 때 하는 한마디"""
+    return _raw(content).get("no", "")
 
 
 def forward(content: Content, s: GameState) -> None:
@@ -434,7 +466,7 @@ def forward(content: Content, s: GameState) -> None:
             raise Stuck("day1")
         enter(content, s, _beats(content)[0]["id"])
         return
-    if b["kind"] in ("final", "end") or (_raw(content).get("leave") == "ask" and b["kind"] == "free" and not ready(content, s)):
+    if b["kind"] in ("final", "end") or (b["kind"] == "free" and not due(content, s) and not ready(content, s)):
         raise Stuck(b["id"])
     if b["kind"] == "scene":
         trial = s.model_copy(deep=True)
@@ -500,7 +532,7 @@ def final(content: Content, s: GameState, do: str, name=None, slot=None, clue=No
 def public(content: Content, s: GameState) -> dict:
     """지금 토막. 정답(ok, culprit, 결말 이름, 다음에 올 것)은 하나도 안 보낸다"""
     b = beat(content, s)
-    out = {"has_next": has_next(content), "beat": None, "stage": content.stage or {}, "fresh": [o for o, m in content.marks.items() if s.flags.get("looked", {}).get(o) != m]}
+    out = {"has_next": has_next(content), "leave": can_leave(content, s), "beat": None, "stage": content.stage or {}, "fresh": [o for o, m in content.marks.items() if s.flags.get("looked", {}).get(o) != m]}
     if not b:
         return out
     row = {"id": b["id"], "kind": b["kind"], **{k: b[k] for k in ("place", "with", "time", "places", "closed", "title", "note", "seats", "open", "me", "walk", "mute", "face", "focus", "tight", "desk") if k in b}}
@@ -545,6 +577,9 @@ def problems(content: Content) -> list[str]:
             bad.append(f"{where}: {e}")
         for c in _all((w or {}).get("clue", [])):
             clue(c, where)
+        for n, t in (w or {}).get("told", {}).items():
+            if n not in known or t and t not in [x["id"] for x in known[n].get("topics", [])]:
+                bad.append(f"{where}: 없는 화제 {n}.{t}")
 
     def clue(c, where):
         if c not in clues:
@@ -562,7 +597,7 @@ def problems(content: Content) -> list[str]:
             for k, v in o.items():
                 if k not in ("when", "unlock"):
                     walk(v, f"{where}.{k}")
-    walk({k: d[k] for k in ("beats", "patches") if k in d}, "days")
+    walk({k: d[k] for k in ("day1", "beats", "patches") if k in d}, "days")
     if len(set(ids)) != len(ids):
         bad.append("beats: 같은 id 가 둘")
     for b in beats:
@@ -572,6 +607,8 @@ def problems(content: Content) -> list[str]:
         for o in [o for l in b.get("lines", []) for o in l.get("look", [])]:
             if "enter" in o and o["enter"] not in ids:
                 bad.append(f"{b['id']}.{o['id']}: 없는 토막 {o['enter']}")
+        if b.get("kind") == "free" and not b.get("must") and not b.get("once"):
+            bad.append(f"{b['id']}: 꼭 할 것(must)이 없다")
         if b.get("kind") not in KINDS:
             bad.append(f"{b['id']}: 모르는 종류 {b.get('kind')}")
         for i, l in enumerate(b.get("lines", [])):

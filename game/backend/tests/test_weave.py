@@ -11,6 +11,7 @@ from app.llm import MockLLM
 from app.main import create_app
 from app.memory import FakeEmbedder, Memory
 from app.state import Store, new_state
+from tests.test_api import finish_day
 from tests.test_day1 import FORBIDDEN
 from tests.test_lang import HANGUL, numbers
 
@@ -182,9 +183,7 @@ def test_a_lie_in_the_middle(pen):
 def test_a_question_in_the_room_costs_one(pen):
     c = pen("talks", {"sua": {"company": {"lines": [W("me", "회사는요?"), {"fact": "sua_work"}, {"ask": [W("me", "네"), W("me", "음")]}, W("sua", "끝")]}}})
     sid = c.post("/api/new").json()["sid"]
-    for o in REAL.objects:
-        c.post("/api/investigate", json={"sid": sid, "object": o})
-    assert c.post("/api/end_day", json={"sid": sid}).status_code == 200
+    finish_day(c, sid)
     c.post("/api/interrogate", json={"sid": sid, "npc": "sua"})
     assert ask(c, sid, choice="company", room="interrogation")["state"]["interro"]["left"] == 4
     assert ask(c, sid, choice="company", reply=1, room="interrogation")["state"]["interro"]["left"] == 4

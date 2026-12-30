@@ -45,7 +45,7 @@ def have(r):
 def to_ch4(do):
     do("look", spot="w_hand")
     r = do("recall", text="비")
-    assert r["event"] is None and r["state"]["chapter"] == 1 and r["state"]["ready"]      # 저절로 안 넘어간다
+    assert r["event"] is None and r["state"]["chapter"] == 1 and r["state"]["leave"]      # 저절로 안 넘어간다
     assert do("next", n=1)["event"] == {"type": "chapter", "n": 2}
     assert do("next", n=1)["event"] is None                     # 끊겼다가 두 번 온 부름
     do("next", ok=False, n=2)
@@ -60,7 +60,7 @@ def to_ch4(do):
     r = do("recall", text="손")
     assert r["id"] == "M3" and r["event"] is None
     r = do("next", n=3)
-    assert r["event"]["n"] == 4 and not r["state"]["ready"]
+    assert r["event"]["n"] == 4 and not r["state"]["leave"]
 
 
 def to_final(do):

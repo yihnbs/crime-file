@@ -8,8 +8,8 @@ import { PLACES } from './places.js';
 import { notebook } from './ui/notebook.js';
 import { laptop } from './ui/laptop.js';
 import { panel, AI_SAID } from './ui/panel.js';
-import { toast, tellClues, keysBar, shake, closeEyes, openEyes } from './ui/fx.js';
-import { showHud } from './ui/hud.js';
+import { toast, tellClues, keysBar, shake, fadeOut, fadeIn } from './ui/fx.js';
+import { leaveWord, showHud } from './ui/hud.js';
 import { choose, dayEnd } from './ui/night.js';
 import { chosen, lapse, showLives } from './ui/lives.js';
 import * as days from './days.js';
@@ -42,13 +42,13 @@ document.querySelectorAll('[data-open]').forEach((b) => b.addEventListener('clic
   ({ notebook, laptop, panel })[b.dataset.open].toggle();
 }));
 
-/** 다른 화면을 띄워도 되는 때인가. 대화나 심문 중에는 되고, 컷신이나 눈을 감고 뜨는 동안에는 안 된다 */
+/** 다른 화면을 띄워도 되는 때인가. 대화나 심문 중에는 되고, 컷신이나 화면이 바뀌는 동안에는 안 된다 */
 const calm = () => (guest ? witness.calm() : ['play', 'night'].includes(phase)) && !document.querySelector('.modal:not(.hidden)') && !$('#lids').className && $('#black').classList.contains('hidden');
 let saving = false;
 /** 저장 칸을 골라 저장한다. 게임 중 메뉴에서 불렀으면 끝나고 메뉴로 돌아간다 */
 async function saveNow() {
   if (!store.state || saving || slotsOpen() || optionsOpen() || logOpen()) return;
-  if (!pause.isOpen() && !calm()) { sfx.deny(); toast(tr('save.not_now'), 'warn'); return; }
+  if (!pause.isOpen() && !(phase === 'end' && !$('#lids').className) && !calm()) { sfx.deny(); toast(tr('save.not_now'), 'warn'); return; }
   saving = true;
   try { const n = await pickSlot({ saving: true }); if (n) { await saveTo(n); sfx.clue(); toast(tr('save.done', n), 'save'); } }
   catch { sfx.deny(); toast(tr('save.fail'), 'warn'); } finally { saving = false; }
@@ -143,14 +143,18 @@ async function goDays(from) {
   await days.follow({
     busy() { phase = 'cutscene'; mood.suspend(true); hide('#hud'); hide('#prompt'); },
     play() { phase = 'play'; showLives(); mood.suspend(false); mood.dayBgm(); },
-    night, home: goHome, quit,
+    night, home: goHome,
   });
 }
 let leaving = false;
 $('[data-back]').addEventListener('click', async () => {
-  if (leaving || interacting || store.busy || phase !== 'play' || !store.state.ready || !calm()) return;
+  if (leaving || interacting || store.busy || phase !== 'play' || !store.state.leave || !calm()) return;
   leaving = true;
-  try { if (await days.goBack()) { const ev = store.state.beat ? { type: 'beat' } : (await api.endDay()).event; if (ev) await handleEvent(ev); } } finally { leaving = false; }
+  const b = store.state.beat;
+  try {
+    const r = await days.goBack(leaveWord(store.state), () => (b ? api.next(b.id) : api.endDay()), api.hint);
+    if (r && b) { phase = 'cutscene'; await goDays('world'); } else if (r?.event) await handleEvent(r.event);
+  } catch (e) { sfx.deny(); toast(e.message, 'warn'); } finally { leaving = false; }
 });
 
 async function handleEvent(ev) {
@@ -163,7 +167,7 @@ async function handleEvent(ev) {
   hide('#prompt'); hide('#hud');
   await wait(600);
   stopBgm();
-  await closeEyes(700);           // 졸음처럼 천천히 감긴다
+  await fadeOut();
   show('#black');
   rest();
   $('#lids').className = '';
@@ -181,10 +185,10 @@ async function handleEvent(ev) {
 /** 심문 → 하루 끝 */
 async function evening() {
   await night();
-  await closeEyes(600);
+  await fadeOut();
   endOfDay();
   await wait(400);
-  await openEyes();
+  await fadeIn();
 }
 
 // ------------------------------------------------------------------ 밤: 하루 한 번 심문
@@ -200,18 +204,18 @@ async function night(ids = SUSPECTS) {
   if (!npc) return;
   if (!going) await api.interrogate(npc);
   tellClues(store.state.clues);   // 대화 중에 낮이 끝났으면 부검 증거가 여기서 들어온다
-  await closeEyes(500);
+  await fadeOut();
   await enterInterro(npc);
   hide('#black');
   hide('#prompt');
   hide('#hud');
   bgm('interro');
-  await openEyes();
+  await fadeIn();
   await say([{ who: tr('me'), text: tr('night.start', NPCS[npc].name), portrait: null }]);
   await talk(npc, { room: 'interrogation' });
   await api.interrogateEnd();
   stopBgm();
-  await closeEyes(500);
+  await fadeOut();
   await leaveInterro();
   show('#black');
   rest();
@@ -223,7 +227,9 @@ function endOfDay() {
   hide('#hud');
   const s = store.state;
   const more = s.has_next;       // 다음 날이 있으면 이어 간다. 없으면 여기서 끝이다
-  const shut = dayEnd({ title: tr('day.end'), sum: [['pin', tr('sum.clues', s.clues.length)], ['quill', tr('sum.said', s.testimonies.length)]], note: '', acts: [...(more ? [[tr('day.go'), async () => { shut(); show('#black'); stopBgm(0.6); await api.next(); await goDays('dark'); }]] : []), [tr('go.home'), goHome], [tr('go.quit'), quit]] });
+  let gone = false;              // 어두워지는 동안 또 눌러도 한 번만
+  const tomorrow = async () => { if (gone) return; gone = true; stopBgm(0.6); await fadeOut(); await api.next(); shut(); show('#black'); $('#lids').className = ''; await goDays('dark'); };
+  const shut = dayEnd({ title: tr('day.end'), sum: [['pin', tr('sum.clues', s.clues.length)], ['quill', tr('sum.said', s.testimonies.length)]], remark: more && api.remark().then((r) => r.text), acts: [...(more ? [[tr('day.go'), tomorrow], [tr('pause.save'), saveNow]] : []), [tr('go.home'), goHome]] });
   bgm('lullaby');
 }
 
@@ -295,7 +301,7 @@ async function menu() {
     } while (pick && !(await caseTitle(pick)));
   }
   stopBgm(1.5);
-  await closeEyes(400);
+  await fadeOut(400);
   show('#black');
   stopTitle(); hide('#title'); closeWitnessTitle(); closeHome();
   $('#lids').className = '';
@@ -353,12 +359,12 @@ async function goOn(old) {
   if (store.state.can_interrogate) await handleEvent({ type: 'autopsy' }); else await evening();
 }
 
-/** 검은 화면에서 눈을 뜨고 수사를 시작한다 */
+/** 검은 화면이 밝아지고 수사를 시작한다 */
 async function wake() {
-  await closeEyes(250);           // 검은 화면 위에서 눈꺼풀을 덮고
+  await fadeOut(0);               // 이미 까만 화면이다. 덮어 두고 치운다
   hide('#black');
   show('#hud');
-  await openEyes();               // 천천히 눈을 뜨며 현장이 보인다
+  await fadeIn();               // 천천히 밝아지며 현장이 보인다
   phase = 'play'; showLives();
   mood.dayBgm();
   keysBar([[tr('keys.move'), tr('keys.walk')], ['Space', tr('keys.act')], ['N', tr('keys.book')], ['L', tr('keys.laptop')]]);

@@ -1,5 +1,92 @@
 {
- "leave": "ask",
+ "no": "이대로 돌아가면 찜찜하다. 조금 더 있자.",
+ "day1": {
+  "must": [
+   {
+    "id": "body",
+    "when": {
+     "looked": {
+      "body": 1
+     }
+    },
+    "hint": "12층, 윤 이사 곁을 아직 제대로 안 봤다."
+   },
+   {
+    "id": "trophy",
+    "when": {
+     "clue": "W1"
+    },
+    "hint": "12층, 윤 이사 방에 덜 본 것이 있다."
+   },
+   {
+    "id": "server",
+    "when": {
+     "looked": {
+      "server_door": 1
+     }
+    },
+    "hint": "12층, 서버실 앞에 아직 안 가 봤다."
+   },
+   {
+    "id": "sua",
+    "when": {
+     "any": [
+      {
+       "told": {
+        "sua": "last_night"
+       }
+      },
+      {
+       "said": "sua_night"
+      }
+     ]
+    },
+    "hint": "백수아에게 물을 것이 남았다."
+   },
+   {
+    "id": "boss",
+    "when": {
+     "any": [
+      {
+       "told": {
+        "boss": "last_night"
+       }
+      },
+      {
+       "said": "boss_home"
+      },
+      {
+       "broken": "boss_home"
+      }
+     ]
+    },
+    "hint": "강태오에게 물을 것이 남았다."
+   },
+   {
+    "id": "sunja",
+    "when": {
+     "any": [
+      {
+       "told": {
+        "sunja": "discovery"
+       }
+      },
+      {
+       "said": "sunja_found"
+      }
+     ]
+    },
+    "hint": "오순자에게 물을 것이 남았다."
+   },
+   {
+    "id": "kim",
+    "when": {
+     "clue": "R1"
+    },
+    "hint": "김다은에게 물을 것이 남았다."
+   }
+  ]
+ },
  "clues": {
   "K3": {
    "name": "통신사 답변",
@@ -175,31 +262,48 @@
    "kind": "free",
    "lead": [
     {
-     "when": {
-      "clue": [
-       "K1",
-       "T5"
-      ]
-     },
-     "text": "더 볼 것이 없으면 경찰서로 돌아간다."
-    },
-    {
      "text": "어제 못 본 것과 새로 열린 것을 본다."
     }
    ],
-   "until": {
-    "any": [
-     {
-      "clue": [
-       "K1",
-       "T5"
-      ]
+   "must": [
+    {
+     "id": "phone",
+     "when": {
+      "clue": "K1"
      },
-     {
-      "did": 6
-     }
-    ]
-   }
+     "hint": "12층, 윤 이사 방에 다시 볼 것이 있다."
+    },
+    {
+     "id": "line",
+     "when": {
+      "clue": "T5"
+     },
+     "hint": "12층 사무실을 덜 둘러봤다."
+    },
+    {
+     "id": "server",
+     "when": {
+      "clue": "T2"
+     },
+     "hint": "12층, 서버실 앞에 다시 가 본다."
+    },
+    {
+     "id": "guard",
+     "when": {
+      "told": {
+       "guard": "friday"
+      }
+     },
+     "hint": "마동철에게 물을 것이 남았다."
+    },
+    {
+     "id": "stairs",
+     "when": {
+      "clue": "D1"
+     },
+     "hint": "1층 로비를 덜 둘러봤다."
+    }
+   ]
   },
   {
    "id": "d2_boss",
@@ -1312,19 +1416,22 @@
     "office"
    ],
    "closed": "312건부터 본다. 열쇠가 주머니에 있다.",
-   "until": {
-    "any": [
-     {
-      "clue": [
-       "K9",
-       "K14"
-      ]
+   "must": [
+    {
+     "id": "cabinet",
+     "when": {
+      "clue": "K9"
      },
-     {
-      "did": 6
-     }
-    ]
-   }
+     "hint": "12층, 재무팀 자리에 열어 볼 것이 있다."
+    },
+    {
+     "id": "copier",
+     "when": {
+      "clue": "K14"
+     },
+     "hint": "12층 사무실을 덜 둘러봤다."
+    }
+   ]
   },
   {
    "id": "d3_missed",
@@ -1626,16 +1733,15 @@
      "text": "동그라미 친 기록을 사람에게 확인한다."
     }
    ],
-   "until": {
-    "any": [
-     {
+   "must": [
+    {
+     "id": "kim",
+     "when": {
       "clue": "R2"
      },
-     {
-      "did": 6
-     }
-    ]
-   }
+     "hint": "김다은에게 물을 것이 남았다."
+    }
+   ]
   },
   {
    "id": "d3_dain",
@@ -1895,6 +2001,43 @@
    "lead": [
     {
      "text": "영상 속 사람이 그날 밤 무엇을 했는지 찾는다."
+    }
+   ],
+   "must": [
+    {
+     "id": "basket",
+     "when": {
+      "clue": "K12"
+     },
+     "hint": "국밥집을 덜 둘러봤다."
+    },
+    {
+     "id": "owner",
+     "when": {
+      "told": {
+       "owner": "thu"
+      }
+     },
+     "hint": "탁만수에게 물을 것이 남았다."
+    },
+    {
+     "id": "sunja",
+     "when": {
+      "any": [
+       {
+        "told": {
+         "sunja": "loud"
+        }
+       },
+       {
+        "said": "sunja_mix"
+       },
+       {
+        "broken": "sunja_mix"
+       }
+      ]
+     },
+     "hint": "오순자에게 물을 것이 남았다."
     }
    ]
   },

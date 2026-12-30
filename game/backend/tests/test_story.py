@@ -79,9 +79,21 @@ def test_every_name_in_the_story_exists():
     assert used <= flags
 
 
-def test_pressing_only_the_button_reaches_the_envelope(p):
+def lose_the_scarf(p):
+    """목도리를 못 찾은 판. 이제는 꼭 할 것이라 보통은 이렇게 못 오고, 옛 저장으로만 온다"""
+    p.until("d3_pm")
+    p.idle(skip="basket")
+    s = p.store.load(p.sid)
+    days.enter(days.at(REAL, s), s, "d3_evening")
+    p.store.save(s)
+    p.s = p.http.get("/api/state", params={"sid": p.sid}).json()["state"]
     p.until("final_pick")
-    assert MUST <= set(p.clues) and "K12" not in p.clues
+    assert "K12" not in p.clues
+
+
+def test_only_the_musts_reach_the_envelope(p):
+    p.until("final_pick")
+    assert MUST | {"K12", "D1"} <= set(p.clues)
     for word in ("더미", "undefined", "{note_name", "{accused", "None"):
         assert word not in "".join(p.heard)
     assert close(p, None, {}) == "상장 전야 · 종결"
@@ -90,7 +102,7 @@ def test_pressing_only_the_button_reaches_the_envelope(p):
 
 @pytest.mark.parametrize("name,line", [("boss", "9시 53분"), ("jiho", "헤드폰"), ("sunja", "짐도 못 쌌다")])
 def test_wrong_names(p, name, line):
-    p.until("final_pick")
+    lose_the_scarf(p)
     p.heard = []
     assert close(p, name, {"there": ["K10"]}) == "상장 전야 · 놓침"
     assert sum(line in h for h in p.heard) == 1
@@ -98,17 +110,17 @@ def test_wrong_names(p, name, line):
 
 
 def test_right_name_with_an_empty_slot_is_closed_without_a_verdict(p):
-    p.until("final_pick")
+    lose_the_scarf(p)
     assert close(p, "sua", {"there": ["K10"], "call": ["K13", "K5"]}) == "상장 전야 · 종결"
     assert any("이 칸이 비었잖아" in h for h in p.heard)
 
 
 def test_seeing_everything_leads_to_the_truth(p):
     p.until("d2_day")
-    assert p.s["day"] == 2 and not p.s["ready"]
+    assert p.s["day"] == 2 and p.s["leave"]
     for o in ("phone", "floor_line", "server_door", "l_stairs", "body", "balloons", "cabinet", "g_tv", "l_wreath", "sua_desk", "whiteboard"):
         see(p, o)
-    assert p.s["ready"] and {"K1", "T5", "T2", "D1"} <= set(p.clues)
+    assert {"K1", "T5", "T2", "D1"} <= set(p.clues)
     assert ask(p, "boss") == ["토요일에도 일하시네요. …그 전화 건은, 뭐가 좀 나왔습니까."]
     assert ask(p, "boss", "call905") == ["실사 얘기였습니다. 3분이면 끝날 얘기예요."]
     assert ask(p, "boss", "call905") == ["3분 12초요. 재 보셨으면 아시겠네요."]
@@ -135,13 +147,13 @@ def test_seeing_everything_leads_to_the_truth(p):
     assert ask(p, "boss", "cabinet") == ["결재한 사람 이름, 보셨겠네요. 거기 제 이름은 없습니다."]
     assert ask(p, "boss", "last_night") == ["9시 53분에 올라갔고, 이미 죽어 있었습니다. 더 드릴 말씀은 변호사가 합니다."]
     r = see(p, "copier")
-    assert r["event"] is None and p.s["ready"] and p.beat == "d3_am", (r["clue"], p.clues, p.beat)
+    assert r["event"] is None and p.beat == "d3_am", (r["clue"], p.clues, p.beat)
     p.next()
     p.until("d3_noon")
     assert extra(p, "owner") == ["왔어? 앉아. …내일이지, 그거. 나도 잠을 못 잤네."]
     assert [t["label"] for t in p.post("/api/extra", npc="kim")["topics"]].count("목요일 밤 9시 31분") == 1
     r = p.post("/api/extra", npc="kim", text="목요일 밤 9시 31분에 어디 있었어요?")
-    assert r["event"] is None and p.s["ready"] and "R2" in p.clues and r["after"][0]["id"] == "me"
+    assert r["event"] is None and "R2" in p.clues and r["after"][0]["id"] == "me"
     p.next()
     p.scene()
     assert p.beat == "d3_pm" and "K10" in p.clues
@@ -173,7 +185,7 @@ def test_seeing_everything_leads_to_the_truth(p):
 
 
 def test_can_find_the_scarf_on_the_last_look(p):
-    p.until("final_pick")
+    lose_the_scarf(p)
     p.post("/api/final", do="back")
     p.scene()
     assert p.beat == "final_extra" and see(p, "g_stairs")["event"] is None and "K12" in p.clues
@@ -183,11 +195,10 @@ def test_can_find_the_scarf_on_the_last_look(p):
 
 
 def test_forbidden_words_never_reach_the_ai(p):
-    """아직 꺼내면 안 되는 말을 직접 치면 정해진 글이 나온다. 한 일로도 안 센다"""
+    """아직 꺼내면 안 되는 말을 직접 치면 정해진 글이 나온다"""
     def bars(npc, text):
-        done = p.store.load(p.sid).flags["did"]
         r = p.post("/api/talk", npc=npc, text=text)
-        return r["line"] is None and r["after"][0]["id"] in (None, npc) and p.store.load(p.sid).flags["did"] == done and r["after"][0]["text"]
+        return r["line"] is None and r["after"][0]["id"] in (None, npc) and r["after"][0]["text"]
     p.until("d2_day")
     assert "우리만" in bars("sua", "그거 예약 전화였죠") and "우리만" in bars("boss", "가짜 전화 아세요")
     p.until("d3_am")
@@ -234,7 +245,8 @@ def test_answers_never_reach_the_browser(p):
         for c in cs:
             p.post("/api/final", do="put", slot=slot, clue=c)
     blob = "".join(p.raw)
-    for word in ("culprit", "contradicted_by", '"need"', '"ending"', "lie_id", '"gates"', "keywords", "end_true", "final_duel", "owner_same", "sunja_mix"):
+    blob = re.sub(r'"contradicted":\[[^\]]*\]', "", blob)          # 이미 깨뜨린 것은 알아도 된다
+    for word in ("culprit", "contradicted_by", '"need"', '"ending"', "lie_id", '"gates"', "keywords", "end_true", "final_duel", "owner_same", '"must"', '"hint"'):
         assert word not in blob, word
 
 
@@ -257,8 +269,8 @@ def test_every_scene_can_be_left_from_anywhere(p):
         if p.s["beat"]["kind"] in ("final", "end"):
             break
         p.scene() if p.s["beat"]["kind"] == "scene" else (p.idle(), p.next())
-    want = [b["id"] for b in REAL.days["beats"] if b["id"].startswith(("d2", "d3"))]
-    assert len(want) > 20
+    want = [b["id"] for b in REAL.days["beats"] if b["id"].startswith(("d2", "d3")) and b["id"] not in ("d3_missed", "d3_dain")]      # 놓친 증거를 메워 주는 두 장면. 꼭 할 것을 다 했으면 메울 것이 없다
+    assert len(want) >= 19
     assert [b for b in seen if b in want] == want
 
 
