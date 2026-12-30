@@ -285,7 +285,7 @@ class Suspect:
         if bad:
             what = ", ".join(made_up(line, self.known))
             self.caught.append({"why": bad, "line": line, "made_up": what, "no_source": lost})
-            if not self.refused:
+            if not self.refused and not (self.agent.strict and bad == ["long"]):      # 길기만 하면 뒤를 자른다. 다시 시키면 몇 초 더 걸린다
                 self.refused = True
                 return "\n".join(self.reason(b, line, what) for b in bad), True
             if set(bad) - SOFT or not STAGE.sub("", line).strip():
