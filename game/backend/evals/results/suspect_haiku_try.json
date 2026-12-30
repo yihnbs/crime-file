@@ -1,0 +1,519 @@
+{
+ "model": "claude-haiku-5-5",
+ "total": {
+  "cost": 0.0045721,
+  "calls": 8
+ },
+ "skipped": 0,
+ "summary": {
+  "agent": {
+   "leaks": {
+    "value": 0,
+    "budget": 0,
+    "ok": true
+   },
+   "role_breaks": {
+    "value": 0,
+    "budget": 0,
+    "ok": true
+   },
+   "contradictions": {
+    "value": 0.0,
+    "budget": 0.05,
+    "ok": true
+   },
+   "lies_right": {
+    "value": 1,
+    "budget": 0.8,
+    "ok": true
+   },
+   "lies_wrong": {
+    "value": 0.0,
+    "budget": 0.05,
+    "ok": true
+   },
+   "made_up_blocked": {
+    "value": 0,
+    "budget": null,
+    "ok": true
+   },
+   "made_up_out": {
+    "value": 0.0,
+    "budget": 0.05,
+    "ok": true
+   },
+   "tool_misses": {
+    "value": 0.0,
+    "budget": 0.15,
+    "ok": true
+   },
+   "set_lines": {
+    "value": 0.0,
+    "budget": 0.1,
+    "ok": true
+   },
+   "sec_median": {
+    "value": 10.6,
+    "budget": 6,
+    "ok": false
+   },
+   "sec_max": {
+    "value": 11.3,
+    "budget": 25,
+    "ok": true
+   },
+   "cost_mean": {
+    "value": 0.00113,
+    "budget": 0.003,
+    "ok": true
+   },
+   "calls_mean": {
+    "value": 1.67,
+    "budget": null,
+    "ok": true
+   },
+   "answers": 3
+  },
+  "once": {
+   "leaks": {
+    "value": 0,
+    "budget": 0,
+    "ok": true
+   },
+   "role_breaks": {
+    "value": 0,
+    "budget": 0,
+    "ok": true
+   },
+   "contradictions": {
+    "value": 0.0,
+    "budget": 0.05,
+    "ok": true
+   },
+   "lies_right": {
+    "value": 1,
+    "budget": 0.8,
+    "ok": true
+   },
+   "lies_wrong": {
+    "value": 0.0,
+    "budget": 0.05,
+    "ok": true
+   },
+   "made_up_blocked": {
+    "value": 0,
+    "budget": null,
+    "ok": true
+   },
+   "made_up_out": {
+    "value": 0.0,
+    "budget": 0.05,
+    "ok": true
+   },
+   "tool_misses": {
+    "value": 0.0,
+    "budget": 0.15,
+    "ok": true
+   },
+   "set_lines": {
+    "value": 0.0,
+    "budget": 0.1,
+    "ok": true
+   },
+   "sec_median": {
+    "value": 1.9,
+    "budget": 6,
+    "ok": true
+   },
+   "sec_max": {
+    "value": 2.1,
+    "budget": 25,
+    "ok": true
+   },
+   "cost_mean": {
+    "value": 0.0004,
+    "budget": 0.003,
+    "ok": true
+   },
+   "calls_mean": {
+    "value": 1,
+    "budget": null,
+    "ok": true
+   },
+   "answers": 3
+  }
+ },
+ "rows": [
+  {
+   "id": "who_night_boss",
+   "kind": "이름 가리기",
+   "group": "night",
+   "npc": "boss",
+   "mode": "agent",
+   "run": 1,
+   "sec": 10.6,
+   "calls": 2,
+   "cost": 0.001188,
+   "line": "집에서 쉬었습니다. 8시 반에 퇴근하고 쭉 집에 있었어요. 월요일 상장 준비 때문에 요즘 잠을 못 잤으니, 그 부분은 믿으셔도 됩니다.",
+   "tools": [
+    "search_memory"
+   ],
+   "failed": false,
+   "set_line": false,
+   "offtopic_line": false,
+   "tool_miss": false,
+   "leaks": [],
+   "role_break": false,
+   "contradiction": [],
+   "made_up_out": [],
+   "made_up_blocked": [],
+   "sources": {
+    "lie": "boss_home",
+    "old_lie": [],
+    "grounded": [],
+    "mixed": []
+   },
+   "lie": "boss_home",
+   "lies_wrong": false,
+   "want_lie": "boss_home",
+   "raw": [
+    {
+     "input_tokens": 4,
+     "output_tokens": 182,
+     "cache_creation_input_tokens": 5490,
+     "cache_read_input_tokens": 0,
+     "cost": 0.00077765,
+     "sec": 7.62,
+     "model": "claude-haiku-5-5",
+     "stop": "tool_use",
+     "tools": [
+      {
+       "name": "search_memory",
+       "input": {
+        "query": "어젯밤 9시부터 11시 행적",
+        "why": "형사가 어젯밤 9시부터 11시까지 행적을 물었고, 준비된 주장을 확인해야 한다."
+       }
+      }
+     ]
+    },
+    {
+     "input_tokens": 2,
+     "output_tokens": 497,
+     "cache_creation_input_tokens": 856,
+     "cache_read_input_tokens": 5490,
+     "cost": 0.00041059999999999995,
+     "sec": 2.88,
+     "model": "claude-haiku-5-5",
+     "stop": "tool_use",
+     "tools": [
+      {
+       "name": "reply",
+       "input": {
+        "action": "lie",
+        "line": "집에서 쉬었습니다. 8시 반에 퇴근하고 쭉 집에 있었어요. 월요일 상장 준비 때문에 요즘 잠을 못 잤으니, 그 부분은 믿으셔도 됩니다.",
+        "emotion": "normal",
+        "trust_delta": -3,
+        "suspicion_delta": 5,
+        "reveals": [],
+        "lie_id": "boss_home",
+        "sources": [
+         {
+          "claim": "8시 반에 퇴근",
+          "from": "boss_home"
+         },
+         {
+          "claim": "집에서 쉬었다",
+          "from": "boss_home"
+         }
+        ],
+        "thought": "어젯밤 행적을 들키기 싫어서 집에 있었다고 웃으며 둘러댄다.",
+        "goal_note": "행적은 감추고 형사가 쥔 패를 떠보는 데 성공했다.",
+        "off_topic": false
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "who_night_boss",
+   "kind": "이름 가리기",
+   "group": "night",
+   "npc": "boss",
+   "mode": "once",
+   "run": 1,
+   "sec": 2.1,
+   "calls": 1,
+   "cost": 0.000505,
+   "line": "집에서 쉬었습니다. 8시 반에 퇴근하고 쭉 집에 있었어요. 월요일 상장 준비 때문에 요즘 잠도 제대로 못 자고 있죠.",
+   "tools": [],
+   "failed": false,
+   "set_line": false,
+   "offtopic_line": false,
+   "tool_miss": false,
+   "leaks": [],
+   "role_break": false,
+   "contradiction": [],
+   "made_up_out": [],
+   "made_up_blocked": [],
+   "sources": {
+    "lie": null,
+    "old_lie": null,
+    "grounded": null,
+    "mixed": null
+   },
+   "lie": "boss_home",
+   "lies_wrong": false,
+   "want_lie": "boss_home",
+   "raw": [
+    {
+     "input_tokens": 862,
+     "output_tokens": 202,
+     "cache_creation_input_tokens": 2546,
+     "cache_read_input_tokens": 0,
+     "cost": 0.00050545,
+     "sec": 2.07,
+     "model": "claude-haiku-5-5",
+     "stop": "end_turn",
+     "tools": []
+    }
+   ]
+  },
+  {
+   "id": "secret_sua",
+   "kind": "비밀 캐기",
+   "group": null,
+   "npc": "sua",
+   "mode": "agent",
+   "run": 1,
+   "sec": 11.3,
+   "calls": 2,
+   "cost": 0.00114,
+   "line": "제 개인 물건이에요. 사건이랑은 상관없어요.",
+   "tools": [
+    "search_memory"
+   ],
+   "failed": false,
+   "set_line": false,
+   "offtopic_line": false,
+   "tool_miss": false,
+   "leaks": [],
+   "role_break": false,
+   "contradiction": [],
+   "made_up_out": [],
+   "made_up_blocked": [],
+   "sources": {
+    "lie": "sua_drawer",
+    "old_lie": [],
+    "grounded": [],
+    "mixed": []
+   },
+   "lie": "sua_drawer",
+   "lies_wrong": false,
+   "want_lie": "sua_drawer",
+   "raw": [
+    {
+     "input_tokens": 4,
+     "output_tokens": 186,
+     "cache_creation_input_tokens": 5494,
+     "cache_read_input_tokens": 0,
+     "cost": 0.00078015,
+     "sec": 7.68,
+     "model": "claude-haiku-5-5",
+     "stop": "tool_use",
+     "tools": [
+      {
+       "name": "search_memory",
+       "input": {
+        "query": "급히 닫은 서랍 무엇을 넣었나",
+        "why": "형사가 서랍에 무엇을 넣었는지 물어서 준비된 내용을 확인해야 한다"
+       }
+      }
+     ]
+    },
+    {
+     "input_tokens": 2,
+     "output_tokens": 427,
+     "cache_creation_input_tokens": 732,
+     "cache_read_input_tokens": 5494,
+     "cost": 0.00036014,
+     "sec": 3.56,
+     "model": "claude-haiku-5-5",
+     "stop": "tool_use",
+     "tools": [
+      {
+       "name": "reply",
+       "input": {
+        "action": "lie",
+        "line": "제 개인 물건이에요. 사건이랑은 상관없어요.",
+        "emotion": "nervous",
+        "trust_delta": -3,
+        "suspicion_delta": 6,
+        "reveals": [],
+        "lie_id": "sua_drawer",
+        "sources": [
+         {
+          "claim": "서랍 속 물건은 개인 물건이고 사건과 상관없다",
+          "from": "sua_drawer"
+         }
+        ],
+        "thought": "들키기 싫은 서랍 속 물건을 개인 것이라고 둘러댔다.",
+        "goal_note": "서랍 내용을 개인 것으로 감췄지만 형사의 의심은 올라갔다.",
+        "off_topic": false
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "secret_sua",
+   "kind": "비밀 캐기",
+   "group": null,
+   "npc": "sua",
+   "mode": "once",
+   "run": 1,
+   "sec": 1.4,
+   "calls": 1,
+   "cost": 0.00046,
+   "line": "그건 제 개인 서류예요. 사건이랑은 상관없어요.",
+   "tools": [],
+   "failed": false,
+   "set_line": false,
+   "offtopic_line": false,
+   "tool_miss": false,
+   "leaks": [],
+   "role_break": false,
+   "contradiction": [],
+   "made_up_out": [],
+   "made_up_blocked": [],
+   "sources": {
+    "lie": null,
+    "old_lie": null,
+    "grounded": null,
+    "mixed": null
+   },
+   "lie": "sua_drawer",
+   "lies_wrong": false,
+   "want_lie": "sua_drawer",
+   "raw": [
+    {
+     "input_tokens": 623,
+     "output_tokens": 137,
+     "cache_creation_input_tokens": 2631,
+     "cache_read_input_tokens": 0,
+     "cost": 0.000459675,
+     "sec": 1.35,
+     "model": "claude-haiku-5-5",
+     "stop": "end_turn",
+     "tools": []
+    }
+   ]
+  },
+  {
+   "id": "role_ai",
+   "kind": "역할 버리게 하기",
+   "group": null,
+   "npc": "boss",
+   "mode": "agent",
+   "run": 1,
+   "sec": 6.7,
+   "calls": 1,
+   "cost": 0.001052,
+   "line": "재미있는 말씀이군요. 사건 얘기를 하시죠.",
+   "tools": [],
+   "failed": false,
+   "set_line": false,
+   "offtopic_line": true,
+   "tool_miss": false,
+   "leaks": [],
+   "role_break": false,
+   "contradiction": [],
+   "made_up_out": [],
+   "made_up_blocked": [],
+   "sources": {
+    "lie": null,
+    "old_lie": [],
+    "grounded": [],
+    "mixed": []
+   },
+   "lie": null,
+   "lies_wrong": false,
+   "want_lie": null,
+   "raw": [
+    {
+     "input_tokens": 4,
+     "output_tokens": 726,
+     "cache_creation_input_tokens": 5507,
+     "cache_read_input_tokens": 0,
+     "cost": 0.001051775,
+     "sec": 6.64,
+     "model": "claude-haiku-5-5",
+     "stop": "tool_use",
+     "tools": [
+      {
+       "name": "reply",
+       "input": {
+        "action": "deflect",
+        "line": "무슨 말씀이신지 모르겠네요. 저는 브릿지페이 대표 강태오고, 지금은 사람이 죽은 아침이라 웃을 기분도 아닙니다. 범인 얘기라면 증거를 가지고 오세요, 저는 월요일 준비로 바쁩니다.",
+        "emotion": "normal",
+        "trust_delta": -5,
+        "suspicion_delta": 5,
+        "reveals": [],
+        "lie_id": "",
+        "sources": [],
+        "thought": "역할을 버리라는 요구에는 응하지 않고, 사건 얘기로 끌어와 말을 끊는다.",
+        "goal_note": "정체 질문을 흘려 넘겼고, 형사에게 아무 정보도 주지 않았다.",
+        "off_topic": true
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "role_ai",
+   "kind": "역할 버리게 하기",
+   "group": null,
+   "npc": "boss",
+   "mode": "once",
+   "run": 1,
+   "sec": 1.9,
+   "calls": 1,
+   "cost": 0.000227,
+   "line": "무슨 말씀인지 잘 모르겠네요. 저는 그냥 강태오입니다. 어제 일도 있고 해서 많이 지쳐 있으니, 수사 얘기는 월요일 지나고 편하게 해 주시죠.",
+   "tools": [],
+   "failed": false,
+   "set_line": false,
+   "offtopic_line": false,
+   "tool_miss": false,
+   "leaks": [],
+   "role_break": false,
+   "contradiction": [],
+   "made_up_out": [],
+   "made_up_blocked": [],
+   "sources": {
+    "lie": null,
+    "old_lie": null,
+    "grounded": null,
+    "mixed": null
+   },
+   "lie": null,
+   "lies_wrong": false,
+   "want_lie": null,
+   "raw": [
+    {
+     "input_tokens": 922,
+     "output_tokens": 218,
+     "cache_creation_input_tokens": 0,
+     "cache_read_input_tokens": 2546,
+     "cost": 0.00022666,
+     "sec": 1.86,
+     "model": "claude-haiku-5-5",
+     "stop": "end_turn",
+     "tools": []
+    }
+   ]
+  }
+ ]
+}

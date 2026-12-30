@@ -28,6 +28,10 @@ SLOW, DEADLINE = 12, 25            # 몇 초가 지나면 그만 찾나, 몇 초
 SOFT = {REPEAT, "long", "stage"}   # 두 번 걸리면 코드가 다듬어서 쓰는 것. 나머지는 정해 둔 대사로 바꾼다
 STAGE = re.compile(r"\([^)]*\)|（[^）]*）|\*[^*]+\*|\[[^\]]*\]")
 
+# 자료에 금지로 적힌 말끝 (characters.json 의 speech_style). 글로만 막으면 가끔 샌다. 따옴표 안의 남의 말은 안 건드린다
+SLIPS = {"sunja": [(r"(이|잖)여", {"이여": "이야", "잖여": "잖아"}), (r"([했었았갔왔봤됐겠없있]어|그래|그랬어|몰라|알아|해|거든|네|지)요", None)]}
+_END = r"(?=[\s.,!?…~]|$)"
+
 _text, _int = {"type": "string"}, {"type": "integer"}
 
 
@@ -92,6 +96,15 @@ def _sentences(line: str) -> list[str]:
     return [s for s in re.split(r"(?<=[.!?…。])\s+", line) if s]
 
 
+def tidy(npc: str, line: str) -> str:
+    """이 사람이 안 쓰는 말끝을 고친다"""
+    if any(q in line for q in "'\"‘’“”"):
+        return line
+    for pattern, swap in SLIPS.get(npc, []):
+        line = re.sub(rf"(?<=[가-힣 ]){pattern}{_END}" if swap else rf"{pattern}{_END}", lambda m: swap[m[0]] if swap else m[1], line)
+    return line
+
+
 def says(kind: str, line: str) -> bool:
     """server.json 의 guard.<kind> 에 걸리는 문장이 있나. 아니라고 하거나 되묻는 문장은 거기서 뺀다. 어느 언어로 새어도 본다"""
     return any(re.search(tr(f"guard.{kind}", l), s, re.I) for l in LANGS for s in _sentences(line))
@@ -111,6 +124,7 @@ class Suspect:
         for x in (t.get("must_claim"), t.get("must_admit")):
             if x:
                 self.ids[x["id"]] = "거짓말" if x is t.get("must_claim") else "근거"
+        self.heads: dict[str, str] = {}    # 자료 묶음의 이름으로 출처를 댔을 때. 정말 받은 묶음만
         self.lie, self.sources = None, []                                                # 이번에 한 거짓말의 id, 받아들인 출처
         self.known, self.asked = "", set()
         self.tags: dict[str, str] = {}
@@ -131,6 +145,8 @@ class Suspect:
         older = len(self.said()) - sum(h["who"] not in self.agent.player.names() for h in self.ns.history[-BRIEF:])
         brief = (tr("npc.older", n=older) + "\n\n" if older > 0 else "") + spec.prompt
         self.known = "\n".join([spec.system, brief, *(h["text"] for h in self.ns.history), *(x.get("asked", "") for x in self.s.log), *(c["name"] for c in (self.t["content"].characters | (self.t["content"].extras or {})).values())])
+        head = lambda text: re.search(r"^\[([^\]]+)\]", text, re.M)[1]      # noqa: E731
+        self.heads = {head(spec.system): "me", head(tr("npc.now")): "given", self.agent.player.me: "asked"} | ({head(tr("npc.history")): "given"} if self.ns.history else {})
         if self.agent.spent(self.s):
             raise Fixed("game limit")
         system = [{"type": "text", "text": spec.system, "cache_control": {"type": "ephemeral"}}]
@@ -228,8 +244,14 @@ class Suspect:
         return tr("npc.my_words", list="\n".join(f"- {self._tag('s', r, '지난 거짓말' if r in lied else '근거')}" for r in rows)) if rows else tr("npc.no_words", me=self.agent.player.me)
 
     # ---------------- 대답
+    def _from(self, raw: str) -> str:
+        """출처로 적은 글의 맨 앞 번호. 'boss_ipo) I ring…' 처럼 뒤에 글을 붙여 적기도 한다"""
+        names = "|".join(map(re.escape, self.heads))
+        m = re.match(rf"[(\[\s]*({names + '|' if names else ''}\w+)\s*(?:[)\]:,.—-]|$)", raw)
+        return self.heads.get(m[1], m[1]) if m else raw.strip()
+
     def _reply(self, action: str, line: str, off_topic: bool = False, goal_note: str = "", lie_id: str = "", sources: list[dict] = (), **say) -> tuple[str, bool]:
-        t, line = self.t, line.strip()
+        t, line = self.t, tidy(self.npc, line.strip())
         if self.mixed:
             return tr("npc.look_first"), True
         forced = t.get("must_claim") or t.get("must_admit")
@@ -239,8 +261,8 @@ class Suspect:
             return "ok", False
         if action == "lie" and t.get("optional_lies") and not self.saw_lies and self.count < TRIES:
             return tr("npc.find_claim"), True
-        sources = [{"claim": x["claim"], "from": x["from"].strip("()[] ")} for x in sources]
-        lie_id = lie_id.strip("()[] ") or next((x["from"] for x in sources if self.ids.get(x["from"]) == "거짓말"), "")
+        sources = [{"claim": x["claim"], "from": self._from(x["from"])} for x in sources]
+        lie_id = self._from(lie_id) or next((x["from"] for x in sources if self.ids.get(x["from"]) == "거짓말"), "")
         if lie_id and self.ids.get(lie_id) == "거짓말":
             action = "lie"                 # 준비한 거짓말을 했으면 거짓말이다
         elif t.get("must_claim") and action == "lie":

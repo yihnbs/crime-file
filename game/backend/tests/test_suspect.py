@@ -242,6 +242,30 @@ def test_an_old_lie_said_again_is_not_counted_as_true(play):
     assert r.row["truth"]["old_lie"] and not r.row["truth"]["grounded"]
 
 
+def test_a_source_may_carry_its_words(play):
+    """번호 뒤에 글을 붙여 적어도 맨 앞의 번호를 읽는다. 묶음 이름은 그 묶음을 정말 받았을 때만"""
+    line = "월요일 아침 9시에 종을 칩니다."
+    for src in ("boss_ipo) 월요일 아침 9시에", "(boss_ipo) 월요일", "[boss_ipo]: 종", "boss_ipo", "너는 누구인가", "me"):
+        r = play([look(query="상장 종")], [say(line, sources=[{"claim": line, "from": src}])], npc="boss", text="종은 언제 칩니까?")
+        assert not r.row["caught"] and r.out["line"] == line, src
+    for src in ("최근 대화", "boss_ipo 월요일", "하면 안 되는 것", "boss_hangang) 한강", "I ring the bell"):
+        r = play([look(query="상장 종")], [say(line, sources=[{"claim": line, "from": src}])], npc="boss", text="종은 언제 칩니까?")
+        assert r.row["caught"][0]["why"] == ["source"], src
+    r = play([look(query="상장 종")], [say(line, sources=[{"claim": line, "from": "최근 대화"}])], npc="boss", text="종은 언제 칩니까?", setup=lambda s: s.npc["boss"].history.append({"who": "강태오", "text": line[:9]}))
+    assert all("source" not in c["why"] for c in r.row["caught"])
+
+
+def test_word_endings_that_are_not_hers(play):
+    for bad, good in (("청소하러 올라갔을 뿐이여, 그 이상은 몰라.", "청소하러 올라갔을 뿐이야, 그 이상은 몰라."), ("무슨 짓을 했다고 그래요. 내가 그랬잖여.", "무슨 짓을 했다고 그래. 내가 그랬잖아."), ("걸레 빨고 있었어요.", "걸레 빨고 있었어.")):
+        assert play([say(bad)], npc="sunja").out["line"] == good
+    for same in ("담요가 필요해.", "할머니께 드렸어.", "그 양반이 '괜찮아요' 하셨어.", "요 앞에 있었어."):
+        assert suspect.tidy("sunja", same) == same
+    assert suspect.tidy("sua", "그래요.") == "그래요."
+    ch = load_content().characters["sunja"]
+    for x in [*(f["text"] for f in ch["facts"]), *(f["again"] for f in ch["facts"] if "again" in f), *fixed(ch), *ch["offtopic"], *ch["scripted"].values()]:
+        assert suspect.tidy("sunja", x) == x
+
+
 def test_mixed_up_memory_is_its_own_kind(play):
     """오염된 기억은 사람이 써 둔 것이다. 지어낸 것으로도 거짓말로도 안 센다"""
     r = play([look(query="큰소리")], [say("대표님이 소리를 지르셨어.", reveals=["sunja_heard"], sources=[{"claim": "대표님 목소리", "from": "sunja_heard"}])], npc="sunja", text="어젯밤에 뭐 들었어?",
