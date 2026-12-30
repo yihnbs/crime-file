@@ -19,7 +19,7 @@ const CYCLE = [1, 0, 2, 0];      // 걷는 그림: 왼발 → 모은 발 → 오
 const STRIDE = 6.2;              // 형사는 이만큼 갈 때마다 그림을 바꾼다. 다리 벌린 폭(6칸)에 가까울수록 발이 덜 미끄러진다
 const BOSS_STRIDE = 4;
 const EASY = 0.7;               // 사람은 물건보다 이만큼 쉽게 잡힌다. 계산대 뒤의 사장처럼 앞에 물건이 놓인 사람에게도 말을 걸 수 있게
-const FLOOR = { office: 'carpet', lobby: 'marble', gukbap: 'vinyl' };   // 바닥마다 발소리가 다르다 (js/audio.js)
+const FLOOR = { office: 'carpet', lobby: 'marble', gukbap: 'vinyl', server: 'marble' };   // 바닥마다 발소리가 다르다 (js/audio.js)
 
 const LOOK = { side: [1, 0], up: [0, -1], down: [0, 1] };   // 보는 쪽
 const FRONT = 0.5;              // 보고 있는 쪽의 것은 이만큼 가깝게, 등진 것은 이만큼 멀게 친다. 거울을 보고 섰는데 옆 사람이 잡히지 않게
@@ -148,7 +148,7 @@ export class World {
   /** 이 장소에서 말 걸거나 조사하거나 나갈 수 있는 것 전부 {kind, id, label, x, y, r(닿는 거리)} */
   things() {
     const P = this.place; return [...this.cast.filter((n) => n.r).map((n) => ({ kind: n.kind, id: n.id, label: talkLabel(n.id), x: n.x, y: n.y, r: n.r })),
-      ...P.spots.map((s) => ({ kind: 'spot', id: s.id, label: tr(seen(s.id) ? 'world.again' : 'world.look', s.label), x: s.x, y: s.y, r: s.r + REACH })), ...P.exits.map((e) => ({ kind: 'exit', id: e.to, label: e.label, x: e.x, y: e.y, r: e.r }))];
+      ...P.spots.map((s) => ({ kind: 'spot', id: s.id, enter: s.enter, label: s.enter ? s.label : tr(seen(s.id) ? 'world.again' : 'world.look', s.label), x: s.x, y: s.y, r: s.r + REACH })), ...P.exits.map((e) => ({ kind: 'exit', id: e.to, label: e.label, x: e.x, y: e.y, r: e.r }))];
   }
 
   // ---------------------------------------------------------------- 마우스로 걷기

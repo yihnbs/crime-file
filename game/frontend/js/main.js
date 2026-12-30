@@ -103,13 +103,16 @@ async function interact() {
   const scene = view();
   const t = scene?.target;
   if (!t || interacting) return;
+  const obj = t.id === 'jiho' && scene.world?.id === 'server' ? 'server_door' : t.id;      // 서버실의 문지호: 정해진 대화라 물건처럼 조사한다
   interacting = true;
   try {
     if (t.kind === 'npc') {
       scene.face(t.id);
       const ev = await talk(t.id);
       if (ev) await handleEvent(ev);
-    } else if (t.kind === 'extra') {
+    } else if (t.enter && await prepare(t.enter)) {      // 3D 를 못 여는 컴퓨터에서는 문 앞에서 얘기한다
+      sfx.door(); await scene.travel(t.enter); toast(PLACES[t.enter].name, 'place');
+    } else if (t.kind === 'extra' && obj === t.id) {
       scene.face(t.id);
       const ev = await chatExtra(t.id);
       if (ev) await handleEvent(ev);
@@ -119,10 +122,10 @@ async function interact() {
       toast(PLACES[t.id].name, 'place');
     } else {
       store.busy = true;
-      scene.face(t.id); if (t.kind !== 'exit') { scene.focus(t.id, 'look'); sfx.lean(); } else sfx.door();          // 마을의 문은 다른 장소가 아니라 장면으로 이어진다
+      scene.face(t.id); if (t.kind !== 'exit') { scene.focus(t.id, obj === t.id ? 'look' : 'talk'); sfx.lean(); } else sfx.door();          // 마을의 문은 다른 장소가 아니라 장면으로 이어진다
       let r;
       try {
-        [r] = await Promise.all([api.investigate(t.id), wait(200)]);   // 글보다 카메라가 먼저 움직인다
+        [r] = await Promise.all([api.investigate(obj), wait(200)]);   // 글보다 카메라가 먼저 움직인다
       } catch (e) {
         store.busy = false; scene.release();
         sfx.deny();

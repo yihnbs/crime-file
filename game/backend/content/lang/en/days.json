@@ -1,4 +1,5 @@
 {
+ "people.jiho.name": "Moon Jiho",
  "patches.0.characters.sua.topics.last_night.say": "^(?!.*(yoon|director|body|found|discover)).*(last night|yesterday|what time|(leave|left|get off) work|work(ing|ed)? late|where were you|what (did|were) you do|alibi|\\bhear|sound|\\bsee\\b|\\bsaw\\b)",
  "patches.0.characters.boss.topics.last_night.say": "^(?!.*(yoon|director|body|found|discover)).*(last night|yesterday|what time|(leave|left|get off) work|work(ing|ed)? late|where were you|what (did|were) you do|alibi|\\bhear|sound|\\bsee\\b|\\bsaw\\b)",
  "patches.0.characters.sunja.topics.discovery.say": "body|corpse|found|find|discover|this morning|report(ed)? it",

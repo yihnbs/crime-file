@@ -100,7 +100,7 @@ def test_everyone_asks_about_the_call_except_sua(c):
     ask = re.compile(r"전화로|뭐라고 했습니까|뭐라 그랬대|그 전화요")
     said = {n: " ".join(t for _, t in strings([ch["facts"], ch["lies"], ch["scripted"]])) for n, ch in c.characters.items()}
     said |= {n: " ".join(t for _, t in strings([x["greet"], x["topics"], x["present"]])) for n, x in c.extras.items()}
-    said["jiho"] = c.objects["server_door"]["text"]
+    said["jiho"] = " ".join(l["text"] for l in c.objects["server_door"]["then"])
     assert {n for n, t in said.items() if ask.search(t)} == {"boss", "sunja", "guard", "owner", "kim", "jiho"}
 
 

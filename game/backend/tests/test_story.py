@@ -403,3 +403,15 @@ def test_quotes_in_the_lookback_were_really_said():
     said = json.dumps([data, REAL.characters, REAL.extras, REAL.scenes], ensure_ascii=False)
     quotes = [q for m in REAL.days["lookback"]["moments"] for l in m["lines"] for q in re.findall(r"에게 「([^」]+)」", l["text"])]
     assert quotes and not [q for q in quotes if re.sub(r"^…", "", q) not in said]
+
+
+def test_server_room_opens_only_on_the_first_day(p):
+    """첫날에는 들어가서 문지호와 얘기하고, 그 뒤로는 문 앞에서 막힌다"""
+    first = [l["text"] for l in p.post("/api/investigate", object="server_door")["after"]]
+    assert first[2].startswith("어젯밤요?")
+    for beat in ("d2_day", "d3_am"):
+        p.until(beat)
+        door = next(s for s in p.s["stage"]["office"]["spots"] if s["id"] == "server_door")
+        assert door["enter"] is None
+        r = p.post("/api/investigate", object="server_door")
+        assert not r["after"] and re.search("못 들어간다|들어오지는 마세요", r["text"]), r["text"]
