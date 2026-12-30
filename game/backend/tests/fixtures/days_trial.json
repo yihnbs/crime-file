@@ -1,0 +1,114 @@
+{
+  "clues": {
+    "Z1": {"name": "시험 통신사 답변", "text": "시험용 단서 1"},
+    "Z2": {"name": "시험 통화 기록", "text": "시험용 단서 2"},
+    "Z3": {"name": "시험 조각", "text": "시험용 단서 3"},
+    "Z4": {"name": "시험 영상", "text": "시험용 단서 4"},
+    "Z5": {"name": "시험 목도리", "text": "시험용 단서 5"},
+    "Z6": {"name": "시험 메일", "text": "시험용 단서 6"},
+    "Z7": {"name": "시험 카드 내역", "text": "시험용 단서 7"},
+    "Z8": {"name": "시험 진짜 기억", "text": "시험용 단서 8"}
+  },
+  "people": {"jiho": {"name": "문지호"}},
+  "beats": [
+    {"id": "t2_call", "kind": "scene", "day": 2, "lines": [
+      {"who": "", "text": "시험. 둘째 날 아침이다."},
+      {"who": "senior", "text": "시험 전화다.", "sfx": "pickup", "give": "Z1"},
+      {"who": "", "text": "첫날 밤에 백수아를 불렀다.", "when": {"flag": "never_set"}}
+    ]},
+    {"id": "t2_day", "kind": "free", "lead": [
+      {"when": {"clue": "Z2"}, "text": "시험. 돌아가도 된다."},
+      {"text": "시험. 휴대폰을 본다."}
+    ]},
+    {"id": "t2_missed", "kind": "scene", "lines": [
+      {"who": "senior", "text": "시험. 휴대폰 기록을 보낸다.", "when": {"not": {"clue": "Z2"}}, "give": "Z2"}
+    ]},
+    {"id": "t2_boss", "kind": "scene", "place": "interro", "with": "boss", "time": "night", "lines": [
+      {"who": "boss", "text": "시험. 위층에는 안 갔습니다.", "say": {"lie": "boss_12f"}},
+      {"who": "me", "text": "시험. 무엇을 보자고 할까.", "nudge": {"after": 2, "lines": [{"who": "", "text": "시험. 딱 소리가 난다."}]}, "ask": [
+        {"text": "휴대폰", "then": [{"who": "boss", "text": "시험. 보시죠."}]},
+        {"text": "구두", "ok": true, "then": [{"who": "boss", "text": "시험. 구두요?", "give": "Z3", "broken": {"boss": ["boss_12f"]}, "face": "sweat"}]}
+      ]},
+      {"who": "", "text": "시험. 수첩에 누구를 적을까.", "set": "note_name", "ask": [
+        {"id": "boss", "text": "강태오", "ok": true, "then": []},
+        {"id": "jiho", "text": "문지호", "ok": true, "then": [{"who": "", "text": "시험. 문틈의 사람이다."}]}
+      ]},
+      {"who": "", "text": "시험. {note_name}라고 적혀 있다."}
+    ]},
+    {"id": "t2_night", "kind": "night", "people": ["sua", "boss"]},
+    {"id": "t3_call", "kind": "scene", "day": 3, "lines": [
+      {"who": "", "text": "시험. 셋째 날. 첫날 밤 심문은 끝났다."}
+    ]},
+    {"id": "t3_am", "kind": "free", "places": ["office"], "closed": "시험. 여기부터 본다.", "until": {"clue": "Z4"}, "lead": [{"text": "시험. 복합기를 본다."}]},
+    {"id": "t3_missed", "kind": "scene", "lines": [
+      {"who": "", "text": "시험. 총무팀이 영상을 가져온다.", "when": {"not": {"clue": "Z4"}}, "give": "Z4"},
+      {"who": "", "text": "시험. 표시를 한다.", "flag": "tape"}
+    ]},
+    {"id": "t3_pm", "kind": "free", "zero": "stay", "lead": [{"text": "시험. 찾는다."}]},
+    {"id": "t3_eve", "kind": "scene", "lines": [
+      {"who": "", "text": "시험. 마지막 두 장이 온다.", "give": ["Z6", "Z7"]}
+    ]},
+    {"id": "t_pick", "kind": "final", "time": "night",
+      "text": "시험. 봉투를 편다.",
+      "suspects": ["boss", "jiho", "sunja", "sua"], "none": "아무도 못 고르겠다",
+      "culprit": "sua", "wrote": "시험. {accused}라고 쓴다.", "fits": "시험. 넣어.",
+      "slots": [
+        {"id": "there", "label": "거기 있었다", "ok": ["Z4", "Z8"], "no": {"Z5": "시험. 여기 쓰긴 아깝다.", "default": "시험. 거기 있었다는 게 아니다."}},
+        {"id": "did", "label": "죽였다", "ok": ["Z5"], "no": {"default": "시험. 죽였다는 게 아니다."}},
+        {"id": "call", "label": "전화를 만들었다", "ok": ["Z6", "Z7"], "need": 2, "part": {"Z6": "시험. 하나 더.", "Z7": "시험. 전화까지 이어져야 한다."}, "no": {"default": "시험. 전화 얘기가 아니다."}}
+      ],
+      "full": "시험. 이대로 간다. 닫아?", "short": "시험. {slots} 칸이 비었다.", "blank": "시험. 빈 봉투야. 닫아?",
+      "back": "t_extra_in"},
+    {"id": "t_extra_in", "kind": "scene", "aside": true, "lines": [{"who": "", "text": "시험. 한 곳만 더 본다."}]},
+    {"id": "t_extra", "kind": "free", "aside": true, "ap": 1, "to": "t_pick"},
+    {"id": "t_duel", "kind": "scene", "place": "interro", "with": "sua", "time": "night", "when": {"is": {"ending": "truth"}}, "lines": [
+      {"who": "sua", "text": "시험. 카페에 있었어요.", "pick": [
+        {"clue": ["Z4", "Z8"], "ok": true, "then": [{"who": "me", "text": "시험. 영상입니다."}]},
+        {"clue": "Z7", "then": [{"who": "sua", "text": "시험. 그건 그냥 써 본 거예요."}]},
+        {"clue": "default", "then": [{"who": "sua", "text": "시험. 그게 왜요?"}]}
+      ]},
+      {"who": "sua", "text": "시험. 있는 줄 알았어요."}
+    ]},
+    {"id": "t_true", "kind": "scene", "when": {"is": {"ending": "truth"}}, "lines": [{"who": "", "text": "시험. 진실 결말."}]},
+    {"id": "t_true_end", "kind": "end", "when": {"is": {"ending": "truth"}}, "title": "상장 전야 · 진실"},
+    {"id": "t_miss", "kind": "scene", "when": {"is": {"ending": "miss"}}, "lines": [
+      {"who": "", "text": "시험. 놓침 결말."},
+      {"who": "", "text": "시험. 문지호가 끌려간다.", "when": {"is": {"accused": "jiho"}}}
+    ]},
+    {"id": "t_miss_end", "kind": "end", "when": {"is": {"ending": "miss"}}, "title": "상장 전야 · 놓침"},
+    {"id": "t_closed", "kind": "scene", "when": {"is": {"ending": "closed"}}, "lines": [{"who": "", "text": "시험. 종결 결말."}]},
+    {"id": "t_closed_end", "kind": "end", "when": {"is": {"ending": "closed"}}, "title": "상장 전야 · 종결"}
+  ],
+  "patches": [
+    {"when": {"from": 2},
+      "objects": {
+        "phone": {"name": "시험 휴대폰", "text": "시험. 잠금이 풀렸다.", "clue": "Z2"},
+        "body": {"name": "시험 바닥", "text": "시험. 자국만 남았다."},
+        "floor_line": {"name": "시험 줄", "text": "시험. 하얀 줄이 있다.", "clue": null, "then": [{"who": "guard", "text": "시험. 기름칠을 안 해서."}]}
+      },
+      "docs": [{"id": "d_trial", "title": "시험 문서", "type": "report", "date": "2025-11-08", "body": "시험용 새 문서. 코끼리 보고서.", "locked": false, "unlock": null, "clue": null, "links": []}],
+      "characters": {"boss": {
+        "scripted": {"greeting": "시험. 토요일에도 일하시네요."},
+        "topics": [{"id": "last_night", "label": "시험 목요일 밤"}, {"id": "t_call", "label": "시험 화제", "prompt": "시험 화제를 묻는다"}],
+        "facts": [{"id": "boss_t_call", "topic": "t_call", "text": "시험. 3분이면 끝날 얘기예요.", "again": "시험. 3분 12초요.", "reveal": {"always": true}}],
+        "lies": [{"id": "boss_12f", "topic": "last_night", "statement": "시험. 위층에는 안 갔습니다.", "contradicted_by": ["Z3"], "on_contradiction_reveals": "boss_t_call", "when": {"after_flag": "never_set"}}],
+        "present": {"Z2": "시험. 실사 얘기였습니다."}, "hold": {"Z1": "시험. 이건 우리만 알기로 했다."}}},
+      "extras": {"guard": {"greet": ["시험. 주말에도 나오셨네요."], "again": ["시험. 또 오셨네요."]}},
+      "stage": {"office": {"npcs": [{"id": "sunja", "gone": true}], "spots": [{"id": "floor_line", "x": 262, "y": 100, "r": 14, "label": "시험 줄"}, {"id": "body", "label": "시험 바닥"}], "hide": ["spot:body"]}}
+    },
+    {"when": {"from": 3},
+      "objects": {"copier": {"name": "시험 복합기", "text": "시험. 영상이 나온다.", "clue": "Z4"}},
+      "stage": {"lobby": {"npcs": [{"id": "sunja", "x": 200, "y": 110, "row": "down"}]}, "office": {"spots": [{"id": "copier", "x": 60, "y": 100, "r": 18, "label": "시험 복합기"}]}},
+      "characters": {"sunja": {
+        "facts": [{"id": "sunja_real", "text": "시험. 그게 전화였어?", "reveal": {"after_contradiction": "sunja_mix"}, "testimony": true}],
+        "lies": [{"id": "sunja_mix", "topic": "t_loud", "statement": "시험. 대표님 하고 큰소리가 났어.", "contradicted_by": ["Z2"], "on_contradiction_reveals": "sunja_real",
+          "then": {"default": [{"who": "sunja", "text": "시험. 젊은 목소리였어.", "give": "Z8"}, {"who": "", "text": "시험. 캔커피를 꺼낸다.", "flag": "can2"}]}}],
+        "topics": [{"id": "t_loud", "label": "시험 큰소리", "prompt": "큰소리를 묻는다"}]}}
+    },
+    {"when": {"from": 3, "flag": "tape"},
+      "objects": {"g_stairs": {"name": "시험 바구니", "text": "시험. 목도리가 있다.", "clue": "Z5", "free_at_zero": true}},
+      "extras": {"owner": {"present": {"Z4": {"topic": "t_again"}},
+        "topics": [{"id": "t_again", "label": "시험, 다시", "unlock": {"clue": "Z4"}, "lines": ["시험. 혼자 먼저 왔어.", {"who": "", "text": "시험. 사장이 솥을 본다."}], "then": [{"who": "", "text": "시험. 적어 둔다.", "flag": "owner_told"}]}]}}
+    }
+  ]
+}

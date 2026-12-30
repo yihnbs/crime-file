@@ -11,6 +11,10 @@ let lineSrc = null;
 let lineGain = null;
 let rainGain = null;
 let low = null;           // 배경음만 잠깐 낮추는 손잡이 (duck)
+let rainTone = null;      // 빗소리가 지나가는 길. 방 안에서는 먹먹하게 깎는다
+let rainK = 0;            // 지금 빗소리 크기
+let pinned = 0;           // 마지막 압정 소리. 카드 여럿이 한꺼번에 꽂히면 한 번만 낸다 (겹치면 소리가 깨진다)
+let shot = null;          // 지금 나는 긴 소리 하나 (cue)
 
 const LOUD = 0.5;         // 전체 음량이 끝까지일 때 master 의 크기
 /** 다른 창이나 탭을 보는 동안에는 소리를 멈춘다 (설정에서 끌 수 있다) */
@@ -66,7 +70,51 @@ function afar(near, side) {
   return g;
 }
 
+/** 몇 초씩 가는 소리가 지나갈 길. 앞의 것은 여기서 끊는다. 빨리 넘기거나 장면이 바뀌어도 겹치지 않는다 */
+function cue(gain = 1) { sfx.still(); shot = new GainNode(ctx, { gain }); shot.connect(fx); return shot; }
+/** 두꺼운 것 너머로: 높은 소리를 깎는다 */
+function behind(to, f) { const l = new BiquadFilterNode(ctx, { type: 'lowpass', frequency: f, Q: 0.5 }); l.connect(to); return l; }
+/** 땅 밑에서 한 번. 흙이 먹어서 '툭' 은 없고 몸통만 남는다 */
+function thud(t, to, k = 1) { noise(t, 0.13, 1.5 * k, 260, { to }); tone(176, t, 0.17, { gain: 0.55 * k, slide: 112, attack: 0.012, to }); tone(82, t, 0.24, { gain: 0.28 * k, slide: 54, attack: 0.012, to }); noise(t + 0.11, 0.16, 0.35 * k, 170, { to }); }
+
+/** 다 들릴 때까지 글을 안 띄우는 소리 (ms). 대본의 줄에는 sfx 이름만 적으면 된다 (ui/dialog.js 의 tale) */
+export const HOLD = { knock_under: 1900, knock_under_ear: 2700, knock_mine: 3800 };
+
+/** 부풀었다 가라앉는 바람. 거르는 높이는 f0 → f1, 가장 큰 때는 peak (0~1) */
+function air(start, dur, v, f0, f1, { q = 0.6, type = 'bandpass', peak = 0.45, to = fx } = {}) {
+  const t = ctx.currentTime + start; const n = Math.max(12, Math.round(dur * 60));
+  const g = new GainNode(ctx, { gain: 0 }); const f = new BiquadFilterNode(ctx, { type, Q: q }); const s = new AudioBufferSourceNode(ctx, { buffer: hiss, loop: true });
+  g.gain.setValueCurveAtTime(Float32Array.from({ length: n }, (_, i) => { const k = i / (n - 1); return v * (k < peak ? (k / peak) ** 1.6 : ((1 - k) / (1 - peak)) ** 1.8); }), t, dur);
+  f.frequency.setValueAtTime(f0, t); f.frequency.exponentialRampToValueAtTime(f1, t + dur); s.connect(f).connect(g).connect(to); s.start(t, Math.random()); s.stop(t + dur + 0.03);
+}
+const boom = (t, k, to) => { tone(62, t, 2.6, { gain: 0.6 * k, slide: 29, to }); tone(93, t, 1.6, { type: 'triangle', gain: 0.2 * k, slide: 44, to }); noise(t, 0.6, 0.6 * k, 160, { to }); };
+const lamp = (t, to) => { noise(t, 0.012, 0.5, 3200, { type: 'highpass', to }); tone(420, t, 0.03, { type: 'triangle', gain: 0.14, slide: 260, to }); noise(t + 0.035, 0.01, 0.25, 2200, { type: 'highpass', to }); };
+const buzz = (t, dur, to) => { for (const f of [118, 236, 354]) tone(f, t, dur, { type: 'sawtooth', gain: 0.05, to }); };
+
 export const sfx = {
+  /** 첫 화면: 손전등으로 어두운 방을 훑는 7초 반 (js/ui/home.js 의 TORCH 와 때를 맞춘다). still() 로 끊는다 */
+  torch() {
+    if (!ctx) return; const to = cue(0.9);
+    air(0, 7, 0.09, 240, 240, { type: 'lowpass', peak: 0.3, to }); tone(43, 0, 4.1, { type: 'triangle', gain: 0.12, attack: 3.2, to }); tone(43.4, 0, 4.1, { type: 'triangle', gain: 0.12, attack: 3.2, to });
+    for (const t of [1.1, 1.42, 2.05, 2.38, 2.95, 3.2]) { noise(t, 0.07, 0.42, 300, { to }); noise(t + 0.012, 0.03, 0.1, 1700, { type: 'bandpass', to }); noise(t + 0.11, 0.06, 0.13, 420, { to }); }     // 발소리
+    lamp(0.45, to); buzz(3.62, 0.06, to); buzz(3.74, 0.06, to); lamp(3.86, to); lamp(4.2, to); for (const f of [311, 330, 466]) tone(f, 4.2, 1.1, { type: 'sawtooth', gain: 0.09, slide: f * 0.97, to }); boom(4.2, 0.6, to);
+    for (const t of [4.8, 5.6, 6.3]) { tone(66, t, 0.16, { gain: 0.6, slide: 38, to }); tone(58, t + 0.2, 0.2, { gain: 0.42, slide: 34, to }); }
+    buzz(6.85, 0.1, to); buzz(7.05, 0.1, to); lamp(7.27, to); boom(7.27, 0.9, to);
+  },
+  /** 도장: 휙 날아와서 쾅 */
+  stamp() { if (!ctx) return; air(0, 0.16, 0.5, 300, 1500, { peak: 0.85 }); noise(0.12, 0.03, 0.9, 1200); noise(0.12, 0.2, 0.9, 210); tone(88, 0.12, 0.45, { type: 'sine', gain: 0.75, slide: 34 }); boom(0.12, 0.45, fx); },
+  /** 타자기 한 글자. 다 치면 종이 띵 */
+  clack() { const p = 0.92 + Math.random() * 0.16; noise(0, 0.012, 0.5, 2600 * p, { type: 'highpass' }); noise(0.002, 0.045, 0.45, 900 * p); tone(240 * p, 0, 0.05, { type: 'triangle', gain: 0.13, slide: 120 }); },
+  ding() { tone(2093, 0, 1.3, { gain: 0.09 }); tone(5274, 0, 0.5, { gain: 0.03 }); },
+  /** 멀리서 치는 천둥. 번개보다 조금 늦게 온다 */
+  thunder(k = 1) { if (!ctx) return; const to = cue(k); noise(0.35, 0.09, 0.35, 1800, { to }); air(0.38, 2.6, 0.9, 420, 60, { type: 'lowpass', q: 0.4, peak: 0.08, to }); tone(46, 0.4, 2.2, { gain: 0.4, slide: 26, to }); },
+  /** 창밖을 지나가는 경찰차. 벽을 사이에 두고 듣는다 */
+  siren(dur = 5, k = 1) {
+    if (!ctx) return; const t = ctx.currentTime; const g = new GainNode(ctx, { gain: 0 }); const p = new StereoPannerNode(ctx, { pan: -0.8 }); const o = new OscillatorNode(ctx, { type: 'triangle' });
+    for (let i = 0; i * 0.42 < dur; i++) o.frequency.setTargetAtTime((i % 2 ? 590 : 780) * (i * 0.42 < dur * 0.55 ? 1.03 : 0.95), t + i * 0.42, 0.012);     // 지나치면 낮아진다
+    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(0.1 * k, t + dur / 2); g.gain.linearRampToValueAtTime(0, t + dur); p.pan.linearRampToValueAtTime(0.8, t + dur);
+    o.connect(behind(g, 900)); g.connect(p).connect(cue()); o.start(t); o.stop(t + dur);
+  },
   type() { tone(880 + Math.random() * 120, 0, 0.03, { type: 'square', gain: 0.025 }); },
   /** 말소리 한 음절. 글자가 찍힐 때 부른다 (높이와 박자는 js/voice.js). fall: 끝날 때 높이가 몇 배가 되나 */
   talk(f, { type = 'triangle', gain = 1, dur = 0.06, fall = 1 } = {}) { tone(f, 0, dur, { type, gain: 0.07 * gain, to: mouth, attack: 0.006, slide: f * fall }); },
@@ -104,14 +152,55 @@ export const sfx = {
     noise(0.9, 0.12, 0.05, 400);
   },
   /** 창밖의 빗소리. k = 크기 0~1, 0 이면 그친다 */
-  rain(k) {
-    if (!ctx) return;
+  rain(k, indoors = false) {
+    if (!ctx) return; rainK = k;
     if (!rainGain) {
-      rainGain = new GainNode(ctx, { gain: 0 }); rainGain.connect(fx);
+      rainGain = new GainNode(ctx, { gain: 0 }); rainTone = new BiquadFilterNode(ctx, { type: 'lowpass', frequency: 20000, Q: 0 }); rainGain.connect(rainTone).connect(fx);
       for (const [f, q, g] of [[900, 0.4, 0.05], [4200, 0.6, 0.012]]) { const s = new AudioBufferSourceNode(ctx, { buffer: hiss, loop: true }); s.playbackRate.value = f > 1000 ? 1 : 0.7; s.connect(new BiquadFilterNode(ctx, { type: 'bandpass', frequency: f, Q: q })).connect(new GainNode(ctx, { gain: g })).connect(rainGain); s.start(0, Math.random()); }
     }
-    rainGain.gain.setTargetAtTime(k, ctx.currentTime, 0.4);
+    rainTone.frequency.setTargetAtTime(indoors ? 850 : 20000, ctx.currentTime, 0.2);
+    rainGain.gain.cancelScheduledValues(ctx.currentTime); rainGain.gain.setTargetAtTime(k, ctx.currentTime, 0.4);
   },
+  // 수상한 마을 (backend/content/village/days.json 의 sfx, 비와 음악은 js/village/sound.js)
+  /** 나던 긴 소리를 멈춘다. 고요하던 배경음과 비도 도로 온다 */
+  still() {
+    if (!shot) return; const g = shot; const t = ctx.currentTime; shot = null;
+    g.gain.setTargetAtTime(0, t, 0.03); setTimeout(() => g.disconnect(), 300);
+    low.gain.cancelScheduledValues(t); low.gain.setTargetAtTime(1, t, 0.3); if (rainGain) { rainGain.gain.cancelScheduledValues(t); rainGain.gain.setTargetAtTime(rainK, t, 0.3); }
+  },
+  /** 방바닥 밑에서 누가 두드린다: 멀고 둔하게 */
+  knock_under() { if (!ctx) return; const to = behind(cue(0.8), 420); [0, 0.6, 1.2].forEach((t, i) => thud(0.1 + t, to, [1, 0.85, 0.92][i])); },
+  /** 바닥에 귀를 댔을 때: 똑 똑, 쉬었다가 똑. 홈통에 떨어지는 빗물이 섞인다 */
+  knock_under_ear() {
+    if (!ctx) return; const g = cue(); const to = behind(g, 520); [0.1, 0.7, 2].forEach((t) => thud(t, to));
+    for (const [t, f] of [[0.42, 1150], [1.25, 1320], [1.72, 1080]]) tone(f, t, 0.07, { gain: 0.035, slide: f * 1.5, attack: 0.002, to: g });
+  },
+  /** 나도 두드린다. 밑의 소리가 뚝 그치고, 비도 음악도 물러나 심장 소리만 남는다 */
+  knock_mine() {
+    if (!ctx) return; const g = cue(); const to = behind(g, 420); [0.1, 0.6].forEach((t) => thud(t, to, 0.8));
+    for (const t of [1.1, 1.42, 1.74]) { noise(t, 0.03, 0.8, 1500, { type: 'bandpass', q: 0.8, to: g }); tone(330, t, 0.07, { type: 'triangle', gain: 0.32, attack: 0.001, slide: 205, to: g }); tone(140, t, 0.1, { gain: 0.24, attack: 0.002, slide: 96, to: g }); }
+    const t = ctx.currentTime; for (const [p, v] of [[low.gain, 1], [rainGain?.gain, rainK]]) { if (!p) continue; p.cancelScheduledValues(t); p.setTargetAtTime(0, t + 1.78, 0.04); p.setTargetAtTime(v, t + 5.6, 0.8); }
+    for (const s of [2.9, 4]) { tone(74, s, 0.18, { gain: 0.3, to: g }); tone(66, s + 0.22, 0.2, { gain: 0.2, to: g }); }
+  },
+  /** 창호지 바른 나무 문을 두드린다: 마르고 가볍고, 문살이 잘게 떤다 */
+  knock_door() {
+    if (!ctx) return; const g = cue();
+    for (const t of [0.02, 0.3, 0.58]) { noise(t, 0.022, 0.9, 2300, { type: 'bandpass', q: 0.9, to: g }); tone(640, t, 0.05, { type: 'triangle', gain: 0.28, attack: 0.001, slide: 430, to: g }); for (const d of [0.028, 0.052, 0.079]) noise(t + d, 0.016, 0.22, 4200, { type: 'bandpass', q: 1.2, to: g }); }
+  },
+  /** 길 건너 집의 옛날 전화벨: 쇠 종 두 개를 추가 번갈아 때린다. 멀어서 작고 먹먹하다 */
+  bell_far() {
+    if (!ctx) return; const g = cue(0.8); const to = behind(g, 1700);
+    for (const s of [0.05, 1.75]) for (let i = 0; i < 22; i++) { const f = i % 2 ? 1245 : 1108; const t = s + i * 0.045; tone(f, t, 0.3, { gain: 0.05, attack: 0.002, to }); tone(f * 2.71, t, 0.09, { gain: 0.04, attack: 0.001, to }); }
+  },
+  /** 넓적한 돌을 흙바닥에 끈다: 드르륵, 드르륵 */
+  stone_drag() {
+    if (!ctx) return; const to = cue(2);
+    for (const s of [0.02, 1.15]) for (let t = 0; t < 0.8; t += 0.032 + Math.random() * 0.022) { const k = Math.sin(((t + 0.12) / 1) * Math.PI); noise(s + t, 0.07, 0.55 * k, 300 + Math.random() * 260, { to }); noise(s + t, 0.03, 0.2 * k, 1500 + Math.random() * 900, { type: 'bandpass', q: 1, to }); }
+  },
+  /** 숟가락을 상에 내려놓는다 */
+  spoon() { if (!ctx) return; const to = cue(1.6); noise(0, 0.02, 0.2, 1400, { type: 'bandpass', to }); for (const [t, k] of [[0, 1], [0.07, 0.4]]) for (const [f, v] of [[2130, 0.05], [3390, 0.03], [5210, 0.014]]) tone(f, t, 0.22, { gain: v * k, attack: 0.001, to }); },
+  /** 펜을 나무 상에 내려놓는다: 딱 */
+  pen_down() { if (!ctx) return; const to = cue(); noise(0, 0.014, 0.5, 2700, { type: 'bandpass', q: 0.9, to }); tone(780, 0, 0.04, { type: 'triangle', gain: 0.2, attack: 0.001, slide: 520, to }); noise(0.09, 0.01, 0.16, 2900, { type: 'bandpass', to }); },
   /** 기억이 돌아온다: 거꾸로 빨려 들어오는 바람과 낮은 울림 */
   recall() { this.rush(); [220, 277, 330, 440].forEach((f, i) => tone(f, 0.25 + i * 0.09, 1.6, { type: 'sine', gain: 0.07, attack: 0.3 })); },
   /** 필름이 끊긴다 */
@@ -160,7 +249,7 @@ export const sfx = {
     noise(0, 0.016, 0.5, 2600, { type: 'highpass' }); tone(190, 0, 0.07, { type: 'square', gain: 0.09, slide: 80 }); noise(0.03, 0.02, 0.2, 1800, { type: 'highpass' }); tone(98, 0.03, 0.16, { type: 'sawtooth', gain: 0.05 });
   },
   // 추리 보드 (js/ui/notebook.js)
-  pin() { noise(0, 0.014, 0.4, 2400, { type: 'highpass' }); tone(210, 0, 0.06, { type: 'triangle', gain: 0.2, attack: 0.001, slide: 110 }); noise(0.004, 0.06, 0.22, 420); },          // 압정이 코르크에 박힌다: 탁
+  pin() { if (!ctx || ctx.currentTime - pinned < 0.045) return; pinned = ctx.currentTime; noise(0, 0.014, 0.4, 2400, { type: 'highpass' }); tone(210, 0, 0.06, { type: 'triangle', gain: 0.2, attack: 0.001, slide: 110 }); noise(0.004, 0.06, 0.22, 420); },          // 압정이 코르크에 박힌다: 탁
   lift() { noise(0, 0.07, 0.1, 3200, { type: 'bandpass', q: 0.7 }); noise(0.05, 0.05, 0.06, 4600, { type: 'bandpass', q: 0.9 }); },                                                    // 종이가 사각
   tick() { noise(0, 0.012, 0.09, 2600, { type: 'bandpass', q: 1.2 }); },
   taut() { tone(196, 0, 0.32, { type: 'triangle', gain: 0.15, attack: 0.002, slide: 247 }); tone(392, 0, 0.18, { type: 'triangle', gain: 0.05, attack: 0.002, slide: 494 }); noise(0, 0.03, 0.12, 1800, { type: 'bandpass', q: 1 }); },   // 실이 팽 당겨진다

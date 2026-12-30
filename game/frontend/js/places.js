@@ -6,7 +6,7 @@
 // spots  : 조사할 곳 {id(objects.json), x, y, r, label}
 // exits  : 나가는 곳 {to, x, y, r, label}
 // npcs   : 용의자 (AI 대화) {id, x, y, row, flip}
-// extras : 조연 (대본 대화) {id, x, y, row, flip, r(말 걸 수 있는 거리)}
+// extras : 조연 (대본 대화) {id, x, y, row, flip, r(말 걸 수 있는 거리), behind(이 사람 앞을 가리는 조사 지점. 겹친 데를 누르면 물건이 먼저다)}
 // fg     : 앞 레이어 조각 [x, y, w, h, 깊이] — 인물이 그 가구보다 위(뒤)에 서면 가려진다
 // spawn  : 어디서 왔느냐에 따라 서는 자리 {from: {x, y, facing}}
 import { tr } from './i18n.js';
@@ -111,7 +111,7 @@ export const PLACES = {
     exits: [{ to: 'lobby', x: 160, y: 170, r: 14, label: tr('exit.gukbap.lobby') }],
     npcs: [],
     extras: [
-      { id: 'owner', x: 252, y: 70, row: 'down', flip: false, r: 30 },
+      { id: 'owner', x: 252, y: 70, row: 'down', flip: false, r: 30, behind: ['g_pos'] },
       { id: 'kim', x: 233, y: 148, row: 'side', flip: true, r: 22 },
     ],
     spawn: { _: { x: 160, y: 160, facing: 'up' }, lobby: { x: 160, y: 160, facing: 'up' } },

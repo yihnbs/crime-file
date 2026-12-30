@@ -21,7 +21,7 @@ const layer = document.createElement('canvas'); layer.width = 300; layer.height 
 function frame(t, last, t0) {
   const dt = Math.min(0.05, (t - last) / 1000); const s = (t - t0) / 1000; const n = Math.floor(s / 1.9); const f = s - n * 1.9;
   if (A) {
-    if (n !== beat) { beat = n; sfx.heart(); }
+    if (n !== beat) { beat = n; sfx.heart(); if (n % 6 === 2) sfx.thunder(0.6); }
     g.drawImage(A.night, 0, 0);
     const hit = n % 3 === 2 && f > 0.1 && f < 0.27; if (hit) g.drawImage(A.flash[Math.floor(n / 3) % 3], 0, 0);
     g.fillStyle = 'rgba(170, 200, 232, .4)'; for (const d of drops) { d.y += d.v * dt; d.x -= d.v * 0.2 * dt; if (d.y > H) { d.y = -8; d.x = Math.random() * 720; } g.fillRect(Math.round(d.x), Math.round(d.y), 1, d.v > 500 ? 7 : 4); }
@@ -39,4 +39,4 @@ export async function witnessTitle(items) {
   root.classList.remove('hidden'); await ready; beat = -1; cancelAnimationFrame(raf); raf = requestAnimationFrame((t) => frame(t, t, t)); sfx.rain(0.7); bgm('ward');
   const chosen = choose(root, items); await new Promise((r) => { setTimeout(r, 50); }); root.classList.add('on'); return chosen;
 }
-export function closeWitnessTitle() { cancelAnimationFrame(raf); sfx.rain(0); root.classList.add('hidden'); root.classList.remove('on'); }
+export function closeWitnessTitle() { cancelAnimationFrame(raf); sfx.still(); sfx.rain(0); root.classList.add('hidden'); root.classList.remove('on'); }

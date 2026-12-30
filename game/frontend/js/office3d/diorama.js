@@ -6,6 +6,7 @@ import * as THREE from 'three';
 import { Rig } from './rig.js';
 import { HOT, CAST_LAYER } from './pixel.js';
 import { Atlas } from './paint.js';
+import { dday } from './art.js';
 import { Kit } from './kit.js';
 import { Actor, actorMaterial, slide } from './actors.js';
 import { Alive } from './alive.js';
@@ -32,7 +33,7 @@ const stepped = (s, { steps, tint = 0.5 }) => {
   s.fragmentShader = s.fragmentShader.replace('#include <opaque_fragment>', `if (vGlow <= 0.) { vec3 l = outgoingLight/max(diffuseColor.rgb, vec3(.004)); float e = dot(l, vec3(.3,.6,.1)); vec3 hue = mix(vec3(1.), l/max(e,.001), ${tint.toFixed(2)}); outgoingLight = diffuseColor.rgb*(${pick})*hue; }\n#include <opaque_fragment>`);
 };
 
-function materials(map, sway, toon) {
+function materials(map, sway, toon, tag) {
   const room = new THREE.MeshLambertMaterial({ map, vertexColors: true, shadowSide: THREE.DoubleSide });
   const lit = (s) => {   // glow: 화면·LED·전구처럼 스스로 빛나는 면
     skew(s, sway);
@@ -45,9 +46,11 @@ function materials(map, sway, toon) {
   const hot = room.clone(); hot.onBeforeCompile = (s) => { lit(s); s.fragmentShader = s.fragmentShader.replace('#include <opaque_fragment>', `#include <opaque_fragment>\n gl_FragColor.a = ${HOT};`); };
   // 옆벽: 카메라가 그 벽 바깥으로 돌아가면 밑동만 남기고 스르륵 낮춘다. 안 그러면 벽이 방을 가린다
   const wall = () => { const m = room.clone(); const drop = m.userData.drop = { value: 0 }; m.onBeforeCompile = (s) => { lit(s); s.uniforms.uDrop = drop; s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nuniform float uDrop;').replace('#include <begin_vertex>', '#include <begin_vertex>\n transformed.y = mix(transformed.y, min(transformed.y, 3.4), uDrop);'); }; return m; };
+  // three 는 onBeforeCompile 의 글자가 같으면 같은 셰이더로 보고 돌려쓴다. 그러면 먼저 연 방의 빛 단계(toon)가 다른 방에도 걸린다. tag 가 있는 방은 저마다 따로 만든다
+  const own = (m) => { if (tag) m.customProgramCacheKey = () => `${tag}|${m.onBeforeCompile}`; return m; }; own(room); own(hot);
   const bare = (o) => { const m = new THREE.MeshBasicMaterial(o); m.onBeforeCompile = (s) => skew(s, sway); return m; };
   return {
-    room, hot, wallL: wall(), wallR: wall(),
+    room, hot, wallL: own(wall()), wallR: own(wall()),
     city: bare({ map, vertexColors: true, stencilWrite: true, stencilRef: 1, stencilFunc: THREE.EqualStencilFunc }),
     mask: bare({ colorWrite: false, depthWrite: false, stencilWrite: true, stencilRef: 1, stencilFunc: THREE.AlwaysStencilFunc, stencilZPass: THREE.ReplaceStencilOp }),
     glass: bare({ map, vertexColors: true, side: THREE.DoubleSide, ...keepMask(false) }),
@@ -71,7 +74,7 @@ export async function createDiorama(pipe, room, assets) {
   const atlas = new Atlas(rig); const kit = new Kit(atlas); room.build(kit, look);
   const pics = Object.fromEntries(await Promise.all(room.cast.map(async (id) => [id, await sheet(assets, id)])));
 
-  const scene = new THREE.Scene(); const map = atlas.texture(); const sway = { value: rig.sway }; const mat = materials(map, sway, look.toon); const parts = {};
+  const scene = new THREE.Scene(); const map = atlas.texture(); const sway = { value: rig.sway }; const mat = materials(map, sway, look.toon, look.tag); const parts = {};
   for (const name of kit.parts.keys()) {
     if (/^(wall|stub)/.test(name) && !look.walls.includes(name)) continue;
     const far = /^blink:(tower|window)/.test(name);
@@ -90,7 +93,11 @@ export async function createDiorama(pipe, room, assets) {
   /** 조사 지점 하나에만 빛 표시를 켠다 (null 이면 끈다) */
   let lit = null; const mark = (id) => { const next = parts[`spot:${id}`] || null; if (next === lit) return; if (lit) lit.material = mat.room; if (next) next.material = mat.hot; lit = next; };
   /** 이 장소에 지금 있는 사람과 물건만 보이게 한다. 이야기가 나아가면 생기는 물건은 places 의 show 가 정한다 */
+  let gone = [];
+  let wrote = null;                // 벽과 입간판에 적힌 날 (화이트보드, 로비 입간판)
   const enter = async (world) => {
+    if (wrote !== dday.text) { wrote = dday.text; for (const n of ['whiteboard', 'dday_box']) if (atlas.redo(n)) map.needsUpdate = true; }
+    for (const n of gone) if (parts[n]) parts[n].visible = true; gone = world.place.hide ?? []; for (const n of gone) if (parts[n]) parts[n].visible = false;      // 날이 바뀌어 없어진 것 (시신)
     for (const p of world.people) if (!actors[p.id]) { add(p.id, await sheet(assets, p.id)); map.needsUpdate = true; }
     const here = new Set(world.people.map((p) => p.id)); for (const [id, a] of Object.entries(actors)) a.show(here.has(id));
     for (const [name, on] of Object.entries(world.place.show ?? {})) if (parts[name]) parts[name].visible = !!on();

@@ -43,6 +43,10 @@ def table(lang: str, name: str) -> dict:
     return json.loads(f.read_text(encoding="utf-8")) if f.exists() else {}
 
 
+def read(name: str):
+    return json.loads((CONTENT_DIR / f"{name}.json").read_text(encoding="utf-8"))
+
+
 def look(name: str, key: str, lang: str):
     for l in (lang, SPARE, BASE):
         if key in table(l, name):
@@ -71,6 +75,8 @@ def fill(name: str, lang: str = BASE):
             if key == "keywords":           # 비밀을 가리키는 말은 모든 언어의 것을 다 본다. 영어로 하다가 한국어로 새어도 걸린다
                 return list(dict.fromkeys(w for l in (lang, *LANGS) for w in table(l, name).get(path, [])))
             return look(name, path or "terms", lang)
+        if isinstance(o, str) and path in table(lang, name):   # 글을 바로 적어 둔 자리(days.json)는 번역이 있으면 번역으로
+            return table(lang, name)[path]
         if isinstance(o, dict):
             return {k: put(v, f"{path}.{k}" if path else k, k) for k, v in o.items()}
         if isinstance(o, list):
@@ -78,7 +84,7 @@ def fill(name: str, lang: str = BASE):
             named = ids and len(set(ids)) == len(o)
             return [put(v, ".".join(filter(None, (path, v["id"] if named else str(i))))) for i, v in enumerate(o)]
         return o
-    return put(json.loads((CONTENT_DIR / f"{name}.json").read_text(encoding="utf-8")), "")
+    return put(read(name), "")
 
 
 @lru_cache(maxsize=1)

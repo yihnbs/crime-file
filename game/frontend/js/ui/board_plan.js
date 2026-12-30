@@ -14,15 +14,13 @@ const CAST = [
   { id: 'sunja', name: tr('name.sunja'), role: tr('role.sunja'), at: [810, 424], re: re('re.sunja') },
 ];
 
-const isBroken = (s, t) => !!(t.lie_id && (s.npc[t.npc] || s.extras?.[t.npc])?.contradicted?.includes(t.lie_id));
-
 /** 사람 목록. 조연은 증언을 했거나 증거에 이름이 나온 뒤에만 */
 function people(s) {
   const text = s.clues.map((c) => `${c.name} ${c.text}`).join('\n');
   const extras = Object.entries(s.extras || {}).filter(([id, x]) => s.testimonies.some((t) => t.npc === id) || text.includes(x.name));
-  return [...CAST, ...extras.map(([id, x]) => ({ id, name: x.name, role: (x.role || '').replace(/\s*\(.*\)$/, ''), small: true, re: { test: (v) => v.includes(x.name) } }))];
+  return [...(s.case === 'village' ? [] : CAST), ...extras.map(([id, x]) => ({ id, name: x.name, role: (x.role || '').replace(/\s*\(.*\)$/, ''), small: true, re: { test: (v) => v.includes(x.name) } }))];
 }
-export const nameOf = (s, id) => CAST.find((p) => p.id === id)?.name ?? s.extras?.[id]?.name ?? id;
+export const nameOf = (s, id) => (id === 'me' ? tr('me') : null) ?? CAST.find((p) => p.id === id)?.name ?? s.extras?.[id]?.name ?? id;
 
 // 종이 모양. 이름의 흔한 낱말로만 고르고, 아무것도 안 맞으면 현장 사진(조사한 물건)이나 서류
 const KIND = [['slip', re('re.slip')], ['memo', re('re.memo')], ['print', re('re.print')]];
@@ -31,7 +29,7 @@ const SIZE = { slip: [70, 84], memo: [84, 66], print: [92, 66], photo: [84, 76],
 /** 지금 상태에서 꽂힐 카드 전부. spotOf(증거) → 조사한 물건 이름 또는 undefined */
 export function cardsOf(s, spotOf) {
   const out = people(s).map((p) => ({ key: `p:${p.id}`, type: 'person', kind: 'face', id: p.id, name: p.name, sub: p.role, text: '', big: p.big, small: p.small, at: p.at, size: p.big ? [82, 104] : p.small ? [66, 80] : [70, 90] }));
-  for (const t of s.testimonies) out.push({ key: `t:${t.id}`, type: 'say', kind: 'say', id: t.id, npc: t.npc, lie: t.lie_id, name: nameOf(s, t.npc), text: t.text, broken: isBroken(s, t), size: SIZE.say });
+  for (const t of s.testimonies) out.push({ key: `t:${t.id}`, type: 'say', kind: 'say', id: t.id, npc: t.npc, name: nameOf(s, t.npc), text: t.text, broken: t.broken, size: SIZE.say });
   for (const c of s.clues) { const kind = KIND.find(([, re]) => re.test(c.name))?.[0] ?? (spotOf(c.id) ? 'photo' : 'file'); out.push({ key: `c:${c.id}`, type: 'clue', kind, id: c.id, name: c.name, text: c.text, spot: spotOf(c.id), size: SIZE[kind] }); }
   return out;
 }

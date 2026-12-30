@@ -49,5 +49,5 @@ export function picture(id) {
 export function head(who) {
   const size = 44;
   const c = document.createElement('canvas'); c.width = c.height = size; const g = c.getContext('2d'); g.imageSmoothingEnabled = false;
-  load(`assets/spr_${who}_fine.png`).then((im) => g.drawImage(im, 30 - size / 2, 2, size, size, 0, 0, size, size)).catch(() => {}); return c;
+  load(`assets/spr_${who}_fine.png`).then((im) => g.drawImage(im, 30 - size / 2, who === 'kid' ? 17 : 2, size, size, 0, 0, size, size)).catch(() => {}); return c;
 }

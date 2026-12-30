@@ -121,7 +121,7 @@ class Memory:
                               metadatas=[{"type": d["type"]} for d in self.content.docs])
 
     def recall(self, npc_id: str, query: str, sid: str, belief_weight: float, k: int = 4,
-               blocked: set[str] = frozenset()) -> list[dict]:
+               blocked: set[str] = frozenset(), swap: dict | None = None) -> list[dict]:
         """blocked: 아직 공개 기준이 안 된 사실 id. 그 사실에 묶인 기억은 떠올리지 않는다."""
         col = self._col(f"mem_{npc_id}")
         if self.diary:
@@ -135,6 +135,8 @@ class Memory:
             score = 0.6 * rel + 0.2 * meta["importance"] / 5 + 0.2 * meta["belief_align"] * belief_weight
             scored.append({"text": text, "score": round(score, 3), "gate": meta.get("gate", "")})
         scored = [m for m in scored if m["gate"] not in blocked]
+        if swap:
+            scored = [{**m, "text": swap.get(m["text"], m["text"])} for m in scored if swap.get(m["text"], "") is not None]
         scored.sort(key=lambda m: m["score"], reverse=True)
         return scored[:k]
 

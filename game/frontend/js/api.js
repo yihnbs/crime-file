@@ -45,8 +45,8 @@ async function post(path, body = {}) {
 }
 
 export const api = {
-  async newGame() {
-    const j = await insist(() => post('/api/new'));
+  async newGame(which = 'ipo') {
+    const j = await insist(() => post('/api/new', { case: which }));
     store.sid = j.sid;
     return j;
   },
@@ -58,6 +58,12 @@ export const api = {
   warrant: (doc) => post('/api/warrant', { doc }),
   extra: (npc, opts = {}) => post('/api/extra', { npc, ...opts }),
   interrogate: (npc) => insist(() => post('/api/interrogate', { npc })),
+  // 2일차부터 (js/days.js). at 을 같이 보내서 끊겼다가 두 번 가도 한 번만 넘어간다
+  next: (at = null) => insist(() => post('/api/next', { at })),
+  beat: () => insist(() => post('/api/beat')),
+  answer: (at, pick) => insist(() => post('/api/answer', { at, pick })),
+  rewind: () => insist(() => post('/api/rewind')),                 // 나쁜 결말 뒤에 마지막 밤의 처음으로
+  final: (what) => insist(() => post('/api/final', what)),
   interrogateEnd: () => insist(() => post('/api/interrogate/end')),
   async glossary() {
     const r = await reach('/api/glossary');

@@ -95,7 +95,7 @@ function toward(from, all, [dx, dy]) {
 const drafting = () => typing() && !!now.input.value && now.input.value !== now.sent?.();
 /** 칸에 쓴 글을 보낸다. 한글을 조립하던 중의 Enter 는 글자가 다 붙은 뒤에 보낸다. 브라우저에 따라 진짜 Enter 가 한 번 더 오기도 해서, 먼저 온 쪽만 보낸다 */
 let late = 0;
-function send(m) { clearTimeout(late); late = 0; if (m === now && m.on() && m.input.value.trim()) m.input.form.requestSubmit(); }
+function send(m) { clearTimeout(late); late = 0; if (m !== now || !m.on()) return; if (m.input.value.trim()) m.input.form.requestSubmit(); else m.blank?.(); }
 const typing = () => !!now?.input && !now.input.disabled && now.input.getClientRects().length > 0;
 /** 고른 것을 누른다. 눌리는 모습이 보이게 잠깐 내려앉힌다 */
 function press(e) { if (e === now.input) return; e.classList.add('down'); setTimeout(() => e.classList.remove('down'), 90); sfx.press(); e.click(); }
@@ -133,7 +133,7 @@ addEventListener('keydown', (e) => {
   if (fire) {
     if (e.code === 'Space' && (draft || (full && cur === text))) return;                // 글자가 있는 동안 Space 는 글자
     stop(); if (e.repeat || (!calm && tapped - Math.max(last, now.since) < CALM)) return; calm = true;
-    if (cur && cur === text) { if (full) send(now); else { const to = now.empty?.(); if (to) pick(to); } return; }
+    if (cur && cur === text) { if (full) send(now); else { const to = now.empty?.(e); if (to) pick(to); } return; }
     if (cur && list(now).includes(cur)) press(cur); return;
   }
   if (text && (e.key.length === 1 || e.key === 'Backspace' || e.key === 'Process')) {   // 어디를 고르고 있었든 치면 글 치는 칸으로
@@ -162,3 +162,10 @@ addEventListener('click', (e) => { if (e.target.closest?.('.btn:not(:disabled)')
 // 글은 js/world.js 가 'Space · 이름' 으로 넣는다. 여기서는 그 글을 키 모양과 이름으로 갈라 보여 준다 (글 자체는 그대로 남는다)
 const prompt = document.getElementById('prompt'); const tag = (name, text) => { const e = document.createElement(name); e.textContent = text; return e; };
 new MutationObserver(() => { if (prompt.firstElementChild) return; const [key, ...rest] = prompt.textContent.split(' · '); if (rest.length) prompt.replaceChildren(tag('kbd', key), tag('i', ' · '), tag('span', rest.join(' · '))); }).observe(prompt, { childList: true });
+
+/** 고르다 말고 수첩이나 노트북을 편다. 덮으면 back 을 부르고, 고르던 자리로 돌아온다 */
+export const covered = () => !!document.querySelector('.modal:not(.hidden, .pick-one)');
+export function peek(show, back = () => {}) {
+  const was = cur; show();
+  const wait = setInterval(() => { if (covered()) return; clearInterval(wait); back(); setTimeout(() => { if (was?.isConnected) pick(was, true); }, 40); }, 40);
+}

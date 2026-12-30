@@ -44,11 +44,12 @@ export const loadFrom = (n) => call(`/${n}/load`, 'POST', '{}');
 /** 저장된 판으로 돌아간다 */
 export function resume(d) { spot = d.spot && { ...d.spot, sid: d.sid }; store.seen = new Set(d.seen); api.resume(d.sid, d.state); }
 
-export const CASE = { ipo: tr('case.ipo'), witness: tr('case.witness') };
+export const CASE = { ipo: tr('case.ipo'), witness: tr('case.witness'), village: tr('case.village') };
 /** 어디까지 했나: 1일차 낮 · 증거 5 */
 export function about({ state: s }) {
   if (s.case === 'witness') return tr('save.witness', s.clues.filter((c) => c.kind === 'memory').length);
-  const part = s.phase === 'day' ? tr('save.day') : s.can_interrogate || s.interro ? tr('save.night') : tr('save.end');
+  if (s.case === 'village') return tr('save.village', tr(`village.day.${s.day}`), s.clues.length);
+  const part = s.beat ? tr(s.beat.kind === 'end' ? 'save.end' : s.beat.kind === 'night' || s.beat.time === 'night' ? 'save.night' : 'save.day') : s.phase === 'day' ? tr('save.day') : s.can_interrogate || s.interro ? tr('save.night') : tr('save.end');
   return tr('save.ipo', s.day, part, s.clues.length);
 }
 export function clock(time) { const d = new Date(time); return tr('save.clock', d.getMonth() + 1, d.getDate(), String(d.getHours()).padStart(2, '0'), String(d.getMinutes()).padStart(2, '0')); }

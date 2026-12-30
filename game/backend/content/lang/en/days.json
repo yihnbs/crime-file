@@ -1,0 +1,10 @@
+{
+ "patches.0.characters.sua.topics.last_night.say": "^(?!.*(yoon|director|body|found|discover)).*(last night|yesterday|what time|(leave|left|get off) work|work(ing|ed)? late|where were you|what (did|were) you do|alibi|\\bhear|sound|\\bsee\\b|\\bsaw\\b)",
+ "patches.0.characters.boss.topics.last_night.say": "^(?!.*(yoon|director|body|found|discover)).*(last night|yesterday|what time|(leave|left|get off) work|work(ing|ed)? late|where were you|what (did|were) you do|alibi|\\bhear|sound|\\bsee\\b|\\bsaw\\b)",
+ "patches.0.characters.sunja.topics.discovery.say": "body|corpse|found|find|discover|this morning|report(ed)? it",
+ "patches.0.characters.sunja.topics.last_night.say": "^(?!.*(yoon|director|body|found|discover)).*(last night|yesterday|what time|(leave|left|get off) work|work(ing|ed)? late|where were you|what (did|were) you do|alibi|\\bhear|sound|\\bsee\\b|\\bsaw\\b)",
+ "patches.0.extras.guard.topics.night.say": "^(?!.*(ceo|kang|director|yoon|people at the company|moon)).*(last night|shift|all night|on duty|what time|who (left|came|went)|your (post|desk))",
+ "patches.0.extras.owner.topics.guests.say": "^(?!.*(ceo|kang|director|yoon|people at the company|moon)).*(customer|guest|last night|yesterday|who came|\\btill\\b|regular)",
+ "patches.0.extras.kim.topics.night.say": "^(?!.*(ceo|kang|director|yoon|people at the company|moon)).*(last night|yesterday|what time|where were|cafe|(leave|left) work|receipt)",
+ "patches.8.extras.kim.topics.night.say": "^(?!.*(ceo|kang|director|yoon|people at the company|moon)).*(last night|yesterday|what time|where were|cafe|(leave|left) work|receipt)"
+}

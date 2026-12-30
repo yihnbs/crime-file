@@ -267,6 +267,107 @@ export const TRACKS = {
       if (i % 2 === 0) k.bell(mel[i / 2], at, 2.4, 0.04, 0.55);
     },
   },
+  // 수상한 마을. 곡은 때(낮, 밥상, 밤, 지목, 결말)로만 바뀐다. 사람이나 장소로 바뀌면 음악이 답을 알려 준다 (js/village/sound.js)
+  village_first: {
+    name: '어서 와요', where: '첫날의 마을', mood: '밝은 시골 행진 · 쿵짝 베이스 · 까불대는 휘파람과 뒤뚱거리는 낮은 피리',
+    bpm: 104, swing: 0.14,
+    play(s, at, k, spb) {
+      const i = s % 16; const bar = Math.floor(s / 16) % 8; const cycle = Math.floor(s / 128) % 2;
+      const chord = [[43, 59, 62, 67], [48, 60, 64, 67], [43, 59, 62, 67], [50, 60, 66, 69], [43, 59, 62, 67], [48, 60, 64, 67], [50, 60, 66, 69], [43, 59, 62, 67]][bar];
+      if (i % 8 === 0) k.bass(chord[0] + (i ? (chord[0] === 43 ? 7 : -5) : 0), at, spb * 3, 0.1);
+      if (i % 8 === 4) for (const m of chord.slice(1)) k.osc({ f: mtof(m), at, dur: 0.26, type: 'triangle', gain: 0.022, a: 0.003, lp: 2200, send: 0.2 });
+      const mel = [[[0, 74], [2, 76], [4, 79], [8, 83], [12, 79]], [[0, 76], [4, 79], [8, 76]], [[0, 74], [2, 76], [4, 79], [8, 83], [12, 86]], [[0, 81]], [[0, 74], [2, 76], [4, 79], [8, 83], [12, 79]], [[0, 84], [4, 83], [8, 79], [12, 76]], [[0, 78], [4, 81], [8, 74], [12, 78]], [[0, 79]]][bar];
+      for (const [t, n] of mel) if (t === i) {
+        if (cycle) k.piano(n, at, 1.2, 0.045, 0.3);
+        else { k.osc({ f: mtof(n - 1), slide: mtof(n), at, dur: 0.07, gain: 0.018, a: 0.01, send: 0.3 }); k.osc({ f: mtof(n), at: at + 0.05, dur: spb * 3.6, gain: 0.034, a: 0.02, hold: 0.5, send: 0.4 }); }
+      }
+      // 가락이 쉬는 마디에 낮은 피리가 뒤뚱뒤뚱 대답한다
+      const oaf = { 3: { 6: 57, 8: 60, 10: 62, 12: 66 }, 7: { 6: 55, 8: 54, 10: 55, 12: 43 } }[bar]?.[i];
+      if (oaf) k.osc({ f: mtof(oaf), at, dur: spb * 1.8, type: 'square', gain: 0.022, a: 0.012, hold: 0.5, lp: 900, send: 0.15 });
+    },
+  },
+  village_feast: {
+    name: '밥은 먹었어요?', where: '첫날 저녁 밥상', mood: '포근한 풍금 왈츠 · 통통 튀는 피아노 · 끝에 딸꾹',
+    bpm: 132,
+    play(s, at, k, spb) {
+      if (s % 2) return; const beat = Math.floor(s / 4) % 3; const bar = Math.floor(s / 12) % 8; const half = s % 4 === 2;
+      const chord = [[41, 57, 60, 65], [41, 57, 60, 65], [46, 58, 62, 65], [41, 57, 60, 65], [38, 57, 62, 65], [43, 58, 62, 67], [48, 58, 60, 64], [41, 57, 60, 65]][bar];
+      const reed = (m, d, g) => { for (const dt of [-5, 5]) k.osc({ f: mtof(m), at, dur: d, type: 'sawtooth', gain: g, a: 0.04, hold: 0.75, lp: 1500, detune: dt, send: 0.3 }); };
+      if (!half) { if (!beat) k.bass(chord[0], at, spb * 6, 0.11); else for (const m of chord.slice(1)) k.osc({ f: mtof(m), at, dur: 0.3, type: 'triangle', gain: 0.02, a: 0.004, lp: 2000, send: 0.2 }); }
+      const mel = [{ 0: 72, 2: 69 }, { 0: 72, 1: 74, 2: 72 }, { 0: 74, 2: 70 }, { 0: 72 }, { 0: 74, 1: 72, 2: 69 }, { 0: 70, 1: 72, 2: 74 }, { 0: 76, 1: 74, 2: 70 }, { 0: 69 }][bar]; const n = half ? null : mel[beat];
+      if (n) { reed(n, spb * (mel[beat + 1] ? 4 : beat || mel[2] ? 7 : 11), 0.017); k.piano(n + 12, at, 1, 0.022, 0.3); }
+      if (bar === 7 && beat === 2) k.piano(half ? 89 : 84, at, 0.35, 0.03, 0.2);      // 딸꾹
+    },
+  },
+  village_day: {
+    name: '두동마을', where: '둘째 날의 마을', mood: '다정한 장조 피아노 · 가락이 한 마디씩 쉬어 간다',
+    bpm: 80,
+    play(s, at, k, spb) {
+      const i = s % 16; const bar = Math.floor(s / 16) % 8;
+      const chord = [[48, 55, 64], [45, 52, 60], [41, 53, 57], [43, 50, 59], [48, 55, 64], [45, 52, 60], [41, 53, 57], [48, 55, 64]][bar];
+      if (i === 0) k.pad(chord, at, spb * 17, 0.006, 700);
+      if (i % 4 === 0) k.rhodes(chord[[0, 1, 2, 1][i / 4]], at, spb * 7, 0.036);
+      const mel = [[[0, 76], [6, 79], [8, 81], [12, 79]], [[0, 76], [8, 72]], [[0, 74], [6, 76], [8, 77], [12, 81]], [[0, 79]], [[0, 76], [6, 79], [8, 81], [12, 79]], [[0, 76], [8, 72]], [[0, 74], [6, 76], [8, 74], [12, 71]], []][bar];
+      for (const [t, n] of mel) if (t === i) k.piano(n, at, 3, 0.044, 0.45);
+    },
+  },
+  village_late: {
+    name: '비 오는 두동마을', where: '셋째 날', mood: '둘째 날 가락 그대로 · 끝 음만 늘 조금 낮다 · 누가 한 박자 늦게 따라 한다',
+    bpm: 72,
+    play(s, at, k, spb) {
+      const i = s % 16; const bar = Math.floor(s / 16) % 8; const cycle = Math.floor(s / 128);
+      const chord = [[48, 55, 64], [45, 52, 60], [41, 53, 57], [43, 50, 59], [48, 55, 64], [45, 52, 60], [38, 53, 57], [41, 53, 56]][bar];
+      if (i === 0) k.pad(chord, at, spb * 17, 0.006, 620);
+      if (i % 4 === 0) k.rhodes(chord[[0, 1, 2, 1][i / 4]], at, spb * 7, 0.034);
+      const mel = [[[0, 76], [6, 79], [8, 81], [12, 79]], [[0, 76], [8, 72]], [[0, 74], [6, 76], [8, 77], [12, 81]], [[0, 79]], [[0, 76], [6, 79], [8, 81], [12, 79]], [[0, 76], [8, 72]], [[0, 74], [6, 76], [8, 74], [12, 71]], [[0, 71.62]]][bar];
+      for (const [t, n] of mel) if (t === i) k.piano(n, at, 3.2, 0.042, 0.5);
+      if (cycle % 2 && bar % 4 === 1 && i === 8) k.bell(84 - 0.3, at, 3, 0.014, 0.7);      // 한 박자 늦게 누가 따라 한다
+    },
+  },
+  village_table: {
+    name: '열한 그릇', where: '마지막 밥상', mood: '풍금 왈츠 · 셋씩 세다가 끝에서 하나가 모자라는 열한 박',
+    bpm: 96,
+    play(s, at, k, spb) {
+      const beat = Math.floor(s / 4) % 11; const turn = Math.floor(s / 44) % 4; if (s % 4) return;
+      const chord = [[53, 57, 60], [50, 57, 60], [46, 58, 62], [48, 58, 64]][turn];
+      const reed = (m, d, g) => { for (const dt of [-6, 6]) k.osc({ f: mtof(m), at, dur: d, type: 'sawtooth', gain: g, a: 0.05, hold: 0.7, lp: 1100, detune: dt, send: 0.3 }); };
+      if (beat % 3 === 0) k.bass(chord[0] - 12, at, spb * 5, 0.1); else for (const m of chord.slice(1)) reed(m, spb * 3, 0.011);
+      const n = [[72, , 69, 72, , 74, 72, , , 69, ], [69, , 65, 69, , 72, 69, , , 65, ], [70, , 74, 77, , 74, 70, , , 69, ], [67, , 70, 72, , 70, 67, , , 64, ]][turn][beat];
+      if (n) { reed(n, spb * 6, 0.018); k.piano(n + 12, at, 1.8, 0.014, 0.4); }
+    },
+  },
+  village_night: {
+    name: '문을 잠근 방', where: '마을의 밤', mood: '거의 안 들리는 낮은 울림 · 아주 드문 긴 음',      // 두드리는 소리와 헷갈릴 짧은 소리는 넣지 않는다
+    bpm: 60,
+    ambient: (k) => [k.hum({ f: 110, gain: 0.011 }), k.hum({ f: 110.7, gain: 0.011 }), k.hum({ f: 55, gain: 0.012 }), k.hum({ f: 220.4, gain: 0.0035 })],
+    play(s, at, k, spb) {
+      if (s % 64 === 16) k.pad([[45, 52], [44, 51], [45, 52], [41, 53]][Math.floor(s / 64) % 4], at, spb * 44, 0.007, 420);
+      if (s % 128 === 72) k.osc({ f: mtof(76), at, dur: spb * 30, type: 'sine', gain: 0.007, a: spb * 12, slide: mtof(75), send: 0.9 });
+    },
+  },
+  village_pick: {
+    name: '숟가락이 멈춘 상', where: '지목', mood: '낮게 걷는 베이스 · 안 풀리는 화음 · 밥상 가락의 토막',
+    bpm: 80,
+    ambient: (k) => [k.hum({ f: 73.4, gain: 0.014 })],
+    play(s, at, k, spb) {
+      const i = s % 16; const bar = Math.floor(s / 16) % 4;
+      if (i % 4 === 0) k.bass([38, 38, 41, 38][i / 4] + [0, 0, -2, 1][bar], at, spb * 3.4, i ? 0.075 : 0.11);
+      if (i === 0) k.pad([[50, 57, 64], [50, 58, 63], [48, 55, 62], [51, 57, 62]][bar], at, spb * 17, 0.0085, 700);
+      const n = [{ 4: 72, 10: 69 }, { 4: 72 }, { 4: 70, 10: 69 }, { 8: 68 }][bar][i]; if (n) k.piano(n, at, 3.4, 0.03, 0.7);
+    },
+  },
+  village_end: {
+    name: '첫차', where: '결말', mood: '마을 가락을 느린 피아노로 · 마지막 음에서 안 끝난다',      // 어느 결말이든 같은 곡이다
+    bpm: 54,
+    play(s, at, k, spb) {
+      const i = s % 16; const bar = Math.floor(s / 16) % 8;
+      const chord = [[45, 52, 60], [41, 53, 57], [48, 55, 64], [43, 50, 59], [45, 52, 60], [41, 53, 57], [38, 53, 57], [43, 50, 60]][bar];
+      if (i === 0) k.pad(chord, at, spb * 18, 0.007, 560);
+      if (i === 0 || i === 6) k.piano(chord[i ? 1 : 0], at, 4.5, 0.034, 0.6); if (i === 10) k.piano(chord[2], at, 4, 0.024, 0.6);
+      const mel = [[[0, 76], [8, 79]], [[0, 81], [10, 79]], [[0, 76]], [[4, 74]], [[0, 76], [8, 79]], [[0, 81], [10, 77]], [[0, 76], [8, 74]], [[4, 74]]][bar];
+      for (const [t, n] of mel) if (t === i) k.piano(n, at, 5, 0.044, 0.75);
+    },
+  },
 };
 
 // ---------------------------------------------------------------- 재생
