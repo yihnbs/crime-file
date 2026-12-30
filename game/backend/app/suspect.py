@@ -137,7 +137,10 @@ class Suspect:
 
     # ---------------- 글
     def rules(self) -> str:
-        me, me_ga, a = self.agent.player.me, self.agent.player.me_ga, self.ch["agent"]
+        me, me_ga = self.agent.player.me, self.agent.player.me_ga
+        if self.agent.player.case == "village":
+            return tr("npc.village.agent", me=me, me_ga=me_ga, looks=LOOKS)
+        a = self.ch["agent"]
         return tr("npc.agent", me=me, me_ga=me_ga, looks=LOOKS, goal=a["goal"], fear=a["fear"], toward=a["toward"], habit=a["habit"], never="\n".join(f"- {x}" for x in a["never"]))
 
     # ---------------- 되풀이
@@ -151,7 +154,7 @@ class Suspect:
             raise Fixed("game limit")
         system = [{"type": "text", "text": spec.system, "cache_control": {"type": "ephemeral"}}]
         try:
-            self.agent.llm.investigate(system, brief, TOOLS, self.use, lambda: bool(self.out or self.broke), TRIES, tr("det.enough"), tr("det.enough"), until=self.start + DEADLINE, watch=self.watch)
+            self.agent.llm.investigate(system, brief, self.agent.tools or TOOLS, self.use, lambda: bool(self.out or self.broke), TRIES, tr("det.enough"), tr("det.enough"), until=self.start + DEADLINE, watch=self.watch)
         except LLMError as e:
             if str(e).startswith(("no decision", "refusal", "slow")) or time.monotonic() - self.start > DEADLINE - 2:
                 raise Fixed(str(e)) from e
@@ -275,6 +278,10 @@ class Suspect:
         lost = [x["from"] for x in sources if x["from"] not in self.ids]
         if lost or (not sources and not lie_id and made_up(line, t.get("player_text") or "")):      # 없는 출처를 댔거나, 구체적인 말을 하고 출처를 안 댔다
             bad.append("source")
+        if "secret" in bad and self.agent.strict:
+            self.caught.append({"why": bad, "line": line, "made_up": "", "no_source": lost})
+            self.broke = "rules: secret"
+            return "stop", True
         if bad:
             what = ", ".join(made_up(line, self.known))
             self.caught.append({"why": bad, "line": line, "made_up": what, "no_source": lost})
@@ -284,7 +291,7 @@ class Suspect:
             if set(bad) - SOFT or not STAGE.sub("", line).strip():
                 self.broke = "rules: " + ", ".join(bad)
                 return "stop", True
-            line = limit_sentences(" ".join(STAGE.sub(" ", line).split()))      # 되풀이는 NpcAgent._fresh 가 다른 대사로 바꾼다
+            line = limit_sentences(" ".join(STAGE.sub(" ", line).split()), self.agent.sentences)      # 되풀이는 NpcAgent._fresh 가 다른 대사로 바꾼다
         if action == "admit" and not t.get("must_admit") and not self.ns.contradicted:
             action = "answer"              # 증거 없이 인정한 것으로 치지 않는다
         self.note, self.lie, self.sources = goal_note, lie_id or None, sources
@@ -292,7 +299,7 @@ class Suspect:
         return "ok", False
 
     def reason(self, kind: str, line: str, what: str) -> str:
-        return tr("npc.leaked") if kind == "secret" else tr("npc.repeat", line=line, me_ga=self.agent.player.me_ga) if kind == REPEAT else tr(f"npc.fix.{kind}", what=what)
+        return tr("npc.leaked") if kind == "secret" else tr("npc.repeat", line=line, me_ga=self.agent.player.me_ga) if kind == REPEAT else tr("npc.village.long" if kind == "long" and self.agent.sentences < 3 else f"npc.fix.{kind}", what=what)
 
     def check(self, line: str, reveals: list[str]) -> list[str]:
         """하면 안 되는 말. 걸린 것의 이름을 돌려준다"""
@@ -305,7 +312,7 @@ class Suspect:
         found = {"empty": not line, "secret": bool(contains_secret(line, t["hidden"])), "others": bool(contains_secret(line, others)),
                  "blame": says("blame", line), "confess": says("confess", line), "meta": says("meta", line), "made_up": bool(made_up(line, self.known)),
                  "broken": bool(old) and said_before(line, old), "denied": quoted and says("deny", line), "unsaid": not mine and says("again", line),
-                 "stage": bool(STAGE.search(line)), "long": limit_sentences(line) != line, REPEAT: self.agent.stale(t, line, reveals)}
+                 "stage": bool(STAGE.search(line)), "long": limit_sentences(line, self.agent.sentences) != line, REPEAT: self.agent.stale(t, line, reveals)}
         return [k for k, v in found.items() if v]
 
     # ---------------- 기록

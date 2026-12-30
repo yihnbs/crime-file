@@ -1,0 +1,100 @@
+"""「수상한 마을」의 아홉 명이 직접 친 말에 AI 로 답한다. 인물 칸은 content/village/minds.json (대본/수상한마을_AI_인물_설정.md).
+
+용의자와 같은 루프와 도구(app/npc_agent.py, app/suspect.py)를 쓴다. 다른 것은 셋이다.
+- 그때 알아도 되는 것만 골라 그 사람의 칸을 만든다. 아직 닫힌 사실은 AI 에게 안 간다
+- 진짜 판을 안 넘긴다. 베낀 작은 판으로 답하게 하고, 대화 기록과 AI 횟수만 가져온다. 친 말로는 게임이 안 바뀐다
+- 숨길 낱말이 나오면 다시 안 시키고 정해 둔 말로 바꾼다
+"""
+import re
+
+from . import days
+from .content import Content
+from .lang import read
+from .npc_agent import NpcAgent
+from .state import GameState, NpcState
+from .suspect import TOOLS, Suspect
+
+
+def _says(words: list[str], text: str) -> bool:
+    flat = re.sub(r"\s", "", text)
+    return any(w.replace(" ", "") in flat for w in words)
+
+
+def gate(data: dict, s: GameState, npc: str, text: str) -> list | None:
+    """AI 를 부르기 전에 거르는 말. 걸리면 화면에 낼 줄 (글자는 그 사람의 말, who "" 는 지문)"""
+    for g in data["gates"]:
+        if days.holds(g["when"], s) and _says([w for w in g["say"] if not (npc == "tak" and w == "신고")], text):      # "신고할 거 있어?" 는 탁 형사의 인사다
+            return [{"who": "", "text": g["line"]}]
+    q = data["sound"]
+    return [q["line"]] if npc == q["npc"] and _says(q["say"], text) else None
+
+
+def character(data: dict, s: GameState, npc: str) -> dict:
+    """지금 이 사람의 칸"""
+    p, day = data["people"][npc], min(s.day, 3)
+    nick = s.flags.get("wrote", {}).get("nick") if s.flags.get("nick_is") != "blank" else None
+    call = p["address"]
+    if nick and npc in ("malsuk", "gapsu") and day >= 2:
+        call = nick
+    elif day == 3:
+        call = {"eunchan": "소담 씨", "jeongsik": "소담 씨", "hyesuk": "소담아"}.get(npc, call)
+    cases = "\n".join(f"- {k}: {v.replace('{nick}', nick or '아가씨')}" for k, v in p["cases"].items())
+    persona = "\n".join([data["days"].get(f"{day}_{npc}", data["days"][str(day)]), p["persona"], f"믿는 것: {p['belief']}",
+                         "마을 앞에는 버스 정류장이 있다.",      # 이 줄이 없으면 「버스 정류장」이 지어낸 장소로 걸린다
+                         f"손님을 부를 때는 '{call}'." if call else "손님을 이름으로 부르지 않는다.", "이럴 때는 이렇게 받는다(본보기):", cases])
+    open_ = lambda rows: [r for r in rows if days.holds(r.get("when"), s)]      # noqa: E731
+    facts = [{"id": f["id"], "text": f["text"], "reveal": {"always": True}} for f in open_(p["facts"])]
+    words = [w for k in ("who", "pit", "mail", "name") for w in data["words"][k]]
+    words += [w for h in open_(p["hide"]) for w in data["words"][h["words"]]]
+    facts.append({"id": "hidden", "text": "", "keywords": [w for w in words if w not in p.get("spare", [])], "reveal": {"never": True}})
+    lies = [{"id": l["id"], "topic": l["id"], "statement": l["statement"], "after": l["after"], "contradicted_by": []} for l in p["lies"]]
+    return {**{k: p[k] for k in ("name", "role", "speech_style", "tells", "evade", "unknown", "press", "motifs", "scripted", "deflects")},
+            "id": npc, "persona": persona, "emotions": ["normal"], "belief_weight": 0, "facts": facts, "lies": lies,
+            "topics": [{"id": l["id"], "label": l["label"]} for l in p["lies"]], "broken": [l["id"] for l in p["lies"] if l not in open_(p["lies"])], "offtopic": [p["cases"]["상관없는 말"]],
+            "memories": [{"text": m["text"].replace("{nick}", nick or ""), "importance": 2, "belief_align": 0} for m in open_(p["memories"]) if nick or "{nick}" not in m["text"]]}
+
+
+class _Memory:
+    """이 사람의 기억은 몇 줄뿐이라 서랍(VectorDB)에 안 넣는다. 가까운 순으로 고르기만 하고, 새로 적지 않는다 (대화 기록이면 된다)"""
+
+    def __init__(self, memory):
+        self.near = memory.near
+
+    def remember(self, *a) -> None:
+        pass
+
+
+class VillageAgent(NpcAgent):
+    sentences, strict = 2, True
+    tools = [t | {"description": t["description"].replace("detective", "visitor")} for t in TOOLS if t["name"] != "look_evidence"]
+
+    def remembered(self, t, query: str) -> list[dict]:
+        return self.memory.near(query, t["content"].characters[t["npc"]]["memories"], lambda m: m["text"], 3)
+
+
+def answer(content: Content, s: GameState, npc: str, text: str, memory, llm, player, health, trace) -> dict | None:
+    """직접 친 말에 답한다. extras.talk 와 같은 모양으로. 답을 못 했으면 None (부르는 쪽이 늘 하던 말로 받는다)"""
+    data = read("village/minds")
+    out = {"lines": [], "face": 0, "new_testimonies": [], "contradiction": False, "then": []}
+    if held := gate(data, s, npc, text):
+        return out | ({"then": held} if isinstance(held[0], dict) else {"lines": held})
+    ch = character(data, s, npc)
+    was = s.flags.get("ai_talk", {}).get(npc, {})
+    hidden = ch["facts"][-1]["keywords"]
+    copy = GameState(sid=s.sid, day=s.day, beat=s.beat, flags={"ai_calls": s.flags.get("ai_calls", 0)},
+                     npc={npc: NpcState(trust=50, suspicion=0, history=list(was.get("history", [])), contradicted=ch["broken"], revealed=list(was.get("revealed", [])), psych={"press": was.get("press", 0)})},
+                     testimonies=[t.model_copy(update={"lie_id": None}) for t in days.noted(content, s) if t.npc == npc and not _says(hidden, t.text)])
+    agent = VillageAgent(Content(characters={npc: ch}, clues={}, objects={}, docs=[], scenes={}, extras=content.extras), _Memory(memory), llm, player, health=health, desk=Suspect, trace=trace)
+    try:
+        res = agent.run(copy, npc, player_text=text)
+    except Exception as e:                  # 무슨 일이 나도 게임은 이어진다
+        print(f"[village_minds] 답을 못 함: {e!r}", flush=True)
+        res = {"failed": True}
+    finally:
+        if calls := copy.flags.get("ai_calls"):
+            s.flags["ai_calls"] = calls
+    if res.get("failed"):
+        return None
+    ns = copy.npc[npc]
+    s.flags.setdefault("ai_talk", {})[npc] = {"history": ns.history, "revealed": ns.revealed, "press": ns.psych["press"] if ns.psych.get("press", 0) > was.get("press", 0) else 0}      # 잇달아 피할 때만 쌓인다
+    return out | {"lines": [res["line"]]}
