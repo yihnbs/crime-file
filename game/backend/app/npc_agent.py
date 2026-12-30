@@ -91,7 +91,7 @@ def _list(rows) -> str:
 
 
 def build_system(ch: dict, player: Player = Player()) -> str:
-    return tr("npc.system", game=player.game, me=player.me, me_ga=player.me_ga, who=player.who, natural=player.natural, name=ch["name"], role=ch["role"], persona=ch["persona"],
+    return tr("npc.village.system" if player.case == "village" else "npc.system", game=player.game, me=player.me, me_ga=player.me_ga, who=player.who, natural=player.natural, name=ch["name"], role=ch["role"], persona=ch["persona"],
               speech_style=ch["speech_style"], tells=_list(ch["tells"]), emotions=", ".join(ch["emotions"]), evade=ch.get("evade") or tr("npc.evade"),
               unknown=tr("npc.unknown", list=_list(ch["unknown"])) if ch.get("unknown") else "")
 
@@ -138,6 +138,10 @@ def attitude(ns) -> str | None:
 
 
 class NpcAgent:
+    sentences = 3            # 한 대답에 몇 문장까지
+    tools = None             # 책상에서 쓰는 도구. None 이면 suspect.TOOLS
+    strict = False           # 비밀이 나오면 다시 시키지 않고 바로 정해 둔 대사로 (app/village_minds.py)
+
     def __init__(self, content: Content, memory: Memory, llm, player: Player = Player(), health: Health | None = None, desk=None, trace: Path | None = None):
         """desk: 턴마다 만드는 책상 (app/suspect.py 의 Suspect). 있으면 인물이 도구를 쓴다. trace: 턴 기록을 이어 적는 파일"""
         self.content, self.memory, self.llm, self.player = content, memory, llm, player
@@ -390,7 +394,7 @@ class NpcAgent:
             emotion = tell["emotion"]
         elif t["mind"]["force_emotion"] and emotion == "normal":
             emotion = t["mind"]["force_emotion"]
-        line = psych.limit_sentences(reply.line) if t.get("ok") else reply.line   # 대본은 그대로
+        line = psych.limit_sentences(reply.line, self.sentences) if t.get("ok") else reply.line   # 대본은 그대로
         td = max(-10, min(10, reply.trust_delta))
         sd = max(-10, min(15, reply.suspicion_delta))
         ns.trust = max(0, min(100, ns.trust + td))

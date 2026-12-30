@@ -10,12 +10,13 @@ from fastapi import FastAPI, HTTPException
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 
-from . import closing, days, extras, hear, lives, lookback, rules, weave
+from . import closing, days, extras, hear, lives, lookback, rules, village_minds, weave
 from .content import Content, load_content, load_village
 from .lang import BASE, LangHeader, PerLang, tr
+from .lang import now as lang_now
 from .llm import Health, MockLLM, get_llm
 from .memory import FastEmbedder, Memory
-from .npc_agent import NpcAgent
+from .npc_agent import GAME_CALLS, NpcAgent, Player
 from .remark import remark
 from .search import Near, Said, is_free, is_open, related, search
 from .slots import slot_routes
@@ -415,8 +416,13 @@ def create_app(content: Content | None = None, store: Store | None = None, memor
         topic = req.topic or (extras.guess(content, s, req.npc, text, witness.memory) if text else None)
         aimed = next((l for l in content.extras[req.npc].get("lies", []) if req.present and l["id"] == req.present.get("lie_id")), None)
         broke = aimed and aimed["id"] in s.flags.get("xbroken", {}).get(req.npc, [])
+        said, tried = None, False      # 아는 화제가 아닌, 직접 친 말: AI 가 켜져 있으면 그 사람이 스스로 답한다 (app/village_minds.py). 마을은 한국어만
+        if (desk and text and not topic and not req.present and s.flags.get("case") == "village" and lang_now.get() == BASE
+                and s.flags.get("ai_calls", 0) < GAME_CALLS):
+            tried = True
+            said = village_minds.answer(content, s, req.npc, text, first, llm, Player("village"), health, trace)
         try:
-            out = extras.trade(content, s, req.npc, topic, woven, req.reply) if woven else extras.talk(content, s, req.npc, topic=topic, present=req.present, text=text)
+            out = said or (extras.trade(content, s, req.npc, topic, woven, req.reply) if woven else extras.talk(content, s, req.npc, topic=topic, present=req.present, text=text))
         except KeyError:
             raise HTTPException(400, tr("err.no_topic"))
         if aimed and not broke and not out["contradiction"] and not out["new_testimonies"] and not out["then"] and "enter" not in out:      # 거짓말에 맞대 봤는데 안 맞는다
@@ -428,7 +434,7 @@ def create_app(content: Content | None = None, store: Store | None = None, memor
         content = now(s)
         event = {"type": "scene"} if go else day_event(s)
         store.save(s)
-        return {**out, "topics": extras.topics(content, s, req.npc), "after": after, "event": event, "state": public_state(content, s)}
+        return {**out, "topics": extras.topics(content, s, req.npc), "after": after, "event": event, "state": public_state(content, s), **({"ai": health.public()} if tried else {})}
 
     @app.post("/api/interrogate")
     def interrogate(req: InterroReq):

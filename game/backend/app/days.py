@@ -275,7 +275,10 @@ def rewind(content: Content, s: GameState) -> GameState:
     b = beat(content, s)
     if not b or not b.get("again") or not s.mark:
         raise Stuck(s.beat)
-    return GameState.model_validate_json(s.mark).model_copy(update={"sid": s.sid, "mark": s.mark, "dawn": s.dawn, "notes": [*s.notes, {"key": "redo", "value": s.beat}], "nights": s.nights})
+    new = GameState.model_validate_json(s.mark).model_copy(update={"sid": s.sid, "mark": s.mark, "dawn": s.dawn, "notes": [*s.notes, {"key": "redo", "value": s.beat}], "nights": s.nights})
+    if calls := s.flags.get("ai_calls"):                  # 이미 부른 AI 횟수는 없던 일이 안 된다 (돈)
+        new.flags["ai_calls"] = calls
+    return new
 
 
 def start(content: Content, s: GameState) -> None:
