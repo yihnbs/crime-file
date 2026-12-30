@@ -10,7 +10,7 @@ from fastapi import FastAPI, HTTPException
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 
-from . import closing, days, extras, hear, lives, lookback, rules, village_minds, weave
+from . import closing, days, extras, hear, lives, lookback, records, rules, village_minds, weave
 from .content import Content, load_content, load_village
 from .lang import BASE, LangHeader, PerLang, tr
 from .lang import now as lang_now
@@ -171,7 +171,7 @@ def public_state(content: Content, s: GameState) -> dict:
                            "topics": open_topics(ch, s)}
                      for nid, ch in content.characters.items()},
         "met": met(content, s), "lead": lead(content, s),
-        "interro": s.interro, "can_interrogate": can_interrogate(s),
+        "interro": s.interro, "can_interrogate": can_interrogate(s), "pages": records.public(content, s),
         **days.public(content, s), "lives": s.lives, **(village_people(content) if s.flags.get("case") == "village" else {}),
     }
 
@@ -371,6 +371,7 @@ def create_app(content: Content | None = None, store: Store | None = None, memor
             if lie.get("quiet"):                      # 깨질 때 하는 말이 then 에 다 있다
                 out["line"] = None
             follow = follow.get(req.present["clue"], follow.get("default"))
+        records.asked(s, out.get("weave") or [{"noted": out["new_testimonies"]}], text)
         after = days.run(content, s, follow, name=req.npc)
         content = now(s)
         event = day_event(s)
@@ -391,6 +392,7 @@ def create_app(content: Content | None = None, store: Store | None = None, memor
             new.extend(out["new_testimonies"])
             return [{"who": npc, "text": out["line"], "face": out["emotion"], "noted": out["new_testimonies"]}]
         rows, ask = woven.step(req.reply, do)
+        records.asked(s, rows)
         ns.history += [{"who": tr("player.ipo.me") if r["who"] == "me" else ch["name"], "text": r["text"]} for r in rows if r["who"] and "noted" not in r]
         ns.history[:] = ns.history[-12:]
         after = []
@@ -439,6 +441,7 @@ def create_app(content: Content | None = None, store: Store | None = None, memor
             village_minds.heard(s, req.npc, content.extras[req.npc]["name"], Player("village").me, text or None, out.get("weave") or out["lines"] or out["then"][:1])
         if aimed and not broke and not out["contradiction"] and not out["new_testimonies"] and not out["then"] and "enter" not in out:      # 거짓말에 맞대 봤는데 안 맞는다
             lives.lose(s)
+        records.asked(s, out.get("weave") or [{"noted": out["new_testimonies"]}], text)
         after = days.run(content, s, out.pop("then"), name=req.npc)
         go = out.pop("enter", None)
         if go:

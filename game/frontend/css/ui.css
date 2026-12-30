@@ -282,7 +282,7 @@ body.village #hud { --rail: #2a1c14e6; --rule: #7a5634; }
 #stage.t-mid { --dot: 9.75; --dot-small: 8.25; --dot-title: 9.75; --dot-big: 13; }
 #stage:is(.t-small, .t-mid) #notebook .board { --dot: 11.25; --dot-small: 9; --dot-title: 11.25; --dot-big: 15; }
 /* ---------------------------------------------------------------- 가장 크게 (작은 창에서 '크게'): 읽는 글만 한 단계 키운다. 크기는 도트 글씨가 딱 맞는 칸 수 */
-#stage.big :is(#dialog, #prompt, #toast, #closeup, #laptop, #panel, #hud, #whud, #agents, #log, #recall, #film, #home .ai-note, #notebook .read, #notebook .foot, #wbook .low) { --b: calc(15 * var(--u)); --s: calc(12 * var(--u)); --t: calc(15 * var(--u)); }
+#stage.big :is(#dialog, #prompt, #toast, #closeup, #laptop, #panel, #hud, #whud, #agents, #log, #recall, #film, #home .ai-note, #notebook .read, #notebook .foot, #records .txt, #wbook .low) { --b: calc(15 * var(--u)); --s: calc(12 * var(--u)); --t: calc(15 * var(--u)); }
 #stage.big #laptop .ln.msg { grid-template-columns: calc(44 * var(--u)) calc(54 * var(--u)) 1fr; } #stage.big #notebook .foot { --s: calc(11 * var(--u)); } #stage.big #dialog .text { line-height: 1.35; } #stage.big #panel { width: calc(224 * var(--u)); }
 /* 이름과 낱말이 긴 언어: 사람 이름 칸과 AI 모니터를 넓힌다 */
 html:not([lang=ko]) #laptop .said { grid-template-columns: calc(80 * var(--u)) 1fr; } html:not([lang=ko]) #laptop .ln.msg { grid-template-columns: calc(38 * var(--u)) calc(80 * var(--u)) 1fr; } html:not([lang=ko]) #stage.big #laptop .said { grid-template-columns: calc(118 * var(--u)) 1fr; } html:not([lang=ko]) #stage.big #laptop .ln.msg { grid-template-columns: calc(44 * var(--u)) calc(118 * var(--u)) 1fr; }

@@ -225,7 +225,7 @@ def test_the_button_is_always_there_and_the_server_says_no(p):
     before = p.s
     r = p.post("/api/investigate", object="copier")
     assert r["event"] is None and p.s["leave"] and not p.s["beat"]["due"] and p.beat == "t3_am"
-    assert {k for k in before if before[k] != p.s[k]} == {"clues", "fresh"}      # 다 했다고도 알려 주지 않는다
+    assert {k for k in before if before[k] != p.s[k]} == {"clues", "fresh", "pages"}      # 다 했다고도 알려 주지 않는다
     assert p.post("/api/hint") == {"text": ""}
     p.post("/api/investigate", object="phone")            # 더 볼 수도 있다
     p.next()

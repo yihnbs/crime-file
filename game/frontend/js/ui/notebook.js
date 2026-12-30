@@ -1,4 +1,4 @@
-// 수사 수첩 = 추리 보드. 증거와 증언이 압정으로 꽂히고, 카드끼리 실로 잇는다.
+// 수사 수첩의 추리 보드. 수첩을 열면 먼저 수사 기록(records.js)이 나오고, Z 로 여기로 온다. 들이밀 것을 고를 때는 바로 여기다. 증거와 증언이 압정으로 꽂히고, 카드끼리 실로 잇는다.
 //  · 가는 실: 이미 드러난 사실로 저절로 이어진다 (board_plan.js linksOf)
 //  · 굵은 실: 플레이어의 추리. 맞고 틀림을 말하지 않는다. 같은 두 장을 한 번 더 이으면 툭 떨어진다. 왜 이었는지 한 줄 적어 둘 수 있고,
 //    증언과 증거를 이어 두면 들이밀 때 그 증거가 먼저 골라져 있다
@@ -13,6 +13,8 @@ import { WORLD, cardsOf, linksOf, wish, fit, toward, nameOf } from './board_plan
 import { PLACES } from '../places.js';
 import { toast } from './fx.js';
 import { cork, frame, paper, photo, pin, thread } from './board_art.js';
+import { evidence } from './evidence.js';
+import { records } from './records.js';
 
 const el = document.getElementById('notebook'); const $ = (s) => el.querySelector(s);
 const view = $('.view'); const board = $('.board'); const reader = $('.reader'); const hint = $('.hint'); const foot = $('.foot'); const read = $('.read');
@@ -98,14 +100,14 @@ function can(card) {
 /** 고른 카드·고를 수 있는 카드·사람을 골랐을 때 이어진 카드를 표시한다 */
 /** 이 카드를 두고 내가 이미 알아낸 것: 맞대서 깨뜨린 말과, 실에 내가 적어 둔 말. 새로 풀어 주지 않는다 */
 function learned(key) {
-  const mate = (l) => live.get(l[0] === key ? l[1] : l[0])?.card; const mine = (l) => l.includes(key) && mate(l);
+  const mate = (l) => cards.find((c) => c.key === (l[0] === key ? l[1] : l[0])); const mine = (l) => l.includes(key) && mate(l);
   return [...note.proven.filter(mine).map((l) => { const o = mate(l); return o.type === 'say' ? tr('board.broke', o.name, quote(o.text)) : tr('board.broken_by', o.name); }),
     ...note.mine.filter((l) => mine(l) && note.words[wordKey(l)]).map((l) => { const o = mate(l); return tr('board.wrote', o.type === 'say' ? tr('board.said_by', o.name) : o.name, note.words[wordKey(l)]); })];
 }
+function memoOf(c) { const key = `note.${c.id}`; const own = c.type !== 'person' && store.state.case !== 'village' ? tr(key) : key; return own !== key ? own.split('\n') : (c.text || c.sub).split(/\n|(?<=[가-힣a-z\d)]\.)\s+(?=[^)])/); }
 /** 아래 종이에 적힌 메모. 한 줄에 사실 하나. 따로 적어 둔 메모(lang 의 note.*)가 없으면 증거의 글을 문장마다 나눈다. 말은 그대로 옮긴다 */
 function jotted(c, more) {
-  const ul = document.createElement('ul'); const key = `note.${c.id}`; const own = c.type === 'clue' && store.state.case !== 'village' ? tr(key) : key;
-  const lines = c.type === 'say' ? [quote(c.text)] : own !== key ? own.split('\n') : (c.text || c.sub).split(/\n|(?<=[가-힣a-z\d)]\.)\s+(?=[^)])/);
+  const ul = document.createElement('ul'); const lines = c.type === 'say' ? [quote(c.text)] : memoOf(c);
   ul.append(...lines.map((t) => tag('li', t)), ...more.map((t) => tag('li', t, 'learned'))); ul.classList.toggle('two', lines.length + more.length > 3); return ul;
 }
 function mark() {
@@ -275,7 +277,7 @@ function onKey(e) {
   else if (go && tie) endTie(sel); else if (go && duo) { if (sel !== duo) endBeside(sel); }
   else if (go && picking) { if (live.has(sel) && can(live.get(sel).card)) take(sel); }
   else if (go) { if (sel) lift(sel); }
-  else if (e.key === 'Escape') { if (reading()) shut(); else if (tie) endTie(null); else if (duo) endBeside(null); else notebook.close(); }
+  else if (e.key === 'Escape') { if (reading()) shut(); else if (tie) endTie(null); else if (duo) endBeside(null); else back(); }
   else if (e.code === 'KeyT') { if (tie) endTie(null); else if (sel && !picking) startTie(sel); }
   else if (e.code === 'KeyZ') { if (!reading()) magnify(further()); }
   else if (e.code === 'KeyC') { if (duo) endBeside(null); else if (!tie) beside(sel); }
@@ -318,22 +320,32 @@ view.addEventListener('wheel', (e) => {
   const to = ZOOM[ZOOM.indexOf(zoom) + Math.sign(spun)]; spun = 0; if (!to) return; const b = view.getBoundingClientRect(); magnify(to, null, [e.clientX - b.left, e.clientY - b.top]); draw();
 }, { passive: false });
 
-$('.close').addEventListener('click', () => notebook.close());
+$('.close').addEventListener('click', () => back());
 $('.far').addEventListener('click', () => magnify(further()));
 $('.duo').addEventListener('click', () => beside(sel));
 $('.tie').addEventListener('click', () => startTie(sel));
 $('.back').addEventListener('click', shut);
 reader.addEventListener('click', (e) => { if (e.target === reader) shut(); });
 
+/** 보드에서 물러난다: 수사 기록에서 왔으면 거기로, 들이미는 중이면 그만둔다 */
+function back() { if (picking) finish(null); else { sfx.click(); settle(); hide(); list(); } }
+function list() {
+  recall(); const mate = (key) => note.proven.find((l) => l.includes(key))?.find((k) => k !== key);
+  records.open({ close: () => notebook.close(), board: () => { sfx.open(); records.hide(); unfold(); }, memo: memoOf, proof: (key) => mate(key)?.slice(2),
+    fresh: (key) => !note.read.includes(key), saw: (key) => { if (!note.read.includes(key)) { note.read.push(key); save(); } },
+    learned: (key) => { cards = cardsOf(store.state, (id) => note.spot[id]); return learned(key); } });
+}
+function unfold() {
+  open = true; el.classList.remove('hidden'); el.classList.toggle('picking', !!picking); $('.close').firstChild.textContent = tr(picking ? 'go.close' : 'book.back'); setHint(); recall();
+  stirred = false; if (!ready) { ready = true; pave(); frame($('.rim'), PAD); }
+  render(); survey(); if (picking) { sel = null; mark(); draw(); }
+}
+
 export const notebook = {
-  isOpen: () => open,
-  toggle() { if (open) this.close(); else this.open(); },
-  open() {
-    sfx.open(); document.activeElement?.blur?.(); open = true; el.classList.remove('hidden'); el.classList.toggle('picking', !!picking); setHint(); recall();
-    stirred = false; if (!ready) { ready = true; pave(); frame($('.rim'), PAD); }
-    render(); survey(); if (picking) { sel = null; mark(); draw(); }
-  },
-  close() { if (picking) { finish(null); return; } sfx.close(); settle(); hide(); afterClose(); },
+  isOpen: () => open || records.isOpen(),
+  toggle() { if (this.isOpen()) this.close(); else this.open(); },
+  open() { sfx.open(); document.activeElement?.blur?.(); if (picking) unfold(); else list(); },
+  close() { if (picking) { finish(null); return; } sfx.close(); if (open) settle(); hide(); records.hide(); afterClose(); },
   onClose(fn) { afterClose = fn; },
   /** 들이밀 증거 고르기 → {clue, lie_id: 맞댈 증언} 또는 null. 그 증언이 거짓말인지는 서버만 안다. mode 'clue' 는 증거만 고른다 */
   pick(npc, mode = 'present') {
@@ -342,15 +354,12 @@ export const notebook = {
       picking = { resolve, npc, mode, step: say ? 'testimony' : 'clue', lie_id: null, from: null }; this.open();
     });
   },
-  /** 그 증거의 종이 한 장 (글자 없이 그림만). 화면 앞으로 들어 올릴 때 쓴다 (closeup.js) */
-  picture(id) {
-    recall(); const card = cardsOf(store.state, (k) => note.spot[k]).find((c) => c.key === `c:${id}`); if (!card) return null;
-    const cv = paper(card.kind, ...card.size, card.key); if (PHOTO[card.kind]) photo(cv, card, PHOTO[card.kind](card.size)).catch(() => {}); return cv;
-  },
+  /** 그 증거의 그림. 화면 앞으로 들어 올릴 때 쓴다 (closeup.js) */
+  picture(id) { const c = store.state.clues.find((v) => v.id === id); return c ? evidence(c.id, c.name) : null; },
   /** 조사해서 나온 증거: 그 물건의 현장 사진으로 꽂힌다. 2일차부터 생긴 자리는 사진이 없어서 서류로 꽂힌다 */
   snap(clue, spotId) { if (!Object.values(PLACES).some((p) => p.spots.some((s) => s.id === spotId))) return; recall(); note.spot[clue] = spotId; save(); },
   /** 들이민 증거가 그 증언과 정말 어긋났다 → 둘 사이의 실이 팽팽하게 남는다 */
   proven({ clue, lie_id } = {}) { const t = store.state.testimonies.find((v) => v.id === lie_id); if (!t?.broken) return; recall(); const p = [`t:${t.id}`, `c:${clue}`]; if (has(note.proven, ...p) >= 0) return; note.proven.push(p); note.read = note.read.filter((k) => !p.includes(k)); save();      // 새로 안 것이 적혔다. 두 카드에 NEW 가 다시 붙는다
     setTimeout(() => { sfx.pin(); toast(tr('board.updated', store.state.clues.find((c) => c.id === clue)?.name ?? ''), 'clue'); }, 1400); },
-  render() { if (open) render(); },
+  render() { if (open) render(); else if (records.isOpen()) records.render(); },
 };

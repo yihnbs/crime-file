@@ -17,7 +17,7 @@ from dataclasses import replace
 from . import lives
 from .content import Content
 from .lang import again
-from .state import GameState, Testimony
+from .state import GameState, Testimony, stamp
 
 SEARCHES = 10                              # 새날에 다시 차는 노트북 검색 횟수 (state.py 의 처음 값과 같다)
 KINDS = {"scene": "scene", "free": "day", "night": "evening", "final": "scene", "close": "scene", "end": "end"}      # 토막 → state.phase
@@ -162,6 +162,7 @@ def _effects(content: Content, s: GameState, line: dict, text: str) -> list[str]
         tid = say.get("id") or lie or f"d_{zlib.crc32(said.encode()):x}"
         if not any(t.id == tid or (lie and t.lie_id == lie) for t in s.testimonies):
             s.testimonies.append(Testimony(id=tid, npc=npc, text=said, lie_id=lie))
+    stamp(s)                                              # 장면이 바뀌기 전에 지금 자리로 적는다
     if line.get("note"):
         note(s, line["note"], line.get("who"))
     for npc, lies in line.get("broken", {}).items():

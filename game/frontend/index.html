@@ -11,6 +11,7 @@
   <link rel="stylesheet" href="css/kit.css">
   <link rel="stylesheet" href="css/ui.css">
   <link rel="stylesheet" href="css/board.css">
+  <link rel="stylesheet" href="css/records.css">
   <link rel="stylesheet" href="css/cases.css">
   <link rel="stylesheet" href="css/witness.css">
   <link rel="stylesheet" href="css/village.css">
@@ -76,7 +77,13 @@
       </div>
     </div>
 
-    <!-- 수첩 = 추리 보드 (js/ui/notebook.js) -->
+    <!-- 수첩의 첫 화면 = 수사 기록 (js/ui/records.js) -->
+    <div id="records" class="modal hidden" role="dialog" data-t="aria-label:book.title">
+      <header><h1><!--t:book.records--></h1><div class="tabs"></div><i class="gap"></i><button class="to-board" tabindex="-1"><!--t:book.board--><kbd>Z</kbd></button><button class="close" tabindex="-1"><!--t:go.close--><kbd>Esc</kbd></button></header>
+      <div class="page"></div><footer></footer>
+    </div>
+
+    <!-- 추리 보드 (js/ui/notebook.js) -->
     <div id="notebook" class="modal hidden" role="dialog" data-t="aria-label:book.title">
       <div class="view"><div class="board">
         <canvas class="cork"></canvas><canvas class="under"></canvas>

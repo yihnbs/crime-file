@@ -61,7 +61,18 @@ def new_state(content: Content) -> GameState:
         nid: NpcState(trust=ch["init"]["trust"], suspicion=ch["init"]["suspicion"], psych=init_psych(ch))
         for nid, ch in content.characters.items()
     }
-    return GameState(sid=uuid.uuid4().hex[:12], npc=npcs, clues=["CALL"])
+    return GameState(sid=uuid.uuid4().hex[:12], npc=npcs, clues=["CALL"], flags={"when": {}})
+
+
+def stamp(s: GameState) -> None:
+    """새로 얻은 것마다 때를 찍는다: {종류:이름: [날, 때, 장면, 심문 중인가]}. 수첩과 노트북이 쓴다 (records.py)"""
+    if s.flags.get("case") == "witness":
+        return
+    keys = [*(f"c:{c}" for c in s.clues), *(f"t:{t.id}" for t in s.testimonies), *(f"q:{q}" for q in s.flags.get("searched", [])), *(f"d:{d}" for d in s.flags.get("read", []))]
+    if "when" not in s.flags:                             # 이 기능이 생기기 전의 판. 이미 가진 것은 때를 모른다
+        s.flags["when"] = dict.fromkeys(keys)
+    for k in keys:
+        s.flags["when"].setdefault(k, [s.day, s.phase, s.beat, bool(s.interro)])
 
 
 class Store:
@@ -74,6 +85,7 @@ class Store:
             db.execute("CREATE TABLE IF NOT EXISTS slots (n INTEGER PRIMARY KEY, sid TEXT NOT NULL, json TEXT NOT NULL)")
 
     def save(self, state: GameState) -> None:
+        stamp(state)
         with sqlite3.connect(self.path) as db:
             db.execute("INSERT OR REPLACE INTO sessions (sid, json) VALUES (?, ?)",
                        (state.sid, state.model_dump_json()))

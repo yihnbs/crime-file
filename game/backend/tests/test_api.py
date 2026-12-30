@@ -383,3 +383,30 @@ def test_the_laptop_remembers_what_i_looked_up(client, sid):
     for d in ("d_access", "d_news1", "d_access", "d_member_raw"):                        # 마지막 것은 잠겨 있다
         s = client.post("/api/open_doc", json={"sid": sid, "doc": d}).json()["state"]
     assert s["searched"] == ["문지호", "강태오"] and [d["id"] for d in s["read"]] == ["d_news1", "d_access"] and all(d["title"] and "body" not in d for d in s["read"])
+
+
+def test_the_notebook_knows_where_and_when(client, sid):
+    """수첩: 증거는 얻은 곳과 때, 증언은 내가 물은 말까지. 가진 것만 나간다"""
+    notes = lambda st: st["pages"]      # noqa: E731
+    st = client.get("/api/state", params={"sid": sid}).json()["state"]
+    assert set(notes(st)["clues"]) == {"CALL"} and notes(st)["clues"]["CALL"]["paper"]["body"] and notes(st)["said"] == {}
+    st = client.post("/api/investigate", json={"sid": sid, "object": "trophy"}).json()["state"]
+    assert notes(st)["clues"]["W1"]["got"] == {"day": 1, "night": False} and "이사실" in notes(st)["clues"]["W1"]["from"]
+    topic = client.get("/api/state", params={"sid": sid}).json()["state"]["suspects"]["sua"]["topics"][0]["id"]
+    st = client.post("/api/talk", json={"sid": sid, "npc": "sua", "choice": topic}).json()["state"]
+    for t in st["testimonies"]:
+        said = notes(st)["said"][t["id"]]
+        assert said["at"] == "12층 재무팀" and said["got"]["day"] == 1 and said["ask"]
+    assert notes(st)["people"]["sua"]["age"] == 27
+    client.post("/api/search", json={"sid": sid, "query": "주차"})
+    assert client.get("/api/state", params={"sid": sid}).json()["state"]["pages"]["looked"]["q:주차"] == 1
+
+
+def test_every_clue_has_a_page_in_the_notebook():
+    from app.content import load_village
+    from app.records import book
+    for village, content in ((False, load_content()), (True, load_village())):
+        ids = set(content.clues) | set(content.days.get("clues", {}))
+        assert ids == set(book(village)["clues"]), ids ^ set(book(village)["clues"])
+        drawn = (__import__("pathlib").Path(__file__).parents[2] / "frontend/js/ui/evidence.js").read_text(encoding="utf-8")
+        assert not [c for c in ids if f"\n  {c}(g)" not in drawn]      # 증거마다 그림 한 장

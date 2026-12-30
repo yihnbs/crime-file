@@ -8,7 +8,7 @@ let turn = 0;
 
 /** art: 캔버스나 그림(없으면 이름만), name: 증거 이름, note: 이름 위의 작은 글. ms 만큼 보여 주고 내려놓는다. away: 'book' 수첩으로 들어간다 · 'them' 상대에게 간다 */
 export async function closeUp(art, name, { note = '', ms = 900, away = 'book' } = {}) {
-  const me = ++turn; pic.replaceChildren(...(art ? [art] : [])); if (art) pic.style.setProperty('--cw', art.width); tag.textContent = note; label.textContent = name;
+  const me = ++turn; pic.replaceChildren(...(art ? [art] : [])); if (art) pic.style.setProperty('--cw', art.width < 100 ? art.width * 2 : art.width); tag.textContent = note; label.textContent = name;
   el.className = 'in'; sfx.lift(); duck(ms); await wait(ms); if (me !== turn) return;
   el.className = away; await wait(260); if (me === turn) el.className = 'hidden';
 }
