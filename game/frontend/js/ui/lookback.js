@@ -48,6 +48,8 @@ export async function lookBack(ask = api.lookback) {
     for (const card of cards) {
       if (night?.map && card === cards.at(-1)) { d.querySelectorAll('.next, .tip').forEach((n) => n.remove()); await rumor(d, night.map, { wait, skip: () => fast, again: () => { fast = false; } }); }
       fast = false; todo = []; d.querySelectorAll('.next, .tip').forEach((n) => n.remove()); d.append(card());
+      const old = d.querySelector('.night'); const over = old && card === cards.at(-1) ? old.getBoundingClientRect().bottom - d.querySelector('.last').getBoundingClientRect().top : 0;
+      if (over > 0) { const u = d.getBoundingClientRect().height / 360; if (over > 13 * u) old.remove(); else old.style.top = `calc(${38 - Math.ceil(over / u) - 1} * var(--u))`; }      // 글이 길어 마지막 장과 겹치면 조금 올리고, 그래도 겹치면 다 읽은 장을 뗀다
       for (const [at, text] of todo) {
         const all = [...text];
         for (let i = 0; i < all.length && !fast; i++) for (const s of strokes(all[i])) { if (fast) break; put(at, all.slice(0, i).join('') + s, all.slice(i + 1).join('')); sfx.key(s === ' '); await wait(26 + Math.random() * 28); }
