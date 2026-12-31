@@ -228,6 +228,18 @@ class Witness:
         """이 장에서 꼭 할 것 가운데 남은 것. 「눈을 감는다」는 늘 누를 수 있고, 남았으면 막는다"""
         return days.left((self._here(s) or {}).get("must", []), s)
 
+    def enough(self, s: GameState) -> str:
+        """이 장에서 얼마나 했나 (상장 전야는 main.py 의 enough). '' 꼭 할 것이 남았다 · 'ready' 꼭 할 것은 다 했다 · 'all' 물을 것과 얻을 것까지 다 했다.
+        4장에는 없다: 마지막 진술은 내가 형사에게 말을 걸어서 한다. 무엇이 남았는지는 화면에 안 보낸다"""
+        if not self._here(s) or self.left(s):
+            return ""
+        more = (any(not t["heard"] for n in self.present_here(s) for t in self.topics(s, n))
+                or any("clue" in o and s.flags["chapter"] >= o.get("from", 1) and o["clue"] not in s.clues for o in self.spots.values())
+                or any(k not in s.clues and all(self.has(s, x) for x in m["need"]) for k, m in self.mine.items())
+                or any(l["id"] not in s.npc[n].contradicted and set(l["contradicted_by"]) & set(s.clues) for n in self.present_here(s) for l in self.cast[n]["lies"])      # 깰 수 있는 거짓말
+                or self._scene_due(s))
+        return "ready" if more else "all"
+
     def advance(self, s: GameState) -> dict:
         """다음 장으로"""
         n = s.flags["chapter"]
@@ -248,7 +260,7 @@ class Witness:
             return {"id": c, "kind": "clue", **self.clues[c]}
         case = self.det.public(s)
         return {"sid": s.sid, "case": "witness", "detective": case, "rookie": self._scene_due(s) is not None, "chapter": s.flags["chapter"], "clues": [row(c) for c in s.clues], "memories_total": len(self.mine),
-                "testimonies": [t.model_dump() | {"text": again(t.text)} for t in s.testimonies], "lead": self.lead(s), "lives": s.lives, "leave": self._here(s) is not None, "final": "M8" in s.clues, "ending": s.flags.get("ending"),
+                "testimonies": [t.model_dump() | {"text": again(t.text)} for t in s.testimonies], "lead": self.lead(s), "lives": s.lives, "leave": self._here(s) is not None, "enough": self.enough(s), "final": "M8" in s.clues, "ending": s.flags.get("ending"),
                 "stated": bool(s.flags.get("stated")), "stats": {**s.flags.get("stats", {}), "lies": sum(len(c["lies"]) for c in self.cast.values())},
                 "people": {k: {"name": c["name"], "role": c["role"], "here": k in self.present_here(s), "met": bool(s.flags["heard"].get(k)), "topics": self.topics(s, k),
                                "greeting": self.case["again"][case["stance"]] if k == "det" and case["runs"] else c["again"] if s.flags["heard"].get(k) else c["scripted"]["greeting"],

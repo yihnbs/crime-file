@@ -395,3 +395,30 @@ def test_the_floor_gives_nothing_until_the_bruise_is_matched(play):
     assert r["clue"]["id"] == "FOOT" and "match" not in r
     again = play("look", spot="h_floor")
     assert "match" not in again and again["lines"] == r["lines"]             # 한 번 맞추면 다시 안 시킨다
+
+
+def test_a_chapter_knows_when_there_is_nothing_left(play):
+    """상장 전야처럼: 꼭 할 것을 다 하면 'ready', 물을 것과 얻을 것까지 다 하면 'all'. 저절로 넘기는 것은 화면이 한다"""
+    look = lambda spot: play("look", spot=spot)["state"]["enough"]      # noqa: E731
+    ask_all = lambda r: [play("talk", npc=k, topic=t["id"]) for k, p in r["state"]["people"].items() if p["here"] for t in p["topics"] if not t["heard"]]      # noqa: E731
+    assert look("w_hand") == ""
+    assert play("recall", text="비")["state"]["enough"] == "ready"      # 아직 물을 것이 남았다
+    ask_all(play("look", spot="w_window"))
+    r = play("look", spot="w_locker")
+    assert r["state"]["enough"] == "all" and r["state"]["chapter"] == 1      # 서버는 스스로 안 넘긴다
+    assert play("next", n=1)["state"]["enough"] == ""
+    ask_all(play("look", spot="w_window"))
+    play("recall", text="싸웠다")
+    assert play("recall", text="문자")["state"]["enough"] == "ready"      # 복도에 아직 안 나가 봤다
+    play("corridor")
+    assert look("w_window") == "all"
+    play("next", n=2)
+    play("recall", text="단추")
+    ask_all(play("look", spot="w_window"))
+    assert play("recall", text="손")["state"]["enough"] == "ready"      # 현관 기록으로 깰 수 있는 거짓말이 남았다
+    assert "doyun_night" in play("talk", npc="doyun", present="GATE")["state"]["people"]["doyun"]["contradicted"]
+    play("talk", npc="mansu", present="BREATH")                          # 도윤이가 새로 한 말로 만수의 거짓말도 깰 수 있다
+    ask_all(play("look", spot="w_window"))
+    r = play("look", spot="w_window")
+    assert r["state"]["enough"] == "all"
+    assert play("next", n=3)["state"]["enough"] == ""                    # 4장은 저절로 안 끝난다

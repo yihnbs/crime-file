@@ -9,6 +9,8 @@
  "lookback.tip": "Click or press Enter for the next note",
  "lookback.next": "Next",
  "witness.next": "Close my eyes",
+ "witness.next_now": "I've remembered most of what will come. Close my eyes now?",
+ "witness.all_done": "Nothing left to ask, nothing left to remember. I'll close my eyes.",
  "witness.wake": "Open my eyes",
  "over.ipo": "Taken off the case",
  "over.witness": "I passed out again",

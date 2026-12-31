@@ -9,6 +9,8 @@
  "lookback.tip": "클릭하거나 Enter 를 누르면 다음 메모로 넘어간다",
  "lookback.next": "다음",
  "witness.next": "눈을 감는다",
+ "witness.next_now": "떠오를 것은 얼추 떠올랐다. 이제 눈을 감을까?",
+ "witness.all_done": "물을 것도, 떠올릴 것도 더는 없다. 눈을 감자.",
  "witness.wake": "눈을 뜬다",
  "over.ipo": "사건에서 빠졌다",
  "over.witness": "다시 의식을 잃었다",

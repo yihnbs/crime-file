@@ -41,11 +41,19 @@ const lines = (rows) => rows.map((l) => ({ who: l.who, text: l.text, id: l.who =
 const tell = async (name) => say(lines(await witness.scene(name)));
 
 /** 한 가지 일을 하는 동안 다른 일을 막는다. 그 일로 장이 넘어가면 이어서 보여 준다 */
-async function act(work) {
-  if (acting) return; acting = true;
+async function act(work, last = false) {
+  if (acting) return; acting = true; let bad = false;
   try { const ev = await work(); if (ev?.type === 'chapter') await chapter(ev.n); else if (ev?.type === 'final') await statement(); }
-  catch (e) { store.busy = false; view()?.release?.(); sfx.deny(); toast(e.message, 'warn'); } finally { acting = false; }
-  watch();
+  catch (e) { bad = true; store.busy = false; view()?.release?.(); sfx.deny(); toast(e.message, 'warn'); } finally { acting = false; }
+  if (last || bad || !wrapUp()) watch();
+}
+
+/** 상장 전야의 wrapDay 와 같다: 꼭 할 것을 다 했으면 장마다 한 번 묻는다. 더 할 것이 하나도 없으면 묻지 않고 눈을 감는다. 형사가 따지러 오는 중이면 그 뒤에 */
+let offered = '';
+function wrapUp() {
+  const s = store.state; if (!free() || !s?.enough || (s.detective?.ask && detHere())) return false;
+  const all = s.enough === 'all'; const key = `${store.sid}:${s.chapter}`; if (!all && offered === key) return false;
+  offered = key; act(async () => { await wait(700); if (all) await say([{ who: tr('me'), text: tr('witness.all_done') }]); return goOn(all ? null : tr('witness.next_now')); }, true); return true;
 }
 
 const memories = () => store.state.clues.filter((c) => c.kind === 'memory').map((c) => c.id);
@@ -55,12 +63,14 @@ const remember = () => act(async () => {
   return ev;
 });
 async function onRoof(memory) { sfx.rain(0.8); await roof(memory); tune(); }
-/** 이 장은 여기까지. 저절로는 안 넘어가고, 덜 했으면 막힌다 */
-const sleepOn = () => act(async () => {
-  const n = store.state.chapter; const r = await goBack(tr('witness.next'), n === 2 ? witness.close : () => witness.next(n), witness.hint);
+/** 이 장은 여기까지. 덜 했으면 막힌다 */
+const sleepOn = () => act(() => goOn(store.state.enough ? undefined : ''));
+/** ask: 묻는 말. null 이면 안 묻는다 */
+async function goOn(ask) {
+  const n = store.state.chapter; const go = n === 2 ? witness.close : () => witness.next(n); const r = ask === null ? await go() : await goBack(tr('witness.next'), go, witness.hint, ask);
   if (r?.close) { await asleep(r.close); return (await witness.next(n)).event; }
   return r?.event;
-});
+}
 /** 내가 눈을 감은 사이: 그동안 인물끼리 만난다. 화면에는 누가 만났는지만 나온다 */
 async function asleep({ title, remark, met }) {
   const s = store.state; prompt.classList.add('hidden'); await fadeOut(); stopBgm(0.6); hud.classList.add('hidden'); showLives(false);
@@ -96,6 +106,7 @@ function talk(id) {
 
 // ------------------------------------------------------------------ 나를 수사하는 형사
 let digging = false;
+const detHere = () => !!PLACES[view()?.world?.id]?.npcs.some((n) => n.id === 'det');
 /** 새로 들은 말이 쌓였으면 형사가 뒤에서 수사하고 (backend/app/detective.py), 따질 게 생겼으면 같은 방에 있을 때 다가와 묻는다 */
 function watch() {
   const d = store.state?.detective; if (!d || !playing) return;
@@ -105,7 +116,7 @@ function watch() {
       if (!r) return; panel.dug(r.now);
       if (r.now.stance !== r.was.stance && playing) toast(tr(`det.look.${r.now.stance}`), 'place');
     }).catch(() => {}).finally(() => { digging = false; store.digging = null; if (store.sid === sid) watch(); });
-  } else if (d.ask) wait(700).then(() => { if (free() && store.state.detective?.ask && PLACES[view()?.world?.id]?.npcs.some((n) => n.id === 'det')) act(confront); });
+  } else if (d.ask) wait(700).then(() => { if (free() && store.state.detective?.ask && detHere()) act(confront); });
 }
 /** 형사가 먼저 말을 건다. 그대로라고 하거나, 고쳐 말하거나, 직접 치거나, 증거를 내밀 수 있다. 그냥 나가면 대답을 피한 것이 된다 */
 async function confront() {
