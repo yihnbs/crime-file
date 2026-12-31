@@ -23,7 +23,7 @@ const LOOK = `
 #lookback .row > b { font-weight: normal; color: #7d7768; } #lookback .said > b { font-weight: normal; color: #44548c; }
 #lookback .row p:first-child, #lookback .dim { color: #44548c; } #lookback .last .dim { font: var(--s) / calc(19 * var(--u)) var(--font-small); color: #7d7768; }
 #lookback .next { position: absolute; left: 0; right: 0; bottom: calc(3 * var(--u)); text-align: center; color: var(--pale); }
-#lookback .tip { position: absolute; z-index: 1; left: 50%; bottom: calc(34 * var(--u)); transform: translateX(-50%); padding: calc(6 * var(--u)) calc(12 * var(--u)); background: var(--night); color: var(--light); font: var(--b) / 1.4 var(--font); white-space: nowrap; }
+#lookback .tip { position: absolute; z-index: 1; left: 79%; bottom: calc(34 * var(--u)); transform: translateX(-50%); padding: calc(6 * var(--u)) calc(12 * var(--u)); background: var(--night); color: var(--light); font: var(--b) / 1.4 var(--font); white-space: nowrap; }
 #lookback .later { visibility: hidden; }`;
 
 /** ask: 어느 서버 주소에 물을지 (목격자는 따로 있다) */

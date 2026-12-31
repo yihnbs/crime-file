@@ -21,6 +21,7 @@ function look(item) {
   duo.disabled = !item && !held; duo.firstChild.textContent = held ? tr('book.beside_end') : tr('board.beside'); read.classList.toggle('two', !!held); if (item && !seen.has(item.id)) { seen.add(item.id); root.querySelector(`[data-id="${item.id}"]`)?.classList.remove('new'); }
   if (!item && !held) { read.replaceChildren(el('p', 'muted', choosing ? tr('book.choose') : tr('book.empty'))); return; }
   const right = item && item.id !== held?.id ? sheet(item, true) : held ? el('p', 'muted', tr('book.beside_what')) : null; read.replaceChildren(...(held ? [sheet(held, false)] : []), ...(right ? [right] : []));
+  for (const v of read.querySelectorAll('.view')) { const over = () => v.scrollHeight > v.clientHeight + 2; if (over()) v.querySelector('canvas')?.remove(); if (over()) v.classList.add('tight'); }      // 글이 길면 그림을 걷고, 그래도 넘치면 작은 글씨로
 }
 /** 한 장: 그림, 이름, 글. act 면 할 수 있는 일(보여 준다 · 다시 떠올린다)도 붙인다 */
 function sheet(item, act) {
