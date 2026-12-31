@@ -49,18 +49,22 @@ document.querySelectorAll('[data-open]').forEach((b) => b.addEventListener('clic
 
 /** 다른 화면을 띄워도 되는 때인가. 대화나 심문 중에는 되고, 컷신이나 화면이 바뀌는 동안에는 안 된다 */
 const calm = () => !$('#dialog').classList.contains('asked') && (guest ? witness.calm() : ['play', 'night'].includes(phase)) && !document.querySelector('.modal:not(.hidden)') && !$('#lids').className && $('#black').classList.contains('hidden');
+/** 저장해도 되는 때인가. 이야기가 나오거나 심문하는 중에도 된다. 다시 켜면 마지막으로 고른 자리부터 이어진다 (backend 의 s.at) */
+const canSave = () => calm() || (!!store.state && !store.over && (guest ? witness.calm() : ['play', 'night', 'cutscene'].includes(phase)) && !document.querySelector('.modal:not(.hidden), #seal, #phone') && !$('#lids').className);
+const keepBtn = $('#keep'); keepBtn.onclick = () => saveNow(); if (!/Mac/.test(navigator.platform)) keepBtn.querySelector('kbd').textContent = 'Ctrl+S';
+setInterval(() => keepBtn.classList.toggle('hidden', !(['night', 'cutscene'].includes(phase) && canSave())), 250);
 watchLost({ walking: () => (guest ? witness.calm() : phase === 'play'), calm: () => calm() && !store.busy && !interacting && !leaving && !dialogOpen(), ask: () => (guest ? witness.nudge() : api.nudge()) });
 let saving = false;
 /** 저장 칸을 골라 저장한다. 게임 중 메뉴에서 불렀으면 끝나고 메뉴로 돌아간다 */
 async function saveNow() {
   if (!store.state || saving || slotsOpen() || optionsOpen() || logOpen()) return;
-  if (!pause.isOpen() && !(phase === 'end' && !$('#lids').className) && !calm()) { sfx.deny(); toast(tr('save.not_now'), 'warn'); return; }
+  if (!pause.isOpen() && !(phase === 'end' && !$('#lids').className) && !canSave()) { sfx.deny(); toast(tr('save.not_now'), 'warn'); return; }
   saving = true;
   try { const n = await pickSlot({ saving: true }); if (n) { await saveTo(n); sfx.clue(); toast(tr('save.done', n), 'save'); } }
   catch { sfx.deny(); toast(tr('save.fail'), 'warn'); } finally { saving = false; }
 }
 /** 게임 중 메뉴 */
-function openMenu() { if (calm()) pause.open(saveNow); }
+function openMenu() { if (canSave()) pause.open(saveNow); }
 $('[data-menu]').addEventListener('click', openMenu);
 
 // AI 가 꺼져 있거나 끊겼으면 메인 화면에서부터 알린다

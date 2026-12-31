@@ -99,6 +99,8 @@ body.village #hud { --rail: #2a1c14e6; --rule: #7a5634; }
 #phone.in { transform: none; transition: transform .3s steps(6); animation: buzz .16s steps(1) .3s infinite; }
 @keyframes buzz { 50% { translate: calc(2 * var(--u)) 0; } }
 #phone.up { transform: translate(calc(70 * var(--u)), calc(-150 * var(--u))) rotate(18deg); opacity: 0; transition: transform .4s steps(7), opacity .12s steps(2) .28s; }
+/* 이야기나 심문 중의 저장 단추 */
+#keep { position: absolute; z-index: 21; top: 0; right: calc(8 * var(--u)); height: calc(20 * var(--u)); font: var(--b) / 1 var(--font); color: var(--pale); } #keep.hidden { display: none; }
 /* 봉투 붙이기 (js/ui/seal.js) */
 #seal { position: absolute; z-index: 30; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; } #seal canvas { width: calc(340 * var(--u)); height: calc(260 * var(--u)); image-rendering: pixelated; }
 #seal p { margin: 0; display: flex; gap: calc(5 * var(--u)); align-items: center; color: var(--lamp); font: var(--b) / 1.3 var(--font); } #seal p.off { visibility: hidden; }
