@@ -112,6 +112,12 @@ def plain(text: str) -> str:
     return re.sub(r"[\W_]", "", text).lower()
 
 
+def whole(line: str) -> str:
+    """따옴표에서 뚝 끊긴 마지막 문장은 뺀다 ("소리가 나고 '놔!'"). 한국어 문장은 따옴표로 끝나지 않는다. 그 문장뿐이면 그대로 둔다"""
+    line = re.sub(r"(\S+), 아니,? \1(?=[.!?…]|$)", r"\1", line)      # '화장실이야, 아니 화장실이야'
+    return CJK.search(line) and re.sub(r"(?<=[.!?…])\s+[^.!?…'\"‘“]*['\"‘“][^'\"’”]*['\"’”]$", "", line.strip()) or line
+
+
 def said_before(line: str, mine: list[str]) -> bool:
     """앞에서 한 말과 거의 같은가. 길게 똑같이 이어지거나, 짧은 말이 통째로 겹치면 그렇다."""
     new, tight = plain(line), packed()
@@ -293,8 +299,9 @@ class NpcAgent:
                     "attempts": MAX_ATTEMPTS, "errors": t.get("errors", []) + [f"{'fixed' if fixed else 'llm'}:{e}"]}
         if t.get("blank") and reply.action == "deflect":
             reply = reply.model_copy(update={"line": self.pick(t, [ch["scripted"]["fallback"], ch["scripted"]["deflect"], *ch.get("deflects", [])])})
-        if not self._scripted(t):                  # 정해진 대사는 AI 가 살아 있다는 뜻이 아니다
-            self.health.ok()
+        if not self._scripted(t):
+            reply = reply.model_copy(update={"line": whole(reply.line)})
+            self.health.ok()                       # 정해진 대사는 AI 가 살아 있다는 뜻이 아니다
         return {"spec": spec, "desk": desk, "reply": reply, "attempts": MAX_ATTEMPTS if desk else attempts}      # 책상에서 이미 한 번 고쳐 말하게 했다
 
     def sayable(self, t: Turn, facts: list[dict]) -> str:

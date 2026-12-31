@@ -52,7 +52,7 @@
  "owner.topics.guests.lines.0": "재무팀? 단골이지. 어제도 2층에서 먹고 갔어. 평소랑 똑같았어.",
  "owner.topics.guests.lines.1": "…근데 형사 양반. 월요일에 상장은 하는 거지?",
  "owner.topics.guests.testimony.text": "재무팀? 단골이지. 어제도 2층에서 먹고 갔어. 평소랑 똑같았어.",
- "owner.topics.guests.say": "^(?!.*(대표|강태오|이사|윤재경|회사 사람|팀장)).*(손님|어젯밤|어제|누가 왔|포스기|단골)",
+ "owner.topics.guests.say": "^(?!.*(대표|강태오|이사|윤재경|회사 사람|팀장|1[0-9]층|위층|계단|카페|어디)).*(손님|어젯밤|어제|누가 왔|포스기|단골)",
  "owner.topics.people.label": "회사 사람들",
  "owner.topics.people.lines.0": "개발팀장은 늘 혼자 와. 헤드폰 쓴 채로 먹어. 후루룩 소리가 안 들리면 맛이 반인데.",
  "owner.topics.people.lines.1": "재무팀은 올 때마다 깍두기를 두 번 시켜.",
