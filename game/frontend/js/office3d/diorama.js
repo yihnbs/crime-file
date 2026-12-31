@@ -2,6 +2,7 @@
 // 어떤 방인지는 rooms.js 의 한 칸(room)이 정한다: look, build, cast, anchor, 그리고 그 방만의 조명·먼지·깜빡임.
 // 부품 이름으로 그리는 법이 갈린다: shell·wall*·stub*·ceiling·lid·front·glass·mask·city·blink:* 는 저마다 정해진 대로,
 // spot:<id> 는 조사 지점(테두리가 빛난다), lamp*·decal* 은 그림자를 만들지 않는 것(갓등, 바닥의 발자국), 나머지는 보통 물건.
+import { artOf } from '../busts.js';
 import * as THREE from 'three';
 import { Rig } from './rig.js';
 import { HOT, CAST_LAYER } from './pixel.js';
@@ -66,7 +67,7 @@ function blobMaterial(map, shift) {
 
 /** 인물 그림은 방끼리 같이 쓴다 */
 const sheets = new Map(); const loader = new THREE.TextureLoader();
-const sheet = (assets, id) => { const key = assets + id; if (!sheets.has(key)) sheets.set(key, loader.loadAsync(`${assets}spr_${id}_fine.png`).then((t) => { t.colorSpace = THREE.SRGBColorSpace; t.magFilter = t.minFilter = THREE.NearestFilter; t.generateMipmaps = false; return t; })); return sheets.get(key); };
+const sheet = (assets, id) => { const key = assets + artOf(id); if (!sheets.has(key)) sheets.set(key, loader.loadAsync(`${assets}spr_${artOf(id)}_fine.png`).then((t) => { t.colorSpace = THREE.SRGBColorSpace; t.magFilter = t.minFilter = THREE.NearestFilter; t.generateMipmaps = false; return t; })); return sheets.get(key); };
 
 /** pipe: 화면에 그리는 관(방끼리 같이 쓴다), room: rooms.js 의 한 칸, assets: 인물 그림이 있는 폴더 */
 export async function createDiorama(pipe, room, assets) {

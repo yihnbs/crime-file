@@ -18,9 +18,10 @@ def step(a, row, col, leg, cid):
         # 디딘 다리는 그대로, 든 다리는 위로. 접힌 만큼은 몸 쪽에서 가려진다
         out[y0:] = down; lift = np.zeros_like(out); lift[y0:FH - k] = up[k:]; m = lift[..., 3] > 0; out[m] = lift[m]
     else:                                             # 옆: 한 다리는 앞으로, 한 다리는 뒤로. 먼 쪽 다리는 어둡게, 뒤에 그린다
-        low[:, REST.get(cid, FW):] = 0; bottom = np.where(low[-1, :, 3] > 0)[0]; end = bottom.min()
-        while end + 1 < FW and low[-1, end + 1, 3]: end += 1
-        shoe = low[-FOOT - 3:]; ink = shoe[-1, end].copy(); cut = shoe[:, end + 1, 3] > 0; shoe[:, end + 2:] = 0; shoe[cut, end + 1] = ink   # 맨 아랫줄은 가까운 발만 닿는다 → 뒤에 겹친 먼 발을 떼어 낸다
+        rest = REST.get(cid, FW); out[y0:, rest:] = low[:, rest:]; low[:, rest:] = 0; bottom = np.where(low[-1, :, 3] > 0)[0]; end = bottom.min(); b = -1
+        if end + 4 >= FW or not low[-1, end:end + 5, 3].all(): b = -2; end = np.where(low[-2, :, 3] > 0)[0].min()      # 맨 아랫줄에 굽만 조금 찍힌 장화
+        while end + 1 < FW and low[b, end + 1, 3]: end += 1
+        shoe = low[-FOOT - 3:]; ink = shoe[b, end].copy(); cut = shoe[:, end + 1, 3] > 0; shoe[:, end + 2:] = 0; shoe[cut, end + 1] = ink   # 맨 아랫줄은 가까운 발만 닿는다 → 뒤에 겹친 먼 발을 떼어 낸다
         for far in (True, False):
             d = 1 if far == (col == 2) else -1; part = low.copy()
             if far: part[..., :3] = (part[..., :3] * 0.72).astype(np.uint8)

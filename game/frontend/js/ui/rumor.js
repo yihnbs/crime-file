@@ -1,5 +1,6 @@
 // 소문이 퍼지는 과정: 결말 뒤의 되돌아보기(lookback.js) 가운데 장. 사람 사이로 옮겨 간 말이 한 칸씩 켜지고, 나에게 말해 준 사람한테서만 노란 선이 이어지고, 맨 처음에 한 말은 마지막에 켜진다.
 // map = 서버의 { title, talk: [{id, name, face, text, mark, note, told}], me, first, end } (backend/app/lookback.py rumor)
+import { artOf } from '../busts.js';
 import { sfx } from '../audio.js';
 import { tr } from '../i18n.js';
 
@@ -24,7 +25,7 @@ export async function rumor(root, map, { wait, skip, again }) {
   const g = box.querySelector('canvas').getContext('2d'); const go = box.querySelector('.go'); const lines = [];
   const people = [{ ...map.first, art: 'witness/m6', cls: 'first' }, ...map.talk, { ...map.me, name: tr('me'), id: 'yeoreum', face: 2, plain: map.me.text.startsWith('(') }].map((p, k) => {
     const el = document.createElement('div'); el.className = `who ${p.cls ?? ''}`; el.style.left = `calc(${mid(k) - 50} * var(--u))`; el.innerHTML = '<div class="face"></div><b></b><p></p><small></small>';
-    const f = el.firstChild; f.style.setProperty('--art', `url(${new URL(`assets/${p.art ?? `bust_${p.id}_s`}.png`, document.baseURI)})`); f.style.setProperty('--f', p.art ? 0.45 : p.face); el.querySelector('b').textContent = p.name; box.append(el); return { ...p, el };
+    const f = el.firstChild; f.style.setProperty('--art', `url(${new URL(`assets/${p.art ?? `bust_${artOf(p.id)}_s`}.png`, document.baseURI)})`); f.style.setProperty('--f', p.art ? 0.45 : p.face); el.querySelector('b').textContent = p.name; box.append(el); return { ...p, el };
   });
   const draw = () => { g.clearRect(0, 0, 640, 360); for (const l of lines) { const n = Math.floor(l.pts.length * l.k); g.fillStyle = l.col; for (let i = 0; i < n; i += 5) g.fillRect(...l.pts[i], 2, 2); if (l.k < 1 && n) { g.fillStyle = '#fffdf6'; g.fillRect(l.pts[n - 1][0] - 1, l.pts[n - 1][1] - 1, 4, 4); } } };
   /** 점선 하나가 a 에서 b 로 간다. up: 위로 휘는 높이 */

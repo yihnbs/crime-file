@@ -1,6 +1,6 @@
 // 기억 수첩의 그림: 모은 것 하나마다 한 장 (208×132). 받아 둔 장면 그림에서 오려 내거나, 도트로 찍거나, 그 말을 한 사람의 얼굴을 쓴다.
 // 아직 떠오르지 않은 기억이 새지 않게, 오려 낼 때는 그 물건만 보이는 자리를 고른다
-import { BUST } from '../busts.js';
+import { BUST, artOf } from '../busts.js';
 import { store } from '../api.js';
 
 const W = 208; const H = 132;
@@ -37,7 +37,7 @@ function paint(id, g) {
   if (CUT[id]) { const [src, x, y] = CUT[id]; load(`assets/witness/${src}.png`).then((im) => g.drawImage(im, x, y, W, H, 0, 0, W, H)).catch(() => {}); return; }
   if (SAID[id]) face(g, SAID[id], id === 'BREATH' ? 1 : 0);
 }
-function face(g, who, f = 0) { const [w] = BUST[who]; load(`assets/bust_${who}.png`).then((im) => g.drawImage(im, f * w, 0, w, H, (W - w) / 2, 6, w, H)).catch(() => {}); }
+function face(g, who, f = 0) { who = artOf(who); const [w] = BUST[who]; load(`assets/bust_${who}.png`).then((im) => g.drawImage(im, f * w, 0, w, H, (W - w) / 2, 6, w, H)).catch(() => {}); }
 
 /** 그림 한 장. 캔버스는 볼 때마다 새로 만든다 (여러 군데에 동시에 걸 수 있게) */
 export function picture(id) {
@@ -49,5 +49,5 @@ export function picture(id) {
 export function head(who) {
   const size = 44;
   const c = document.createElement('canvas'); c.width = c.height = size; const g = c.getContext('2d'); g.imageSmoothingEnabled = false;
-  load(`assets/spr_${who}_fine.png`).then((im) => g.drawImage(im, 30 - size / 2, who === 'kid' ? 17 : 2, size, size, 0, 0, size, size)).catch(() => {}); return c;
+  load(`assets/spr_${artOf(who)}_fine.png`).then((im) => g.drawImage(im, 30 - size / 2, who === 'kid' ? 17 : 2, size, size, 0, 0, size, size)).catch(() => {}); return c;
 }

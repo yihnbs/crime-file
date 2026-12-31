@@ -1,5 +1,6 @@
 // 「기억을 잃은 목격자」의 흐름: 눈을 뜬다 → 병실과 복도를 오가며 듣고, 떠올리고, 보여 준다 → 최후의 진술 → 결말.
 // 규칙과 대본은 서버에 있다 (backend/app/witness.py, content/witness/). 여기는 순서와 화면만 맡는다.
+import { recast } from '../busts.js';
 import { tr } from '../i18n.js';
 import './places.js';
 import { bus, store } from '../api.js';
@@ -203,6 +204,7 @@ hud.addEventListener('click', (e) => {
 
 /** 사건을 시작한다. old = 이어하기 (js/save.js 의 loadFrom()), 없으면 새 판. 부르는 동안 화면은 까맣다 */
 export async function play(old, save) {
+  recast({ det: 'minsanghyeok', sunja: 'parkmallye' });
   if (old) await begin(old, save); else await intro(() => begin(null, save));                                  // 새 판이면 1장의 첫 대화까지 건너뛸 수 있다
   if (store.state.ending) return;
   playing = true;

@@ -6,7 +6,7 @@ import { settings } from '../settings.js';
 import { speakAs, voice } from '../voice.js';
 import * as mood from '../mood.js';
 import { toast, tellClues, clash } from './fx.js';
-import { BUST, FACE, MUG } from '../busts.js';
+import { BUST, FACE, MUG, artOf } from '../busts.js';
 import { panel } from './panel.js';
 import { notebook } from './notebook.js';
 import { offer } from './offer.js';
@@ -53,7 +53,7 @@ function setPortrait(key) {
   const f = /^f\d$/.test(e) ? Number(e[1]) : (FACE[e] ?? 0);   // 'f2' 처럼 칸 번호로도
   if (portrait.dataset.who !== who) {          // 사람이 바뀔 때만 톡 튀어나온다
     portrait.dataset.who = who;
-    portrait.style.setProperty('--bust', `url(${new URL(`assets/bust_${who}_s.png`, document.baseURI)})`); portrait.style.setProperty('--bw', MUG[0]); portrait.style.setProperty('--bh', MUG[1]);
+    portrait.style.setProperty('--bust', `url(${new URL(`assets/bust_${artOf(who)}_s.png`, document.baseURI)})`); portrait.style.setProperty('--bw', MUG[0]); portrait.style.setProperty('--bh', MUG[1]);
     portrait.style.animation = 'none'; void portrait.offsetWidth; portrait.style.animation = '';
   }
   portrait.style.setProperty('--f', f);
