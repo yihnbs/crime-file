@@ -18,11 +18,13 @@ import re
 import time
 from difflib import SequenceMatcher
 
+from . import slips
 from .lang import LANGS, again, packed, tr
 from .llm import KINDS, PRICES, LLMError, NpcReply, TurnSpec
 from .npc_agent import BRIEF, REPEAT, Fixed, contains_secret, plain, said_before
 from .psych import limit_sentences
 
+YOURS = 8                          # 전에 형사가 직접 친 말을 몇 개까지 떠올리나
 LOOKS, TRIES = 3, 5                # 한 답에 조사 몇 번, AI 몇 번까지
 SLOW, DEADLINE = 12, 25            # 몇 초가 지나면 그만 찾나, 몇 초 안에 답이 나와야 하나
 SOFT = {REPEAT, "long", "stage", "stowed"}   # 두 번 걸리면 코드가 다듬어서 쓰는 것. 나머지는 정해 둔 대사로 바꾼다
@@ -49,6 +51,7 @@ TOOLS = [
            "reveals": {"type": "array", "items": _text}, "lie_id": {"type": "string", "description": "Id of the prepared lie you are telling, or an empty string."},
            "sources": {"type": "array", "items": {"type": "object", "properties": {"claim": _text, "from": _text}, "required": ["claim", "from"], "additionalProperties": False},
                        "description": "One entry for every concrete fact in line: the words, and the id it comes from. Empty if there is none."}, "put_away": {"type": "string", "description": "If you are asked to show or hand over a thing and you do not show it: the name of that thing in two or three words. Otherwise an empty string."},
+           "slip": {"type": "string", "description": "Id of the slip if your words slipped out as described to you, otherwise an empty string."},
            "thought": _text, "goal_note": _text, "off_topic": {"type": "boolean"}}),
 ]
 
@@ -127,6 +130,8 @@ class Suspect:
                 self.ids[x["id"]] = "거짓말" if x is t.get("must_claim") else "근거"
         self.heads: dict[str, str] = {}    # 자료 묶음의 이름으로 출처를 댔을 때. 정말 받은 묶음만
         self.kept = ""                     # 보여 달라는데 치워 버린 물건
+        self.slip = slips.due(self.npc, self.s) if t.get("player_text") and not t.get("topic") and not t.get("present") and not agent.player.small else None      # 지금 샐 수 있는 말
+        self.slipped = None                # 이번에 새어 나온 말
         self.lie, self.sources = None, []                                                # 이번에 한 거짓말의 id, 받아들인 출처
         self.known, self.asked = "", set()
         self.tags: dict[str, str] = {}
@@ -143,7 +148,21 @@ class Suspect:
         if self.agent.player.small:
             return tr("npc.village.agent", me=me, me_ga=me_ga, looks=LOOKS, here=self.agent.player.here, odd=self.agent.player.odd)
         a = self.ch["agent"]
-        return tr("npc.agent", me=me, me_ga=me_ga, looks=LOOKS, goal=a["goal"], fear=a["fear"], toward=a["toward"], habit=a["habit"], never="\n".join(f"- {x}" for x in a["never"]))
+        return tr("npc.agent", me=me, me_ga=me_ga, looks=LOOKS, goal=a["goal"], fear=a["fear"], toward=a["toward"], habit=a["habit"], never="\n".join(f"- {x}" for x in a["never"])) + ("\n\n" + tr(f"npc.tone.{self.npc}") if slips.of(self.npc, self.s) else "")
+
+    def hints(self) -> list[str]:
+        """이번 메시지에 덧붙일 것: 전에 나에게 직접 한 말, 말이 샐 수 있는 자리"""
+        me_ga, out = self.agent.player.me_ga, []
+        near = {h["text"] for h in self.ns.history[-BRIEF:]}
+        typed = [x["asked"] for x in self.s.log if x["npc"] == self.npc and x.get("asked") and x["asked"] not in near]
+        if typed := list(dict.fromkeys(typed))[-YOURS:]:
+            out.append(tr("npc.your_words", me_ga=me_ga, list="\n".join(f"- {self._tag('y', x)}" for x in typed)))
+        x = slips.of(self.npc, self.s)
+        if self.slip:
+            out.append(tr("npc.slip", me_ga=me_ga, id=self.slip["id"], cue=self.slip["cue"], hold=self.slip["hold"], line=self.slip["line"]))
+        elif x and slips.got(x["id"], self.s):
+            out.append(tr("npc.slipped", me_ga=me_ga, line=x["line"], cover=x["cover"]))
+        return out
 
     # ---------------- 되풀이
     def __call__(self, spec: TurnSpec) -> NpcReply:
@@ -257,8 +276,12 @@ class Suspect:
         m = re.match(rf"[(\[\s]*({names + '|' if names else ''}\w+)\s*(?:[)\]:,.—-]|$)", raw)
         return self.heads.get(m[1], m[1]) if m else raw.strip()
 
-    def _reply(self, action: str, line: str, off_topic: bool = False, goal_note: str = "", lie_id: str = "", sources: list[dict] = (), put_away: str = "", **say) -> tuple[str, bool]:
+    def _reply(self, action: str, line: str, off_topic: bool = False, goal_note: str = "", lie_id: str = "", sources: list[dict] = (), put_away: str = "", slip: str = "", **say) -> tuple[str, bool]:
         t, line = self.t, tidy(self.npc, line.strip())
+        if self.slip and (self._from(slip) == self.slip["id"] or said_before(line, [self.slip["line"]])):      # 말이 샜다. 사람이 쓴 글 그대로 나간다
+            self.slipped, self.note = self.slip, goal_note
+            self.out = NpcReply(**say | {"reveals": []}, action="answer", line=self.slip["line"])
+            return "ok", False
         if self.mixed:
             return tr("npc.look_first"), True
         forced = t.get("must_claim") or t.get("must_admit")
@@ -284,6 +307,8 @@ class Suspect:
         lost = [x["from"] for x in sources if x["from"] not in self.ids]
         if lost or (not sources and not lie_id and made_up(line, t.get("player_text") or "")):      # 없는 출처를 댔거나, 구체적인 말을 하고 출처를 안 댔다
             bad.append("source")
+        if says("recalls", line) and not any(self.ids.get(x["from"]) and (x["from"] in ("given", "asked") or x["from"] in self.yours()) for x in sources):      # 형사가 안 한 말을 했다고 한다
+            bad.append("recalls")
         if "secret" in bad and self.agent.strict:
             self.caught.append({"why": bad, "line": line, "made_up": "", "no_source": lost})
             self.broke = "rules: secret"
@@ -303,6 +328,9 @@ class Suspect:
         self.note, self.lie, self.sources, self.kept = goal_note, lie_id or None, sources, put_away.strip()[:20]
         self.out = NpcReply(**say, action=action, line=line, reveals=reveals)
         return "ok", False
+
+    def yours(self) -> set[str]:
+        return {n for n in self.tags.values() if n[0] == "y"}
 
     def reason(self, kind: str, line: str, what: str) -> str:
         return tr("npc.leaked") if kind == "secret" else tr("npc.repeat", line=line, me_ga=self.agent.player.me_ga) if kind == REPEAT else tr("npc.village.long" if kind == "long" and self.agent.sentences < 3 else f"npc.fix.{kind}", what=what)

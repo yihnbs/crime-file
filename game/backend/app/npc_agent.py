@@ -270,6 +270,8 @@ class NpcAgent:
             lines.append(tr("npc.repeat", line=t["reply"].line, me_ga=me_ga))
         if any(e != REPEAT for e in t.get("errors", [])):
             lines.append(tr("npc.leaked"))
+        if desk:
+            lines += desk.hints()
         lines.append(tr("npc.says", me=me, text=self._player_line(t)))
         said = ch["scripted"]
         if said.get("again") and any(l["npc"] == t["npc"] and l["line"] == said["greeting"] for l in t["state"].log):
@@ -339,7 +341,7 @@ class NpcAgent:
 
     def _fresh(self, t: Turn, reply: NpcReply) -> dict:
         """직접 친 말에 앞에서 한 대답을 또 하면 한 번 다시 시킨다. 그래도 같으면 아직 안 쓴 대본 대사로 바꾼다."""
-        if t.get("think") or (t.get("desk") and t["desk"].off) or not self.stale(t, reply.line, reply.reveals):
+        if t.get("think") or (t.get("desk") and (t["desk"].off or t["desk"].slipped)) or not self.stale(t, reply.line, reply.reveals):
             return {"ok": True}                 # 형사(think)는 답을 정할 때 이미 보았다
         ch, mine = t["content"].characters[t["npc"]], self._mine(t)
         if t.get("attempts", 0) < MAX_ATTEMPTS:
@@ -423,6 +425,8 @@ class NpcAgent:
         elif reply.action == "lie" and t.get("optional_lies"):
             lie = next((l for l in t["optional_lies"] if desk and l["id"] == desk.lie), t["optional_lies"][0])      # 도구를 쓰는 용의자는 무슨 거짓말인지 id 로 댄다
             add_testimony(lie["id"], lie.get("testimony", lie["statement"]), lie["id"])
+        if desk and desk.slipped and t.get("ok"):
+            add_testimony(desk.slipped["id"], line)
         said = {f["id"]: f for f in t["allowed"]}
         for fid in sorted(reveals):
             f = said.get(fid) or t["content"].fact(npc, fid)

@@ -9,6 +9,7 @@ from functools import lru_cache
 
 from .content import Content
 from .lang import CONTENT_DIR, now
+from .slips import is_slip
 from .state import GameState
 from .weave import words
 
@@ -76,7 +77,7 @@ def public(content: Content, s: GameState) -> dict:
 
     return {
         "clues": {c: clue(c) for c in s.clues},
-        "said": {t.id: {"got": at(f"t:{t.id}"), "at": where(t), "ask": ask(t.id), "memo": words(notes.get("said", {}).get(t.id, {}))} for t in s.testimonies},
+        "said": {t.id: {"got": at(f"t:{t.id}"), "at": where(t), "ask": ask(t.id), "memo": words(notes.get("said", {}).get(t.id, {})), "slip": is_slip(t.id)} for t in s.testimonies},
         "people": {p: person(p) for p in notes["people"]},
         "looked": {k: w[0] for k, w in when.items() if w and k[0] in "qd"},      # 노트북에서 찾아본 말과 본 문서의 날
     }

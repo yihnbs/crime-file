@@ -17,6 +17,8 @@ def on(s: GameState) -> bool:
 
 
 def lose(s: GameState) -> None:
+    if s.flags.pop("shield", None):        # 말실수를 먼저 짚었다 (slips.py). 한 번은 안 준다
+        return
     if on(s):
         s.lives = max(0, s.lives - 1)
 

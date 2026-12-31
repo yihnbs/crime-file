@@ -1,0 +1,16 @@
+{
+ "slip_boss.cue": "Casually brings up Director Yoon's call at 11:40 on Thursday night. Asks what you make of it, or why the director would call at that hour.",
+ "slip_boss.hold": "Asks while suspecting or pressing you. Accuses you of setting up the call.",
+ "slip_boss.line": "He couldn't have called at that ho... I mean, I assumed he'd gone home by then.",
+ "slip_boss.cover": "Smile it off: you only meant that you thought the director had gone home.",
+ "slip_sua.cue": "Kindly asks about something small at the cafe on Thursday night, like how the food tasted or what it was like there.",
+ "slip_sua.hold": "Demands to know if you were really at the cafe. Digs into where you were or what time it was.",
+ "slip_sua.line": "The strawberry cake? It must have been good. ...It was good.",
+ "slip_sua.cover": "Just say briefly that it was good.",
+ "slip_sunja.cue": "Asks an open question about what the sound on Thursday night was like, or where it seemed to come from.",
+ "slip_sunja.hold": "Names the boss or someone else and asks if it was their voice. Frightens you.",
+ "slip_sunja.line": "The voice answering was sort of far off. Didn't sound like it was in the room.",
+ "slip_sunja.cover": "Only say that it sounded far away, and that you don't know why.",
+ "slip_sunja.then.0.text": "You said the voice answering was far off. Not like it was in the room.",
+ "slip_sunja.then.1.text": "I did. ...But if they were together, why would it sound far away?"
+}

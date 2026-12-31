@@ -75,13 +75,14 @@ async function scene(b, first) {
     if (ask.look) { await look({ ...ask, beat: b.id }); if (now().id !== b.id) { closeDialog(); return; } continue; }      // 고른 것이 곁길로 데려갔다
     for (let ok = false; !ok;) {
       const name = ask.id === 'me' ? tr('me') : ask.id === 'senior' ? tr('who.senior') : ask.who; const face = where !== 'room' && !['me', 'senior'].includes(ask.id) ? ask.id : null;
+      const said = ask.slip ? [{ id: 'slip', text: `"${ask.slip}"` }] : [];      // 직접 물어서 들은 말실수를 짚는다
       if (ask.bare) closeDialog();
-      let pick = ask.bare ? await pointAt(ask.options, ask.text) : await answer({ id: face, name, text: ask.text, face: ask.face, options: ask.pick ? [{ id: 'book', text: tr('day.pick') }] : [...ask.options, ...(ask.book ? [{ id: 'note', text: tr('keys.book') }] : [])], stay: true });
+      let pick = ask.bare ? await pointAt(ask.options, ask.text) : await answer({ id: face, name, text: ask.text, face: ask.face, options: ask.pick ? [...said, { id: 'book', text: tr('day.pick') }] : [...said, ...ask.options, ...(ask.book ? [{ id: 'note', text: tr('keys.book') }] : [])], stay: true });
       if (pick === null) continue;
       if (pick === 'note') { await leafThrough(); continue; }
-      if (ask.pick) { pick = await evidence(); if (!pick) continue; }
+      if (ask.pick && pick !== 'slip') { pick = await evidence(); if (!pick) continue; }
       const r = await api.answer(ask.at, pick); ok = r.ok;
-      if (!ok) { sfx.deny(); await tell(r.lines); await lapse(); }
+      if (r.slip) delete ask.slip; if (!ok) { if (!r.slip) sfx.deny(); await tell(r.lines); await lapse(); }
     }
   }
   if (store.state.case === 'village') tellClues(store.state.clues);      // 글 없이 얻은 단서도 있다

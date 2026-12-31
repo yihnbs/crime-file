@@ -1,0 +1,78 @@
+{
+ "slip_boss": {
+  "npc": "boss",
+  "when": {
+   "not": {
+    "broken": "boss_12f"
+   }
+  },
+  "cue": "@",
+  "hold": "@",
+  "line": "@",
+  "cover": "@"
+ },
+ "slip_sua": {
+  "npc": "sua",
+  "when": {
+   "clue": "K2",
+   "not": {
+    "flag": "tape"
+   }
+  },
+  "cue": "@",
+  "hold": "@",
+  "line": "@",
+  "cover": "@"
+ },
+ "slip_sunja": {
+  "npc": "sunja",
+  "when": {
+   "any": [
+    {
+     "told": {
+      "sunja": "last_night"
+     }
+    },
+    {
+     "told": {
+      "sunja": "loud"
+     }
+    },
+    {
+     "said": "sunja_heard"
+    },
+    {
+     "said": "sunja_voice"
+    },
+    {
+     "said": "sunja_mix"
+    }
+   ],
+   "not": {
+    "broken": "sunja_mix"
+   }
+  },
+  "cue": "@",
+  "hold": "@",
+  "line": "@",
+  "cover": "@",
+  "use": {
+   "from": 3,
+   "said": "sunja_mix",
+   "not": {
+    "broken": "sunja_mix"
+   }
+  },
+  "then": [
+   {
+    "who": "me",
+    "text": "@"
+   },
+   {
+    "who": "sunja",
+    "text": "@",
+    "face": "worried"
+   }
+  ]
+ }
+}

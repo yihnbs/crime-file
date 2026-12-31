@@ -10,7 +10,7 @@ from fastapi import FastAPI, HTTPException
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 
-from . import closing, days, extras, hear, lives, lookback, records, rules, village_minds, weave
+from . import closing, days, extras, hear, lives, lookback, records, rules, slips, village_minds, weave
 from .content import Content, load_content, load_village
 from .lang import BASE, LangHeader, PerLang, tr
 from .lang import now as lang_now
@@ -51,6 +51,7 @@ class TalkReq(SidReq):
     share: dict | None = None         # {"clue": id} 형사가 먼저 정보를 알려줌
     nearby: list[str] = []            # 화면에서 이 인물 가까이 있는 다른 인물
     room: str | None = None           # "interrogation" 이면 심문실
+    slip: str | None = None           # 들은 말실수를 짚는다 (app/slips.py)
     reply: int | None = None          # 이어지는 대화(app/weave.py)에서 고른 내 말. choice 와 같이 온다
 
 
@@ -154,7 +155,8 @@ def lie_of(content: Content, s: GameState, npc: str, present: dict | None) -> di
 
 def public_testimonies(content: Content, s: GameState) -> list[dict]:
     broken = lambda t: bool(t.lie_id) and t.lie_id in (s.npc[t.npc].contradicted if t.npc in s.npc else s.flags.get("xbroken", {}).get(t.npc, []))      # noqa: E731
-    return [{"id": t.id, "npc": t.npc, "text": t.text, "broken": broken(t)} for t in days.noted(content, s)]
+    slip = lambda t: {"slip": "use" if (x := slips.usable(t.npc, s)) and x["id"] == t.id else "kept"} if slips.is_slip(t.id) else {}      # noqa: E731  use: 대화하다 짚을 수 있다
+    return [{"id": t.id, "npc": t.npc, "text": t.text, "broken": broken(t)} | slip(t) for t in days.noted(content, s)]
 
 
 def can_interrogate(s: GameState) -> bool:
@@ -352,6 +354,14 @@ def create_app(content: Content | None = None, store: Store | None = None, memor
         if req.npc not in content.characters:
             raise HTTPException(404, tr("err.no_person"))
         ch = content.characters[req.npc]
+        if req.slip:
+            x = slips.usable(req.npc, s)
+            if not x or x["id"] != req.slip:
+                stuck()
+            slips.point(x["id"], req.npc, s)
+            after = days.run(content, s, x["then"], name=req.npc)
+            s.npc[req.npc].history += [{"who": ch["name"] if r["id"] == req.npc else tr("player.ipo.me"), "text": r["text"]} for r in after]
+            return scripted(content, s, ch, after)
         req.present = lie_of(content, s, req.npc, req.present)
         for given in (req.present, req.share):
             if given and given.get("clue") not in s.clues:
@@ -389,6 +399,8 @@ def create_app(content: Content | None = None, store: Store | None = None, memor
                 except rules.Spent:
                     no_ap("talk")
             s.talk_session = {"npc": req.npc}
+        if breaks or shown and s.flags.get("shield") != req.npc:
+            s.flags.pop("shield", None)
         if wrong:
             lives.lose(s)
         if req.present and not breaks and fixed:      # 대답이 정해진 증거

@@ -104,7 +104,10 @@ $('.box').addEventListener('click', (e) => { if (!e.target.closest('.talk')) pre
 
 export function isOpen() { return !el.classList.contains('hidden'); }
 
-function open() { if (!isOpen()) { freeInput.value = ''; freeInput.placeholder = tr('talk.eg', (store.state?.beat && ME === 'det' ? EG2 : EG)[Math.floor(Math.random() * EG.length)]); } el.classList.remove('hidden'); store.busy = true; }
+/** 빈칸에 옅게 깔리는 보기. 용의자는 사람마다 다르다. 말투만 알려 주고 답은 안 알려 준다 */
+const OWN = { boss: tr('ipo.eg.boss'), sua: tr('ipo.eg.sua'), sunja: tr('ipo.eg.sunja') };
+const eg = () => tr('talk.eg', (ME === 'det' && OWN[current?.npc]) || (store.state?.beat && ME === 'det' ? EG2 : EG)[Math.floor(Math.random() * EG.length)]);
+function open() { if (!isOpen()) { freeInput.value = ''; freeInput.placeholder = eg(); } el.classList.remove('hidden'); store.busy = true; }
 function close() {
   el.classList.add('hidden'); talkEl.classList.add('hidden'); lineTag(null); freeInput.blur();   // 닫히자마자 누른 N·L 이 글자로 새지 않게
   setPortrait(null); store.busy = false;
@@ -221,7 +224,7 @@ async function trade(r, { id, name }, send, room = null, late = false) {
   }
 }
 /** 새로 적은 증언을 알린다 */
-function jot(ids) { for (const id of ids ?? []) { const t = store.state.testimonies.find((x) => x.id === id); if (t) toast(tr('talk.noted', cut(t.text)), 'note'); } }
+function jot(ids) { for (const id of ids ?? []) { const t = store.state.testimonies.find((x) => x.id === id); if (t?.slip) sfx.jot(); else if (t) toast(tr('talk.noted', cut(t.text)), 'note'); } }
 
 async function ask(opts, echo) {
   const { npc } = current;
@@ -324,6 +327,7 @@ $('.present').addEventListener('click', async () => {
   if (!current) return;
   const pick = await offer(current.npc);
   if (!pick) return;
+  if (pick.slip) { ask({ slip: pick.slip }); return; }
   const clue = store.state.clues.find((c) => c.id === pick.clue);
   hold(clue); ask({ present: pick }, tr('talk.show', clue?.name ?? ''));
 });

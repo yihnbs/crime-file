@@ -14,7 +14,7 @@ import re
 import zlib
 from dataclasses import replace
 
-from . import lives, weave
+from . import lives, slips, weave
 from .content import Content
 from .lang import again
 from .state import GameState, Testimony, stamp
@@ -244,6 +244,7 @@ def enter(content: Content, s: GameState, bid: str) -> None:
         b = beats[i]
         if holds(b.get("when"), s):
             s.beat, s.at, s.chose, s.miss = b["id"], 0, None, 0
+            s.flags.pop("shield", None)
             s.phase, s.talk_session, s.interro = KINDS[b["kind"]], None, None
             if b["kind"] == "free":
                 s.flags.pop("once", None)
@@ -401,7 +402,8 @@ def question(content: Content, s: GameState, l: dict | None) -> dict | None:
         return _line(content, s, l) | {"at": s.at, **{k: l[k] for k in ("bag", "also", "inside") if k in l}, "look": [
             {"id": o["id"], "text": _words(content, s, o["text"]), "seen": o["id"] in seen, **{k: o[k] for k in ("talk", "box", "out") if k in o}}
             for o in l["look"] if holds(o.get("when"), s)]}
-    return _line(content, s, l) | {"at": s.at, "pick": "pick" in l, **{k: True for k in ("book", "bare") if l.get(k)},      # book: 고르는 동안 수첩을 펴 볼 수 있다 · bare: 그림이 다 보이게 글을 내린다
+    slip = {"slip": again(slips.of(l["who"], s)["line"])} if "slip" in l and slips.fresh(l["slip"]["id"], s) else {}
+    return _line(content, s, l) | slip | {"at": s.at, "pick": "pick" in l, **{k: True for k in ("book", "bare") if l.get(k)},      # book: 고르는 동안 수첩을 펴 볼 수 있다 · bare: 그림이 다 보이게 글을 내린다
                                    "options": [{"id": i, "text": o["text"]} for i, o in enumerate(l.get("ask", [])) if holds(o.get("when"), s)]}
 
 
@@ -417,6 +419,11 @@ def answer(content: Content, s: GameState, i: int, pick) -> dict:
         return {"ok": True, "lines": []}
     if "look" in l:
         return _look(content, s, l, i, pick)
+    if pick == "slip":                                       # 말실수를 짚는다. 이것만으로는 안 깨진다
+        if "slip" not in l or not slips.fresh(l["slip"]["id"], s):
+            raise KeyError(pick)
+        slips.point(l["slip"]["id"], l["who"], s)
+        return {"ok": False, "slip": True, "lines": run(content, s, l["slip"]["then"])}
     opts = list(enumerate(_choices(l)))
     if "pick" in l:
         if pick not in s.clues:
@@ -437,6 +444,7 @@ def answer(content: Content, s: GameState, i: int, pick) -> dict:
         lives.lose(s)
         nudge = l.get("nudge")
         return {"ok": False, "lines": run(content, s, _choices(l)[k].get("then", []) if k is not None else []) + (run(content, s, nudge["lines"]) if nudge and s.miss == nudge["after"] else [])}
+    s.flags.pop("shield", None)
     if k >= 0 and l.get("set"):
         o = _choices(l)[k]
         s.flags[l["set"]] = o.get("id") or o.get("text") or pick

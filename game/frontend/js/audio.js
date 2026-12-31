@@ -248,6 +248,7 @@ export const sfx = {
   // 추리 보드 (js/ui/notebook.js)
   pin() { if (!ctx || ctx.currentTime - pinned < 0.045) return; pinned = ctx.currentTime; noise(0, 0.014, 0.4, 2400, { type: 'highpass' }); tone(210, 0, 0.06, { type: 'triangle', gain: 0.2, attack: 0.001, slide: 110 }); noise(0.004, 0.06, 0.22, 420); },          // 압정이 코르크에 박힌다: 탁
   lift() { noise(0, 0.07, 0.1, 3200, { type: 'bandpass', q: 0.7 }); noise(0.05, 0.05, 0.06, 4600, { type: 'bandpass', q: 0.9 }); },                                                    // 종이가 사각
+  jot() { for (const [t, d] of [[0, 0.05], [0.08, 0.04], [0.15, 0.09]]) noise(t, d, 0.1, 3800, { type: 'bandpass', q: 1.1 }); },      // 연필로 적는다
   tick() { noise(0, 0.012, 0.09, 2600, { type: 'bandpass', q: 1.2 }); },
   taut() { tone(196, 0, 0.32, { type: 'triangle', gain: 0.15, attack: 0.002, slide: 247 }); tone(392, 0, 0.18, { type: 'triangle', gain: 0.05, attack: 0.002, slide: 494 }); noise(0, 0.03, 0.12, 1800, { type: 'bandpass', q: 1 }); },   // 실이 팽 당겨진다
   slack() { tone(150, 0, 0.09, { type: 'triangle', gain: 0.11, attack: 0.002, slide: 74 }); noise(0.16, 0.05, 0.12, 320); },                                                          // 실이 툭 떨어진다

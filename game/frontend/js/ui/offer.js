@@ -18,7 +18,7 @@ function keys(...list) {
 /** ① 이 사람이 한 말 가운데 하나 */
 function says() {
   now.step = 'say'; text.textContent = tr('offer.which_say'); const list = tag('div', 'says');
-  list.append(...now.says.map((t) => button('btn', quote(t.text), () => { now.lie = t; clues(notebook.tied(t.id)); })), button('btn', tr('offer.just'), () => { now.lie = null; clues(); }));
+  list.append(...now.says.map((t) => button('btn', quote(t.text), () => { if (t.slip) { finish({ slip: t.id }); return; } now.lie = t; clues(notebook.tied(t.id)); })), button('btn', tr('offer.just'), () => { now.lie = null; clues(); }));
   box.replaceChildren(list, keys([tr('keys.arrows'), tr('keys.pick')], ['Space', tr('offer.point')], ['Esc', tr('keys.quit'), back]));
   aim(list.children[now.lie ? now.says.indexOf(now.lie) : 0], true);
 }
@@ -57,11 +57,11 @@ menu({
 });
 addEventListener('keydown', (e) => { if (now?.step === 'clue' && e.code === 'KeyJ' && !e.repeat && !e.metaKey && !e.ctrlKey) { e.preventDefault(); e.stopImmediatePropagation(); look(); } }, true);
 
-/** 증거 고르기 → {clue, lie_id} 또는 null. mode: 'present' 는 말부터, 'share'·'clue' 는 증거만 */
+/** 증거 고르기 → {clue, lie_id} 또는 null. 말실수를 고르면 증거 없이 바로 {slip}. mode: 'present' 는 말부터, 'share'·'clue' 는 증거만 */
 export function offer(npc, mode = 'present') {
   if (!store.state.clues.length) return Promise.resolve(null);
   return new Promise((resolve) => {
-    now = { resolve, npc, mode, lie: null, at: 0, was: text.textContent, shut: el.classList.contains('hidden'), says: mode === 'present' ? store.state.testimonies.filter((t) => t.npc === npc && !t.broken) : [] };
+    now = { resolve, npc, mode, lie: null, at: 0, was: text.textContent, shut: el.classList.contains('hidden'), says: mode === 'present' ? store.state.testimonies.filter((t) => t.npc === npc && !t.broken && t.slip !== 'kept') : [] };
     el.classList.remove('hidden'); el.classList.add('offering'); box.classList.remove('hidden'); if (now.says.length) says(); else clues();
   });
 }
