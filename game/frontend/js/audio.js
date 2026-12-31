@@ -125,6 +125,7 @@ export const sfx = {
       }
     }
   },
+  buzz() { for (const t of [0, 0.22]) tone(150, t, 0.14, { type: 'square', gain: 0.05 }); },      // 문자: 드르륵 두 번
   pickup() {         // 철컥: 수화기 드는 소리 (딸깍 두 번 + 낮은 쿵 + 회선 잡음)
     noise(0, 0.03, 0.5, 6000);
     tone(95, 0, 0.12, { gain: 0.35, slide: 60 });

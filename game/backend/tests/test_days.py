@@ -42,7 +42,7 @@ class Play:
     clues = property(lambda self: [c["id"] for c in self.s["clues"]])
 
     def next(self):
-        return self.post("/api/next", at=self.beat)
+        return self.post("/api/next", at=self.beat, met=next(iter((self.s["beat"] or {}).get("meet", [])), None))
 
     def edit(self, **kw):
         s = self.store.load(self.sid)
@@ -61,7 +61,7 @@ class Play:
         """그날 꼭 할 것만 화면에서 하듯이 하나씩 한다. skip: 이것 하나는 안 한다"""
         for m in self.must:
             if m["id"] != skip:
-                self.fulfil(m["when"])
+                self.fulfil(m["when"]) if "when" in m else None      # when 이 없는 것은 말을 거는 것 (next 가 한다)
 
     def fulfil(self, when):
         when = when["any"][0] if "any" in when else when
@@ -82,7 +82,7 @@ class Play:
 
     def see(self, o):
         assert self.now.objects[o].get("place", "office") in ((self.s["beat"] or {}).get("places") or self.content.places), o      # 갈 수 있는 곳에 있다
-        assert self.post("/api/investigate", object=o)["event"] is None
+        assert self.post("/api/investigate", object=o)["event"] == ({"type": "beat"} if days.due(self.now, self.store.load(self.sid)) else None)
 
     def hear(self, npc, topic):
         """화제를 골라 끝까지 듣는다"""

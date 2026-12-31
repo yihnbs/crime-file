@@ -76,6 +76,7 @@
  "npc.leaked": "[Warning] The line you just wrote had something that is not in 'Facts you may say'. Take it out and say it again.",
  "npc.says": "[{me}] {text}",
  "npc.line.present": "(Holds out the evidence and looks at you without a word)",
+ "npc.shown": "Take a look at this: {name}. {text} Does it bring anything to mind?",
  "npc.line.share": "(Shares information first) {name}: {text}",
  "npc.line.topic": "(Asks about {label}: {prompt})",
  "npc.line.first": "(Speaks to you for the first time)",

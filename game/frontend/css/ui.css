@@ -89,6 +89,18 @@ body.village #hud { --rail: #2a1c14e6; --rule: #7a5634; }
 #dialog.extra :is(.share, .open-lt, .left), #dialog .open-nb { display: none; } #dialog.answer.tools :is(.open-nb, .open-lt) { display: flex; }   /* tools: 고르는 동안 수첩과 노트북을 펴 볼 수 있다 (지목) */
 #dialog:not(.interro) .hint, #dialog.interro .bye kbd { display: none; }      /* 심문은 Esc 로 안 끝난다: 끝내기를 골라 Enter */
 #dialog.told .free { display: none; }
+/* 타자 칸이 있는 대화에서는 N·L·H 가 글자로 들어간다. 단축키 표시를 안 보인다 */
+#dialog:not(.told, .tools) .row .btn:not(.bye) kbd { display: none; }
+#dialog.answer .hint { display: none; }      /* 대본의 물음에는 힌트가 없다 */
+/* 전화 (js/ui/call.js) */
+#dialog .name:has(+ .on-call:not(.hidden)) { display: inline-block; margin-right: calc(9 * var(--u)); }
+#dialog .on-call:not(.hidden) { display: inline-flex; align-items: center; gap: calc(4 * var(--u)); font: var(--s) / 1 var(--font-small); color: #6fe0a0; }
+#phone { position: absolute; z-index: 30; left: calc(250 * var(--u)); bottom: calc(-4 * var(--u)); width: calc(140 * var(--u)); height: calc(168 * var(--u)); image-rendering: pixelated; pointer-events: none; transform: translateY(100%); }
+#phone.in { transform: none; transition: transform .3s steps(6); animation: buzz .16s steps(1) .3s infinite; }
+@keyframes buzz { 50% { translate: calc(2 * var(--u)) 0; } }
+#phone.up { transform: translate(calc(70 * var(--u)), calc(-150 * var(--u))) rotate(18deg); opacity: 0; transition: transform .4s steps(7), opacity .12s steps(2) .28s; }
+/* 선배 문자, 혼잣말 (js/nudge.js) */
+#nudge { position: absolute; z-index: 25; top: calc(30 * var(--u)); left: 0; right: 0; margin: 0 auto; width: max-content; max-width: calc(480 * var(--u)); display: flex; align-items: center; gap: calc(6 * var(--u)); white-space: normal; word-break: keep-all; font: var(--b) / 1.3 var(--font); animation: pop .15s steps(3); } #nudge b { font-weight: normal; color: #6fe0a0; white-space: nowrap; margin-right: calc(3 * var(--u)); }
 /* 증거 내밀기 (js/ui/offer.js) */
 #dialog.offering :is(.talk, .left, .next) { display: none; } #dialog.offering.with-portrait .box { min-height: calc(var(--tall) * var(--u)); } #dialog.offering .text { min-height: 0; }
 #dialog .offer { margin-top: calc(4 * var(--u)); padding-top: calc(4 * var(--u)); background: linear-gradient(var(--blue) 0 0) 0 0 / 100% calc(1 * var(--u)) no-repeat; }

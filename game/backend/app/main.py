@@ -76,6 +76,7 @@ class DocReq(SidReq):
 
 class NextReq(SidReq):
     at: str | None = None             # 화면이 지금 있다고 아는 토막. 끊겼다가 두 번 온 부름으로 두 칸 가지 않게
+    met: str | None = None            # 말을 건 사람. 그 대화가 다음 장면인 토막에서만 쓴다
 
 
 class AnswerReq(SidReq):
@@ -112,7 +113,14 @@ def open_topics(ch: dict, s: GameState) -> list[dict]:
     """물을 수 있는 화제. unlock이 있으면 그 물건을 본 뒤에만 뜬다. heard 이미 물은 것 · new 뒤늦게 열렸는데 아직 안 물은 것."""
     asked = s.flags.get("asked", {}).get(ch["id"], [])
     return [{"id": t["id"], "label": t["label"], "heard": t["id"] in asked, "new": bool(t.get("unlock")) and t["id"] not in asked}
-            for t in ch["topics"] if unlocked(t, s)]
+            for t in ch["topics"] if unlocked(t, s) and not (days.stale(s, ch["id"], t["id"]) and not unsaid(ch, t["id"], s))]
+
+
+def unsaid(ch: dict, topic: str, s: GameState) -> bool:
+    """이 화제에 아직 안 한 말이 남았나"""
+    npc, noted = s.npc[ch["id"]], {x for t in s.testimonies for x in (t.id, t.lie_id)}
+    return any(f.get("topic") == topic and f["id"] not in npc.revealed and rules._revealable(f, s, ch["id"]) for f in ch["facts"]) \
+        or any(l["topic"] == topic and l["id"] not in noted and l["id"] not in npc.contradicted and rules.lie_open(l, s, ch["id"]) for l in ch["lies"])
 
 
 def met(content: Content, s: GameState) -> list[str]:
@@ -397,7 +405,7 @@ def create_app(content: Content | None = None, store: Store | None = None, memor
         knew = set(s.npc[req.npc].revealed)
         out = agent.run(s, req.npc, player_text=text, topic=topic, present=req.present,
                         share=req.share, nearby=nearby, room=req.room if interro else None, said=fact, blank=alone and not topic,
-                        think=SCRIPT.reply if spent or (topic or not text) and (s.beat or not shown) else None)      # 첫인사와 화제 단추는 늘 대본이다. AI 는 직접 친 말에, 첫날에는 내민 증거에도 답한다
+                        think=SCRIPT.reply if spent or (topic or not text) and (not shown or s.beat and breaks) else None)      # 첫인사와 화제 단추는 늘 대본이다. AI 는 직접 친 말과, 정해 둔 대답이 없는 증거에 답한다
         if out.get("failed"):                         # 답을 못 들었다. 질문 횟수를 쓰지 않은 것으로
             used, s = s.flags.get("ai_calls"), load(req.sid)
             if used:                                  # 그래도 AI 를 부른 횟수는 남긴다
@@ -412,7 +420,8 @@ def create_app(content: Content | None = None, store: Store | None = None, memor
             mine = weave.asked("asks", s, req.npc, ["again"] if old else [*fresh, req.choice], lambda w: days.holds(w, s))
             if mine:
                 s.npc[req.npc].history[-2]["text"] = mine[0]
-            out |= {"line": None, "weave": weave.between(mine, [{"who": req.npc, "text": out["line"], "face": out["emotion"], "noted": out["new_testimonies"]}])}
+            lead = [] if req.choice in s.flags.get("asked", {}).get(req.npc, []) else weave.recall("asks", s, req.npc, req.choice, lambda w: days.holds(w, s))
+            out |= {"line": None, "weave": lead + weave.between(mine, [{"who": req.npc, "text": out["line"], "face": out["emotion"], "noted": out["new_testimonies"]}])}
         follow = None
         if topic and topic not in (asked := s.flags.setdefault("asked", {}).setdefault(req.npc, [])):
             asked.append(topic)
@@ -485,6 +494,10 @@ def create_app(content: Content | None = None, store: Store | None = None, memor
             tried = True
             said = village_minds.answer(content, s, req.npc, text, first, llm, who, health, trace)
             topic = None if said else extras.guess(content, s, req.npc, text, witness.memory)
+        clue = (req.present or {}).get("clue")
+        if desk and clue and not aimed and clue not in content.extras[req.npc]["present"] and village_minds.able(s, req.npc) and s.flags.get("ai_calls", 0) < GAME_CALLS:      # 정해 둔 대답이 없는 증거: 잘 모르겠다고 하지 않고, 제가 아는 것을 뒤져 보고 답한다
+            tried, seen = True, days.clue_text(content, s, clue)
+            said = village_minds.answer(content, s, req.npc, tr("npc.shown", name=seen["name"], text=seen["text"]), witness.memory, llm, who, health, trace)
         try:
             out = said or (extras.trade(content, s, req.npc, topic, woven, req.reply) if woven else extras.answer(content, s, req.npc, topic) if req.topic
                            else extras.talk(content, s, req.npc, topic=topic, present=req.present, text=text))
@@ -651,7 +664,7 @@ def create_app(content: Content | None = None, store: Store | None = None, memor
             if not s.beat and s.phase == "evening":
                 rules.autopsy_report(s)              # 심문을 안 했으면 부검 결과가 아직 수첩에 없다
             try:
-                days.forward(now(s), s)
+                days.forward(now(s), s, req.met)
             except days.Stuck:
                 stuck(days.refusal(now(s)) if days.can_leave(now(s), s) else "")      # 무엇이 남았는지도, 몇 개인지도 말하지 않는다
             store.save(s)
@@ -666,6 +679,14 @@ def create_app(content: Content | None = None, store: Store | None = None, memor
             store.save(s)
             return {"text": text}
         return {"text": days.hint(now(s), s)}
+
+    @app.post("/api/nudge")
+    def nudge(req: SidReq):
+        """오래 헤맸다 (js/nudge.js 가 잰다). 선배의 문자나 혼잣말 한 줄. 할 말이 없으면 빈 글"""
+        s = load(req.sid)
+        text = days.nudge(days.leftover(now(s), s), s)
+        store.save(s)
+        return {"text": text}
 
     @app.post("/api/beat")
     def play(req: SidReq):

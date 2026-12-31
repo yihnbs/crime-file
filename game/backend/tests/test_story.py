@@ -138,6 +138,7 @@ def test_seeing_everything_leads_to_the_truth(p):
     assert extra(p, "owner")[0].startswith("또 왔어? 오늘은") and extra(p, "kim", "monday")
     assert "어제" not in "".join(sum((extra(p, *a) for a in (("guard", "jaekyung"), ("owner", "guests"), ("kim", "boss"))), []))
     p.next()
+    p.until("d2_boss")
     p.scene()                                                               # 심문
     assert {"T3", "W1", "B2"} <= set(p.clues) and not any("둘 다 나한테" in h for h in p.heard[-5:])
     p.until("d3_am")
@@ -148,8 +149,9 @@ def test_seeing_everything_leads_to_the_truth(p):
     assert ask(p, "boss", "cabinet") == ["결재한 사람 이름, 보셨겠네요. 거기 제 이름은 없습니다."]
     assert ask(p, "boss", "last_night") == ["9시 53분에 올라갔고, 이미 죽어 있었습니다. 더 드릴 말씀은 변호사가 합니다."]
     r = see(p, "copier")
-    assert r["event"] is None and p.beat == "d3_am", (r["clue"], p.clues, p.beat)
+    assert r["event"] == {"type": "beat"} and p.beat == "d3_am"      # 두 서류를 다 봤다: 선배의 전화로 이어진다
     p.next()
+    assert p.beat == "d3_call"
     p.until("d3_noon")
     assert extra(p, "owner") == ["왔어? 앉아. …내일이지, 그거. 나도 잠을 못 잤네."]
     assert [t["label"] for t in p.post("/api/extra", npc="kim")["topics"]].count("목요일 밤 9시 31분") == 1
@@ -295,7 +297,7 @@ def test_every_scene_can_be_left_from_anywhere(p):
         if p.s["beat"]["kind"] in ("final", "end"):
             break
         p.scene() if p.s["beat"]["kind"] == "scene" else (p.idle(), p.next())
-    want = [b["id"] for b in REAL.days["beats"] if b["id"].startswith(("d2", "d3")) and b["id"] not in ("d3_missed", "d3_dain")]      # 놓친 증거를 메워 주는 두 장면. 꼭 할 것을 다 했으면 메울 것이 없다
+    want = [b["id"] for b in REAL.days["beats"] if b["id"].startswith(("d2", "d3")) and b["id"] not in ("d3_missed", "d3_dain", "d2_sua", "d2_sua_out")]      # 놓친 증거를 메워 주는 두 장면. 꼭 할 것을 다 했으면 메울 것이 없다. 백수아의 짧은 심문은 백수아를 골랐을 때만 나온다
     assert len(want) >= 19
     assert [b for b in seen if b in want] == want
 
@@ -415,3 +417,103 @@ def test_server_room_opens_only_on_the_first_day(p):
         assert door["enter"] is None
         r = p.post("/api/investigate", object="server_door")
         assert not r["after"] and re.search("못 들어간다|들어오지는 마세요", r["text"]), r["text"]
+
+
+# ------------------------------------------------------------------ 직접 걸어가 말 걸기, 누구를 부를지, 헤맬 때 한 줄
+def test_walks_open_only_by_talking(p):
+    """밤의 12층과 3일차에는 그 사람에게 말을 걸어야 다음 장면이 된다. 돌아가는 단추로는 못 건너뛴다"""
+    for beat, who, then in (("d2_late", "jiho", "d2_jiho"), ("d3_meet", "jiho", "d3_door"), ("d3_sua", "sua", "d3_clear")):
+        p.until(beat)
+        assert p.s["beat"]["meet"] == [who] and p.s["leave"]
+        assert "물어봐야겠다" in p.s["lead"]                      # 무엇을 하러 왔는지 바로 안다
+        for met in (None, "guard"):
+            assert p.http.post("/api/next", json={"sid": p.sid, "at": beat, "met": met}).status_code == 409
+        assert p.beat == beat and p.post("/api/hint")["text"]
+        p.next()
+        assert p.beat == then
+
+
+def test_nothing_is_taken_early_on_the_way_to_jiho(p):
+    p.until("d3_meet")
+    for o in ("cabinet", "copier"):
+        p.post("/api/investigate", object=o)
+    assert not {"K9", "K14"} & set(p.clues)
+
+
+@pytest.mark.parametrize("pick, seen", [("boss", []), ("sunja", []), ("sua", ["d2_sua", "d2_sua_out"])])
+@pytest.mark.parametrize("first", ["boss", None])
+def test_whoever_is_called_the_boss_is_next(p, pick, seen, first):
+    p.edit(interrogated={"1": first} if first else {})
+    p.until("d2_who")
+    ask = p.post("/api/beat")["ask"]
+    assert [o["id"] for o in ask["options"]] == [0, 1, 2]
+    p.post("/api/answer", at=ask["at"], pick=["boss", "sua", "sunja"].index(pick))
+    path = []
+    while p.beat != "d2_boss":
+        path.append(p.beat)
+        p.scene()
+    assert path == ["d2_who", *seen]
+    said = " ".join(p.heard)
+    assert ("어제도 불렀잖아" in said) == (pick == "boss" and first == "boss")
+    p.scene()
+    assert any("어제 얘기는 다 끝난" in t for t in p.heard) == (first == "boss")
+
+
+def test_a_lost_player_hears_each_thing_once(p):
+    """같은 일로 두 번 안 보내고, 다 했으면 아무 말도 안 한다. 상태는 그대로다"""
+    p.until("d2_day")
+    got = [p.post("/api/nudge")["text"] for _ in range(6)]
+    assert got[0].startswith("윤 이사 방 책상") and len(set(got[:5])) == 5 and got[5] == ""
+    assert p.beat == "d2_day"
+
+
+def test_every_must_has_a_line_from_the_senior():
+    days_ = REAL.days
+    for m in days_["day1"]["must"] + [m for b in days_["beats"] for m in b.get("must", [])]:
+        assert m["nudge"] and m["nudge"] != m["hint"], m["id"]
+
+
+def topics_of(p, npc):
+    got = p.post("/api/extra", npc=npc)["topics"] if npc in REAL.extras else p.post("/api/talk", npc=npc)["choices"]
+    return {t["id"]: t["label"] for t in got}
+
+
+def test_what_was_asked_on_an_earlier_day_is_off_the_list(p):
+    """날이 넘어가면 이미 물은 화제는 고르는 목록에서 빠진다. 같은 날에는 남고, 새로 생긴 화제도 남는다"""
+    extra(p, "guard", "night")
+    ask(p, "sunja", "discovery")
+    assert "night" in topics_of(p, "guard") and "discovery" in topics_of(p, "sunja")
+    p.until("d2_day")
+    extra(p, "guard", "friday")
+    left = topics_of(p, "guard")
+    assert "night" not in left and {"friday", "sunja"} <= set(left)
+
+
+def test_i_recall_why_before_i_ask(p):
+    """앞에서 나온 일을 물을 때는, 떠올리고 → 묻고 → 대답을 듣는다. 두 번째부터는 안 떠올린다"""
+    p.until("d3_pm")
+    p.edit(clues=[*p.clues, "K11"], day=3)
+    rows = p.post("/api/talk", npc="sunja", choice="bell")["weave"]
+    assert [r["who"] for r in rows] == ["", "me", "sunja"] and "물어봐야겠다" in rows[0]["text"]
+    assert p.post("/api/talk", npc="sunja", choice="bell")["weave"][0]["who"] != ""
+
+
+def test_every_testimony_says_what_it_is_about():
+    """수첩의 증언에는 무엇을 두고 한 말인지 형사의 메모가 붙는다"""
+    from app import days, records
+    memo = records.book(False)["said"]
+    full = days.shelf(REAL)
+    need = {f"x_{n}_{t['id']}" for n, x in full.extras.items() for t in x["topics"] if t.get("testimony") and not t["testimony"].get("off")}
+    need |= {l["id"] for ch in full.characters.values() for l in ch["lies"]}
+    assert not need - set(memo)
+    assert all(m["ko"] and m["en"] for m in memo.values())
+
+
+def test_the_lie_shows_after_i_say_what_was_different(p):
+    """탁만수와 마동철: 빠뜨린 것을 듣고, 전에 한 말을 되짚은 다음에야 모순이 뜬다"""
+    extra(p, "owner", "guests")
+    p.until("d3_pm")
+    p.edit(clues=[*p.clues, "K10"], day=3)
+    rows = p.post("/api/extra", npc="owner", topic="thu")["weave"]
+    at = next(i for i, r in enumerate(rows) if r.get("clash"))
+    assert "손을 10분" in rows[at - 2]["text"] and "평소랑 똑같았다고" in rows[at - 1]["text"] and "준호" in rows[at]["text"]

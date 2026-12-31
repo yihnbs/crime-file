@@ -184,6 +184,7 @@ export function key(e) {
 }
 /** 메뉴나 저장 칸을 띄워도 되는 때인가 (js/main.js 의 calm 이 나머지를 본다) */
 export const calm = () => playing && !filmOpen();
+export const nudge = () => witness.nudge();
 function menuOpen() { if (!calm() || $('.end') || $('.modal:not(.hidden)') || $('#lids').className) return; pause.open(saveNow); }
 hud.addEventListener('click', (e) => {
   const d = e.target.closest('[data-w]')?.dataset.w; if (!d) return; e.target.blur?.();

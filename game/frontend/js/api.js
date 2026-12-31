@@ -59,11 +59,12 @@ export const api = {
   extra: (npc, opts = {}) => post('/api/extra', { npc, ...opts }),
   interrogate: (npc) => insist(() => post('/api/interrogate', { npc })),
   // 2일차부터 (js/days.js). at 을 같이 보내서 끊겼다가 두 번 가도 한 번만 넘어간다
-  next: (at = null) => insist(() => post('/api/next', { at })),
+  next: (at = null, met = null) => insist(() => post('/api/next', { at, met })),      // met: 말을 건 사람
   beat: () => insist(() => post('/api/beat')),
   answer: (at, pick) => insist(() => post('/api/answer', { at, pick })),
   endDay: () => insist(() => post('/api/end_day')),                 // 1일차에 경찰서로 돌아간다
   hint: () => post('/api/hint'),                                   // 막힌 자리에서 「힌트를 본다」를 골랐을 때만
+  nudge: () => post('/api/nudge'),                                 // 오래 헤맸을 때 한 줄 (js/nudge.js)
   remark: () => post('/api/remark'),                               // 하루 끝 화면의 형사 한마디. 하루에 한 번만 지어진다
   close: () => post('/api/close'),                                 // 하루 마감 화면이 떠 있는 동안 인물끼리 이야기한다. 무슨 말을 했는지는 안 온다
   lookback: () => post('/api/lookback'),                           // 결말 뒤의 되돌아보기 (js/ui/lookback.js)

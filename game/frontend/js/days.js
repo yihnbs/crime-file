@@ -26,13 +26,18 @@ const $ = (s) => document.querySelector(s);
 const now = () => store.state.beat;
 let where = 'dark';              // 지금 화면: dark 까만 화면 · room 심문실 · world 걸어 다니는 장소
 /** 까만 화면이나 걷는 화면에서 이야기를 넘겨받을 때, 지금 무엇이 보이는지 알려 준다 */
-export const from = (what, beat = null) => { where = what; if (beat) last = beat; };
+export const from = (what, beat = null, met = false) => { where = what; spoke = met; if (beat) last = beat; };
+let spoke = false;               // 방금 말을 걸어서 시작하는 장면. 서 있는 자리 그대로 이어진다
 let last = null;                 // 마지막으로 돌아다닌 토막. 문에 들어갔다 나오면 있던 자리에 선다
 
 /** 화면을 바꾼다. 까매진 사이에 갈아 끼우고, 다 되면 밝힌다. free = 돌아다니는 낮이라 사람과 물건을 새로 세운다. pic = 까만 화면에 걸 그림 */
 async function move(b, free = false, pic = '') {
   sfx.still(); const own = hear(b);
   if (!free && b.place === 'village_day' && view()?.world?.id === 'village_eve') b = { ...b, place: 'village_eve', seats: null };      // 저녁에 다시 들여다본 뒷마당은 저녁 빛이고, 낮 사람들은 들어갔다
+  if (spoke) {
+    spoke = false; const v = view();
+    if (!free && v?.world?.id === b.place) { v.tight = !!b.tight; if (b.face) v.world.face(b.face); if (b.focus) v.focus(b.focus); return; }
+  }
   const to = free ? 'world' : !b.place ? 'dark' : b.place === 'interro' ? 'room' : 'world';
   if (to === where && ((to === 'dark' && pic === hung) || (to === 'world' && !free && !b.seats && !b.face && !b.me && view()?.world?.id === b.place))) return;
   await fadeOut(); $('#dialog').classList.toggle('interro', to === 'room');

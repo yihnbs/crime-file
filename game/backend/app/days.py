@@ -14,7 +14,7 @@ import re
 import zlib
 from dataclasses import replace
 
-from . import lives
+from . import lives, weave
 from .content import Content
 from .lang import again
 from .state import GameState, Testimony, stamp
@@ -250,6 +250,7 @@ def enter(content: Content, s: GameState, bid: str) -> None:
                 if b.get("once"):                        # 한 가지만 할 수 있다 (rules.once)
                     s.flags["once"] = ""
             if b.get("day", s.day) != s.day:
+                bygone(s)
                 s.day = b["day"]
                 lives.morning(s)
             if b.get("mark"):
@@ -262,6 +263,18 @@ def enter(content: Content, s: GameState, bid: str) -> None:
                 return
         i = _after(beats, i)
     raise Stuck(bid)
+
+
+def bygone(s: GameState) -> None:
+    """날이 넘어간다. 여태 물은 화제를 적어 둔다 (stale)"""
+    s.flags["bygone"] = {k: {n: list(v) for n, v in s.flags.get(k, {}).items()} for k in ("asked", "heard")}
+
+
+def stale(s: GameState, npc: str, topic: str) -> bool:
+    """지난날 이미 물은 화제인가. 다시 물어도 새 말이 없으므로 고르는 목록에서 뺀다. 이어지는 대화가 새로 열렸으면 남긴다.
+    전에 저장한 판에는 적어 둔 것이 없으니, 여태 물은 것을 다 지난날 것으로 본다"""
+    old = s.flags.get("bygone") or (s.flags if s.day > 1 and s.flags.get("case") != "village" else {})
+    return any(topic in old.get(k, {}).get(npc, []) for k in ("asked", "heard")) and not weave.Talk(weave.shelf(s), s, npc, topic, lambda w: holds(w, s)).fresh
 
 
 def settle(s: GameState, b: dict) -> None:
@@ -471,9 +484,22 @@ def ready(content: Content, s: GameState) -> bool:
     return b is not None and not left(b.get("must", []), s)
 
 
+def leftover(content: Content, s: GameState) -> list[dict]:
+    return left((_here(content, s) or {}).get("must", []), s)
+
+
 def hint(content: Content, s: GameState) -> str:
     """플레이어가 힌트를 눌렀다. 남은 것 하나를, 장소나 사람 이름까지만"""
-    return next((m["hint"] for m in left((_here(content, s) or {}).get("must", []), s)), "")
+    return next((m["hint"] for m in leftover(content, s)), "")
+
+
+def nudge(must: list[dict], s: GameState) -> str:
+    """새로 알아낸 것 없이 오래 헤맨다. 남은 것 하나를 정해진 글로 (nudge 가 없으면 hint). 같은 일로 두 번은 안 한다. AI 는 안 쓴다"""
+    said = s.flags.setdefault("nudged", [])
+    m = next((m for m in must if m["hint"] not in said), None)
+    if m:
+        said.append(m["hint"])
+    return m.get("nudge", m["hint"]) if m else ""
 
 
 def refusal(content: Content) -> str:
@@ -481,15 +507,15 @@ def refusal(content: Content) -> str:
     return _raw(content).get("no", "")
 
 
-def forward(content: Content, s: GameState) -> None:
-    """다음 토막으로. 1일차에서는 밤이 된 뒤에만"""
+def forward(content: Content, s: GameState, met: str | None = None) -> None:
+    """다음 토막으로. 1일차에서는 밤이 된 뒤에만. met: 이 사람에게 말을 걸었다 (토막의 meet 에 있으면 그 대화가 다음 장면이다)"""
     b = beat(content, s)
     if not b:
         if not has_next(content) or s.phase != "evening":
             raise Stuck("day1")
         enter(content, s, _beats(content)[0]["id"])
         return
-    if b["kind"] in ("final", "end") or (b["kind"] == "free" and not due(content, s) and not ready(content, s)):
+    if b["kind"] in ("final", "end") or (b["kind"] == "free" and met not in b.get("meet", []) and not due(content, s) and not ready(content, s)):
         raise Stuck(b["id"])
     if b["kind"] == "scene":
         trial = s.model_copy(deep=True)
@@ -560,7 +586,7 @@ def public(content: Content, s: GameState) -> dict:
     out = {"has_next": has_next(content), "leave": can_leave(content, s), "beat": None, "stage": content.stage or {}, "fresh": [o for o, m in content.marks.items() if s.flags.get("looked", {}).get(o) != m]}
     if not b:
         return out
-    row = {"id": b["id"], "kind": b["kind"], **{k: b[k] for k in ("place", "with", "time", "places", "closed", "title", "note", "seats", "open", "me", "walk", "mute", "face", "focus", "tight", "desk") if k in b}}
+    row = {"id": b["id"], "kind": b["kind"], **{k: b[k] for k in ("place", "with", "time", "places", "closed", "title", "note", "seats", "open", "me", "walk", "mute", "face", "focus", "tight", "desk", "meet") if k in b}}
     if b["kind"] == "free":
         row["due"] = due(content, s)
     if b["kind"] == "close":                                 # 무슨 말을 했는지는 안 보낸다. 누가 만났는지뿐이다

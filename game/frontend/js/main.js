@@ -24,6 +24,8 @@ import { cutOff, dayOf, loadFrom, resume, saveTo, slots } from './save.js';
 import { pickSlot, slotsOpen } from './ui/slots.js';
 import { openOptions, optionsOpen } from './ui/options.js';
 import { logOpen } from './ui/log.js';
+import { hangUp, ringing } from './ui/call.js';
+import { watchLost } from './nudge.js';
 import * as witness from './witness/main.js';
 import { VILLAGE_START, edgeLine } from './village/places.js';
 import { witnessTitle, closeWitnessTitle } from './witness/title.js';
@@ -47,6 +49,7 @@ document.querySelectorAll('[data-open]').forEach((b) => b.addEventListener('clic
 
 /** 다른 화면을 띄워도 되는 때인가. 대화나 심문 중에는 되고, 컷신이나 화면이 바뀌는 동안에는 안 된다 */
 const calm = () => !$('#dialog').classList.contains('asked') && (guest ? witness.calm() : ['play', 'night'].includes(phase)) && !document.querySelector('.modal:not(.hidden)') && !$('#lids').className && $('#black').classList.contains('hidden');
+watchLost({ walking: () => (guest ? witness.calm() : phase === 'play'), calm: () => calm() && !store.busy && !interacting && !leaving && !dialogOpen(), ask: () => (guest ? witness.nudge() : api.nudge()) });
 let saving = false;
 /** 저장 칸을 골라 저장한다. 게임 중 메뉴에서 불렀으면 끝나고 메뉴로 돌아간다 */
 async function saveNow() {
@@ -106,7 +109,10 @@ async function interact() {
   const obj = t.id === 'jiho' && scene.world?.id === 'server' ? 'server_door' : t.id;      // 서버실의 문지호: 정해진 대화라 물건처럼 조사한다
   interacting = true;
   try {
-    if (t.kind === 'npc') {
+    const b = store.state.beat;
+    if (b?.meet?.includes(t.id)) {                        // 말을 걸면 다음 장면이 시작된다
+      scene.face(t.id); phase = 'cutscene'; await api.next(b.id, t.id); await goDays('world', true);
+    } else if (t.kind === 'npc') {
       scene.face(t.id);
       const ev = await talk(t.id);
       if (ev) await handleEvent(ev);
@@ -145,9 +151,9 @@ async function interact() {
 }
 
 /** 2일차부터 결말까지는 js/days.js 가 끌고 간다. from: 지금 보이는 화면 */
-async function goDays(from) {
+async function goDays(from, met = false) {
   showLives();
-  days.from(from);
+  days.from(from, null, met);
   await days.follow({
     busy() { phase = 'cutscene'; mood.suspend(true); hide('#hud'); hide('#prompt'); },
     play() { phase = 'play'; showLives(); mood.suspend(false); mood.dayBgm(); },
@@ -274,17 +280,14 @@ async function recite(lines, scene) {
 }
 async function phoneCall(lines, scene = '') {
   const [ringLine, ...rest] = lines;   // 효과음은 scenes.json 각 줄의 sfx
-  let ringing = true;
-  (async () => { while (ringing) { sfx.ring(); await wait(1500); } })();
+  const pick = ringing();
   await say([{ ...ringLine, portrait: null }], { keepOpen: true });
-  ringing = false;
-  if (skipped()) { await say(rest); return; }        // 도입부를 건너뛰는 중이면 받는 소리도 없이 지난 대화에만 남긴다
-  sfx.pickup();
-  await wait(500);
+  if (skipped()) { await pick(); hangUp(); await say(rest); return; }        // 도입부를 건너뛰는 중이면 받는 소리도 없이 지난 대화에만 남긴다
+  await pick();
   sfx.lineOn();
   await wait(300);
   await recite(rest.map((l, i) => ({ ...l, portrait: null, n: i + 1 })), scene);
-  sfx.lineOff();
+  sfx.lineOff(); hangUp();
 }
 
 async function opening() {

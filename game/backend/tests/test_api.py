@@ -249,8 +249,8 @@ def test_extra_topics_unlock_and_lie_breaks(client, sid):
 
 
 def told(r) -> list[str]:
-    """화제 단추를 눌렀을 때 그 사람이 한 말만 (내 질문은 뺀다)"""
-    return [l["text"] for l in r.get("weave") or [] if l["who"] != "me"]
+    """화제 단추를 눌렀을 때 그 사람이 한 말만 (내 질문과, 묻기 전에 떠올리는 말은 뺀다)"""
+    return [l["text"] for l in r.get("weave") or [] if l["who"] not in ("me", "")]
 
 
 def test_owner_calendar_unlocks_shop_topic(client, sid):

@@ -17,6 +17,7 @@ import { view } from '../stage.js';
 import { fatal, lapse } from './lives.js';
 import { ico, menu, peek, pick as aim } from './kit.js';
 import { note } from './log.js';
+import { hangUp, lineTag, takeCall } from './call.js';
 import { NPCS } from '../people.js';
 
 export { NPCS };
@@ -105,7 +106,7 @@ export function isOpen() { return !el.classList.contains('hidden'); }
 
 function open() { if (!isOpen()) { freeInput.value = ''; freeInput.placeholder = tr('talk.eg', (store.state?.beat && ME === 'det' ? EG2 : EG)[Math.floor(Math.random() * EG.length)]); } el.classList.remove('hidden'); store.busy = true; }
 function close() {
-  el.classList.add('hidden'); talkEl.classList.add('hidden'); freeInput.blur();   // 닫히자마자 누른 N·L 이 글자로 새지 않게
+  el.classList.add('hidden'); talkEl.classList.add('hidden'); lineTag(null); freeInput.blur();   // 닫히자마자 누른 N·L 이 글자로 새지 않게
   setPortrait(null); store.busy = false;
   view()?.release?.(); calm();             // 다가갔던 카메라와 조명은 대화창이 닫히면 늘 제자리로
 }
@@ -128,7 +129,7 @@ export async function say(lines, { keepOpen = false } = {}) {
   talkEl.classList.add('hidden');
   for (const l of lines) {
     if (skip) { note(l.who || '', l.text); continue; }
-    nameEl.textContent = l.who || '';
+    nameEl.textContent = l.who || ''; lineTag(l.who === tr('who.senior') ? 'senior' : null);
     const face = l.portrait !== undefined ? l.portrait : l.who === tr('me') ? `${ME}_normal` : null; const id = l.id ?? (l.who && idOf(l.who));
     setPortrait(face); if (id) look(id);
     if (l.sfx) sfx[l.sfx]?.();
@@ -148,12 +149,14 @@ export async function tale(lines, where = 'world') {
     if (l.wait) { el.classList.add('hush'); await wait(l.wait); el.classList.remove('hush'); continue; }
     if (l.paper) { open(); el.classList.add('hush'); if (l.sfx) sfx[l.sfx]?.(); note('', l.text); const off = leaf(l.text); await waitAdvance(); off(); el.classList.remove('hush'); if (l.clue) { sfx.clue(); tellClues([l.clue, ...(l.more ?? [])]); } continue; }
     if (!l.text && !l.sfx) continue;
+    if (l.sfx === 'hangup') hangUp();
+    if (l.sfx === 'pickup') { open(); el.classList.add('hush'); await takeCall(); el.classList.remove('hush'); }
     if (!l.text) { sfx[l.sfx]?.(); await wait(500); continue; }                    // 소리만 나는 줄 (전화 끊는 소리)
     const hold = HOLD[l.sfx]; if (hold) { sfx[l.sfx](); el.classList.add('hush'); await wait(hold); el.classList.remove('hush'); }
     const { id } = l; const man = id && id !== 'me' && id !== 'senior';
     if (where === 'room' && man) view()?.setEmotion?.(l.face ?? 'normal');
     const portrait = l.show ? `${l.show}_${l.face ?? 'normal'}` : man && where !== 'room' ? `${id}_${l.face ?? 'normal'}` : id === 'me' && (where === 'world' || ME === 'sodam') ? (l.face ? `${ME}_${l.face}` : undefined) : null;      // show: 지문인데 이 사람 얼굴을 띄워 둔다
-    await say([{ who: id === 'me' ? tr('me') : id === 'senior' ? tr('who.senior') : l.who, id: man ? id : undefined, text: l.text, sfx: hold ? undefined : l.sfx, portrait }], { keepOpen: true }); sfx.still();      // 넘기면 그 줄의 긴 소리(전화벨, 두드림)도 멈춘다
+    await say([{ who: id === 'me' ? tr('me') : id === 'senior' ? tr('who.senior') : l.who, id: man ? id : undefined, text: l.text, sfx: hold || l.sfx === 'pickup' ? undefined : l.sfx, portrait }], { keepOpen: true }); sfx.still();      // 넘기면 그 줄의 긴 소리(전화벨, 두드림)도 멈춘다
     if (l.clue) { sfx.clue(); tellClues([l.clue, ...(l.more ?? [])]); }
   }
 }
@@ -348,7 +351,7 @@ $('.open-lt').addEventListener('click', () => laptop.open());
 $('.open-nb').addEventListener('click', () => peek(() => notebook.open()));
 document.addEventListener('keydown', (e) => {      // 글 치는 칸이 없는 대화(AI 가 꺼졌을 때의 조연)에서도 N 으로 증거를 내민다
   if (e.code !== 'KeyN' || !el.classList.contains('told') || el.classList.contains('offering') || !isOpen() || talkEl.classList.contains('hidden') || e.repeat || e.metaKey || e.ctrlKey || document.querySelector('.modal:not(.hidden)')) return;
-  press1('.present')();
+  const b = $('.present'); if (b.getClientRects().length && !b.disabled) b.click();
 });
 document.addEventListener('keydown', (e) => {
   if (!el.classList.contains('tools') || el.classList.contains('offering') || !isOpen() || talkEl.classList.contains('hidden') || e.repeat || e.metaKey || e.ctrlKey || document.querySelector('.modal:not(.hidden)')) return;
@@ -359,9 +362,7 @@ const refocus = () => { if (current && !talkEl.classList.contains('hidden')) fre
 notebook.onClose(refocus);
 laptop.onClose(refocus);
 
-// 글 치는 칸은 메뉴가 떠 있는 내내 초점을 갖는다 → 바로 치면 들어가고 Enter 로 묻는다. 비어 있는 동안에만 방향키·Space 로 고르고 N·L·P 가 먹는다
-const press1 = (sel) => () => { const b = $(sel); if (b.getClientRects().length && !b.disabled) b.click(); };
-const TOOL = { KeyN: press1('.present'), KeyL: press1('.open-lt'), KeyP: () => panel.toggle(), KeyH: press1('.hint') };
+// 글 치는 칸은 메뉴가 떠 있는 내내 초점을 갖는다 → 바로 치면 들어가고 Enter 로 묻는다. 단추는 방향키로 고른다. 글자 단축키는 없다: 누른 글자가 칸에 들어간다
 menu({
   on: () => isOpen() && !el.classList.contains('offering') && !talkEl.classList.contains('hidden') && !notebook.isOpen() && !laptop.isOpen() && !document.querySelector('.modal:not(.hidden)'),
   items: () => [...talkEl.querySelectorAll('.choices button, .field, .row button')], input: freeInput,
@@ -369,10 +370,6 @@ menu({
   blank: () => penned?.(''),                       // 빈칸만 치고 Enter
   empty: (e) => (penned ? (e.key === 'Enter' && penned(''), null) : null) ?? choicesEl.querySelector('.btn:not(.heard)') ?? choicesEl.firstElementChild,                                         // 할 말이 없으면 물어볼 이야기로
   esc(full) { if (full) freeInput.value = ''; else if (penned) return true; else if (el.classList.contains('stay')) return true; else if (current?.room) aim($('.bye')); else $('.bye').click(); return true; },   // 심문은 되돌릴 수 없으니 끝내기를 비추기만 한다
-  short(e) {
-    const tool = TOOL[e.code]; if (!tool || e.shiftKey || penned) return false;
-    freeInput.disabled = true; setTimeout(() => { freeInput.value = ''; freeInput.disabled = false; aim(freeInput, true); tool(); }, 40); return true;   // 한글 입력기가 누른 글자를 뒤늦게 밀어 넣는 동안 칸을 잠가 둔다
-  },
 });
 
 /** 대화 중인지 (대화 끝나고 처리할 이벤트를 미뤄 둘 때 씀) */

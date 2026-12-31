@@ -176,10 +176,12 @@ class Witness:
             return bool(s.flags.get(key[5:]))
         return bool(s.flags.get(key)) if key.startswith("ch") else key in s.clues
 
-    def topics(self, s: GameState, npc: str) -> list[dict]:
+    def topics(self, s: GameState, npc: str, past: bool = False) -> list[dict]:
+        """고를 수 있는 화제. 지난날 들은 얘기는 뺀다. 그새 거짓말이 깨져 대답이 달라졌으면 남긴다. past: 뺀 것까지 다"""
         heard = s.flags["heard"].get(npc, [])
         return [{"id": t["id"], "label": t["label"], "heard": t["id"] in heard, "new": bool(t.get("when")) and t["id"] not in heard}
-                for t in self.cast[npc]["topics"] if all(self.has(s, k) for k in t.get("when", []))]
+                for t in self.cast[npc]["topics"] if all(self.has(s, k) for k in t.get("when", []))
+                and (past or t["id"] not in s.flags.get("bygone", {}).get("heard", {}).get(npc, []) or "then" in t and self._past(s, t["then"]["after"]))]
 
     def _holds(self, s: GameState):
         """이어지는 대화의 조건: 여기서는 가지고 있어야 하는 것의 목록 (["ch2", "M1"])"""
@@ -201,10 +203,11 @@ class Witness:
     def ask(self, s: GameState, npc: str, topic: str) -> dict:
         """고른 화제: 내가 묻고 이 사람이 대답한다"""
         mine = weave.asked("witness/asks", s, npc, [topic], self._holds(s), topic in s.flags["heard"].get(npc, []))
+        lead = [] if topic in s.flags["heard"].get(npc, []) else weave.recall("witness/asks", s, npc, topic, self._holds(s))
         out = self.talk(s, npc, topic, None, None)
         if mine:
             s.npc[npc].history[-2]["text"] = mine[0]
-        return out | {"lines": [], "weave": weave.between(mine, [{"who": npc, **l} for l in out["lines"]])}
+        return out | {"lines": [], "weave": lead + weave.between(mine, [{"who": npc, **l} for l in out["lines"]])}
 
     def present_here(self, s: GameState) -> list[str]:
         return ["det", "sunja"] if s.flags["chapter"] == 1 else list(self.cast)
@@ -226,6 +229,7 @@ class Witness:
         """다음 장으로"""
         n = s.flags["chapter"]
         s.flags["chapter"] = n + 1
+        days.bygone(s)
         s.flags[f"ch{n + 1}"] = True
         if n + 1 == 3:
             for c in ("BUTTON", "MSG", "GATE"):
@@ -551,6 +555,14 @@ def witness_routes(w: PerLang) -> APIRouter:
         """막힌 자리에서 「힌트를 본다」를 눌렀다. 남은 것 하나만"""
         return {"text": next((m["hint"] for m in w.left(load(req.sid))), "")}
 
+    @r.post("/nudge")
+    def nudge(req: Sid):
+        """오래 헤맸다 (js/nudge.js). 혼잣말 한 줄"""
+        s = load(req.sid)
+        text = days.nudge(w.left(s), s)
+        w.store.save(s)
+        return {"text": text}
+
     @r.post("/new")
     def new():
         s = w.new()
@@ -609,7 +621,7 @@ def witness_routes(w: PerLang) -> APIRouter:
             raise HTTPException(404, tr("err.no_person"))
         if req.present and req.present not in s.clues:
             raise HTTPException(400, tr("err.not_clue"))
-        if req.topic and req.topic not in {t["id"] for t in w.topics(s, req.npc)}:
+        if req.topic and req.topic not in {t["id"] for t in w.topics(s, req.npc, past=True)}:
             raise HTTPException(400, tr("err.no_topic"))
         text = (req.text or "").strip()[:200]
         if not (req.topic or req.present or text):

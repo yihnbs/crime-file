@@ -737,3 +737,14 @@ def test_an_aide_who_puts_something_away_makes_me_stop_asking(tmp_path):
 def test_without_ai_there_is_no_box_to_type_in(tmp_path):
     p = Play(tmp_path)
     assert p.post("/api/extra", npc="chunho")["typed"] is False
+
+
+def test_an_aide_thinks_before_answering_about_evidence(tmp_path):
+    """정해 둔 대답이 없는 증거를 내밀면 '잘 모르겠네요' 대신 스스로 답한다. AI 가 없거나 정해 둔 대답이 있으면 대본대로"""
+    g = aide_game(tmp_path, [look()], reply("이사님이 늘 쓰시던 거네요."))
+    s = g.store.load(g.sid)
+    s.clues += ["W1", "K6"]
+    g.store.save(s)
+    assert "안 찍으면" in str(g.tell("guard", present={"clue": "K6"})) and not g.llm.sent
+    r = g.tell("guard", present={"clue": "W1"})
+    assert r["lines"] == ["이사님이 늘 쓰시던 거네요."] and not r["contradiction"]

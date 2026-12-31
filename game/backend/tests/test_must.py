@@ -28,7 +28,7 @@ def refused(p, no, hints, call):
 
 def test_every_free_part_has_a_list():
     assert days.problems(REAL) == [] and days.problems(V) == []
-    assert set(IPO) == {"day1", "d2_day", "d3_am", "d3_noon", "d3_pm"}
+    assert set(IPO) == {"day1", "d2_day", "d2_late", "d3_meet", "d3_am", "d3_sua", "d3_noon", "d3_pm"}
     assert set(VIL) == {b["id"] for b in V.days["beats"] if b["kind"] == "free"} and set(W) == {"no", "1", "2", "3"}
     for rows in [*IPO.values(), *VIL.values(), *(W[n]["must"] for n in "123")]:
         assert len({m["id"] for m in rows}) == len(rows) and all(m["hint"] for m in rows)
@@ -41,7 +41,7 @@ def test_hints_are_in_english_too():
 
 
 # ------------------------------------------------------------------ 상장 전야
-@pytest.mark.parametrize("where,skip", [(w, m["id"]) for w, ms in IPO.items() for m in ms])
+@pytest.mark.parametrize("where,skip", [(w, m["id"]) for w, ms in IPO.items() for m in ms if "when" in m])      # when 이 없는 것(말 걸기)은 test_story.py 가 본다
 def test_leaving_one_out_is_refused(tmp_path, where, skip):
     p = Play(tmp_path, REAL)
     if where != "day1":

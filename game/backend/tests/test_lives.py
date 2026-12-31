@@ -143,6 +143,8 @@ def test_back_to_the_start_of_the_day_or_just_before_the_duel(p):
     p.idle()
     p.edit(lives=3)
     p.next()
+    p.post("/api/answer", at=p.post("/api/beat")["ask"]["at"], pick=0)      # 선배와 누굴 부를지. 강태오
+    p.next()
     assert p.beat == "d2_boss"
     p.post("/api/slots/0", 405) if False else p.http.put("/api/slots/0", json={"sid": p.sid, "spot": {"place": "lobby"}, "seen": ["phone"]})
     p.edit(lives=0)
