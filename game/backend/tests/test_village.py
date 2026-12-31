@@ -748,3 +748,66 @@ def test_an_aide_thinks_before_answering_about_evidence(tmp_path):
     assert "안 찍으면" in str(g.tell("guard", present={"clue": "K6"})) and not g.llm.sent
     r = g.tell("guard", present={"clue": "W1"})
     assert r["lines"] == ["이사님이 늘 쓰시던 거네요."] and not r["contradiction"]
+
+
+# ------------------------------------------------------------------ 마을 사람마다 따로 있는 서랍 (content/village/memories.json)
+OWN = json.loads((Path(__file__).resolve().parents[1] / "content" / "village" / "memories.json").read_text(encoding="utf-8"))["people"]
+
+
+def drawer(mem, npc, **kw):
+    s = GameState(sid="a", **kw)
+    ch = village_minds.character(MINDS, s, npc)
+    return village_minds._Drawer(mem, npc, [m["text"] for m in ch["memories"]], ch["facts"][-1]["keywords"])
+
+
+def test_everyone_has_a_drawer_of_their_own():
+    mem = Memory(load_content(), FakeEmbedder())
+    assert set(OWN) == set(MINDS["people"])
+    for npc, p in OWN.items():
+        assert len(p["rows"]) >= 15 and p["never"] and {"인적사항", "성격", "이웃", "하루"} <= {r["kind"] for r in p["rows"]}, npc
+        mine = {r["text"] for r in p["rows"]} | {m["text"] for m in MINDS["people"][npc]["memories"]}
+        got = drawer(mem, npc, day=3, clues=["V_SEEN", "V_SCARF", "V_CALLS"], flags={"tak_told": True}).recall(p["rows"][0]["text"], "a")
+        assert got[0]["text"] == p["rows"][0]["text"] and {m["text"] for m in got} <= mine, npc
+
+
+def test_a_closed_memory_stays_closed_even_when_it_is_in_the_drawer():
+    mem = Memory(load_content(), FakeEmbedder())
+    row = next(r["text"] for r in OWN["chunho"]["rows"] if "소금을 덜" in r["text"])
+    assert row in [m["text"] for m in drawer(mem, "chunho", day=3, clues=["V_CALLS"]).recall(row, "a")]
+    assert row not in [m["text"] for m in drawer(mem, "chunho", day=3).recall(row, "a")]      # 다른 판에서 이미 넣어 둔 글이라도
+
+
+def test_talk_is_kept_in_the_drawer_for_this_game_only(tmp_path):
+    mem = Memory(load_content(), FakeEmbedder())
+    d = drawer(mem, "gapsu", day=1)
+    d.remember("gapsu", "a", "손님이 귤을 싫어한다고 했다")
+    d.remember("gapsu", "a", "손님이 떡을 달라고 했다")            # 아직 닫힌 낱말이 든 말은 도로 꺼내지 않는다
+    said = lambda sid: [m["text"] for m in d.recall("귤 싫어한다고 했다", sid)]      # noqa: E731
+    assert "손님이 귤을 싫어한다고 했다" in said("a") and "손님이 떡을 달라고 했다" not in said("a") and "손님이 귤을 싫어한다고 했다" not in said("b")
+    mem.copy("a", "b")
+    assert "손님이 귤을 싫어한다고 했다" in said("b")
+    mem.forget("a")
+    assert "손님이 귤을 싫어한다고 했다" not in said("a") and "손님이 귤을 싫어한다고 했다" in said("b")
+
+
+def test_the_same_story_is_not_told_twice_when_words_are_typed(tmp_path):
+    g = talker(tmp_path, reply("아까 말한 그대로야."))
+    g.put(day=2)
+    first = g.tell("gapsu", "앞에 살던 아가씨")
+    assert g.load().flags["heard"]["gapsu"] and not g.load().flags.get("ai_calls")      # 처음에는 정해진 얘기
+    assert g.tell("gapsu", "앞에 살던 아가씨")["lines"] == ["아까 말한 그대로야."] != first["lines"]
+
+
+def test_no_key_is_written_twice():
+    """같은 이름이 두 번 있으면 뒤엣것만 남아서, 엉뚱한 글이 AI 에게 간다"""
+    def once(pairs):
+        keys = [k for k, _ in pairs]
+        assert len(keys) == len(set(keys)), {k for k in keys if keys.count(k) > 1}
+        return dict(pairs)
+    for f in (Path(__file__).resolve().parents[1] / "content").rglob("*.json"):
+        json.loads(f.read_text(encoding="utf-8"), object_pairs_hook=once)
+
+
+def test_foreign_letters_never_reach_the_screen(tmp_path):
+    g = talker(tmp_path, reply("국이 味 좋아."), reply("국이 忠 좋아."))
+    assert g.tell()["lines"][0] in blanks("chunho")

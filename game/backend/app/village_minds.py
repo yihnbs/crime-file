@@ -5,15 +5,26 @@
 - 그때 알아도 되는 것만 골라 그 사람의 칸을 만든다. 아직 닫힌 사실은 AI 에게 안 간다
 - 진짜 판을 안 넘긴다. 베낀 작은 판으로 답하게 하고, 대화 기록과 AI 횟수만 가져온다. 친 말로는 게임이 안 바뀐다
 - 숨길 낱말이 나오면 다시 안 시키고 정해 둔 말로 바꾼다
+
+마을 아홉 명은 저마다 VectorDB 서랍(mem_v_<이름>)이 있다. 인적사항, 성격, 하루, 이웃, 겪은 일은 content/village/memories.json 에 있고, 놀면서 나눈 말도 판마다 따로 쌓인다.
 """
+import hashlib
 import re
+from threading import Lock
 
 from . import days, extras
 from .content import Content
 from .lang import BASE, now, read, tr
+from .memory import Memory
 from .npc_agent import NpcAgent
 from .state import GameState, NpcState
 from .suspect import TOOLS, Suspect
+
+
+PEOPLE = read("village/memories")["people"]
+Memory.guests = tuple(f"v_{n}" for n in PEOPLE)
+SEEDS, TALKS = 6, 2      # 한 번에 떠올리는 것: 처음부터 있던 기억, 이 손님과 나눈 말
+_filling = Lock()
 
 
 def _says(words: list[str], text: str) -> bool:
@@ -51,8 +62,11 @@ def character(data: dict, s: GameState, npc: str) -> dict:
     cases = "\n".join(f"- {k}: {v.replace('{nick}', nick or '아가씨')}" for k, v in p["cases"].items())
     shows = "\n".join(f"- \"{e['q']}\" → \"{e['a']}\"" for e in p.get("examples", []) if days.holds(e.get("when"), s))
     persona = "\n".join([data["days"].get(f"{day}_{npc}", data["days"][str(day)]), p["persona"], f"믿는 것: {p['belief']}",
+                         "같은 마을에 사는 이웃: " + ", ".join(f"{q['name']}({q['role']})" for n, q in data["people"].items() if n != npc) + ". 이름을 들으면 바로 알아본다. 물어도 모르는 사람이라고 하지 않는다." if npc != "boksun" else "",
+                         "'인사하러 왔다', '왔다 갔다'는 말은 앞에 살던 아가씨가 떠나던 금요일 아침 얘기다. 네가 이 마을에 온 때도, 지금 손님이 온 때도 아니다." if any(l["id"].endswith("_visit") for l in p["lies"]) and day >= 2 else "",
                          "마을 앞에는 버스 정류장이 있다.",      # 이 줄이 없으면 「버스 정류장」이 지어낸 장소로 걸린다
-                         f"손님을 부를 때는 '{call}'." if call else "손님을 이름으로 부르지 않는다.", "이럴 때는 이렇게 받는다(본보기):", cases, *(["너는 이런 식으로 말한다(보기. 같은 것을 물으면 이대로, 다른 것을 물으면 이 말투로):", shows] if shows else [])])
+                         f"손님을 부를 때는 '{call}'." if call else "손님을 이름으로 부르지 않는다.", "이럴 때는 이렇게 받는다(본보기):", cases,
+                         "너는 이렇게 하지 않는다:", *(f"- {r['text']}" for r in PEOPLE[npc]["never"] if days.holds(r.get("when"), s)), *(["너는 이런 식으로 말한다(보기. 같은 것을 물으면 이대로, 다른 것을 물으면 이 말투로):", shows] if shows else [])])
     open_ = lambda rows: [r for r in rows if days.holds(r.get("when"), s)]      # noqa: E731
     facts = [{"id": f["id"], "text": f["text"], "reveal": {"always": True}} for f in open_(p["facts"])]
     words = [w for k in ("who", "pit", "mail", "name") for w in data["words"][k]]
@@ -62,7 +76,7 @@ def character(data: dict, s: GameState, npc: str) -> dict:
     return {**{k: p[k] for k in ("name", "role", "speech_style", "tells", "evade", "unknown", "press", "motifs", "scripted", "deflects")},
             "id": npc, "persona": persona, "emotions": ["normal"], "belief_weight": 0, "facts": facts, "lies": lies,
             "topics": [{"id": l["id"], "label": l["label"]} for l in p["lies"]], "broken": [l["id"] for l in p["lies"] if l not in open_(p["lies"])], "offtopic": [p["cases"]["상관없는 말"]],
-            "memories": [{"text": m["text"].replace("{nick}", nick or ""), "importance": 2, "belief_align": 0} for m in open_(p["memories"]) if nick or "{nick}" not in m["text"]]}
+            "memories": [{"text": m["text"].replace("{nick}", nick or ""), "importance": 2, "belief_align": 0} for m in open_(p["memories"] + PEOPLE[npc]["rows"]) if nick or "{nick}" not in m["text"]]}
 
 
 def aide(data: dict, content: Content, s: GameState, npc: str) -> dict:
@@ -85,8 +99,34 @@ def able(s: GameState, npc: str) -> bool:
     return now.get() == BASE and (s.flags.get("case") == "village" or npc in read("extra_minds"))
 
 
+class _Drawer:
+    """마을 사람 한 명의 서랍(VectorDB). 지금 떠올려도 되는 기억만 가까운 순으로 꺼낸다"""
+
+    def __init__(self, memory: Memory, npc: str, texts: list[str], hidden: list[str]):
+        self.near, self.memory, self.npc, self.open, self.hidden = memory.near, memory, f"v_{npc}", set(texts), hidden
+        self.col = memory._col(f"mem_{self.npc}")
+
+    def _fill(self) -> None:
+        """아직 서랍에 없는 기억만 넣는다. 번호가 글에서 나오므로 고친 글은 새로 들어가고, 옛 글은 open 에 없어서 안 나온다"""
+        ids = {"seed_" + hashlib.md5(t.encode()).hexdigest(): t for t in self.open}
+        with _filling:
+            if new := [i for i in ids if i not in set(self.col.get(ids=list(ids), include=[])["ids"])]:
+                self.col.upsert(ids=new, documents=[ids[i] for i in new], embeddings=self.memory.embedder.embed([ids[i] for i in new]), metadatas=[{"sid": "*", "importance": 2, "belief_align": 0}] * len(new))
+
+    def recall(self, query: str, sid: str) -> list[dict]:
+        self._fill()
+        if self.memory.diary:
+            self.memory._catch_up(self.col, self.npc, sid)
+        vec = self.memory.embedder.embed([query])
+        rows = lambda who: self.col.query(query_embeddings=vec, n_results=self.col.count(), where={"sid": who}, include=["documents"])["documents"][0]      # noqa: E731
+        return [{"text": t} for t in [*[t for t in rows("*") if t in self.open][:SEEDS], *[t for t in rows(sid) if not _says(self.hidden, t)][:TALKS]]]
+
+    def remember(self, npc: str, sid: str, text: str, importance: int = 2) -> None:
+        self.memory.remember(self.npc, sid, text, importance)
+
+
 class _Memory:
-    """이 사람의 기억은 몇 줄뿐이라 서랍(VectorDB)에 안 넣는다. 가까운 순으로 고르기만 하고, 새로 적지 않는다 (대화 기록이면 된다)"""
+    """상장 전야의 조연. 기억이 몇 줄뿐이라 서랍(VectorDB)에 안 넣는다. 가까운 순으로 고르기만 하고, 새로 적지 않는다 (대화 기록이면 된다)"""
 
     def __init__(self, memory):
         self.near = memory.near
@@ -100,6 +140,8 @@ class VillageAgent(NpcAgent):
     tools = [t | {"description": t["description"].replace("detective", "visitor")} for t in TOOLS if t["name"] != "look_evidence"]
 
     def remembered(self, t, query: str) -> list[dict]:
+        if isinstance(self.memory, _Drawer):
+            return self.memory.recall(query, t["state"].sid)
         return self.memory.near(query, t["content"].characters[t["npc"]]["memories"], lambda m: m["text"], 3)
 
 
@@ -116,7 +158,7 @@ def answer(content: Content, s: GameState, npc: str, text: str, memory, llm, pla
     copy = GameState(sid=s.sid, day=s.day, beat=s.beat, flags={"ai_calls": s.flags.get("ai_calls", 0), "put_away": s.flags.get("put_away", {})},
                      npc={npc: NpcState(trust=50, suspicion=0, history=list(was.get("history", [])), contradicted=ch["broken"], revealed=list(was.get("revealed", [])), psych={"press": was.get("press", 0)})},
                      testimonies=[t.model_copy(update={"lie_id": None, "text": t.text if s.day == 1 or not village else t.text.replace("오늘 아침", "금요일 아침")}) for t in days.noted(content, s) if t.npc == npc and not _says(hidden, t.text)])
-    agent = VillageAgent(Content(characters={npc: ch}, clues={}, objects={}, docs=[], scenes={}, extras=content.extras), _Memory(memory), llm, player, health=health, desk=Suspect, trace=trace)
+    agent = VillageAgent(Content(characters={npc: ch}, clues={}, objects={}, docs=[], scenes={}, extras=content.extras), _Drawer(memory, npc, [m["text"] for m in ch["memories"]], hidden) if village else _Memory(memory), llm, player, health=health, desk=Suspect, trace=trace)
     try:
         res = agent.run(copy, npc, player_text=text)
     except Exception as e:                  # 무슨 일이 나도 게임은 이어진다
