@@ -28,6 +28,10 @@ class LLMError(Exception):
     pass
 
 
+class Slow(LLMError):
+    """기다리기로 한 시간 안에 답이 안 왔다. 짧게만 기다리는 글(하루 끝의 한마디 등)에서는 AI 가 끊긴 것이 아니다"""
+
+
 WHY = ("network", "rate", "api 401", "api 403", "api 400", "api 5")          # 까닭. 글은 server.json 의 ai.* 에 있다
 
 
@@ -80,6 +84,8 @@ class ClaudeLLM:
             kw |= {"betas": ["server-side-fallback-2026-07-01"], "fallbacks": "default"}
         try:
             resp = send(model=model, output_config={"effort": "low"}, **kw)
+        except anthropic.APITimeoutError as e:
+            raise Slow(f"network: {e}") from e
         except anthropic.APIConnectionError as e:
             raise LLMError(f"network: {e}") from e
         except anthropic.RateLimitError as e:

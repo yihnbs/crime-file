@@ -7,12 +7,12 @@ AI 가 켜져 있으면 Claude Haiku 5.5 가 한두 문장을 쓴다. 넘기는 
 from . import days, rules
 from .content import Content
 from .lang import tr
-from .llm import Health, LLMError
+from .llm import Health, LLMError, Slow
 from .npc_agent import GAME_CALLS, contains_secret
 from .psych import limit_sentences
 from .state import GameState
 
-WAIT = 6.0                         # AI 를 이만큼만 기다린다 (초)
+WAIT = 10.0                        # AI 를 이만큼만 기다린다 (초)
 MAX = 160                          # 이보다 길면 한마디가 아니다
 
 
@@ -40,7 +40,8 @@ def written(content: Content, s: GameState, llm, health: Health) -> str | None:
         line = limit_sentences(llm.say(tr("remark.system"), brief(content, s), WAIT), 2)
     except LLMError as e:
         print(f"[remark] LLM 오류 → 정해 둔 한마디: {e}", flush=True)
-        health.lost(e)
+        if not isinstance(e, Slow):
+            health.lost(e)
         return None
     health.ok()
     hidden = [f for n in content.characters for f in rules.hidden_facts(content, s, n)]

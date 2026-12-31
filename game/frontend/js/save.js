@@ -8,6 +8,12 @@ import { view } from './stage.js';
 const OLD = 'whiteout.save';     // 예전에는 브라우저에 한 칸만 남겼다. 있으면 한 번 옮겨 온다
 let spot = null;                 // 낮에 마지막으로 서 있던 곳. 심문실에 있는 동안에도 기억한다
 let sent = '';
+const HERE = 'whiteout.here';     // 하던 중이라는 표시. 이 창에만 남는다
+let left = false;
+/** 스스로 나간다. 다음에 열리면 메인 화면부터 */
+export function leave() { left = true; try { sessionStorage.removeItem(HERE); } catch { /* 표시가 없을 뿐이다 */ } }
+/** 하던 중에 창이 저절로 새로 열렸나 (브라우저가 메모리가 모자라면 그런다). 한 번만 알려 준다 */
+export function cutOff() { try { const v = sessionStorage.getItem(HERE); sessionStorage.removeItem(HERE); return !!v; } catch { return false; } }
 
 async function call(path, method = 'GET', body = null) {
   const r = await fetch(`/api/slots${path}`, { method, keepalive: !!body, headers: { 'Content-Type': 'application/json', ...SPEAK }, body });
@@ -21,7 +27,8 @@ function shot() {
 }
 /** 자동 저장. always 가 아니면 달라진 게 있을 때만 보낸다 */
 export async function keep(always = false) {
-  if (!store.state || store.over) return; const body = shot(); if (!always && body === sent) return;
+  if (!store.state || store.over) return; if (!left) try { sessionStorage.setItem(HERE, '1'); } catch { /* 못 적으면 메인 화면부터 */ }
+  const body = shot(); if (!always && body === sent) return;
   sent = body; try { await call('/0', 'PUT', body); } catch { sent = ''; }
 }
 /** 다 꺼진 뒤 오늘 처음으로 되돌린 판을 자동 저장에 맞춰 적는다. 서 있던 자리는 잊는다 */
@@ -47,6 +54,8 @@ export const loadFrom = (n) => call(`/${n}/load`, 'POST', '{}');
 export function resume(d) { spot = d.spot && { ...d.spot, sid: d.sid }; store.seen = new Set(d.seen); api.resume(d.sid, d.state); }
 
 export const CASE = { ipo: tr('case.ipo'), witness: tr('case.witness'), village: tr('case.village') };
+/** 첫 화면의 「이어하기」 옆: 며칠째인지만 */
+export function dayOf({ state: s }) { return s.case === 'village' ? tr(`village.day.${s.day}`) : tr('save.only_day', s.case === 'witness' ? s.chapter ?? 1 : s.day); }
 /** 어디까지 했나: 1일차 낮 · 증거 5 */
 export function about({ state: s }) {
   if (s.case === 'witness') return tr('save.witness', s.clues.filter((c) => c.kind === 'memory').length);

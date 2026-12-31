@@ -15,7 +15,7 @@ from concurrent.futures import ThreadPoolExecutor, wait
 
 from . import days
 from .lang import now, tr
-from .llm import Health, LLMError
+from .llm import Health, LLMError, Slow
 from .npc_agent import GAME_CALLS, _has
 from .psych import limit_sentences
 
@@ -85,7 +85,7 @@ def talk(store, load, sid: str, b: dict, names: dict, llm, health: Health) -> No
         got.append(None if e else j.result())
         if e:
             print(f"[close] 미리 써 둔 대화로: {type(e).__name__} {e}", flush=True)
-            if not isinstance(e, Bad):
+            if not isinstance(e, (Bad, Slow)):
                 health.lost(e)
     if any(got):
         health.ok()

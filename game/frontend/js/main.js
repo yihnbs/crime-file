@@ -1,5 +1,5 @@
 // 전체 흐름: 메인 화면(이어하기 · 새로 시작 · 환경설정 · 끝내기) → 사건 고르기 → 그 사건의 첫 화면 → 오프닝 전화 → 도착 → 사무실 수사 → 부검 전화(반전 1) → 1일차 끝
-import { LANG, tr } from './i18n.js';
+import { tr } from './i18n.js';
 import { ai, api, askAi, bus, store } from './api.js';
 import { unlock, sfx, bgm, stopBgm } from './audio.js';
 import { view, prepare, start, rest, enterInterro, leaveInterro } from './stage.js';
@@ -20,7 +20,7 @@ import { titleMenu } from './ui/plot.js';
 import { openNews, closeNews } from './ui/news.js';
 import { pause, goHome, quit } from './ui/pause.js';
 import * as mood from './mood.js';
-import { about, clock, loadFrom, resume, saveTo, slots, CASE } from './save.js';
+import { cutOff, dayOf, loadFrom, resume, saveTo, slots } from './save.js';
 import { pickSlot, slotsOpen } from './ui/slots.js';
 import { openOptions, optionsOpen } from './ui/options.js';
 import { logOpen } from './ui/log.js';
@@ -290,11 +290,11 @@ async function caseTitle(id) {
 
 /** 메인 화면과 사건 고르기. 저장된 판이 없으면 이어하기는 흐리게 나오고 못 고른다. {which: 고른 사건의 id, old: 이어할 판 (새 판이면 null)} */
 async function menu() {
-  const go = chosen(); if (go !== null) try { const old = await loadFrom(go); show('#black'); return { which: old.case, old }; } catch { sfx.deny(); toast(tr('save.load_fail'), 'warn'); }      // 생명칸이 다 꺼져서 고른 데로
+  const cut = cutOff(); const go = chosen() ?? (cut ? 0 : null); if (go !== null) try { const old = await loadFrom(go); show('#black'); return { which: old.case, old }; } catch { sfx.deny(); toast(tr('save.load_fail'), 'warn'); }      // 생명칸이 다 꺼져서 고른 데로, 또는 하던 중에 창이 새로 열려서 그 자리로
   let full; let auto = []; let old = null; let pick = null; let at = null;
   while (!pick) {
     ({ slots: full } = await slots()); auto = full.filter((d) => d.n <= 0); const top = auto[0] ?? full[0];              // 칸을 지우고 돌아왔을 수 있으니 매번 다시 읽는다
-    pick = await homeScreen([{ id: 'load', label: tr('home.load'), note: top ? (LANG.stretch > 1 ? `${CASE[top.case]}\n${about(top)}\n${clock(top.time)}` : `${CASE[top.case]} · ${about(top)}\n${clock(top.time)}`) : tr('home.none'), off: !top }, { id: 'new', label: tr('home.new') }, { id: 'options', label: tr('options.title') }, { id: 'quit', label: tr('go.quit'), ask: tr('home.quit_ask') }], at);
+    pick = await homeScreen([{ id: 'load', label: tr('home.load'), note: top ? dayOf(top) : tr('home.none'), off: !top }, { id: 'new', label: tr('home.new') }, { id: 'options', label: tr('options.title') }, { id: 'quit', label: tr('go.quit'), ask: tr('home.quit_ask') }], at);
     at = pick;
     if (pick === 'options') { await openOptions(); pick = null; continue; }
     if (pick === 'quit') { await quit(); await new Promise(() => {}); }   // 꺼진 화면에서 다시 켜면 처음부터 새로 연다

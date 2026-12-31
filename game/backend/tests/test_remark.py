@@ -129,3 +129,14 @@ def test_the_real_call_is_haiku_and_short(monkeypatch):
     llm.client = NS(beta=NS(messages=NS(create=lambda **kw: got.update(kw) or NS(stop_reason="end_turn", content=[NS(type="thinking"), NS(type="text", text=" 한마디. ")]))))
     assert llm.say("규칙", "기록", 6) == "한마디."
     assert got["model"] == "claude-haiku-5-5" and got["timeout"] == 3 and "fallbacks" not in got and got["messages"] == [{"role": "user", "content": "기록"}]
+
+
+def test_a_late_line_is_not_a_lost_connection(night):
+    """한마디가 늦었다고 AI 가 끊겼다고 알리지 않는다. 정말 닿지 못했을 때만 알린다"""
+    from app.llm import Health, Slow
+    from app.remark import written
+    g = night(Writer())
+    for bad, state in ((Slow("network: timed out"), "ready"), (LLMError("network: x"), "lost")):
+        h = Health(Writer(bad))
+        written(REAL, g.store.load(g.sid), Writer(bad), h)
+        assert h.state == state

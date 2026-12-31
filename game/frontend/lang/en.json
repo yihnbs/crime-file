@@ -179,6 +179,7 @@
  "spot.phone": "Phone",
  "spot.body": "Body",
  "place.office": "BridgePay, 12th Floor",
+ "save.only_day": "Day {0}",
  "save.ipo": "Day {0}, {1} · Evidence {2}",
  "save.end": "end",
  "save.night": "night",
