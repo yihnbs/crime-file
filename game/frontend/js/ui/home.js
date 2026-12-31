@@ -1,5 +1,5 @@
 // 메인 화면 「WHO LIED?」: 게임을 켜면 처음 나온다. 어두운 방의 수사 보드. 로고의 전등이 불안하게 깜빡이고, 가끔 방 불까지 같이 나간다.
-// 그림은 640×360 도트 (design/art_v2/home.py, 로고는 logo.py 가 만든다)
+// 그림은 640×360 도트 (design/art_v2/home.py, 로고는 logo_who.py 가 만든다)
 import { swapped, tr } from '../i18n.js';
 import { sfx, bgm } from '../audio.js';
 import { langKey, langNote } from './language.js';
