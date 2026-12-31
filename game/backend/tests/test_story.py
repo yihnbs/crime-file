@@ -528,3 +528,22 @@ def test_senior_says_when_the_envelope_is_full(p):
     assert p.post("/api/final", do="name", name="boss")["done"] is None
     said = [p.post("/api/final", do="put", slot=slot, clue=c)["done"] for slot, cs in NEED.items() for c in cs]
     assert said[:-1] == [None] * 3 and "다 넣었네" in said[-1]
+
+
+def test_nobody_confesses_unasked_on_the_last_evening(p):
+    """3일차 저녁: 노트북, 카드 내역, 강태오의 종이를 내가 골라야 얻는다. 틀리면 믿음이 한 칸 꺼진다"""
+    p.until("d3_evening")
+    b = next(b for b in REAL.days["beats"] if b["id"] == "d3_evening")
+    s = p.store.load(p.sid)
+    full, got = s.lives, []
+    for n, clue in ((0, "K13"), (1, None), (2, "K5"), (3, "X2")):
+        _, l = days.play(days.at(REAL, s), s)
+        assert "K13" not in s.clues or n, "고르기 전에는 못 얻는다"
+        wrong = "K13" if "pick" in l else next(i for i, o in enumerate(l["ask"]) if not o.get("ok"))
+        right = "K14" if "pick" in l else next(i for i, o in enumerate(l["ask"]) if o.get("ok"))
+        assert not days.answer(days.at(REAL, s), s, s.at, wrong)["ok"] and s.lives == full - n - 1
+        assert days.answer(days.at(REAL, s), s, s.at, right)["ok"]
+        days.play(days.at(REAL, s), s)
+        got.append(clue)
+        assert all(c in s.clues for c in got if c), clue
+    assert b["save"] and "boss_all" in days._broken(s)
