@@ -21,7 +21,8 @@ const LOOK = `
 #lookback .row { grid-template-columns: calc(55 * var(--u)) 1fr; } #lookback .said { grid-template-columns: subgrid; }
 #lookback .row > b { font-weight: normal; color: #7d7768; } #lookback .said > b { font-weight: normal; color: #44548c; }
 #lookback .row p:first-child, #lookback .dim { color: #44548c; } #lookback .last .dim { font: var(--s) / calc(19 * var(--u)) var(--font-small); color: #7d7768; }
-#lookback .next { position: absolute; right: calc(8 * var(--u)); bottom: calc(3 * var(--u)); color: var(--pale); }
+#lookback .next { position: absolute; left: 0; right: 0; bottom: calc(3 * var(--u)); text-align: center; color: var(--pale); }
+#lookback .tip { position: absolute; z-index: 1; left: 50%; bottom: calc(34 * var(--u)); transform: translateX(-50%); padding: calc(6 * var(--u)) calc(12 * var(--u)); background: var(--night); color: var(--light); font: var(--b) / 1.4 var(--font); white-space: nowrap; }
 #lookback .later { visibility: hidden; }`;
 
 /** ask: 어느 서버 주소에 물을지 (목격자는 따로 있다) */
@@ -44,13 +45,14 @@ export async function lookBack(ask = api.lookback) {
   d.append(style, el('h2', '', title), el('div', 'cork'));
   try {
     for (const card of cards) {
-      fast = false; todo = []; d.querySelector('.next')?.remove(); d.append(card());
+      fast = false; todo = []; d.querySelectorAll('.next, .tip').forEach((n) => n.remove()); d.append(card());
       for (const [at, text] of todo) {
         const all = [...text];
         for (let i = 0; i < all.length && !fast; i++) for (const s of strokes(all[i])) { if (fast) break; put(at, all.slice(0, i).join('') + s, all.slice(i + 1).join('')); sfx.key(s === ' '); await wait(26 + Math.random() * 28); }
         at.textContent = text; if (!fast) await wait(320);
       }
       d.append(el('div', 'next', el('kbd', '', 'Space'), ` ${tr('lookback.next')}`));
+      if (card === cards[0]) d.append(el('div', 'tip', tr('lookback.tip')));     // 처음 한 번만. 가만히 있으면 안 넘어간다는 것을 모른다
       await wait(0);                                // 누를 때까지 그대로 둔다
     }
   } finally { ['keydown', 'pointerdown'].forEach((k) => removeEventListener(k, press, true)); d.remove(); }
