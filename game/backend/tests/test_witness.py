@@ -358,3 +358,21 @@ def test_a_later_memory_does_not_spoil_the_one_before(play):
     play("recall", text="단추")
     assert play("recall", text="손")["id"] == "M3"
     assert any("놓기 전" in l for l in play("recall", text=said)["lines"])
+
+
+def test_a_thing_put_away_makes_me_let_it_go(tmp_path, mem):
+    from app.npc_agent import NpcReply
+
+    class Ai(MockLLM):
+        name, line = "claude", "그건 벌써 치웠어."
+
+        def reply(self, spec):
+            return NpcReply(action="answer", line=self.line, emotion="normal", trust_delta=0, suspicion_delta=0, reveals=[], thought="")
+    ai = Ai()
+    c = TestClient(create_app(store=Store(tmp_path / "p.db"), memory=mem, llm=ai))
+    sid = c.post("/api/w/new").json()["sid"]
+    ask = lambda text: c.post("/api/w/talk", json={"sid": sid, "npc": "sunja", "text": text}).json()      # noqa: E731
+    assert "그만 묻자" in ask("주머니에 든 거 보여 주세요")["mine"]
+    assert "mine" not in ask("밥은 드셨어요?")
+    ai.line = "싫어."
+    assert "mine" not in ask("주머니에 든 거 보여 주세요")
