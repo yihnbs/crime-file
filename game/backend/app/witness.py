@@ -49,6 +49,7 @@ class Sid(BaseModel):
 
 class LookReq(Sid):
     spot: str
+    fit: bool = False       # 화면에서 직접 대 보고 맞춘 뒤 (js/witness/match.js)
 
 
 class TalkReq(Sid):
@@ -252,10 +253,12 @@ class Witness:
                                "contradicted": s.npc[k].contradicted} for k, c in self.cast.items()}}
 
     # ------------------------------------------------------------------ 하는 일
-    def look(self, s: GameState, spot: str) -> dict:
+    def look(self, s: GameState, spot: str, fit: bool = False) -> dict:
         o = self.spots[spot]
         ch = s.flags["chapter"]
         clue = o.get("clue") if ch >= o.get("from", 1) else None
+        if clue and clue not in s.clues and "before" in o and not fit:      # 보기만 해서는 단서가 안 된다. 멍을 대 봐야 안다
+            return {"name": o["name"], "lines": o["before"], "clue": None, "aside": [], "match": "BRUISE" in s.clues}
         lines = o["found"] if clue and "found" in o else o["late"] if ch == 4 and "late" in o else o["lines"]
         new = add_clue(s, clue)
         return {"name": o["name"], "lines": lines, "clue": {"id": clue, **self.clues[clue]} if new else None, "aside": self._aside(s, spot, new)}
@@ -606,7 +609,7 @@ def witness_routes(w: PerLang) -> APIRouter:
         s = load(req.sid)
         if req.spot not in w.spots:
             raise HTTPException(404, tr("err.no_thing"))
-        return done(s, w.look(s, req.spot))
+        return done(s, w.look(s, req.spot, req.fit))
 
     @r.post("/corridor")
     def corridor(req: Sid):

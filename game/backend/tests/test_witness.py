@@ -95,7 +95,7 @@ def test_hold_ending(play):
         r = play("finish", culprit="mansu", proof=bad)
         assert r["step"] == "proof" and r["say"] and "ending" not in r and r["state"]["lives"] == 4
         play.refill()
-    play("look", spot="h_floor")
+    play("look", spot="h_floor", fit=True)
     assert play("finish", culprit="mansu", proof="FOOT")["step"] == "motive"
     assert play("finish", culprit="mansu", proof="FOOT", motive="KEY")["step"] == "motive"
     assert play("finish", culprit="mansu", proof="FOOT", motive="SCREW")["step"] == "motive"     # 아직 안 찾은 증거
@@ -334,7 +334,7 @@ def test_looking_back_without_the_night(play):
     assert "hold" not in [t["id"] for t in play("look", spot="h_clock")["state"]["people"]["sera"]["topics"]]
     play("finish", answers=RIGHT | {"voice": "dain"} if "dain" in str(_read("final")["ask"]) else RIGHT)
     play("finish", answers=RIGHT)
-    play("look", spot="h_floor")
+    play("look", spot="h_floor", fit=True)
     play("finish", culprit="doyun")
     play("finish", culprit="mansu")
     play("finish", culprit="mansu", proof="FOOT")
@@ -376,3 +376,16 @@ def test_a_thing_put_away_makes_me_let_it_go(tmp_path, mem):
     assert "mine" not in ask("밥은 드셨어요?")
     ai.line = "싫어."
     assert "mine" not in ask("주머니에 든 거 보여 주세요")
+
+
+def test_the_floor_gives_nothing_until_the_bruise_is_matched(play):
+    """젖은 자국은 보기만 해서는 단서가 안 된다. 멍을 직접 대 보고 맞춰야 한다"""
+    early = play("look", spot="h_floor", fit=True)
+    assert early["clue"] is None and "match" not in early                    # 4장 전에는 대 볼 자국도 없다
+    to_final(play)
+    r = play("look", spot="h_floor")
+    assert r["match"] and r["clue"] is None and "FOOT" not in have(r) and "세 개" not in "".join(r["lines"])
+    r = play("look", spot="h_floor", fit=True)
+    assert r["clue"]["id"] == "FOOT" and "match" not in r
+    again = play("look", spot="h_floor")
+    assert "match" not in again and again["lines"] == r["lines"]             # 한 번 맞추면 다시 안 시킨다

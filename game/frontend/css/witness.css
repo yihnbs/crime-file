@@ -1,6 +1,6 @@
 /* 「기억을 잃은 목격자」 (js/witness/). 색과 글씨는 css/kit.css 의 변수를 쓴다. 상자와 테두리는 쓰지 않는다 */
 #whud [data-w=recall] { color: var(--lamp); }
-#stage:has(.modal:not(.hidden)) #whud, #stage:has(#dialog:not(.hidden)) #whud, #stage:has(#film:not(.hidden)) #whud { visibility: hidden; }
+#stage:has(.modal:not(.hidden)) #whud, #stage:has(#dialog:not(.hidden)) #whud, #stage:has(:is(#film, #roof, #fit):not(.hidden)) #whud { visibility: hidden; }
 
 /* 대화: 화제 단추 + 직접 묻기 + 보여 주기 */
 #dialog.plain :is(.share, .open-lt, .left) { display: none; }
@@ -25,6 +25,13 @@
 #film p { position: absolute; left: 0; right: 0; bottom: 0; margin: 0; padding: calc(12 * var(--u)) calc(40 * var(--u)) calc(16 * var(--u)); min-height: calc(50 * var(--u)); text-align: center; font: var(--b) / 1.6 var(--font); color: var(--light); background: rgba(4, 6, 15, .82); word-break: keep-all; }
 #film.ready p::after { content: ''; display: inline-block; width: calc(5 * var(--u)); height: calc(3 * var(--u)); margin-left: calc(7 * var(--u)); vertical-align: calc(2 * var(--u)); background: var(--lamp); clip-path: polygon(0 0, 100% 0, 100% 33.3%, 80% 33.3%, 80% 66.6%, 60% 66.6%, 60% 100%, 40% 100%, 40% 66.6%, 20% 66.6%, 20% 33.3%, 0 33.3%); animation: tick 1s steps(1) infinite; }
 #film b { position: absolute; left: calc(16 * var(--u)); top: calc(14 * var(--u)); font: var(--T) / 1.2 var(--font-title); color: var(--light); text-shadow: calc(1 * var(--u)) calc(1 * var(--u)) 0 #04060f, calc(-1 * var(--u)) 0 0 #04060f, 0 calc(-1 * var(--u)) 0 #04060f; }
+
+/* 기억 속 옥상, 멍 맞춰 보기 */
+:is(#roof, #fit) { position: absolute; inset: 0; z-index: 32; background: #04070f; font: var(--b) / 1.6 var(--font); color: #a9c9cf; } :is(#roof, #fit) canvas { position: absolute; inset: 0; width: 100%; height: 100%; image-rendering: pixelated; }
+:is(#roof, #fit) .acts { position: absolute; right: calc(14 * var(--u)); top: calc(8 * var(--u)); display: flex; align-items: center; gap: calc(14 * var(--u)); } :is(#roof, #fit) :is(.acts, .count, b) { text-shadow: calc(1 * var(--u)) 0 0 #04070f, calc(-1 * var(--u)) 0 0 #04070f, 0 calc(1 * var(--u)) 0 #04070f, 0 calc(-1 * var(--u)) 0 #04070f; }
+:is(#roof, #fit) p { position: absolute; left: 0; right: 0; bottom: 0; margin: 0; padding: calc(10 * var(--u)) calc(40 * var(--u)) calc(14 * var(--u)); min-height: calc(48 * var(--u)); text-align: center; white-space: pre-line; word-break: keep-all; color: var(--light); background: rgba(4, 6, 15, .88); } :is(#roof, #fit) p:empty { display: none; }
+#roof .count { position: absolute; left: calc(14 * var(--u)); top: calc(8 * var(--u)); } #roof b { position: absolute; transform: translateX(-50%); font: var(--b) / 1.2 var(--font); color: var(--lamp); white-space: nowrap; } #roof:not(.near) .look { visibility: hidden; } #roof:has(p:not(:empty)) .acts span { display: none; }
+#fit.good .acts { visibility: hidden; }
 
 /* 기억 수첩 */
 #wbook { background: #050a14; display: flex; flex-direction: column; place-items: stretch; padding: calc(14 * var(--u)) calc(20 * var(--u)) calc(12 * var(--u)); gap: calc(12 * var(--u)); }

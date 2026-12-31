@@ -81,12 +81,15 @@ function close() { root.classList.add('hidden'); cancelAnimationFrame(raf); inpu
 function finish(v) { const d = done; done = null; d?.(v ?? null); }
 const leave = () => { if (asking || !done) return; close(); sfx.close(); finish(null); };
 root.querySelector('.bye').addEventListener('click', leave);
+/** 되찾은 옥상으로 간다 (js/witness/roof.js) */
+root.querySelector('.roof').addEventListener('click', () => { if (asking || !done) return; close(); finish({ type: 'roof' }); });
 menu({ on: () => !root.classList.contains('hidden') && !asking, input, items: () => [form.querySelector('.field'), ...root.querySelectorAll('.btn')], first: () => input, esc(full) { if (full) input.value = ''; else leave(); return true; } });
 
 export const recallOpen = () => !root.classList.contains('hidden');
 /** 떠올리기를 연다. 기억이 돌아와 장이 넘어가면 그 이벤트를, 그냥 닫으면 null 을 돌려준다. hint = 지금 마음에 걸리는 것 */
 export function recall(hint) {
   if (done) return Promise.resolve(null);
+  root.querySelector('.roof').classList.toggle('hidden', !store.state.clues.some((c) => c.id === 'M1'));
   root.classList.remove('hidden'); word = ''; gone = 0; hit = 0; lights = []; root.classList.remove('spoke'); suggest(); lead.textContent = hint; sfx.open(); since = performance.now(); cancelAnimationFrame(raf); raf = requestAnimationFrame(frame);
   input.value = ''; setTimeout(() => { if (performance.now() - since < 400) input.value = ''; input.focus({ preventScroll: true }); }, 40);   // 연 글쇠(R)가 칸에 찍히지 않게
   return new Promise((r) => { done = r; });

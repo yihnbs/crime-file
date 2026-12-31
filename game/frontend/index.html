@@ -146,7 +146,7 @@
       <canvas width="640" height="360"></canvas>
       <p class="lead"></p>
       <p class="say" aria-live="polite"></p>
-      <form><input class="field bare" maxlength="30" autocomplete="off" data-t="placeholder:recall.ph;aria-label:recall.line"><div class="acts"><button class="btn"><!--t:recall.go--><kbd>Enter</kbd></button><button type="button" class="btn bye"><!--t:title.wake--><kbd>Esc</kbd></button></div></form>
+      <form><input class="field bare" maxlength="30" autocomplete="off" data-t="placeholder:recall.ph;aria-label:recall.line"><div class="acts"><button class="btn"><!--t:recall.go--><kbd>Enter</kbd></button><button type="button" class="btn roof hidden"><!--t:roof.go--></button><button type="button" class="btn bye"><!--t:title.wake--><kbd>Esc</kbd></button></div></form>
     </div>
     <div id="reel" class="hidden" role="status"><div class="strip8"></div><b></b></div>
     <div id="wbook" class="modal hidden" role="dialog" data-t="aria-label:book.mine">
@@ -155,6 +155,8 @@
       <div class="low"><div class="side" data-t="data-more:more"><div class="tabs"><button class="btn" data-tab="clue"><!--t:book.tab_clue--></button><button class="btn" data-tab="said"><!--t:book.tab_said--></button></div><div class="things scroll"></div></div><div class="read"></div></div>
     </div>
     <div id="film" class="hidden"><canvas width="640" height="360"></canvas><b></b><p></p></div>
+    <div id="roof" class="hidden" role="dialog" data-t="aria-label:roof.name"><canvas width="640" height="360"></canvas><span class="count"></span><b></b><p aria-live="polite"></p><div class="acts"><span><kbd><!--t:keys.move--></kbd> <!--t:keys.walk--></span><span class="look"><kbd>Space</kbd> <!--t:keys.act--></span><button class="btn bye"><!--t:title.wake--><kbd>Esc</kbd></button></div></div>
+    <div id="fit" class="hidden" role="dialog" data-t="aria-label:fit.name"><canvas width="640" height="360"></canvas><p aria-live="polite"></p><div class="acts"><span><kbd><!--t:fit.keys--></kbd> <!--t:fit.move--></span><span><kbd>Q</kbd> <kbd>E</kbd> <!--t:fit.turn--></span><button class="btn"><!--t:fit.press--><kbd>Space</kbd></button><button class="btn bye"><!--t:fit.stop--><kbd>Esc</kbd></button></div></div>
     <!-- 수상한 마을 (js/village/title.js) -->
     <div id="vtitle" class="hidden"><canvas width="640" height="360" role="img" data-t="aria-label:case.village"></canvas><p class="sub"><!--t:village.tag--></p><div class="menu"></div></div>
     <div id="plot" class="hidden" role="dialog" data-t="aria-label:title.plot"><i class="face"></i><div class="lines"><b data-line></b><p data-line></p></div><kbd>Space</kbd></div>

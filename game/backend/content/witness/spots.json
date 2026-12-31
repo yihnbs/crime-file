@@ -8,7 +8,7 @@
   "h_vending": {"name": "@", "lines": ["@", "@"]},
   "h_board": {"name": "@", "lines": ["@", "@"]},
   "h_clock": {"name": "@", "lines": ["@"]},
-  "h_floor": {"name": "@", "lines": ["@"], "clue": "FOOT", "from": 4, "found": ["@", "@", "@"]},
+  "h_floor": {"name": "@", "lines": ["@"], "clue": "FOOT", "from": 4, "before": ["@", "@"], "found": ["@", "@"]},
   "h_station": {"name": "@", "lines": ["@", "@", "@"]},
   "h_bag": {"name": "@", "lines": ["@", "@"], "clue": "SCREW", "from": 4, "found": ["@", "@", "@"]}
 }

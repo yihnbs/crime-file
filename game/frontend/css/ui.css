@@ -18,7 +18,7 @@ body.village #hud { --rail: #2a1c14e6; --rule: #7a5634; }
 .hud-left > span:not(.date) { display: flex; align-items: center; gap: calc(3 * var(--u)); font: var(--s) / 1 var(--font-small); color: var(--pale); white-space: nowrap; }
 /* 생명칸. #hud 가 없는 화면에서는 같은 자리에 #lives 가 선다 (js/ui/lives.js) */
 #lives { position: absolute; z-index: 31; left: calc(6 * var(--u)); top: calc(5 * var(--u)); height: calc(18 * var(--u)); padding: 0 calc(8 * var(--u)); display: flex; align-items: center; gap: calc(3 * var(--u)); background: var(--haze); font: var(--s) / 1 var(--font-small); color: var(--pale); white-space: nowrap; pointer-events: none; }
-#lives.hidden, #stage:has(#hud:not(.hidden)) #lives, #stage:has(:is(.modal:not(#recall), #film):not(.hidden)) #lives, #stage:has(.end) #lives { display: none; }
+#lives.hidden, #stage:has(#hud:not(.hidden)) #lives, #stage:has(:is(.modal:not(#recall), #film, #roof, #fit):not(.hidden)) #lives, #stage:has(.end) #lives { display: none; }
 #stage:has(#whud:not(.hidden)) #lives { left: 0; top: 0; height: calc(20 * var(--u)); background: none; }
 .lives > span { margin-right: calc(2 * var(--u)); } #lives .lives { display: flex; align-items: center; gap: calc(3 * var(--u)); } #lives .date { margin-right: calc(8 * var(--u)); } #lives .date:empty { display: none; }
 :is(.lives, #lives) .ico.gone { animation: burnout .75s steps(1) both; }                        /* 한 칸 줄면 전구 하나가 깜빡이다 나간다 */
@@ -50,7 +50,7 @@ body.village #hud { --rail: #2a1c14e6; --rule: #7a5634; }
 @keyframes flag { from { transform: translate(-50%, -50%) scale(1.8); } 60% { opacity: 1; } to { transform: translate(-50%, -50%) scale(.6); opacity: 0; } }
 
 /* 조작 안내: 아래쪽에 잠깐 */
-#stage:has(.modal:not(.hidden)) :is(#hud, #prompt, #aim, #marks, #bulbs, #agents), #stage:has(:is(#dialog, #film):not(.hidden)) :is(#marks, #bulbs, #agents), #stage:has(#panel:not(.hidden)) #agents, #stage:has(#dialog:not(.hidden)) :is(.hud-right, .rail, #hud::after) { visibility: hidden; }
+#stage:has(.modal:not(.hidden)) :is(#hud, #prompt, #aim, #marks, #bulbs, #agents), #stage:has(:is(#dialog, #film, #roof, #fit):not(.hidden)) :is(#marks, #bulbs, #agents), #stage:has(#panel:not(.hidden)) #agents, #stage:has(#dialog:not(.hidden)) :is(.hud-right, .rail, #hud::after) { visibility: hidden; }
 @keyframes rise { from { transform: translateY(100%); } }
 
 /* ---------- 대화창 ---------- */
@@ -284,7 +284,7 @@ body.village #hud { --rail: #2a1c14e6; --rule: #7a5634; }
 #stage.t-large :is(#records, #laptop) { --dot: 9.75; --dot-small: 8.25; --dot-big: 13; }
 #stage:is(.t-small, .t-mid) #notebook .board { --dot: 11.25; --dot-small: 9; --dot-title: 11.25; --dot-big: 15; }
 /* ---------------------------------------------------------------- 가장 크게 (작은 창에서 '크게'): 읽는 글만 한 단계 키운다. 크기는 도트 글씨가 딱 맞는 칸 수 */
-#stage.big :is(#dialog, #prompt, #toast, #closeup, #panel, #hud, #whud, #agents, #log, #recall, #film, #home .ai-note, #notebook .read, #notebook .foot, #wbook .low) { --b: calc(15 * var(--u)); --s: calc(12 * var(--u)); --t: calc(15 * var(--u)); }
+#stage.big :is(#dialog, #prompt, #toast, #closeup, #panel, #hud, #whud, #agents, #log, #recall, #film, #roof, #fit, #home .ai-note, #notebook .read, #notebook .foot, #wbook .low) { --b: calc(15 * var(--u)); --s: calc(12 * var(--u)); --t: calc(15 * var(--u)); }
 #stage.big #notebook .foot { --s: calc(11 * var(--u)); } #stage.big #dialog .text { line-height: 1.35; } #stage.big #panel { width: calc(224 * var(--u)); }
 /* 이름과 낱말이 긴 언어: 사람 이름 칸과 AI 모니터를 넓힌다 */
 html:not([lang=ko]) #panel { width: calc(204 * var(--u)); } html:not([lang=ko]) #stage.big #panel { width: calc(236 * var(--u)); } html:not([lang=ko]) #stage:has(#dialog:not(.hidden)):has(#panel:not(.hidden)) #toast { right: calc(214 * var(--u)); }

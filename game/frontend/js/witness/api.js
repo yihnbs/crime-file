@@ -13,7 +13,7 @@ const get = async (path) => read(await reach(`/api/w/${path}`));
 export const witness = {
   newGame: () => insist(() => post('new')),
   resume: put,
-  look: async (spot) => { const r = await post('look', { spot }); store.seen.add(spot); return r; },
+  look: async (spot, fit = false) => { const r = await post('look', { spot, fit }); store.seen.add(spot); return r; },
   corridor: () => post('corridor'),
   talk: (npc, ask) => post('talk', { npc, ...ask }),
   recall: (text, proof) => post('recall', { text, proof }),

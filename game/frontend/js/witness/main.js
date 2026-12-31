@@ -20,13 +20,15 @@ import { picture } from './art.js';
 import { book } from './book.js';
 import { closeFilm, film, filmOpen, preload } from './film.js';
 import { BED, seat } from './places.js';
+import { match, matchOpen } from './match.js';
 import { recall, recallOpen } from './recall.js';
+import { lights, roof, roofOpen } from './roof.js';
 
 const $ = (s) => document.querySelector(s); const wait = (ms) => new Promise((r) => { setTimeout(r, ms); });
 const hud = $('#whud'); const prompt = $('#prompt');
 let playing = false; let acting = false; let saveNow = () => {};
 
-const free = () => playing && !acting && !store.busy && !talking() && !recallOpen() && !book.isOpen() && !pause.isOpen() && !filmOpen();
+const free = () => playing && !acting && !store.busy && !talking() && !recallOpen() && !book.isOpen() && !pause.isOpen() && !filmOpen() && !roofOpen() && !matchOpen();
 const cast = () => store.state.people;
 
 bus.addEventListener('arrive', () => { if (free()) interact(); });   // 눌러서 걸어온 끝 (js/world.js)
@@ -45,7 +47,13 @@ async function act(work) {
   watch();
 }
 
-const remember = () => act(() => recall(store.state.lead));
+const memories = () => store.state.clues.filter((c) => c.kind === 'memory').map((c) => c.id);
+const remember = () => act(async () => {
+  const had = memories(); const ev = await recall(store.state.lead); const back = memories().find((m) => !had.includes(m));
+  if (ev?.type === 'roof') await onRoof(null); else if (back && lights(back)) { await wait(2900); await onRoof(back); }      // 필름이 걷힌 다음
+  return ev;
+});
+async function onRoof(memory) { sfx.rain(0.8); await roof(memory); tune(); }
 /** 이 장은 여기까지. 저절로는 안 넘어가고, 덜 했으면 막힌다 */
 const sleepOn = () => act(async () => {
   const n = store.state.chapter; const r = await goBack(tr('witness.next'), n === 2 ? witness.close : () => witness.next(n), witness.hint);
@@ -68,7 +76,9 @@ async function interact() {
     if (t.kind === 'npc') return talk(t.id);
     store.busy = true; v.focus(t.id, 'look'); sfx.lean();
     const [r] = await Promise.all([witness.look(t.id), wait(200)]);
-    await say(r.lines.map((text) => ({ who: r.name, text, id: t.id, portrait: null }))); got(r); if (r.aside.length) await say(lines(r.aside)); return r.event;
+    const read = (x) => say(x.lines.map((text) => ({ who: x.name, text, id: t.id, portrait: null }))); await read(r);
+    if (r.match) { store.busy = true; if (!await match()) { store.busy = false; return null; } const f = await witness.look(t.id, true); got(f); await wait(500); await read(f); return f.event; }
+    got(r); if (r.aside.length) await say(lines(r.aside)); return r.event;
   });
 }
 
@@ -183,7 +193,7 @@ export function key(e) {
   if (e.code === 'KeyP') panel.toggle(); else if (!free()) return; else if (e.code === 'KeyR') remember(); else if (e.code === 'KeyN') book.toggle();
 }
 /** 메뉴나 저장 칸을 띄워도 되는 때인가 (js/main.js 의 calm 이 나머지를 본다) */
-export const calm = () => playing && !filmOpen();
+export const calm = () => playing && !filmOpen() && !roofOpen() && !matchOpen();
 export const nudge = () => witness.nudge();
 function menuOpen() { if (!calm() || $('.end') || $('.modal:not(.hidden)') || $('#lids').className) return; pause.open(saveNow); }
 hud.addEventListener('click', (e) => {
