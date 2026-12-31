@@ -89,6 +89,15 @@ body.village #hud { --rail: #2a1c14e6; --rule: #7a5634; }
 #dialog.extra :is(.share, .open-lt, .left), #dialog .open-nb { display: none; } #dialog.answer.tools :is(.open-nb, .open-lt) { display: flex; }   /* tools: 고르는 동안 수첩과 노트북을 펴 볼 수 있다 (지목) */
 #dialog:not(.interro) .hint, #dialog.interro .bye kbd { display: none; }      /* 심문은 Esc 로 안 끝난다: 끝내기를 골라 Enter */
 #dialog.told .free { display: none; }
+/* 증거 내밀기 (js/ui/offer.js) */
+#dialog.offering :is(.talk, .left, .next) { display: none; } #dialog.offering.with-portrait .box { min-height: calc(var(--tall) * var(--u)); } #dialog.offering .text { min-height: 0; }
+#dialog .offer { margin-top: calc(4 * var(--u)); padding-top: calc(4 * var(--u)); background: linear-gradient(var(--blue) 0 0) 0 0 / 100% calc(1 * var(--u)) no-repeat; }
+#dialog .offer button:not(.btn) { border: 0; padding: 0; background: none; color: inherit; font: inherit; cursor: pointer; }
+#dialog .says { display: flex; flex-direction: column; align-items: flex-start; max-height: calc(120 * var(--u)); overflow-y: auto; scrollbar-width: none; } #dialog .says .btn { flex: none; font: var(--b) / 1.35 var(--font); white-space: normal; text-align: left; word-break: keep-all; } #dialog .says .btn:not(.cur) { color: var(--ivory); }
+#dialog .proofs { display: grid; grid-template-columns: repeat(6, 1fr); gap: calc(4 * var(--u)); } #dialog .offer .proofs button { padding: calc(2 * var(--u)); background: #111939; } #dialog .offer .proofs .cur { background: var(--lamp); } #dialog .proofs .off { display: none; } #dialog .proofs canvas { display: block; width: 100%; image-rendering: pixelated; }
+#dialog .offer .head { display: flex; align-items: baseline; gap: calc(8 * var(--u)); padding-top: calc(4 * var(--u)); } #dialog .offer .head b { font-weight: normal; color: var(--lamp); } #dialog .offer .count { color: var(--slate); font: var(--s) / 1 var(--font-small); } #dialog .offer .turn { color: var(--pale) !important; } #dialog .offer .turn:first-of-type { margin-left: auto; }
+#dialog .offer .memo { margin: calc(2 * var(--u)) 0 0; padding: 0; list-style: none; word-break: keep-all; line-height: 1.35; } #dialog .offer .memo.hidden { display: none; }
+#dialog .offer .keys { display: flex; justify-content: flex-end; gap: calc(12 * var(--u)); padding-top: calc(6 * var(--u)); font: var(--s) / 1 var(--font-small); color: var(--pale); } #dialog .offer kbd { margin-right: calc(4 * var(--u)); }
 #dialog.still .box { min-height: calc(92 * var(--u)); }
 #dialog.interro .name::after { content: 'REC'; font: var(--s) / 1 var(--font-small); color: var(--red); margin-left: calc(9 * var(--u)); padding-left: calc(9 * var(--u)); background: linear-gradient(var(--red) 0 0) 0 50% / calc(5 * var(--u)) calc(5 * var(--u)) no-repeat; animation: rec 1.6s steps(1) infinite; }
 @keyframes rec { 60% { background-size: 0 0; } }

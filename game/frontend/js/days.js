@@ -11,6 +11,7 @@ import { choose, dayEnd } from './ui/night.js';
 import { lookBack } from './ui/lookback.js';
 import { lapse } from './ui/lives.js';
 import { notebook } from './ui/notebook.js';
+import { offer } from './ui/offer.js';
 import { laptop } from './ui/laptop.js';
 import { chatExtra, write } from './ui/dialog.js';
 import { dress } from './village/places.js';
@@ -103,7 +104,7 @@ async function leafThrough() { notebook.open(); while (notebook.isOpen()) await 
 
 /** 수첩에서 증거 하나. 안 고르고 닫으면 null */
 async function evidence() {
-  const got = await notebook.pick('jaekyung', 'clue'); if (!got) return null;
+  const got = await offer('jaekyung', 'clue'); if (!got) return null;
   const c = store.state.clues.find((v) => v.id === got.clue); closeUp(notebook.picture(c.id), c.name, { ms: 1100, away: 'them' }); return c.id;
 }
 

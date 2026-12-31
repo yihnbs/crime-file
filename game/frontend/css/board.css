@@ -2,7 +2,7 @@
 #notebook { display: block; background: var(--night); line-height: 1; color: var(--ink); }
 #notebook canvas { position: absolute; left: 0; top: 0; image-rendering: pixelated; pointer-events: none; }
 #notebook .rim { width: 100%; height: 100%; }
-#notebook .view { position: absolute; left: calc(8 * var(--u)); right: calc(8 * var(--u)); top: calc(22 * var(--u)); bottom: calc(18 * var(--u)); overflow: scroll; isolation: isolate; scrollbar-width: none; cursor: grab; touch-action: none; }
+#notebook .view { position: absolute; left: calc(8 * var(--u)); right: calc(164 * var(--u)); top: calc(22 * var(--u)); bottom: calc(18 * var(--u)); overflow: scroll; isolation: isolate; scrollbar-width: none; cursor: grab; touch-action: none; }
 #notebook .view::-webkit-scrollbar { display: none; }
 #notebook .board { --zoom: 1; --H: 640; --u: calc(100cqw / 640 * var(--zoom)); --b: calc(var(--dot) * var(--u)); --s: calc(var(--dot-small) * var(--u)); position: relative; width: calc(1248 * var(--u)); height: calc(var(--H) * var(--u)); overflow: hidden; }
 #notebook .board > canvas { width: 100%; height: 100%; }
@@ -44,8 +44,7 @@ html:not([lang=ko]) #notebook .card.face { padding-inline: 0; } html:not([lang=k
     linear-gradient(var(--c) 0 0) 0 100% / var(--l) var(--t), linear-gradient(var(--c) 0 0) 0 100% / var(--t) var(--l), linear-gradient(var(--c) 0 0) 100% 100% / var(--l) var(--t), linear-gradient(var(--c) 0 0) 100% 100% / var(--t) var(--l);
   background-repeat: no-repeat;
 }
-#notebook .gather .card:not(.kin), #notebook.picking .card:not(.pick) { filter: brightness(.6) saturate(.7); }
-#notebook.picking .card:not(.pick) { cursor: default; }
+#notebook .gather .card:not(.kin) { filter: brightness(.6) saturate(.7); }
 
 /* 나무 틀 위의 글씨와 단추 */
 #notebook .head { position: absolute; left: calc(8 * var(--u)); right: calc(8 * var(--u)); top: 0; height: calc(21 * var(--u)); display: flex; align-items: center; gap: calc(8 * var(--u)); color: var(--sky); }
@@ -54,10 +53,10 @@ html:not([lang=ko]) #notebook .card.face { padding-inline: 0; } html:not([lang=k
 #notebook .foot { position: absolute; left: calc(10 * var(--u)); right: calc(10 * var(--u)); bottom: 0; height: calc(17 * var(--u)); display: flex; align-items: center; gap: calc(4 * var(--u)); font: var(--s) / 1 var(--font-small); color: var(--sky); white-space: nowrap; }
 #notebook .foot span { flex: 1; color: #f1ede2; overflow: hidden; } #notebook .foot em { font-style: normal; margin-right: calc(6 * var(--u)); }
 /* 아래에 펼쳐지는 메모지. 고른 카드에서 내가 아는 사실을 한 줄에 하나씩 */
-#notebook .read { position: absolute; left: calc(24 * var(--u)); right: calc(24 * var(--u)); bottom: calc(18 * var(--u)); color: #2a2536; padding: calc(7 * var(--u)) calc(16 * var(--u)) calc(8 * var(--u)) calc(26 * var(--u)); pointer-events: none; line-height: calc(17 * var(--u));
+#notebook .read { position: absolute; right: calc(8 * var(--u)); top: calc(22 * var(--u)); bottom: calc(18 * var(--u)); width: calc(156 * var(--u)); box-sizing: border-box; overflow: hidden; color: #2a2536; padding: calc(7 * var(--u)) calc(8 * var(--u)) 0 calc(24 * var(--u)); pointer-events: none; line-height: calc(17 * var(--u));
   background: linear-gradient(#c96b6b 0 0) calc(18 * var(--u)) 0 / calc(1 * var(--u)) 100% no-repeat, repeating-linear-gradient(transparent 0 calc(16 * var(--u)), #c9d2e2 calc(16 * var(--u)) calc(17 * var(--u))) 0 calc(8 * var(--u)), #f3eedd; }
 #notebook .read b { display: block; font-weight: normal; color: #39508c; }
-#notebook .read ul { margin: 0; padding: 0; list-style: none; } #notebook .read ul.two { columns: 2; column-gap: calc(18 * var(--u)); }
+#notebook .read ul { margin: 0; padding: 0; list-style: none; }
 #notebook .read li { break-inside: avoid; word-break: keep-all; padding-left: calc(9 * var(--u)); text-indent: calc(-9 * var(--u)); } #notebook .read li::before { content: '- '; }
 #notebook .read .learned { color: #b0343c; }
 #notebook .board { margin-bottom: var(--low, 0); }

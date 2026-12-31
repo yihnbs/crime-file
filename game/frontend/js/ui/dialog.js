@@ -9,6 +9,7 @@ import { toast, tellClues, clash } from './fx.js';
 import { BUST, FACE, MUG } from '../busts.js';
 import { panel } from './panel.js';
 import { notebook } from './notebook.js';
+import { offer } from './offer.js';
 import { laptop } from './laptop.js';
 import { closeUp } from './closeup.js';
 import { leaf, scenery } from '../village/show.js';
@@ -318,7 +319,7 @@ freeForm.addEventListener('submit', (e) => {
 $('.present').addEventListener('click', async () => {
   if (extraPick) { extraPick({ present: true }); return; }
   if (!current) return;
-  const pick = await notebook.pick(current.npc);
+  const pick = await offer(current.npc);
   if (!pick) return;
   const clue = store.state.clues.find((c) => c.id === pick.clue);
   hold(clue); ask({ present: pick }, tr('talk.show', clue?.name ?? ''));
@@ -329,7 +330,7 @@ const hold = (clue) => closeUp(notebook.picture(clue.id), clue.name, { ms: 1100,
 
 $('.share').addEventListener('click', async () => {
   if (!current) return;
-  const pick = await notebook.pick(current.npc, 'share');
+  const pick = await offer(current.npc, 'share');
   if (!pick) return;
   const clue = store.state.clues.find((c) => c.id === pick.clue);
   ask({ share: pick }, tr('talk.share', clue?.name ?? ''));
@@ -345,8 +346,12 @@ $('.bye').addEventListener('click', () => (extraPick ? extraPick(null) : endTalk
 $('.ask-open').addEventListener('click', () => { aim(freeInput, true); freeInput.focus({ preventScroll: true }); });
 $('.open-lt').addEventListener('click', () => laptop.open());
 $('.open-nb').addEventListener('click', () => peek(() => notebook.open()));
+document.addEventListener('keydown', (e) => {      // 글 치는 칸이 없는 대화(AI 가 꺼졌을 때의 조연)에서도 N 으로 증거를 내민다
+  if (e.code !== 'KeyN' || !el.classList.contains('told') || el.classList.contains('offering') || !isOpen() || talkEl.classList.contains('hidden') || e.repeat || e.metaKey || e.ctrlKey || document.querySelector('.modal:not(.hidden)')) return;
+  press1('.present')();
+});
 document.addEventListener('keydown', (e) => {
-  if (!el.classList.contains('tools') || !isOpen() || talkEl.classList.contains('hidden') || e.repeat || e.metaKey || e.ctrlKey || document.querySelector('.modal:not(.hidden)')) return;
+  if (!el.classList.contains('tools') || el.classList.contains('offering') || !isOpen() || talkEl.classList.contains('hidden') || e.repeat || e.metaKey || e.ctrlKey || document.querySelector('.modal:not(.hidden)')) return;
   if (e.code === 'KeyN') peek(() => notebook.open()); else if (e.code === 'KeyL') setTimeout(() => peek(() => laptop.open()));          // 한 박자 뒤에. 바로 열면 누른 글자가 검색창에 찍힌다
 });
 // 대화 중에 연 수첩·노트북을 닫으면 다시 입력창으로
@@ -358,7 +363,7 @@ laptop.onClose(refocus);
 const press1 = (sel) => () => { const b = $(sel); if (b.getClientRects().length && !b.disabled) b.click(); };
 const TOOL = { KeyN: press1('.present'), KeyL: press1('.open-lt'), KeyP: () => panel.toggle(), KeyH: press1('.hint') };
 menu({
-  on: () => isOpen() && !talkEl.classList.contains('hidden') && !notebook.isOpen() && !laptop.isOpen() && !document.querySelector('.modal:not(.hidden)'),
+  on: () => isOpen() && !el.classList.contains('offering') && !talkEl.classList.contains('hidden') && !notebook.isOpen() && !laptop.isOpen() && !document.querySelector('.modal:not(.hidden)'),
   items: () => [...talkEl.querySelectorAll('.choices button, .field, .row button')], input: freeInput,
   first: () => (el.classList.contains('answer') || el.classList.contains('told') ? choicesEl.firstElementChild : freeInput.disabled ? $('.bye') : freeInput),
   blank: () => penned?.(''),                       // 빈칸만 치고 Enter
@@ -459,7 +464,7 @@ export async function chatExtra(id) {
       if (!pick) break;
       let ask;
       if (pick.present) {
-        const sel = await notebook.pick(id, store.state.case === 'village' ? 'clue' : 'present');
+        const sel = await offer(id, store.state.case === 'village' ? 'clue' : 'present');
         if (!sel) continue;
         const clue = store.state.clues.find((c) => c.id === sel.clue);
         ask = { body: { present: sel }, echo: tr('talk.show', clue?.name ?? ''), face: 'sharp' }; hold(clue);

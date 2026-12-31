@@ -1,15 +1,15 @@
-// 수사 수첩의 추리 보드. 수첩을 열면 먼저 수사 기록(records.js)이 나오고, Z 로 여기로 온다. 들이밀 것을 고를 때는 바로 여기다. 증거와 증언이 압정으로 꽂히고, 카드끼리 실로 잇는다.
+// 수사 수첩의 추리 보드. 수첩을 열면 먼저 수사 기록(records.js)이 나오고, Z 로 여기로 온다. 들이밀 것은 대화창에서 고른다 (offer.js). 증거와 증언이 압정으로 꽂히고, 카드끼리 실로 잇는다.
 //  · 가는 실: 이미 드러난 사실로 저절로 이어진다 (board_plan.js linksOf)
 //  · 굵은 실: 플레이어의 추리. 맞고 틀림을 말하지 않는다. 같은 두 장을 한 번 더 이으면 툭 떨어진다.
 //    증언과 증거를 이어 두면 들이밀 때 그 증거가 먼저 골라져 있다
 //  · 들이밀어서 정말 모순이었던 증언과 증거의 실은 팽팽하게 남는다 (proven)
-// 들이밀기 때는 '증언 → 증거' 순서로 고른다. 규칙은 board_plan.js, 그림은 board_art.js.
+// 규칙은 board_plan.js, 그림은 board_art.js.
 import { tr } from '../i18n.js';
 import { store } from '../api.js';
 import { sfx } from '../audio.js';
 import { Quake } from '../lens.js';
 import { settings } from '../settings.js';
-import { WORLD, cardsOf, linksOf, wish, fit, toward, nameOf } from './board_plan.js';
+import { WORLD, cardsOf, linksOf, wish, fit, toward } from './board_plan.js';
 import { PLACES } from '../places.js';
 import { toast } from './fx.js';
 import { cork, frame, paper, photo, pin, thread } from './board_art.js';
@@ -26,13 +26,11 @@ const DROP = 170;                         // 새 카드가 내려와 꽂히기�
 
 /** 남의 말에 따옴표를 두른다. 말 안에 이미 따옴표가 있으면 그대로 */
 const quote = (text) => (text.includes('"') ? text : `"${text}"`);
-let picking = null;                       // 들이밀 것 고르는 중 { resolve, step, npc, lie_id, mode, from }
 let afterClose = () => {};
 let cards = []; let links = [];           // 지금 카드와 저절로 이어진 실
 const live = new Map();                   // key → { card, li, at: [x, y] }
 const ZOOM = [1, 0.75, 0.5];              // 가까이 · 조금 멀리 · 전체
 let sel = null; let zoom = 1; let tie = null;   // 고른 카드, 보는 크기, 잇는 중인 실 { from, to: [x, y] }
-let peek = null;                          // 들이밀 때 마우스가 스친 (고를 수 없는) 카드
 let open = false; let ready = false; const waiting = new Set();   // waiting: 아직 안 꽂힌 새 카드
 let moves = []; let quake = null; let raf = 0; let last = 0;       // 팽팽해지거나 떨어지는 실
 
@@ -92,11 +90,7 @@ function render() {
 }
 
 /** 고를 수 있는 카드인가 */
-function can(card) {
-  if (tie) return card.key !== tie.from;
-  if (!picking) return true;
-  return picking.step === 'testimony' ? card.type === 'say' && card.npc === picking.npc && !card.broken : card.type === 'clue';
-}
+const can = (card) => !tie || card.key !== tie.from;
 /** 고른 카드·고를 수 있는 카드·사람을 골랐을 때 이어진 카드를 표시한다 */
 /** 이 카드를 두고 내가 이미 알아낸 것: 맞대서 깨뜨린 말. 새로 풀어 주지 않는다 */
 function learned(key) {
@@ -104,22 +98,20 @@ function learned(key) {
   return [...note.proven.filter(mine).map((l) => { const o = mate(l); return o.type === 'say' ? tr('board.broke', o.name, quote(o.text)) : tr('board.broken_by', o.name); })];
 }
 function memoOf(c) { const key = `note.${c.id}`; const own = c.type !== 'person' && store.state.case !== 'village' ? tr(key) : key; return own !== key ? own.split('\n') : (c.text || c.sub).split(/\n|(?<=[가-힣a-z\d)]\.)\s+(?=[^)])/); }
-/** 아래 종이에 적힌 메모. 한 줄에 사실 하나. 따로 적어 둔 메모(lang 의 note.*)가 없으면 증거의 글을 문장마다 나눈다. 말은 그대로 옮긴다 */
+/** 옆 종이에 적힌 메모. 한 줄에 사실 하나. 따로 적어 둔 메모(lang 의 note.*)가 없으면 증거의 글을 문장마다 나눈다. 말은 그대로 옮긴다 */
 function jotted(c, more) {
   const ul = document.createElement('ul'); const lines = c.type === 'say' ? [quote(c.text)] : memoOf(c);
-  ul.append(...lines.map((t) => tag('li', t)), ...more.map((t) => tag('li', t, 'learned'))); ul.classList.toggle('two', lines.length + more.length > 3); return ul;
+  ul.append(...lines.map((t) => tag('li', t)), ...more.map((t) => tag('li', t, 'learned'))); return ul;
 }
 function mark() {
-  const who = !picking && !tie && sel?.startsWith('p:') ? sel : null; const kin = who && new Set([who, ...links.concat(note.mine, note.proven).filter((l) => l.includes(who)).flat()]);
+  const who = !tie && sel?.startsWith('p:') ? sel : null; const kin = who && new Set([who, ...links.concat(note.mine, note.proven).filter((l) => l.includes(who)).flat()]);
   board.classList.toggle('gather', !!who && kin.size > 1);
-  for (const [k, c] of live) for (const [name, on] of [['sel', k === sel], ['pick', !!picking && can(c.card)], ['kin', !!kin?.has(k)], ['wait', waiting.has(k)], ['fresh', !picking && c.card.type !== 'person' && !note.read.includes(k)]]) c.li.classList.toggle(name, on);
-  const top = (picking && peek) || sel; const c = live.get(top)?.card; const shown = c && !tie && !reading() && (picking ? peek || can(c) : c.text); read.classList.toggle('hidden', !shown);   // 카드에는 이름만 있거나 글씨가 작으니, 고른 카드의 글을 늘 아래에 크게
-  if (shown) read.replaceChildren(tag('b', c.type === 'say' ? tr('board.said_by', c.name) : c.name), jotted(c, learned(top)));
-  view.style.setProperty('--low', shown ? `${read.offsetHeight + 8 * unit()}px` : '0px');
-  foot.replaceChildren(tag('span', c && !picking ? (c.type === 'say' ? tr('board.said_by', c.name) : c.name) : ''), ...keysNow().flatMap(([k, t]) => [tag('kbd', k), tag('em', t)]));
+  for (const [k, c] of live) for (const [name, on] of [['sel', k === sel], ['kin', !!kin?.has(k)], ['wait', waiting.has(k)], ['fresh', c.card.type !== 'person' && !note.read.includes(k)]]) c.li.classList.toggle(name, on);
+  const c = live.get(sel)?.card;      // 카드에는 이름만 있거나 글씨가 작으니, 고른 카드의 글을 늘 옆 종이에 크게
+  read.replaceChildren(...(c ? [tag('b', c.type === 'say' ? tr('board.said_by', c.name) : c.name), ...(c.text ? [jotted(c, learned(sel))] : [])] : [tag('p', tr('book.choose'))]));
+  foot.replaceChildren(tag('span', c ? (c.type === 'say' ? tr('board.said_by', c.name) : c.name) : ''), ...keysNow().flatMap(([k, t]) => [tag('kbd', k), tag('em', t)]));
 }
-const keysNow = () => (tie ? [[tr('keys.arrows'), tr('board.to_tie')], ['Space', tr('board.pin')], ['Esc', tr('board.drop')]] : picking ? [[tr('keys.arrows'), tr('keys.pick')], ['Space', tr('board.hold')], ['Esc', tr('keys.quit')]]
-  : [[tr('keys.arrows'), tr('keys.pick')], ['Space', tr('keys.read')], ['T', tr('board.tie')], ['Z', FAR()]]);
+const keysNow = () => (tie ? [[tr('keys.arrows'), tr('board.to_tie')], ['Space', tr('board.pin')], ['Esc', tr('board.drop')]] : [[tr('keys.arrows'), tr('keys.pick')], ['Space', tr('keys.read')], ['T', tr('board.tie')], ['Z', FAR()]]);
 const FAR = () => (zoom === ZOOM.at(-1) ? tr('board.near') : tr('board.far')); const further = () => ZOOM[(ZOOM.indexOf(zoom) + 1) % ZOOM.length];
 
 // ------------------------------------------------------------------ 보는 자리
@@ -128,9 +120,9 @@ const size = () => [view.clientWidth, view.clientHeight];
 function lookAt([x, y], smooth = true) { const u = unit() * zoom; const [w, h] = size(); view.scrollTo({ left: x * u - w / 2, top: y * u - h / 2, behavior: smooth ? 'smooth' : 'instant' }); }
 /** 카드가 화면 밖이거나 가장자리에 걸렸으면 따라간다 */
 function follow(key) {
-  const c = live.get(key); if (!c) return; const u = unit() * zoom; const [w, h] = size(); const m = 14 * u; const low = read.classList.contains('hidden') ? 0 : read.offsetHeight + 8 * unit(); const [x, y] = c.at.map((v) => v * u); const [cw, ch] = c.card.size.map((v) => v * u);
+  const c = live.get(key); if (!c) return; const u = unit() * zoom; const [w, h] = size(); const m = 14 * u; const [x, y] = c.at.map((v) => v * u); const [cw, ch] = c.card.size.map((v) => v * u);
   const go = (a, b, now, len) => (a - m < now ? a - m : b + m > now + len ? b + m - len : now);
-  view.scrollTo({ left: go(x, x + cw, view.scrollLeft, w), top: go(y, y + ch, view.scrollTop, h - low), behavior: 'smooth' });
+  view.scrollTo({ left: go(x, x + cw, view.scrollLeft, w), top: go(y, y + ch, view.scrollTop, h), behavior: 'smooth' });
 }
 /** at: 가운데에 놓을 점. on: [화면 x, y] 이면 그 자리에 있던 점이 그대로 그 밑에 남는다 (휠) */
 function magnify(z, at, on) {
@@ -138,19 +130,19 @@ function magnify(z, at, on) {
   zoom = z; board.style.setProperty('--zoom', z); el.classList.toggle('wide', z === 0.5); el.classList.toggle('mid', z === 0.75); $('.far').firstChild.textContent = FAR(); const u = unit() * z;
   if (on) view.scrollTo({ left: c[0] * u - ox, top: c[1] * u - oy, behavior: 'instant' }); else lookAt(c, false); mark();
 }
-/** 카드가 다 들어오는 가장 가까운 보기. 들이밀 때는 고를 수 있는 카드만 다 보이면 된다 */
+/** 카드가 다 들어오는 가장 가까운 보기 */
 function survey() {
-  const some = [...live.values()].filter((c) => !picking || can(c.card)); const all = some.length ? some : [...live.values()]; const lo = [0, 1].map((i) => Math.min(...all.map((c) => c.at[i]))); const hi = [0, 1].map((i) => Math.max(...all.map((c) => c.at[i] + c.card.size[i])));
-  const [w, h] = size().map((v) => v / unit()); const low = picking ? 100 : 8; magnify(ZOOM.find((z) => (hi[0] - lo[0]) * z <= w - 8 && (hi[1] - lo[1]) * z <= h - low) ?? ZOOM.at(-1), [0, 1].map((i) => (lo[i] + hi[i]) / 2));
+  const all = [...live.values()]; const lo = [0, 1].map((i) => Math.min(...all.map((c) => c.at[i]))); const hi = [0, 1].map((i) => Math.max(...all.map((c) => c.at[i] + c.card.size[i])));
+  const [w, h] = size().map((v) => v / unit()); magnify(ZOOM.find((z) => (hi[0] - lo[0]) * z <= w - 8 && (hi[1] - lo[1]) * z <= h - 8) ?? ZOOM.at(-1), [0, 1].map((i) => (lo[i] + hi[i]) / 2));
 }
-function choose(key, chase = true) { if (peek) { peek = null; if (key === sel) mark(); } if (key === sel) return; sel = key; if (tie && key) tie.to = pinOf(key); mark(); if (chase && key) follow(key); draw(); }
+function choose(key, chase = true) { if (key === sel) return; sel = key; if (tie && key) tie.to = pinOf(key); mark(); if (chase && key) follow(key); draw(); }
 
 // ------------------------------------------------------------------ 실
 const len = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
 const rest = (a, b) => 2 + len(a, b) * 0.03;                                          // 내가 이은 실이 처지는 만큼
 function draw() {
   if (!open) return; under.clearRect(0, 0, ...WORLD); over.clearRect(0, 0, ...WORLD); const up = (k) => live.has(k) && !waiting.has(k); const lit = [];
-  for (const [a, b] of links) { if (!up(a) || !up(b)) continue; const p = pinOf(a); const q = pinOf(b); if (!picking && !tie && (a === sel || b === sel)) lit.push([p, q]); else thread(under, p, q, 5 + len(p, q) * 0.05, 'dim'); }
+  for (const [a, b] of links) { if (!up(a) || !up(b)) continue; const p = pinOf(a); const q = pinOf(b); if (!tie && (a === sel || b === sel)) lit.push([p, q]); else thread(under, p, q, 5 + len(p, q) * 0.05, 'dim'); }
   for (const [p, q] of lit) thread(under, p, q, 5 + len(p, q) * 0.05, 'lit');  // 켜져도 카드 뒤로 지나간다 — 사진 속 얼굴과 글씨를 가리지 않게
   const busy = new Set(moves.filter((m) => m.kind === 'pull').map((m) => m.pair.join()));
   for (const [list, tight] of [[note.mine, false], [note.proven, true]]) for (const l of list) { if (busy.has(l.join()) || !up(l[0]) || !up(l[1])) continue; const p = pinOf(l[0]); const q = pinOf(l[1]); thread(over, p, q, tight ? 0 : rest(p, q), 'mine'); }
@@ -187,12 +179,12 @@ function endTie(key) {
 
 // ------------------------------------------------------------------ 새 카드가 꽂힌다
 function nail(keys) {
-  const all = !!picking; const gap = all ? 0 : Math.min(220, 1100 / keys.length); keys.forEach((k) => waiting.add(k));
-  if (!all) sel = keys.at(-1); mark();
+  const gap = Math.min(220, 1100 / keys.length); keys.forEach((k) => waiting.add(k));
+  sel = keys.at(-1); mark();
   keys.forEach((k, i) => setTimeout(() => {
     const c = live.get(k); if (!c || !open) { waiting.delete(k); mark(); return; } c.li.classList.remove('wait'); c.li.classList.add('drop');
     setTimeout(() => { waiting.delete(k); c.li.classList.remove('drop'); mark(); if (open) { sfx.pin(); jolt(3, 150); draw(); } }, DROP);
-  }, all ? 0 : 260 + i * gap));
+  }, 260 + i * gap));
 }
 
 // ------------------------------------------------------------------ 크게 읽기
@@ -216,23 +208,10 @@ function lift(key) {
 }
 function shut() { reader.classList.add('hidden'); sfx.lift(); mark(); }
 
-// ------------------------------------------------------------------ 들이밀기
-function setHint() {
-  hint.classList.toggle('hidden', !picking && !tie); $('.count').classList.toggle('hidden', !!(picking || tie));
-  if (tie) { hint.textContent = tr('board.tie_what'); return; }
-  if (!picking) return; const who = nameOf(store.state, picking.npc);
-  hint.textContent = picking.step === 'testimony' ? tr('board.which_say', who) : picking.mode === 'share' ? tr('board.which_tell', who) : picking.mode === 'clue' ? tr('pick.which') : tr('board.which_clue');
-}
-function take(key) {
-  const { card } = live.get(key);
-  if (picking.step === 'testimony') { sfx.click(); picking.lie_id = card.id; picking.step = 'clue'; picking.from = key; peek = null; const mine = note.mine.filter((l) => l.includes(key)).flat().find((k) => k[0] === 'c' && live.has(k)); sel = mine ?? null; setHint(); survey(); mark(); draw(); return; }   // 내가 실로 이어 둔 증거가 있으면 그것부터
-  if (picking.done) return; picking.done = true; const res = picking.mode === 'share' ? { clue: card.id } : { clue: card.id, lie_id: picking.lie_id };
-  sel = key; const from = picking.from ?? `p:${picking.npc}`; if (live.has(from)) pull([from, key], true); setTimeout(() => finish(res), 240);   // 실이 팽팽해지는 걸 보고 닫힌다. 아직 아무 말도 안 들은 조연은 판에 없어서 실도 없다
-}
+function setHint() { hint.classList.toggle('hidden', !tie); $('.count').classList.toggle('hidden', !!tie); if (tie) hint.textContent = tr('board.tie_what'); }
 /** 한 번 펼쳐 봤으면 새것이 아니다. NEW 는 저번에 덮은 뒤로 들어온 것에만 붙는다 */
 function settle() { const more = [...live.keys()].filter((k) => !note.read.includes(k)); if (more.length) { note.read.push(...more); save(); } }
-function finish(result) { const p = picking; if (!p) return; picking = null; hide(); if (!result) sfx.close(); p.resolve(result); }
-function hide() { open = false; tie = null; peek = null; moves = []; quake = null; hand = null; board.style.translate = ''; reader.classList.add('hidden'); el.classList.remove('picking'); el.classList.add('hidden'); setHint(); }
+function hide() { open = false; tie = null; moves = []; quake = null; hand = null; board.style.translate = ''; reader.classList.add('hidden'); el.classList.add('hidden'); setHint(); }
 
 // ------------------------------------------------------------------ 자판. 열려 있는 동안은 보드가 먼저 받는다
 const ARROW = { ArrowUp: [0, -1], KeyW: [0, -1], ArrowDown: [0, 1], KeyS: [0, 1], ArrowLeft: [-1, 0], KeyA: [-1, 0], ArrowRight: [1, 0], KeyD: [1, 0] };
@@ -243,7 +222,7 @@ function step(dir) {
   if (next) { sfx.tick(); if (reading()) lift(next.key); else choose(next.key); }
 }
 function nudge([dx, dy]) {
-  const c = live.get(sel); if (!c || picking) return; let [x, y] = c.at; const [w, h] = c.card.size;
+  const c = live.get(sel); if (!c) return; let [x, y] = c.at; const [w, h] = c.card.size;
   do { x += dx * 8; y += dy * 8; if (x < 0 || y < 0 || x + w > WORLD[0] || y + h > WORLD[1]) return; } while (!free([x, y], c.card.size, sel));
   put(c, [x, y]); note.at[sel] = c.at; save(); sfx.tick(); follow(sel); draw();
 }
@@ -255,10 +234,9 @@ function onKey(e) {
   else if (go && e.repeat) used = true;                                               // 꾹 누르고 있다고 열고 닫기를 되풀이하지 않는다
   else if (go && reading()) shut();
   else if (go && tie) endTie(sel);
-  else if (go && picking) { if (live.has(sel) && can(live.get(sel).card)) take(sel); }
   else if (go) { if (sel) lift(sel); }
   else if (e.key === 'Escape') { if (reading()) shut(); else if (tie) endTie(null); else back(); }
-  else if (e.code === 'KeyT') { if (tie) endTie(null); else if (sel && !picking) startTie(sel); }
+  else if (e.code === 'KeyT') { if (tie) endTie(null); else if (sel) startTie(sel); }
   else if (e.code === 'KeyZ') { if (!reading()) magnify(further()); }
   else used = e.code === 'KeyL' || e.code === 'KeyP';                                 // 수첩을 연 채로 다른 창을 겹쳐 열지 않는다
   if (used) { e.preventDefault(); e.stopPropagation(); }
@@ -271,26 +249,26 @@ const spot = (e) => { const r = board.getBoundingClientRect(); return [((e.clien
 const cardAt = (e) => document.elementFromPoint(e.clientX, e.clientY)?.closest?.('#notebook .card')?.dataset.key ?? null;
 view.addEventListener('pointerdown', (e) => {
   if (e.button || reading()) return; const key = e.target.closest('.card')?.dataset.key ?? null; const [x, y] = spot(e); const at = key && live.get(key).at;
-  hand = { key, x: e.clientX, y: e.clientY, grip: key && [x - at[0], y - at[1]], scroll: [view.scrollLeft, view.scrollTop], pin: !!e.target.closest('.pin') && !picking && !tie, moved: false };
+  hand = { key, x: e.clientX, y: e.clientY, grip: key && [x - at[0], y - at[1]], scroll: [view.scrollLeft, view.scrollTop], pin: !!e.target.closest('.pin') && !tie, moved: false };
 });
 addEventListener('pointermove', (e) => {
   if (!open) return; if (!stirred) { stirred = true; const k = cardAt(e); if (k && !hand && !tie && !reading() && !waiting.has(k) && can(live.get(k).card)) choose(k, false); }
   if (tie && !hand) { tie.to = spot(e); const k = cardAt(e); sel = k ?? tie.from; mark(); draw(); return; }
   if (!hand) return; if (!hand.moved && Math.hypot(e.clientX - hand.x, e.clientY - hand.y) <= 5) return;
-  if (!hand.moved) { hand.moved = true; if (hand.pin) startTie(hand.key, spot(e)); else if (hand.key && !picking && !tie) { sfx.lift(); live.get(hand.key).li.classList.add('held'); choose(hand.key, false); } }
+  if (!hand.moved) { hand.moved = true; if (hand.pin) startTie(hand.key, spot(e)); else if (hand.key && !tie) { sfx.lift(); live.get(hand.key).li.classList.add('held'); choose(hand.key, false); } }
   if (tie) { tie.to = spot(e); const k = cardAt(e) ?? tie.from; if (k !== sel) { sel = k; mark(); } draw(); return; }
-  if (hand.key && !picking) { const c = live.get(hand.key); const p = spot(e); put(c, p.map((v, i) => Math.round(Math.max(0, Math.min(WORLD[i] - c.card.size[i], v - hand.grip[i]))))); draw(); return; }
+  if (hand.key) { const c = live.get(hand.key); const p = spot(e); put(c, p.map((v, i) => Math.round(Math.max(0, Math.min(WORLD[i] - c.card.size[i], v - hand.grip[i]))))); draw(); return; }
   view.scrollTo({ left: hand.scroll[0] - (e.clientX - hand.x), top: hand.scroll[1] - (e.clientY - hand.y), behavior: 'instant' });
 });
 addEventListener('pointerup', (e) => {
   const h = hand; hand = null; if (!open || !h) return;
   if (!h.moved) { if (h.pin) startTie(h.key, spot(e)); else if (tie) endTie(h.key); else if (h.key) press(h.key); return; }
   if (tie) { endTie(cardAt(e)); return; }
-  if (h.key && !picking) { const c = live.get(h.key); c.li.classList.remove('held'); if (!free(c.at, c.card.size, h.key)) put(c, fit(boxes(h.key), middle(c), c.card.size, 2) ?? note.at[h.key]); note.at[h.key] = c.at; save(); sfx.pin(); jolt(2, 110); draw(); }
+  if (h.key) { const c = live.get(h.key); c.li.classList.remove('held'); if (!free(c.at, c.card.size, h.key)) put(c, fit(boxes(h.key), middle(c), c.card.size, 2) ?? note.at[h.key]); note.at[h.key] = c.at; save(); sfx.pin(); jolt(2, 110); draw(); }
 });
 addEventListener('pointercancel', () => { if (hand?.key) live.get(hand.key)?.li.classList.remove('held'); hand = null; });
-function press(key) { const { card } = live.get(key); if (!picking) lift(key); else if (can(card)) take(key); }
-view.addEventListener('mouseover', (e) => { const k = e.target.closest('.card')?.dataset.key; if (!stirred || hand || tie || (k && waiting.has(k))) return; const ok = k && can(live.get(k).card); const over = picking && k && !ok ? k : null; if (over !== peek) { peek = over; mark(); } if (ok) choose(k, false); });
+function press(key) { lift(key); }
+view.addEventListener('mouseover', (e) => { const k = e.target.closest('.card')?.dataset.key; if (!stirred || hand || tie || (k && waiting.has(k))) return; if (k) choose(k, false); });
 // 휠로 멀리, 가까이. 마우스가 있는 자리는 그대로 둔다
 let spun = 0; let spunAt = 0;
 view.addEventListener('wheel', (e) => {
@@ -305,7 +283,7 @@ $('.back').addEventListener('click', shut);
 reader.addEventListener('click', (e) => { if (e.target === reader) shut(); });
 
 /** 보드에서 물러난다: 수사 기록에서 왔으면 거기로, 들이미는 중이면 그만둔다 */
-function back() { if (picking) finish(null); else { sfx.click(); settle(); hide(); list(); } }
+function back() { sfx.click(); settle(); hide(); list(); }
 function list() {
   recall(); const mate = (key) => note.proven.find((l) => l.includes(key))?.find((k) => k !== key);
   records.open({ close: () => notebook.close(), board: () => { sfx.open(); records.hide(); unfold(); }, memo: memoOf, proof: (key) => mate(key)?.slice(2),
@@ -313,24 +291,20 @@ function list() {
     learned: (key) => { cards = cardsOf(store.state, (id) => note.spot[id]); return learned(key); } });
 }
 function unfold() {
-  open = true; el.classList.remove('hidden'); el.classList.toggle('picking', !!picking); $('.close').firstChild.textContent = tr(picking ? 'go.close' : 'book.back'); setHint(); recall();
+  open = true; el.classList.remove('hidden'); $('.close').firstChild.textContent = tr('book.back'); setHint(); recall();
   stirred = false; if (!ready) { ready = true; pave(); frame($('.rim'), PAD); }
-  render(); survey(); if (picking) { sel = null; mark(); draw(); }
+  render(); survey();
 }
 
 export const notebook = {
   isOpen: () => open || records.isOpen(),
   toggle() { if (this.isOpen()) this.close(); else this.open(); },
-  open() { sfx.open(); document.activeElement?.blur?.(); if (picking) unfold(); else list(); },
-  close() { if (picking) { finish(null); return; } sfx.close(); if (open) settle(); hide(); records.hide(); afterClose(); },
+  open() { sfx.open(); document.activeElement?.blur?.(); list(); },
+  close() { sfx.close(); if (open) settle(); hide(); records.hide(); afterClose(); },
   onClose(fn) { afterClose = fn; },
-  /** 들이밀 증거 고르기 → {clue, lie_id: 맞댈 증언} 또는 null. 그 증언이 거짓말인지는 서버만 안다. mode 'clue' 는 증거만 고른다 */
-  pick(npc, mode = 'present') {
-    return new Promise((resolve) => {
-      const say = mode === 'present' && cardsOf(store.state, () => null).some((c) => c.type === 'say' && c.npc === npc && !c.broken);
-      picking = { resolve, npc, mode, step: say ? 'testimony' : 'clue', lie_id: null, from: null }; this.open();
-    });
-  },
+  /** 내가 실로 이 증언에 이어 둔 증거. 들이밀 때 먼저 골라져 있다 */
+  tied(id) { recall(); return note.mine.find((l) => l.includes(`t:${id}`))?.find((k) => k.startsWith('c:'))?.slice(2); },
+  memo: (clue) => memoOf({ ...clue, type: 'clue' }),
   /** 그 증거의 그림. 화면 앞으로 들어 올릴 때 쓴다 (closeup.js) */
   picture(id) { const c = store.state.clues.find((v) => v.id === id); return c ? evidence(c.id, c.name) : null; },
   /** 조사해서 나온 증거: 그 물건의 현장 사진으로 꽂힌다. 2일차부터 생긴 자리는 사진이 없어서 서류로 꽂힌다 */
