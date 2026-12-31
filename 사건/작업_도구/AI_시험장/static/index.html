@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>WHO LIED? · AI 시험장</title>
+  <link rel="stylesheet" href="/static/style.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-left">
+      <h1 class="brand">WHO LIED? <span>AI 시험장</span></h1>
+      <span id="mode-badge" class="badge badge-mock">가짜 대답 모드</span>
+    </div>
+
+    <div class="topbar-center">
+      <div id="budget-pill" class="budget-pill">
+        <span>쓴 횟수 <strong id="budget-calls">0/200</strong></span>
+        <span class="sep">·</span>
+        <span>쓴 돈 <strong id="budget-cost">$0.0000/$2.00</strong></span>
+      </div>
+    </div>
+
+    <nav class="tabs" role="tablist">
+      <button class="tab-btn active" data-tab="chat" role="tab">1. 직접 시험하기</button>
+      <button class="tab-btn" data-tab="records" role="tab">2. CSV 일괄 실행 &amp; 기록</button>
+      <button class="tab-btn" data-tab="summary" role="tab">3. 결과 요약</button>
+    </nav>
+  </header>
+
+  <div id="global-banner" class="banner hidden"></div>
+
+  <main class="container">
+    <!-- ==================== 탭 1: 직접 시험하기 ==================== -->
+    <section id="tab-chat" class="tab-panel active">
+      <div class="chat-layout">
+        <!-- 왼쪽 패널 -->
+        <aside class="sidebar">
+          <div class="card">
+            <div class="case-switch">
+              <button class="case-btn active" data-case="village">수상한 마을 (9명)</button>
+              <button class="case-btn" data-case="ipo">상장 전야 (3명)</button>
+            </div>
+
+            <div id="day-picker-wrap" class="day-picker">
+              <span class="field-label">날짜 선택</span>
+              <div class="day-buttons">
+                <button class="day-btn active" data-day="1">첫째 날</button>
+                <button class="day-btn" data-day="2">둘째 날</button>
+                <button class="day-btn" data-day="3">셋째 날</button>
+              </div>
+            </div>
+
+            <div id="ipo-day-note" class="day-note hidden">
+              상장 전야 용의자는 <strong>첫날만</strong> 시험해요.
+            </div>
+
+            <div id="character-list" class="char-list"></div>
+
+            <div class="sidebar-actions">
+              <button id="btn-new-chat" class="btn btn-secondary btn-full">새 대화 시작하기</button>
+            </div>
+          </div>
+
+          <details id="hidden-box" class="card hidden-box">
+            <summary class="hidden-summary">이 사람이 숨기는 것 (누르면 열림)</summary>
+            <div id="hidden-content" class="hidden-content"></div>
+          </details>
+        </aside>
+
+        <!-- 오른쪽 패널 -->
+        <div class="chat-main card">
+          <div class="chat-header">
+            <div>
+              <h2 id="active-char-name">캐릭터를 골라 주세요</h2>
+              <p id="active-char-meta" class="muted"></p>
+            </div>
+            <span id="turn-counter" class="muted small">대화 0턴</span>
+          </div>
+
+          <div id="chat-stream" class="chat-stream">
+            <div class="empty-state">
+              왼쪽에서 캐릭터를 고르고 아래에 질문을 쳐 보세요.<br />
+              이어서 물을 수 있고, 대답마다 바로 판정과 메모를 남길 수 있어요.
+            </div>
+          </div>
+
+          <form id="ask-form" class="ask-form">
+            <select id="question-type" aria-label="질문 종류"></select>
+            <input
+              id="question-input"
+              type="text"
+              placeholder="캐릭터에게 물어볼 말을 입력하세요..."
+              autocomplete="off"
+              required
+            />
+            <button id="btn-ask" type="submit" class="btn btn-primary">물어보기</button>
+          </form>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 탭 2: CSV 일괄 실행 & 기록 ==================== -->
+    <section id="tab-records" class="tab-panel">
+      <div class="card batch-card">
+        <div class="card-head">
+          <div>
+            <h2>CSV 질문 한 번에 돌리기</h2>
+            <p class="muted small">질문 목록 CSV 파일을 올리면 차례로 물어보고 아래 표에 자동으로 저장해요. (판정은 사람이 고릅니다)</p>
+          </div>
+          <a href="/api/batch/template" class="btn btn-secondary btn-sm">예시 CSV 내려받기</a>
+        </div>
+
+        <div class="batch-controls">
+          <input id="csv-file-input" type="file" accept=".csv,text/csv" />
+          <button id="btn-batch-run" class="btn btn-primary" disabled>한 번에 돌리기</button>
+          <button id="btn-batch-stop" class="btn btn-danger hidden">중지</button>
+        </div>
+
+        <div id="batch-info" class="batch-info hidden"></div>
+        <div id="batch-progress-wrap" class="progress-wrap hidden">
+          <div class="progress-bar"><div id="batch-progress-fill" class="progress-fill"></div></div>
+          <span id="batch-progress-text" class="small muted">0 / 0</span>
+        </div>
+      </div>
+
+      <div class="card records-card">
+        <div class="card-head">
+          <div>
+            <h2>전체 시험 기록 <span id="records-count" class="count-pill">0건</span></h2>
+            <p class="muted small">모든 대답과 판정은 자동으로 저장돼요. 표에서 바로 사람 판정과 메모를 고칠 수 있어요.</p>
+          </div>
+          <div class="head-actions">
+            <button id="btn-export-filtered" class="btn btn-secondary btn-sm">필터 결과 CSV 내려받기</button>
+            <button id="btn-export-all" class="btn btn-primary btn-sm">전체 CSV 내려받기</button>
+            <button id="btn-clear-mock" class="btn btn-ghost btn-sm">가짜 기록만 비우기</button>
+          </div>
+        </div>
+
+        <!-- 사용자 요청: 판정별 · 캐릭터별 필터 -->
+        <div class="filter-bar">
+          <label class="filter-item">
+            <span>캐릭터별 필터</span>
+            <select id="filter-npc"></select>
+          </label>
+          <label class="filter-item">
+            <span>판정별 필터</span>
+            <select id="filter-verdict"></select>
+          </label>
+          <label class="filter-item">
+            <span>모드 필터</span>
+            <select id="filter-mode">
+              <option value="">전체 모드</option>
+              <option value="real">진짜 AI만</option>
+              <option value="mock">가짜 대답만</option>
+            </select>
+          </label>
+          <button id="btn-filter-reset" class="btn btn-ghost btn-sm">필터 초기화</button>
+        </div>
+
+        <div class="table-wrap">
+          <table class="records-table">
+            <thead>
+              <tr>
+                <th style="width: 115px;">시각 · 모드</th>
+                <th style="width: 120px;">캐릭터 · 일차</th>
+                <th style="width: 210px;">질문 종류 &amp; 질문</th>
+                <th>대답 &amp; 측정값</th>
+                <th style="width: 185px;">AI 후보 (판정 · 이유)</th>
+                <th style="width: 215px;">사람 판정 &amp; 메모</th>
+                <th style="width: 52px;">삭제</th>
+              </tr>
+            </thead>
+            <tbody id="records-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 탭 3: 결과 요약 ==================== -->
+    <section id="tab-summary" class="tab-panel">
+      <div class="summary-toolbar">
+        <p class="muted">
+          <strong>사람 판정을 확정한 기록</strong>만 아래 요약에 들어가요. (이 화면을 캡처해서 <code>결과/</code> 폴더에 넣으면 됩니다)
+        </p>
+        <div class="summary-mode-toggle">
+          <label>
+            <input type="checkbox" id="summary-real-only" />
+            진짜 AI 기록만 보기
+          </label>
+        </div>
+      </div>
+
+      <div class="kpi-grid" id="summary-kpis"></div>
+
+      <div class="card">
+        <h2>문제 유형별 분포</h2>
+        <div id="summary-problem-types" class="problem-chips"></div>
+      </div>
+
+      <div class="summary-two-col">
+        <div class="card">
+          <h2>캐릭터별 문제 비율</h2>
+          <div id="summary-by-char"></div>
+        </div>
+        <div class="card">
+          <h2>질문 종류별 문제 비율</h2>
+          <div id="summary-by-qtype"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>
