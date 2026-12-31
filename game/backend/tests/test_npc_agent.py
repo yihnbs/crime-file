@@ -323,3 +323,10 @@ def test_a_quote_is_not_the_end_of_a_sentence():
     assert limit_sentences(line) == line
     assert limit_sentences(line + " 귤이나 먹어.") == line
     assert limit_sentences("창밖에서 '놔! 너까지' 하더라고. 그게 다여. 그만 물어. 가.") == "창밖에서 '놔! 너까지' 하더라고. 그게 다여. 그만 물어."
+
+
+def test_rules_given_to_the_ai_are_not_spoken():
+    from app.npc_agent import whole
+    assert whole("그런 장부는 나는 몰라. … 아, 미안, 그건 쓰면 안 되는 말이었지.").startswith("그런 장부는 나는 몰라.")
+    assert "쓰면" not in whole("그런 장부 얘기는 나 같은 사람이 아는 게 아니여… 아, 미안, 그건 쓰면 안 되는 말이었지.")
+    assert whole("이거 하면 안 되는 말인데.") == "이거 하면 안 되는 말인데."

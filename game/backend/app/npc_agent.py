@@ -125,9 +125,12 @@ def named(text: str, me: str, me_ga: str) -> str:
     return "\n".join(map(line, text.split("\n")))
 
 
+ASIDE = re.compile(r"[^.!?…]*(?:쓰면 안 되는 (?:말|표현|낱말|단어))[^.!?…]*[.!?…]*")      # AI 가 저에게 주어진 규칙을 입 밖에 낸 문장
+
+
 def whole(line: str) -> str:
     """따옴표에서 뚝 끊긴 마지막 문장은 뺀다 ("소리가 나고 '놔!'"). 한국어 문장은 따옴표로 끝나지 않는다. 그 문장뿐이면 그대로 둔다"""
-    line = re.sub(r"(\S+), 아니,? \1(?=[.!?…]|$)", r"\1", line)      # '화장실이야, 아니 화장실이야'
+    line = re.sub(r"(\S+), 아니,? \1(?=[.!?…]|$)", r"\1", ASIDE.sub("", line).strip() or line)      # '화장실이야, 아니 화장실이야'
     return CJK.search(line) and re.sub(r"(?<=[.!?…])\s+[^.!?…'\"‘“]*['\"‘“][^'\"’”]*['\"’”]$", "", line.strip()) or line
 
 
