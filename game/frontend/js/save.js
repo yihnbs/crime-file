@@ -46,6 +46,8 @@ export async function slots() {
     return got;
   } catch (e) { console.warn(e); return { count: 5, slots: [] }; }
 }
+/** 처음부터 다시 하기 전에, 하던 판 d 를 n번 칸에 옮겨 둔다. 못 하면 오류 */
+export const putAside = (n, d) => call(`/${n}`, 'PUT', JSON.stringify({ sid: d.sid, spot: d.spot, seen: d.seen }));
 /** n번 칸을 비운다 */
 export const erase = (n) => call(`/${n}`, 'DELETE', '{}');
 /** n번 칸의 판을 꺼내 온다. 칸은 그대로 남는다 */

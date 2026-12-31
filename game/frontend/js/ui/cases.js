@@ -136,15 +136,15 @@ function frame(now, last) {
 
 /** 사건을 고른다. {id: 고른 사건, old: 이어서 할 판 (처음부터면 null)}, 뒤로 가면 null. saves: 사건마다의 자동 저장 {id: 판}.
  *  화살표는 두 층이다. 위층(사건 그림)에서는 ← → 로 사건을 고르고, ↓ 나 Space 로 내려가면 ← → 로 「이어서 하기 / 처음부터 다시」를 고른다. ↑ 나 Esc 로 올라온다.
- *  하던 판이 없는 사건은 위층에서 바로 시작한다. 「처음부터 다시」는 한 번 더 물어본다. 다른 사건의 기록은 건드리지 않는다 */
-export async function chooseCase({ saves = {} } = {}) {
+ *  하던 판이 없는 사건은 위층에서 바로 시작한다. 「처음부터 다시」는 한 번 더 물어본다. free: 하던 판을 옮겨 둘 빈 저장 칸 (다 찼으면 null). 다른 사건의 기록은 건드리지 않는다 */
+export async function chooseCase({ saves = {}, free = null } = {}) {
   await ready;
   const go = root.querySelector('.go'); const again = root.querySelector('.again'); const keys = root.querySelector('.keys');
   let sure = false; let down = false; let low = 0;      // down: 아래층(단추)에 있는가 · low: 두 단추 가운데 어느 쪽 (0 이어서 · 1 처음부터)
   const old = () => (CASES[at].open ? saves[CASES[at].id] : null);
   const draw = () => {
     const c = CASES[at]; go.textContent = !c.open ? tr('cases.soon') : old() ? tr('cases.resume') : tr('cases.take'); go.className = `go${c.open ? '' : ' soon'}${down && !low ? ' on' : ''}`;
-    again.classList.toggle('hidden', !old()); again.classList.toggle('on', down && !!low); root.classList.toggle('up', !down); again.classList.toggle('sure', sure); again.textContent = sure ? tr('cases.sure') : tr('cases.again');
+    again.classList.toggle('hidden', !old()); again.classList.toggle('on', down && !!low); root.classList.toggle('up', !down); again.classList.toggle('sure', sure && !free); again.textContent = sure ? (free ? tr('cases.spare', free) : tr('cases.sure')) : tr('cases.again');
     keys.textContent = down ? tr(old() ? 'cases.keys_down_old' : 'cases.keys_down') : tr(!c.open ? 'cases.keys_soon' : old() ? 'cases.keys_old' : 'cases.keys');
   };
   const mark = (i) => {
@@ -162,7 +162,7 @@ export async function chooseCase({ saves = {} } = {}) {
       const c = CASES[at]; const d = old(); if (!c.open) { sfx.deny(); go.classList.remove('no'); void go.offsetWidth; go.classList.add('no'); return; }
       if (d && !down) { put(true, 0); return; }
       if (d && !low) { end({ id: c.id, old: d }); return; }
-      if (d && !d.kept && !sure) { sure = true; draw(); sfx.deny(); return; }
+      if (d && !d.kept && !sure) { sure = true; draw(); sfx[free ? 'click' : 'deny'](); return; }
       if (inked) return; inked = performance.now(); shot = null; sfx.stamp(); root.classList.add('going'); document.removeEventListener('keydown', key, true); root.onclick = root.onpointermove = null; const hush = (e) => { e.preventDefault(); e.stopPropagation(); }; document.addEventListener('keydown', hush, true);
       setTimeout(() => { document.removeEventListener('keydown', hush, true); done({ id: c.id, old: null }); }, DIVE[1] * 1000 + 120);
     };

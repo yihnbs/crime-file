@@ -20,7 +20,7 @@ import { titleMenu } from './ui/plot.js';
 import { openNews, closeNews } from './ui/news.js';
 import { pause, goHome, quit } from './ui/pause.js';
 import * as mood from './mood.js';
-import { cutOff, dayOf, loadFrom, resume, saveTo, slots } from './save.js';
+import { cutOff, dayOf, loadFrom, putAside, resume, saveTo, slots } from './save.js';
 import { pickSlot, slotsOpen } from './ui/slots.js';
 import { openOptions, optionsOpen } from './ui/options.js';
 import { logOpen } from './ui/log.js';
@@ -312,9 +312,9 @@ async function caseTitle(id) {
 /** 메인 화면과 사건 고르기. 저장된 판이 없으면 이어하기는 흐리게 나오고 못 고른다. {which: 고른 사건의 id, old: 이어할 판 (새 판이면 null)} */
 async function menu() {
   const cut = cutOff(); const go = chosen() ?? (cut ? 0 : null); if (go !== null) try { const old = await loadFrom(go); show('#black'); return { which: old.case, old }; } catch { sfx.deny(); toast(tr('save.load_fail'), 'warn'); }      // 생명칸이 다 꺼져서 고른 데로, 또는 하던 중에 창이 새로 열려서 그 자리로
-  let full; let auto = []; let old = null; let pick = null; let at = null;
+  let full; let count; let auto = []; let old = null; let pick = null; let at = null;
   while (!pick) {
-    ({ slots: full } = await slots()); auto = full.filter((d) => d.n <= 0); const top = auto[0] ?? full[0];              // 칸을 지우고 돌아왔을 수 있으니 매번 다시 읽는다
+    ({ slots: full, count } = await slots()); auto = full.filter((d) => d.n <= 0); const top = auto[0] ?? full[0];              // 칸을 지우고 돌아왔을 수 있으니 매번 다시 읽는다
     pick = await homeScreen([{ id: 'load', label: tr('home.load'), note: top ? dayOf(top) : tr('home.none'), off: !top }, { id: 'new', label: tr('home.new') }, { id: 'options', label: tr('options.title') }, { id: 'quit', label: tr('go.quit'), ask: tr('home.quit_ask') }], at);
     at = pick;
     if (pick === 'options') { await openOptions(); pick = null; continue; }
@@ -324,10 +324,13 @@ async function menu() {
       if (n === null) { pick = null; continue; }
       try { old = await loadFrom(n); pick = old.case; break; } catch { sfx.deny(); toast(tr('save.load_fail'), 'warn'); pick = null; continue; }
     }
+    const free = Array.from({ length: count }, (_, i) => i + 1).find((n) => !full.some((d) => d.n === n)) ?? null;
     do {
-      closeHome(); bgm('maze'); const got = await chooseCase({ saves: Object.fromEntries(auto.map((d) => [d.case, d])) }); closeCases(); pick = got?.id ?? null;                 // 뒤로 가면 null: 다시 메인 화면
+      closeHome(); bgm('maze'); const got = await chooseCase({ saves: Object.fromEntries(auto.map((d) => [d.case, d])), free }); closeCases(); pick = got?.id ?? null;                 // 뒤로 가면 null: 다시 메인 화면
       if (got?.old) { try { old = await loadFrom(got.old.n); break; } catch { sfx.deny(); toast(tr('save.load_fail'), 'warn'); pick = null; } }
     } while (pick && !(await caseTitle(pick)));
+    const was = pick && !old && auto.find((d) => d.case === pick);                                    // 처음부터 다시: 하던 판은 빈 저장 칸에 남긴다
+    if (was && !was.kept && free) try { await putAside(free, was); } catch { sfx.deny(); toast(tr('save.slots_fail'), 'warn'); stopTitle(); hide('#title'); closeWitnessTitle(); closeVillageTitle(); pick = null; }
   }
   stopBgm(1.5);
   await fadeOut(400);

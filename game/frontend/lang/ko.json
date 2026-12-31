@@ -200,6 +200,7 @@
  "cases.none": "없음 · 처음이면 40분~1시간",
  "cases.cannot": "아직 할 수 없다",
  "cases.again": "처음부터 다시",
+ "cases.spare": "하던 판은 {0}번 칸에 저장된다. 한 번 더",
  "cases.sure": "기록이 지워진다. 한 번 더",
  "cases.stamp": "수사 시작",
  "cases.take": "이 사건 맡기",

@@ -200,6 +200,7 @@
  "cases.none": "None · about 40-60 minutes",
  "cases.cannot": "Not playable yet",
  "cases.again": "Start over",
+ "cases.spare": "Your game is kept in slot {0}. Press again",
  "cases.sure": "This erases your record. Press again",
  "cases.stamp": "CASE OPEN",
  "cases.take": "Take this case",
