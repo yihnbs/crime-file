@@ -326,6 +326,12 @@ def test_the_night_between_two_and_three(play):
     t = play("lookback")["look"]
     assert "오세라에게 「안 놔줬대」라는 말을 들었다.\n단추를 떠올릴 때, 그 말이 같이 떠올랐다.\n「손」이라고 쳤다." in text_of(t) and "「…제가 그랬어요.」라고 말했다." in text_of(t)
     assert [l["who"] for l in t["night"]["talk"]] == ["박말례", "오세라"] * 2
+    m = t["night"]["map"]
+    assert [(p["id"], p["told"]) for p in m["talk"]] == [("sunja", False), ("sera", True), ("doyun", False), ("mansu", False)]      # 나에게 말해 준 사람만
+    assert all(any(w and w in p["text"] for w in p["mark"]) for p in m["talk"]) and "섞였다" in m["me"]["note"]
+    en = play.client.post("/api/w/lookback", json={"sid": play.sid}, headers={"X-Lang": "en"}).json()["look"]
+    en["night"].pop("talk"), [p.pop("text") for p in en["night"]["map"]["talk"]]                       # 그 판에서 한국어로 나눈 말은 그대로 남는다
+    assert not re.search("[가-힣]", json.dumps([en["title"], en["night"], en["last"]], ensure_ascii=False))
 
 
 def test_looking_back_without_the_night(play):

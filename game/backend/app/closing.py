@@ -67,7 +67,7 @@ def talk(store, load, sid: str, b: dict, names: dict, llm, health: Health) -> No
     s, c = load(sid), b["close"]
     days.settle(s, b)
     night, most, calls = s.nights[b["id"]], sum(len(p["lines"]) for p in c["pairs"]), s.flags.get("ai_calls", 0)
-    ask = not night["asked"] and health.on and hasattr(llm, "say") and calls + most <= GAME_CALLS
+    ask = c.get("lang") in (None, now.get()) and not night["asked"] and health.on and hasattr(llm, "say") and calls + most <= GAME_CALLS
     night["asked"] = True                             # 부르기 전에 적는다. 화면을 다시 열어도 두 번 안 부른다
     if ask:
         s.flags["ai_calls"] = calls + most            # 먼저 다 센 것으로 적고, 안 부른 만큼은 끝나고 돌려준다

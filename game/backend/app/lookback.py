@@ -3,7 +3,7 @@
 글은 전부 days.json 의 lookback 에 있다.
 - moments : 순간들 [{need, when, spare, lines}]. need 가 다 적혀 있고 when 이 맞는 것만, 차례대로 most 개까지. spare 는 자리가 남을 때만
 - clean   : 한 번도 안 틀렸다고 볼 조건. 맞으면 깃발 clean
-- night   : 하루 마감에 나눈 말을 보여 주는 자리 · last 마지막 줄 · last_night 마지막 밤의 토막들
+- night   : 하루 마감에 나눈 말을 보여 주는 자리 (map 이 있으면 소문이 퍼지는 과정으로) · last 마지막 줄 · last_night 마지막 밤의 토막들
 글 속의 {이름} 은 facts 가 채우고, {을/를} 은 바로 앞 글자의 받침에 따라 갈린다. 맞았다, 틀렸다는 말은 하지 않는다.
 """
 import re
@@ -45,6 +45,17 @@ def facts(content: Content, s: GameState, spec: dict) -> dict:
     return out
 
 
+def rumor(m: dict, s: GameState, f: dict, known: dict) -> dict:
+    """소문이 퍼지는 과정. 그 판에서 실제로 나눈 말(nights)에서 소문이 든 줄을 고르고, 나에게 말해 준 사람(heard)과 내 기억에 섞였는지(mixed)를 붙인다"""
+    told = list(dict.fromkeys(n["value"] for n in s.notes if n["key"] == "heard"))
+    rows = []
+    for t in m["talk"]:
+        said = [l["text"] for l in s.nights[m["close"]]["talks"][t["pair"]] if l["who"] == t["who"]]
+        line = t["told"] if t["who"] in told and "told" in t else next((x for x in said if t["find"] in x), said[0])
+        rows.append({"id": t["who"], "name": known[t["who"]]["name"], "face": t["face"], "text": line, "mark": t["mark"], "note": t["note"], "told": t["who"] in told})
+    return {"title": m["title"], "talk": rows, "me": m["me"]["mixed" if f.get("mixed") else "heard" if told else "none"], "first": m["first"], "end": m["end"]}
+
+
 def look(content: Content, s: GameState) -> dict | None:
     """화면에 보낼 세 덩어리: {title 제목, moments 순간들 [{tag 언제, lines}, ...], night 밤에 나눈 말 {before, talk: [{who, text}], after} 또는 null, last 마지막 줄들}"""
     spec = (content.days or {}).get("lookback")
@@ -60,7 +71,7 @@ def look(content: Content, s: GameState) -> dict | None:
     night, known, shown = spec["night"], days.people(content), None
     if night["close"] in s.nights:
         talk = s.nights[night["close"]]["talks"][night["pair"]]
-        shown = {"before": night["before"], "talk": [{"who": known[l["who"]]["name"], "text": l["text"]} for l in talk], "after": night["after"]}
+        shown = {**({"map": rumor(night["map"] | {"close": night["close"]}, s, f, known)} if "map" in night else {}), "before": night["before"], "talk": [{"who": known[l["who"]]["name"], "text": l["text"]} for l in talk], "after": night["after"]}
     if not fits and not shown:                                       # 기록이 생기기 전에 끝낸 판이다
         return None
     return {"title": spec["title"], "moments": [{"tag": m["tag"], "lines": [fill(l["text"], f) for l in m["lines"] if days.holds(l.get("when"), trial)]} for m in fits], "night": shown, "last": spec["last"]}

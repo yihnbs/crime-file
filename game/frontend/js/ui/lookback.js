@@ -5,6 +5,7 @@ import { sfx } from '../audio.js';
 import { tr } from '../i18n.js';
 import { covered } from './kit.js';
 import { strokes } from './night.js';
+import { rumor } from './rumor.js';
 
 const LOOK = `
 #lookback { position: absolute; inset: 0; z-index: 42; background: var(--night); cursor: pointer; font: var(--s) / 1.5 var(--font-small); color: var(--ink); word-break: keep-all; }
@@ -39,12 +40,13 @@ export async function lookBack(ask = api.lookback) {
   const line = (text, cls) => { const at = el('p', cls); put(at, '', text); todo.push([at, text]); return at; };
   const cards = [
     () => el('section', 'days', ...moments.map((m) => el('div', 'row', el('b', '', m.tag), el('div', '', ...m.lines.map((t) => line(t)))))),
-    night && (() => el('section', 'night', line(night.before, 'dim'), ...night.talk.map((t) => el('div', 'said', el('b', '', t.who), line(t.text))), line(night.after, 'dim'))),
+    night?.map ? null : night && (() => el('section', 'night', line(night.before, 'dim'), ...night.talk.map((t) => el('div', 'said', el('b', '', t.who), line(t.text))), line(night.after, 'dim'))),
     () => el('section', 'last', ...last.map((t, i) => line(t, i ? 'dim' : ''))),
   ].filter(Boolean);
   d.append(style, el('h2', '', title), el('div', 'cork'));
   try {
     for (const card of cards) {
+      if (night?.map && card === cards.at(-1)) { d.querySelectorAll('.next, .tip').forEach((n) => n.remove()); await rumor(d, night.map, { wait, skip: () => fast, again: () => { fast = false; } }); }
       fast = false; todo = []; d.querySelectorAll('.next, .tip').forEach((n) => n.remove()); d.append(card());
       for (const [at, text] of todo) {
         const all = [...text];
