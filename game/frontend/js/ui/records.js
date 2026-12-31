@@ -4,7 +4,7 @@
 import { tr } from '../i18n.js';
 import { store } from '../api.js';
 import { sfx } from '../audio.js';
-import { BUST } from '../busts.js';
+import { BUST, MUG } from '../busts.js';
 import { nameOf, people } from './board_plan.js';
 import { evidence } from './evidence.js';
 
@@ -21,10 +21,10 @@ const when = (w) => (typeof w === 'string' ? w : w ? `${day(w.day)}${w.night ? `
 const rows = (list) => { const d = tag('dl'); for (const [k, v] of list) if (v) d.append(tag('dt', '', tr(k)), tag('dd', '', v)); return d; };
 const pairs = (list) => tag('dl', '', ...list.flatMap(([k, v]) => [tag('dt', '', k), tag('dd', '', v)]));
 const load = {}; const image = (src) => (load[src] ||= (() => { const i = new Image(); i.src = src; return i.decode().then(() => i); })());
-/** 얼굴 (흉상 시트의 첫 칸) */
+/** 얼굴 (대화창과 같이 크기를 맞춘 시트의 첫 칸) */
 function face(id) {
-  const c = tag('canvas', 'bust'); const b = BUST[id]; [c.width, c.height] = b ?? [200, 200];
-  if (b || id === 'jaekyung') image(b ? `assets/bust_${id}.png` : 'assets/portraits/jaegyeong_normal.png').then((i) => { if (b) c.getContext('2d').drawImage(i, 0, 0); else { [c.width, c.height] = [i.width, i.height]; c.getContext('2d').drawImage(i, 0, 0); } }).catch(() => {});
+  const c = tag('canvas', 'bust'); const b = BUST[id]; [c.width, c.height] = b ? MUG : [200, 200];
+  if (b || id === 'jaekyung') image(b ? `assets/bust_${id}_s.png` : 'assets/portraits/jaegyeong_normal.png').then((i) => { if (b) c.getContext('2d').drawImage(i, 0, 0); else { [c.width, c.height] = [i.width, i.height]; c.getContext('2d').drawImage(i, 0, 0); } }).catch(() => {});
   return c;
 }
 const saidBy = (id) => store.state.testimonies.filter((t) => t.npc === id);
