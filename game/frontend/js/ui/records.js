@@ -58,7 +58,7 @@ const PAGE = {
     const ul = tag('ul', 'says', ...l.slice(from, from + LIST).map((t) => { const li = tag('li', `${t === x ? 'on' : ''}${t.broken ? ' lie' : ''}${book.fresh(key(t.id)) ? ' fresh' : ''}`, face(t.npc), tag('b', '', nameOf(store.state, t.npc)), tag('span', '', t.text)); li.onclick = () => choose(t.id); return li; }));
     const by = x.broken && store.state.clues.find((c) => c.id === book.proof(key(x.id)));
     const name = tag('div', '', tag('h2', '', tr('board.said_by', nameOf(store.state, x.npc))), tag('small', '', job(x.npc, who)));
-    return [tag('main', 'split', ul, tag('div', 'txt', tag('div', 'who', face(x.npc), name, x.broken ? tag('em', 'stamp', tr('book.lie')) : null), rows([['book.heard', when(n.got)], ['book.where', n.at], ['book.asked', n.ask]]), tag('p', `q${x.broken ? ' cut' : ''}`, quote(x.text)),
+    return [tag('main', 'split', ul, tag('div', 'txt', tag('div', 'who', face(x.npc), name, x.broken ? tag('em', 'stamp', tr('book.lie')) : null), rows([['book.heard', when(n.got)], ['book.where', n.at], ['book.asked', n.ask]]), n.memo ? tag('p', 'why', n.memo) : null, tag('p', `q${x.broken ? ' cut' : ''}`, quote(x.text)),
       by ? tag('div', 'proof', evidence(by.id, by.name), tag('div', '', tag('small', '', tr('book.proof')), tag('b', '', by.name), tag('span', '', by.text))) : null))];
   },
   person(x) {

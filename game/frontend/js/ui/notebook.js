@@ -100,7 +100,7 @@ function learned(key) {
 function memoOf(c) { const key = `note.${c.id}`; const own = c.type !== 'person' && store.state.case !== 'village' ? tr(key) : key; return own !== key ? own.split('\n') : (c.text || c.sub).split(/\n|(?<=[가-힣a-z\d)]\.)\s+(?=[^)])/); }
 /** 옆 종이에 적힌 메모. 한 줄에 사실 하나. 따로 적어 둔 메모(lang 의 note.*)가 없으면 증거의 글을 문장마다 나눈다. 말은 그대로 옮긴다 */
 function jotted(c, more) {
-  const ul = document.createElement('ul'); const lines = c.type === 'say' ? [quote(c.text)] : memoOf(c);
+  const ul = document.createElement('ul'); const lines = c.type === 'say' ? [store.state.pages?.said?.[c.id]?.memo, quote(c.text)].filter(Boolean) : memoOf(c);
   ul.append(...lines.map((t) => tag('li', t)), ...more.map((t) => tag('li', t, 'learned'))); return ul;
 }
 function mark() {
