@@ -25,7 +25,7 @@ const office = {
   ],
 };
 
-const lobby = { look: LOBBY_LOOK, anchor: LOBBY_ANCHOR, cast: ['det', 'guard'], build: buildLobby };
+const lobby = { look: LOBBY_LOOK, anchor: LOBBY_ANCHOR, cast: ['det', 'guard', 'kim'], build: buildLobby };
 
 const gukbap = { look: GUKBAP_LOOK, anchor: GUKBAP_ANCHOR, cast: ['det', 'owner', 'kim'], build: buildGukbap, ...GUKBAP_LIFE };
 const server = { look: SERVER_LOOK, anchor: SERVER_ANCHOR, cast: ['det', 'jiho'], build: buildServer };
