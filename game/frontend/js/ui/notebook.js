@@ -196,7 +196,7 @@ function sheet(key) {
   if (card.type === 'person') {
     line(card.sub, 'sub'); const said = cards.filter((v) => v.npc === card.id); const seen = links.filter(([a, b]) => b === key && a[0] === 'c').map(([a]) => live.get(a).card.name);
     for (const t of said) line(quote(t.text), t.broken ? 'lie' : 'quote'); if (seen.length) line(tr('board.named', seen.join(', ')), 'sub'); if (!said.length && !seen.length) line(tr('board.nothing'), 'sub');
-  } else if (card.type === 'say') { line(quote(card.text), card.broken ? 'lie' : 'quote'); if (card.broken) line(tr('board.broken'), 'sub'); } else line(card.text);
+  } else if (card.type === 'say') { const memo = store.state.pages?.said?.[card.id]?.memo; if (memo) line(memo); line(quote(card.text), card.broken ? 'lie' : 'quote'); if (card.broken) line(tr('board.broken'), 'sub'); } else line(card.text);
   const pic = !!PHOTO[card.kind]; page.classList.toggle('with-pic', pic); $('.pages').append(page);
   const h = Math.max(pic ? 112 : 70, Math.ceil(box.offsetHeight / unit())); const cv = paper(card.kind === 'face' ? 'photo' : card.kind, wide, h, card.key); page.style.setProperty('--h', h); page.prepend(cv); if (pic) photo(cv, card, [14, 16, 92, 78]).catch(() => {});
   if (!note.read.includes(key)) { note.read.push(key); save(); }
