@@ -1,7 +1,7 @@
 {
  "ask.gate.q": "The last person to come in was you, Ms. Han.",
  "ask.gate.options.alone.text": "We were the only two in the building.",
- "ask.gate.options.inside.text": "It only logs people coming in. Someone already inside wouldn't show.",
+ "ask.gate.options.inside.text": "It means no one came in after me. Someone could already have been inside.",
  "ask.gate.options.fake.text": "Someone altered the log.",
  "ask.button.q": "You were holding Jung Dain's button.",
  "ask.button.options.fight.text": "It came off while we were fighting.",

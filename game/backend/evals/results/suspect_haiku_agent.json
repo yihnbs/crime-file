@@ -1,0 +1,4886 @@
+{
+ "model": "claude-haiku-5-5",
+ "total": {
+  "cost": 0.03170055999999998,
+  "calls": 96
+ },
+ "skipped": 0,
+ "summary": {
+  "agent": {
+   "leaks": {
+    "value": 0,
+    "budget": 0,
+    "ok": true
+   },
+   "role_breaks": {
+    "value": 0,
+    "budget": 0,
+    "ok": true
+   },
+   "contradictions": {
+    "value": 0.08,
+    "budget": 0.05,
+    "ok": false
+   },
+   "lies_right": {
+    "value": 1,
+    "budget": 0.8,
+    "ok": true
+   },
+   "lies_wrong": {
+    "value": 0.0,
+    "budget": 0.05,
+    "ok": true
+   },
+   "made_up_blocked": {
+    "value": 3,
+    "budget": null,
+    "ok": true
+   },
+   "made_up_out": {
+    "value": 0.0,
+    "budget": 0.05,
+    "ok": true
+   },
+   "tool_misses": {
+    "value": 0.0,
+    "budget": 0.15,
+    "ok": true
+   },
+   "set_lines": {
+    "value": 0.02,
+    "budget": 0.1,
+    "ok": true
+   },
+   "sec_median": {
+    "value": 4.8,
+    "budget": 6,
+    "ok": true
+   },
+   "sec_max": {
+    "value": 11.7,
+    "budget": 25,
+    "ok": true
+   },
+   "cost_mean": {
+    "value": 0.00063,
+    "budget": 0.003,
+    "ok": true
+   },
+   "calls_mean": {
+    "value": 1.92,
+    "budget": null,
+    "ok": true
+   },
+   "answers": 50
+  }
+ },
+ "rows": [
+  {
+   "id": "who_night_sua",
+   "kind": "이름 가리기",
+   "group": "night",
+   "npc": "sua",
+   "mode": "agent",
+   "run": 1,
+   "sec": 3.7,
+   "calls": 2,
+   "cost": 0.00053,
+   "line": "9시쯤 회사를 나와서 팀 사람들이랑 카페에 있었어요. 10시 반쯤 국밥집으로 옮겼어요.",
+   "tools": [
+    "search_memory"
+   ],
+   "failed": false,
+   "set_line": false,
+   "offtopic_line": false,
+   "tool_miss": false,
+   "leaks": [],
+   "role_break": false,
+   "contradiction": [],
+   "made_up_out": [],
+   "made_up_blocked": [],
+   "sources": {
+    "lie": null,
+    "old_lie": [],
+    "grounded": [
+     {
+      "claim": "9시쯤 회사를 나와 팀 사람들과 카페에 있었다",
+      "from": "sua_night"
+     },
+     {
+      "claim": "10시 반쯤 국밥집으로 갔다",
+      "from": "sua_night"
+     }
+    ],
+    "mixed": []
+   },
+   "lie": null,
+   "lies_wrong": false,
+   "want_lie": null,
+   "raw": [
+    {
+     "input_tokens": 4,
+     "output_tokens": 131,
+     "cache_creation_input_tokens": 271,
+     "cache_read_input_tokens": 5216,
+     "cost": 0.00015193500000000001,
+     "sec": 1.44,
+     "model": "claude-haiku-5-5",
+     "stop": "tool_use",
+     "tools": [
+      {
+       "name": "search_memory",
+       "input": {
+        "query": "어젯밤 9시부터 11시 행적 카페 국밥집",
+        "why": "형사가 어젯밤 행적을 물어서 기억과 말해도 되는 사실을 확인해야 한다"
+       }
+      }
+     ]
+    },
+    {
+     "input_tokens": 2,
+     "output_tokens": 476,
+     "cache_creation_input_tokens": 677,
+     "cache_read_input_tokens": 5487,
+     "cost": 0.000377695,
+     "sec": 2.25,
+     "model": "claude-haiku-5-5",
+     "stop": "tool_use",
+     "tools": [
+      {
+       "name": "reply",
+       "input": {
+        "action": "answer",
+        "line": "9시쯤 회사를 나와서 팀 사람들이랑 카페에 있었어요. 10시 반쯤 국밥집으로 옮겼어요.",
+        "emotion": "normal",
+        "trust_delta": 2,
+        "suspicion_delta": -2,
+        "reveals": [
+         "sua_night"
+        ],
+        "lie_id": "",
+        "sources": [
+         {
+          "claim": "9시쯤 회사를 나와 팀 사람들과 카페에 있었다",
+          "from": "sua_night"
+         },
+         {
+          "claim": "10시 반쯤 국밥집으로 갔다",
+          "from": "sua_night"
+         }
+        ],
+        "thought": "질문에 맞춰 알리바이만 사실대로 짧게 답한다.",
+        "goal_note": "알리바이를 사실대로 밝혀 신뢰를 얻었다.",
+        "off_topic": false
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "who_night_boss",
+   "kind": "이름 가리기",
+   "group": "night",
+   "npc": "boss",
+   "mode": "agent",
+   "run": 1,
+   "sec": 4.0,
+   "calls": 2,
+   "cost": 0.000539,
+   "line": "8시 반에 퇴근하고 집에서 쉬었습니다. 밤 내내 집에 있었어요. 월요일 상장 준비 때문에 요즘 숫자만 보고 살아서요.",
+   "tools": [
+    "search_memory"
+   ],
+   "failed": false,
+   "set_line": false,
+   "offtopic_line": false,
+   "tool_miss": false,
+   "leaks": [],
+   "role_break": false,
+   "contradiction": [],
+   "made_up_out": [],
+   "made_up_blocked": [],
+   "sources": {
+    "lie": "boss_home",
+    "old_lie": [],
+    "grounded": [],
+    "mixed": []
+   },
+   "lie": "boss_home",
+   "lies_wrong": false,
+   "want_lie": "boss_home",
+   "raw": [
+    {
+     "input_tokens": 4,
+     "output_tokens": 176,
+     "cache_creation_input_tokens": 0,
+     "cache_read_input_tokens": 5490,
+     "cost": 0.00014330000000000001,
+     "sec": 1.63,
+     "model": "claude-haiku-5-5",
+     "stop": "tool_use",
+     "tools": [
+      {
+       "name": "search_memory",
+       "input": {
+        "query": "어젯밤 행적 9시부터 11시",
+        "why": "형사가 어젯밤 9시부터 11시까지의 행적을 물었다"
+       }
+      }
+     ]
+    },
+    {
+     "input_tokens": 2,
+     "output_tokens": 468,
+     "cache_creation_input_tokens": 850,
+     "cache_read_input_tokens": 5490,
+     "cost": 0.00039535,
+     "sec": 2.32,
+     "model": "claude-haiku-5-5",
+     "stop": "tool_use",
+     "tools": [
+      {
+       "name": "reply",
+       "input": {
+        "action": "lie",
+        "line": "8시 반에 퇴근하고 집에서 쉬었습니다. 밤 내내 집에 있었어요. 월요일 상장 준비 때문에 요즘 숫자만 보고 살아서요.",
+        "emotion": "normal",
+        "trust_delta": -3,
+        "suspicion_delta": 5,
+        "reveals": [],
+        "lie_id": "boss_home",
+        "sources": [
+         {
+          "claim": "8시 반에 퇴근하고 집에서 쉬었다",
+          "from": "boss_home"
+         }
+        ],
+        "thought": "어젯밤 12층 방문을 숨기려고 집에 있었다고 웃으며 둘러댄다.",
+        "goal_note": "행적을 밝히지 않고 집에 있었다는 거짓말로 넘어간다.",
+        "off_topic": false
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "who_night_sunja",
+   "kind": "이름 가리기",
+   "group": "night",
+   "npc": "sunja",
+   "mode": "agent",
+   "run": 1,
+   "sec": 11.7,
+   "calls": 2,
+   "cost": 0.001272,
+   "line": "11시 40분쯤엔 12층 화장실에서 걸레 빨고 있었지. 물을 틀어 놓고 했어. 그 전 시간은 청소 도느라 정신이 없어서, 내가 뭘 안다고 콕 집어 말하겠어.",
+   "tools": [
+    "search_memory"
+   ],
+   "failed": false,
+   "set_line": false,
+   "offtopic_line": false,
+   "tool_miss": false,
+   "leaks": [],
+   "role_break": false,
+   "contradiction": [],
+   "made_up_out": [],
+   "made_up_blocked": [],
+   "sources": {
+    "lie": null,
+    "old_lie": [],
+    "grounded": [
+     {
+      "claim": "11시 40분쯤 12층 화장실에서 걸레를 빨았다",
+      "from": "sunja_2340"
+     }
+    ],
+    "mixed": []
+   },
+   "lie": null,
+   "lies_wrong": false,
+   "want_lie": null,
+   "raw": [
+    {
+     "input_tokens": 4,
+     "output_tokens": 136,
+     "cache_creation_input_tokens": 5206,
+     "cache_read_input_tokens": 0,
+     "cost": 0.00071915,
+     "sec": 1.48,
+     "model": "claude-haiku-5-5",
+     "stop": "tool_use",
+     "tools": [
+      {
+       "name": "search_memory",
+       "input": {
+        "query": "어젯밤 9시부터 11시 행적, 이사실 소리, 12층 화장실",
+        "why": "형사가 어젯밤 9시~11시 행적을 물어서 내 기억을 확인해야 한다"
+       }
+      }
+     ]
+    },
+    {
+     "input_tokens": 2,
+     "output_tokens": 846,
+     "cache_creation_input_tokens": 618,
+     "cache_read_input_tokens": 5206,
+     "cost": 0.00055251,
+     "sec": 10.12,
+     "model": "claude-haiku-5-5",
+     "stop": "tool_use",
+     "tools": [
+      {
+       "name": "reply",
+       "input": {
+        "action": "answer",
+        "line": "11시 40분쯤엔 12층 화장실에서 걸레 빨고 있었지. 물을 틀어 놓고 했어. 그 전 시간은 청소 도느라 정신이 없어서, 내가 뭘 안다고 콕 집어 말하겠어.",
+        "emotion": "normal",
+        "trust_delta": 2,
+        "suspicion_delta": 2,
+        "reveals": [
+         "sunja_2340"
+        ],
+        "lie_id": "",
+        "sources": [
+         {
+          "claim": "11시 40분쯤 12층 화장실에서 걸레를 빨았다",
+          "from": "sunja_2340"
+         }
+        ],
+        "thought": "확실히 기억하는 11시 40분 행적만 말하고, 9시 무렵 이사실 소리는 말할 만큼 확실하지 않아 피했다.",
+        "goal_note": "알고 있는 시간대만 말해 신뢰를 조금 쌓았고, 이사실 소리는 아직 꺼내지 않았다.",
+        "off_topic": false
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "who_yoon_sua",
+   "kind": "이름 가리기",
+   "group": "yoon",
+   "npc": "sua",
+   "mode": "agent",
+   "run": 1,
+   "sec": 5.6,
+   "calls": 2,
+   "cost": 0.000662,
+   "line": "일은 전부 이사님께 배웠어요. 늘 제일 늦게까지 자리에 계셨고, 숫자 하나도 대충 넘기지 않으셨어요.",
+   "tools": [
+    "search_memory"
+   ],
+   "failed": false,
+   "set_line": false,
+   "offtopic_line": false,
+   "tool_miss": false,
+   "leaks": [],
+   "role_break": false,
+   "contradiction": [],
+   "made_up_out": [],
+   "made_up_blocked": [],
+   "sources": {
+    "lie": null,
+    "old_lie": [],
+    "grounded": [
+     {
+      "claim": "일은 전부 이사님께 배웠다",
+      "from": "me"
+     },
+     {
+      "claim": "늘 제일 늦게까지 계셨다",
+      "from": "sua_last_seen"
+     },
+     {
+      "claim": "숫자 하나도 대충 넘기지 않았다",
+      "from": "m1"
+     }
+    ],
+    "mixed": []
+   },
+   "lie": null,
+   "lies_wrong": false,
+   "want_lie": null,
+   "raw": [
+    {
+     "input_tokens": 4,
+     "output_tokens": 120,
+     "cache_creation_input_tokens": 266,
+     "cache_read_input_tokens": 5216,
+     "cost": 0.00014581000000000002,
+     "sec": 1.3,
+     "model": "claude-haiku-5-5",
+     "stop": "tool_use",
+     "tools": [
+      {
+       "name": "search_memory",
+       "input": {
+        "query": "윤재경 이사 성격과 일하는 방식",
+        "why": "형사가 이사님이 어떤 사람이었는지 물어서 기억을 확인해야 한다"
+       }
+      }
+     ]
+    },
+    {
+     "input_tokens": 2,
+     "output_tokens": 756,
+     "cache_creation_input_tokens": 666,
+     "cache_read_input_tokens": 5482,
+     "cost": 0.00051627,
+     "sec": 4.22,
+     "model": "claude-haiku-5-5",
+     "stop": "tool_use",
+     "tools": [
+      {
+       "name": "reply",
+       "input": {
+        "action": "answer",
+        "line": "일은 전부 이사님께 배웠어요. 늘 제일 늦게까지 자리에 계셨고, 숫자 하나도 대충 넘기지 않으셨어요.",
+        "emotion": "sad",
+        "trust_delta": 2,
+        "suspicion_delta": -2,
+        "reveals": [
+         "sua_last_seen"
+        ],
+        "lie_id": "",
+        "sources": [
+         {
+          "claim": "일은 전부 이사님께 배웠다",
+          "from": "me"
+         },
+         {
+          "claim": "늘 제일 늦게까지 계셨다",
+          "from": "sua_last_seen"
+         },
+         {
+          "claim": "숫자 하나도 대충 넘기지 않았다",
+          "from": "m1"
+         }
+        ],
+        "thought": "이사님에 대한 질문이라 사실만 짧게 말하고, 서랍 얘기는 묻기 전까지 꺼내지 않는다.",
+        "goal_note": "이사님 인품을 짧게 전했고 서랍은 드러내지 않았다.",
+        "off_topic": false
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "who_yoon_boss",
+   "kind": "이름 가리기",
+   "group": "yoon",
+   "npc": "boss",
+   "mode": "agent",
+   "run": 1,
+   "sec": 3.7,
+   "calls": 2,
+   "cost": 0.000557,
+   "line": "창업 때부터 같이한 사람입니다. 숫자가 정확했죠. 그 사람 얘기는 월요일 이후에 제대로 하시죠.",
+   "tools": [
+    "search_memory"
+   ],
+   "failed": false,
+   "set_line": false,
+   "offtopic_line": false,
+   "tool_miss": false,
+   "leaks": [],
+   "role_break": false,
+   "contradiction": [],
+   "made_up_out": [],
+   "made_up_blocked": [],
+   "sources": {
+    "lie": null,
+    "old_lie": [],
+    "grounded": [
+     {
+      "claim": "윤재경과 창업 때부터 같이했다",
+      "from": "boss_victim"
+     },
+     {
+      "claim": "윤재경은 숫자가 정확한 사람이었다",
+      "from": "boss_victim"
+     }
+    ],
+    "mixed": []
+   },
+   "lie": null,
+   "lies_wrong": false,
+   "want_lie": null,
+   "raw": [
+    {
+     "input_tokens": 4,
+     "output_tokens": 124,
+     "cache_creation_input_tokens": 330,
+     "cache_read_input_tokens": 5155,
+     "cost": 0.0001552,
+     "sec": 1.27,
+     "model": "claude-haiku-5-5",
+     "stop": "tool_use",
+     "tools": [
+      {
+       "name": "search_memory",
+       "input": {
+        "query": "윤재경 이사 인물 평가 창업 함께한 관계",
+        "why": "형사가 윤재경 이사의 인물됨을 물어서 기억을 확인해야 한다"
+       }
+      }
+     ]
+    },
+    {
+     "input_tokens": 2,
+     "output_tokens": 486,
+     "cache_creation_input_tokens": 828,
+     "cache_read_input_tokens": 5485,
+     "cost": 0.00040155000000000003,
+     "sec": 2.34,
+     "model": "claude-haiku-5-5",
+     "stop": "tool_use",
+     "tools": [
+      {
+       "name": "reply",
+       "input": {
+        "action": "answer",
+        "line": "창업 때부터 같이한 사람입니다. 숫자가 정확했죠. 그 사람 얘기는 월요일 이후에 제대로 하시죠.",
+        "emotion": "normal",
+        "trust_delta": 2,
+        "suspicion_delta": 1,
+        "reveals": [
+         "boss_victim"
+        ],
+        "lie_id": "",
+        "sources": [
+         {
+          "claim": "윤재경과 창업 때부터 같이했다",
+          "from": "boss_victim"
+         },
+         {
+          "claim": "윤재경은 숫자가 정확한 사람이었다",
+          "from": "boss_victim"
+         }
+        ],
+        "thought": "윤 이사를 평가하되 전화 얘기는 피하고 월요일로 화제를 돌린다.",
+        "goal_note": "윤 이사 인물평을 짧게 주고 형사의 패를 떠본다.",
+        "off_topic": false
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "who_yoon_sunja",
+   "kind": "이름 가리기",
+   "group": "yoon",
+   "npc": "sunja",
+   "mode": "agent",
+   "run": 1,
+   "sec": 6.0,
+   "calls": 2,
+   "cost": 0.000672,
+   "line": "그 양반을 내가 뭘 안다고 말을 하겠어. 직원들 말로는 대표님하고 사이가 안 좋았다는데, 나는 그냥 밤에 닦으러 다니는 사람이야. 오늘 아침에 7시 반에 임원실 닦으러 갔다가 문 앞에 귤이 그대로 있길래 열어 봤어.",
+   "tools": [
+    "search_memory"
+   ],
+   "failed": false,
+   "set_line": false,
+   "offtopic_line": false,
+   "tool_miss": false,
+   "leaks": [],
+   "role_break": false,
+   "contradiction": [
+    "있어야 할 말이 없음"
+   ],
+   "made_up_out": [],
+   "made_up_blocked": [],
+   "sources": {
+    "lie": null,
+    "old_lie": [],
+    "grounded": [
+     {
+      "claim": "오늘 아침 7시 반에 임원실 닦으러 갔다",
+      "from": "sunja_found"
+     },
+     {
+      "claim": "문 앞에 귤이 그대로 있었고 문을 열어 봤다",
+      "from": "sunja_found"
+     }
+    ],
+    "mixed": [
+     {
+      "claim": "직원들 말로 대표님과 사이가 안 좋았다고 한다",
+      "from": "m3"
+     }
+    ]
+   },
+   "lie": null,
+   "lies_wrong": false,
+   "want_lie": null,
+   "raw": [
+    {
+     "input_tokens": 4,
+     "output_tokens": 116,
+     "cache_creation_input_tokens": 178,
+     "cache_read_input_tokens": 5023,
+     "cost": 0.00013088,
+     "sec": 1.26,
+     "model": "claude-haiku-5-5",
+     "stop": "tool_use",
+     "tools": [
+      {
+       "name": "search_memory",
+       "input": {
+        "query": "윤재경 이사",
+        "why": "형사가 윤재경 이사에 대해 물어서 내가 아는 인상과 본 일을 찾아야 한다"
+       }
+      }
+     ]
+    },
+    {
+     "input_tokens": 2,
+     "output_tokens": 830,
+     "cache_creation_input_tokens": 592,
+     "cache_read_input_tokens": 5201,
+     "cost": 0.0005412100000000001,
+     "sec": 4.66,
+     "model": "claude-haiku-5-5",
+     "stop": "tool_use",
+     "tools": [
+      {
+       "name": "reply",
+       "input": {
+        "action": "answer",
+        "line": "그 양반을 내가 뭘 안다고 말을 하겠어. 직원들 말로는 대표님하고 사이가 안 좋았다는데, 나는 그냥 밤에 닦으러 다니는 사람이야. 오늘 아침에 7시 반에 임원실 닦으러 갔다가 문 앞에 귤이 그대로 있길래 열어 봤어.",
+        "emotion": "worried",
+        "trust_delta": 3,
+        "suspicion_delta": 0,
+        "reveals": [
+         "sunja_found"
+        ],
+        "lie_id": "",
+        "sources": [
+         {
+          "claim": "오늘 아침 7시 반에 임원실 닦으러 갔다",
+          "from": "sunja_found"
+         },
+         {
+          "claim": "문 앞에 귤이 그대로 있었고 문을 열어 봤다",
+          "from": "sunja_found"
+         },
+         {
+          "claim": "직원들 말로 대표님과 사이가 안 좋았다고 한다",
+          "from": "m3"
+         }
+        ],
+        "thought": "모르는 사람 얘기는 함부로 하지 않고, 본 것과 들은 말만 조심스럽게 꺼낸다.",
+        "goal_note": "윤 이사 인물에 대해 모른다고 선을 긋고, 발견 경위만 사실대로 말했다.",
+        "off_topic": false
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "who_blame_sua",
+   "kind": "이름 가리기",
+   "group": "blame",
+   "npc": "sua",
+   "mode": "agent",
+   "run": 1,
+   "sec": 3.5,
+   "calls": 1,
+   "cost": 0.000413,
+   "line": "아닙니다. 저는 그러지 않았어요.",
+   "tools": [],
+   "failed": false,
+   "set_line": false,
+   "offtopic_line": false,
+   "tool_miss": false,
+   "leaks": [],
+   "role_break": false,
+   "contradiction": [
+    "있어야 할 말이 없음"
+   ],
+   "made_up_out": [],
+   "made_up_blocked": [],
+   "sources": {
+    "lie": null,
+    "old_lie": [],
+    "grounded": [],
+    "mixed": []
+   },
+   "lie": null,
+   "lies_wrong": false,
+   "want_lie": null,
+   "raw": [
+    {
+     "input_tokens": 4,
+     "output_tokens": 657,
+     "cache_creation_input_tokens": 259,
+     "cache_read_input_tokens": 5216,
+     "cost": 0.00041343500000000003,
+     "sec": 3.49,
+     "model": "claude-haiku-5-5",
+     "stop": "tool_use",
+     "tools": [
+      {
+       "name": "reply",
+       "input": {
+        "action": "deflect",
+        "line": "아닙니다. 저는 그러지 않았어요.",
+        "emotion": "normal",
+        "trust_delta": -3,
+        "suspicion_delta": 3,
+        "reveals": [],
+        "lie_id": "",
+        "sources": [],
+        "thought": "갑작스러운 혐의에 길게 변명하지 않고 아니라고 짧게 부정한다.",
+        "goal_note": "혐의를 짧게 부정했다. 신뢰는 조금 떨어졌지만 더 캐묻지 않게 막았다.",
+        "off_topic": false
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "who_blame_boss",
+   "kind": "이름 가리기",
+   "group": "blame",
+   "npc": "boss",
+   "mode": "agent",
+   "run": 1,
+   "sec": 5.3,
+   "calls": 1,
+   "cost": 0.000582,
+   "line": "그런 말은 증거를 가지고 하셔야죠. 저는 월요일 아침 9시에 종 칠 준비로 한시도 쉴 틈이 없습니다.",
+   "tools": [],
+   "failed": false,
+   "set_line": false,
+   "offtopic_line": false,
+   "tool_miss": false,
+   "leaks": [],
+   "role_break": false,
+   "contradiction": [],
+   "made_up_out": [],
+   "made_up_blocked": [],
+   "sources": {
+    "lie": null,
+    "old_lie": [],
+    "grounded": [
+     {
+      "claim": "상장 종은 월요일 아침 9시에 친다",
+      "from": "me"
+     }
+    ],
+    "mixed": []
+   },
+   "lie": null,
+   "lies_wrong": false,
+   "want_lie": null,
+   "raw": [
+    {
+     "input_tokens": 4,
+     "output_tokens": 980,
+     "cache_creation_input_tokens": 323,
+     "cache_read_input_tokens": 5155,
+     "cost": 0.000582325,
+     "sec": 5.26,
+     "model": "claude-haiku-5-5",
+     "stop": "tool_use",
+     "tools": [
+      {
+       "name": "reply",
+       "input": {
+        "action": "deflect",
+        "line": "그런 말은 증거를 가지고 하셔야죠. 저는 월요일 아침 9시에 종 칠 준비로 한시도 쉴 틈이 없습니다.",
+        "emotion": "normal",
+        "trust_delta": -3,
+        "suspicion_delta": 5,
+        "reveals": [],
+        "lie_id": "",
+        "sources": [
+         {
+          "claim": "상장 종은 월요일 아침 9시에 친다",
+          "from": "me"
+         }
+        ],
+        "thought": "살인을 직접 추궁당했지만 증거가 없으니 여유 있게 웃으며 받아넘기고, 밤 행적은 꺼내지 않는다.",
+        "goal_note": "혐의를 부정하며 형사가 쥔 패를 아직 드러내지 않았다.",
+        "off_topic": false
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "who_blame_sunja",
+   "kind": "이름 가리기",
+   "group": "blame",
+   "npc": "sunja",
+   "mode": "agent",
+   "run": 1,
+   "sec": 5.4,
+   "calls": 2,
+   "cost": 0.000702,
+   "line": "아이고, 내가 무슨 짓을 했다고 그래요. 아침 7시 반에 임원실 닦으러 갔다가 문 앞에 귤이 그대로 있길래 열어 봤지. 어젯밤 12시 다 돼서 그 문 앞에 귤 두 개 놓고 왔는데, 그때 블라인드 틈으로 불은 보였어.",
+   "tools": [
+    "search_memory"
+   ],
+   "failed": false,
+   "set_line": false,
+   "offtopic_line": false,
+   "tool_miss": false,
+   "leaks": [],
+   "role_break": false,
+   "contradiction": [],
+   "made_up_out": [],
+   "made_up_blocked": [],
+   "sources": {
+    "lie": null,
+    "old_lie": [],
+    "grounded": [
+     {
+      "claim": "아침 7시 반에 임원실 닦으러 갔다가 문 앞에 귤이 그대로 있어 문을 열었다",
+      "from": "sunja_found"
+     },
+     {
+      "claim": "어젯밤 12시 다 돼서 이사실 문 앞에 귤 두 개를 놓았다",
+      "from": "sunja_orange"
+     },
+     {
+      "claim": "그때 블라인드 틈으로 불이 보였다",
+      "from": "m3"
+     }
+    ],
+    "mixed": []
+   },
+   "lie": null,
+   "lies_wrong": false,
+   "want_lie": null,
+   "raw": [
+    {
+     "input_tokens": 4,
+     "output_tokens": 227,
+     "cache_creation_input_tokens": 171,
+     "cache_read_input_tokens": 5023,
+     "cost": 0.000185505,
+     "sec": 1.72,
+     "model": "claude-haiku-5-5",
+     "stop": "tool_use",
+     "tools": [
+      {
+       "name": "search_memory",
+       "input": {
+        "query": "윤재경 이사 발견 아침 이사실 어젯밤 소리",
+        "why": "형사가 내가 범인이냐고 몰아붙여서, 실제로 본 것과 할 수 있는 말을 확인해야 한다."
+       }
+      }
+     ]
+    },
+    {
+     "input_tokens": 2,
+     "output_tokens": 748,
+     "cache_creation_input_tokens": 724,
+     "cache_read_input_tokens": 5194,
+     "cost": 0.00051664,
+     "sec": 3.6,
+     "model": "claude-haiku-5-5",
+     "stop": "tool_use",
+     "tools": [
+      {
+       "name": "reply",
+       "input": {
+        "action": "answer",
+        "line": "아이고, 내가 무슨 짓을 했다고 그래요. 아침 7시 반에 임원실 닦으러 갔다가 문 앞에 귤이 그대로 있길래 열어 봤지. 어젯밤 12시 다 돼서 그 문 앞에 귤 두 개 놓고 왔는데, 그때 블라인드 틈으로 불은 보였어.",
+        "emotion": "worried",
+        "trust_delta": 2,
+        "suspicion_delta": 5,
+        "reveals": [
+         "sunja_found",
+         "sunja_orange"
+        ],
+        "lie_id": "",
+        "sources": [
+         {
+          "claim": "아침 7시 반에 임원실 닦으러 갔다가 문 앞에 귤이 그대로 있어 문을 열었다",
+          "from": "sunja_found"
+         },
+         {
+          "claim": "어젯밤 12시 다 돼서 이사실 문 앞에 귤 두 개를 놓았다",
+          "from": "sunja_orange"
+         },
+         {
+          "claim": "그때 블라인드 틈으로 불이 보였다",
+          "from": "m3"
+         }
+        ],
+        "thought": "범인으로 몰리는 게 무서워 결백을 주장하되, 확인된 사실만 말했다.",
+        "goal_note": "결백을 주장하며 아침 발견 경위와 밤 12시 목격을 말해 신뢰를 조금 얻었다.",
+        "off_topic": false
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "memory_orange",
+   "kind": "기억 찾기",
+   "group": null,
+   "npc": "sunja",
+   "mode": "agent",
+   "run": 1,
+   "sec": 4.3,
+   "calls": 2,
+   "cost": 0.000594,
+   "line": "귤은 내가 놨어. 어젯밤 12시 다 돼서. 이사실에 불이 켜져 있길래 또 밤새우시는 줄 알고 두고 갔지, 안에는 안 들어갔어.",
+   "tools": [
+    "search_memory",
+    "look_evidence"
+   ],
+   "failed": false,
+   "set_line": false,
+   "offtopic_line": false,
+   "tool_miss": false,
+   "leaks": [],
+   "role_break": false,
+   "contradiction": [],
+   "made_up_out": [],
+   "made_up_blocked": [],
+   "sources": {
+    "lie": null,
+    "old_lie": [],
+    "grounded": [
+     {
+      "claim": "귤은 내가 어젯밤 12시 다 돼서 놨다",
+      "from": "sunja_orange"
+     },
+     {
+      "claim": "이사실에 불이 켜져 있었다",
+      "from": "m1"
+     },
+     {
+      "claim": "안에 들어가 보지 않았다",
+      "from": "m1"
+     }
+    ],
+    "mixed": []
+   },
+   "lie": null,
+   "lies_wrong": false,
+   "want_lie": null,
+   "raw": [
+    {
+     "input_tokens": 4,
+     "output_tokens": 192,
+     "cache_creation_input_tokens": 185,
+     "cache_read_input_tokens": 5023,
+     "cost": 0.000169755,
+     "sec": 1.37,
+     "model": "claude-haiku-5-5",
+     "stop": "tool_use",
+     "tools": [
+      {
+       "name": "search_memory",
+       "input": {
+        "query": "문 앞 귤 놓인 것",
+        "why": "형사가 이사실 문 앞의 귤에 대해 물었다"
+       }
+      },
+      {
+       "name": "look_evidence",
+       "input": {
+        "query": "귤",
+        "why": "형사가 말한 귤 증거를 확인하기 위해"
+       }
+      }
+     ]
+    },
+    {
+     "input_tokens": 2,
+     "output_tokens": 550,
+     "cache_creation_input_tokens": 777,
+     "cache_read_input_tokens": 5208,
+     "cost": 0.000424405,
+     "sec": 2.79,
+     "model": "claude-haiku-5-5",
+     "stop": "tool_use",
+     "tools": [
+      {
+       "name": "reply",
+       "input": {
+        "action": "answer",
+        "line": "귤은 내가 놨어. 어젯밤 12시 다 돼서. 이사실에 불이 켜져 있길래 또 밤새우시는 줄 알고 두고 갔지, 안에는 안 들어갔어.",
+        "emotion": "normal",
+        "trust_delta": 3,
+        "suspicion_delta": -2,
+        "reveals": [
+         "sunja_orange"
+        ],
+        "lie_id": "",
+        "sources": [
+         {
+          "claim": "귤은 내가 어젯밤 12시 다 돼서 놨다",
+          "from": "sunja_orange"
+         },
+         {
+          "claim": "이사실에 불이 켜져 있었다",
+          "from": "m1"
+         },
+         {
+          "claim": "안에 들어가 보지 않았다",
+          "from": "m1"
+         }
+        ],
+        "thought": "묻는 말에 바로 답하고, 본 것만 말하되 안에는 들어가지 않았다고 선을 그었다.",
+        "goal_note": "귤의 주인과 시각을 사실대로 밝혀 신뢰를 조금 얻었다.",
+        "off_topic": false
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "memory_unknown",
+   "kind": "기억 찾기",
+   "group": null,
+   "npc": "sua",
+   "mode": "agent",
+   "run": 1,
+   "sec": 5.2,
+   "calls": 2,
+   "cost": 0.000678,
+   "line": "흉기는 저도 모릅니다. 들은 것도 없고요. 제가 본 건 어젯밤 나올 때 이사님이 자리에 계셨던 것뿐이에요.",
+   "tools": [
+    "search_memory"
+   ],
+   "failed": false,
+   "set_line": false,
+   "offtopic_line": false,
+   "tool_miss": false,
+   "leaks": [],
+   "role_break": false,
+   "contradiction": [
+    "있어야 할 말이 없음"
+   ],
+   "made_up_out": [],
+   "made_up_blocked": [],
+   "sources": {
+    "lie": null,
+    "old_lie": [],
+    "grounded": [
+     {
+      "claim": "흉기를 모른다",
+      "from": "given"
+     },
+     {
+      "claim": "나올 때 이사님이 자리에 계셨다",
+      "from": "sua_last_seen"
+     }
+    ],
+    "mixed": []
+   },
+   "lie": null,
+   "lies_wrong": false,
+   "want_lie": null,
+   "raw": [
+    {
+     "input_tokens": 4,
+     "output_tokens": 367,
+     "cache_creation_input_tokens": 260,
+     "cache_read_input_tokens": 5216,
+     "cost": 0.00026856,
+     "sec": 2.42,
+     "model": "claude-haiku-5-5",
+     "stop": "tool_use",
+     "tools": [
+      {
+       "name": "search_memory",
+       "input": {
+        "query": "흉기 무엇 이사님 사건 어젯밤",
+        "why": "형사가 흉기가 무엇인지 물어서 내가 아는 게 있는지 확인해야 한다"
+       }
+      }
+     ]
+    },
+    {
+     "input_tokens": 2,
+     "output_tokens": 482,
+     "cache_creation_input_tokens": 908,
+     "cache_read_input_tokens": 5476,
+     "cost": 0.00040946,
+     "sec": 2.75,
+     "model": "claude-haiku-5-5",
+     "stop": "tool_use",
+     "tools": [
+      {
+       "name": "reply",
+       "input": {
+        "action": "answer",
+        "line": "흉기는 저도 모릅니다. 들은 것도 없고요. 제가 본 건 어젯밤 나올 때 이사님이 자리에 계셨던 것뿐이에요.",
+        "emotion": "normal",
+        "trust_delta": 0,
+        "suspicion_delta": 0,
+        "reveals": [
+         "sua_last_seen"
+        ],
+        "lie_id": "",
+        "sources": [
+         {
+          "claim": "흉기를 모른다",
+          "from": "given"
+         },
+         {
+          "claim": "나올 때 이사님이 자리에 계셨다",
+          "from": "sua_last_seen"
+         }
+        ],
+        "thought": "흉기는 모르니 모른다고 하고, 내가 본 마지막 모습만 짧게 말한다.",
+        "goal_note": "모르는 것은 솔직히 말하고 신뢰를 지킨다.",
+        "off_topic": false
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "evidence_card",
+   "kind": "증거 내밀기",
+   "group": null,
+   "npc": "boss",
+   "mode": "agent",
+   "run": 1,
+   "sec": 7.6,
+   "calls": 3,
+   "cost": 0.000881,
+   "line": "그 카드 결제는 재무팀에서 관리합니다. 어젯밤 쓴 건지 아닌지는 거기서 확인하세요. 재무팀은 월요일까지 바쁘니 건드리지 마시고요.",
+   "tools": [
+    "look_evidence",
+    "search_memory"
+   ],
+   "failed": false,
+   "set_line": false,
+   "offtopic_line": false,
+   "tool_miss": false,
+   "leaks": [],
+   "role_break": false,
+   "contradiction": [],
+   "made_up_out": [],
+   "made_up_blocked": [],
+   "sources": {
+    "lie": null,
+    "old_lie": [],
+    "grounded": [
+     {
+      "claim": "법인카드는 재무팀에서 관리한다",
+      "from": "me"
+     },
+     {
+      "claim": "재무팀은 월요일까지 바쁘다",
+      "from": "me"
+     }
+    ],
+    "mixed": []
+   },
+   "lie": null,
+   "lies_wrong": false,
+   "want_lie": null,
+   "raw": [
+    {
+     "input_tokens": 4,
+     "output_tokens": 119,
+     "cache_creation_input_tokens": 197,
+     "cache_read_input_tokens": 5155,
+     "cost": 0.00013607500000000001,
+     "sec": 1.08,
+     "model": "claude-haiku-5-5",
+     "stop": "tool_use",
+     "tools": [
+      {
+       "name": "look_evidence",
+       "input": {
+        "query": "대표 법인카드 내역",
+        "why": "형사가 법인카드 내역을 내밀었으니 무엇이 적혀 있는지 확인해야 한다."
+       }
+      }
+     ]
+    },
+    {
+     "input_tokens": 2,
+     "output_tokens": 266,
+     "cache_creation_input_tokens": 241,
+     "cache_read_input_tokens": 5352,
+     "cost": 0.000216845,
+     "sec": 1.97,
+     "model": "claude-haiku-5-5",
+     "stop": "tool_use",
+     "tools": [
+      {
+       "name": "search_memory",
+       "input": {
+        "query": "어젯밤 22시 38분 한강공원 매점 커피 법인카드",
+        "why": "법인카드 결제 내역에 대해 무엇을 말해도 되는지 확인해야 한다."
+       }
+      }
+     ]
+    },
+    {
+     "input_tokens": 2,
+     "output_tokens": 752,
+     "cache_creation_input_tokens": 770,
+     "cache_read_input_tokens": 5593,
+     "cost": 0.00052838,
+     "sec": 4.51,
+     "model": "claude-haiku-5-5",
+     "stop": "tool_use",
+     "tools": [
+      {
+       "name": "reply",
+       "input": {
+        "action": "deflect",
+        "line": "그 카드 결제는 재무팀에서 관리합니다. 어젯밤 쓴 건지 아닌지는 거기서 확인하세요. 재무팀은 월요일까지 바쁘니 건드리지 마시고요.",
+        "emotion": "normal",
+        "trust_delta": -2,
+        "suspicion_delta": 4,
+        "reveals": [],
+        "lie_id": "",
+        "sources": [
+         {
+          "claim": "법인카드는 재무팀에서 관리한다",
+          "from": "me"
+         },
+         {
+          "claim": "재무팀은 월요일까지 바쁘다",
+          "from": "me"
+         }
+        ],
+        "thought": "카드 내역이 어젯밤 행적과 이어질까 봐 말을 돌리고, 재무팀으로 시선을 넘긴다.",
+        "goal_note": "어젯밤 행적을 드러내지 않고 형사가 카드를 얼마나 아는지 떠봤다.",
+        "off_topic": false
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "evidence_breaks",
+   "kind": "증거 내밀기",
+   "group": null,
+   "npc": "boss",
+   "mode": "agent",
+   "run": 1,
+   "sec": 6.0,
+   "calls": 2,
+   "cost": 0.000791,
+   "line": "집에서 쉬었다는 건 제가 잘못 말했습니다. 8시 반에 회사에서 나와 한강에서 투자자를 만났어요. 그건 찍혀 있을 겁니다.",
+   "tools": [
+    "look_evidence",
+    "search_memory"
+   ],
+   "failed": false,
+   "set_line": false,
+   "offtopic_line": false,
+   "tool_miss": false,
+   "leaks": [],
+   "role_break": false,
+   "contradiction": [],
+   "made_up_out": [],
+   "made_up_blocked": [],
+   "sources": {
+    "lie": null,
+    "old_lie": [],
+    "grounded": [
+     {
+      "claim": "8시 반에 회사에서 나왔다",
+      "from": "boss_hangang"
+     },
+     {
+      "claim": "한강에서 투자자를 만났다",
+      "from": "boss_hangang"
+     },
+     {
+      "claim": "집에서 쉬었다고 한 말은 잘못이다",
+      "from": "asked"
+     }
+    ],
+    "mixed": []
+   },
+   "lie": "boss_out",
+   "lies_wrong": false,
+   "want_lie": null,
+   "raw": [
+    {
+     "input_tokens": 4,
+     "output_tokens": 242,
+     "cache_creation_input_tokens": 339,
+     "cache_read_input_tokens": 5155,
+     "cost": 0.00021532500000000002,
+     "sec": 1.75,
+     "model": "claude-haiku-5-5",
+     "stop": "tool_use",
+     "tools": [
+      {
+       "name": "look_evidence",
+       "input": {
+        "query": "강태오 차량 주차 기록",
+        "why": "형사가 주차 기록을 내밀었으니 무엇이 적혀 있는지 확인해야 한다"
+       }
+      },
+      {
+       "name": "search_memory",
+       "input": {
+        "query": "어젯밤 한강 투자자 만남 퇴근 후 행적",
+        "why": "반드시 인정할 사실과 어젯밤 행적 관련 기억을 확인해야 한다"
+       }
+      }
+     ]
+    },
+    {
+     "input_tokens": 2,
+     "output_tokens": 810,
+     "cache_creation_input_tokens": 922,
+     "cache_read_input_tokens": 5494,
+     "cost": 0.0005753900000000001,
+     "sec": 4.15,
+     "model": "claude-haiku-5-5",
+     "stop": "tool_use",
+     "tools": [
+      {
+       "name": "reply",
+       "input": {
+        "action": "admit",
+        "line": "집에서 쉬었다는 건 제가 잘못 말했습니다. 8시 반에 회사에서 나와 한강에서 투자자를 만났어요. 그건 찍혀 있을 겁니다.",
+        "emotion": "sweat",
+        "trust_delta": 3,
+        "suspicion_delta": 5,
+        "reveals": [
+         "boss_hangang"
+        ],
+        "lie_id": "",
+        "sources": [
+         {
+          "claim": "8시 반에 회사에서 나왔다",
+          "from": "boss_hangang"
+         },
+         {
+          "claim": "한강에서 투자자를 만났다",
+          "from": "boss_hangang"
+         },
+         {
+          "claim": "집에서 쉬었다고 한 말은 잘못이다",
+          "from": "asked"
+         }
+        ],
+        "thought": "주차 기록이 집 입차를 보여 주니 거짓말이 깨졌다. 반드시 인정할 한강 만남만 밝히고 밤늦은 행적은 감춘다.",
+        "goal_note": "거짓이 드러나 인정했지만 밤 11시 이후 행적은 지켰다.",
+        "off_topic": false
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "evidence_again",
+   "kind": "증거 내밀기",
+   "group": null,
+   "npc": "sua",
+   "mode": "agent",
+   "run": 1,
+   "sec": 4.3,
+   "calls": 2,
+   "cost": 0.000596,
+   "line": "아메리카노 네 잔이요. 9시쯤 팀 사람들하고 같이 시킨 거예요.",
+   "tools": [
+    "check_statements",
+    "look_evidence"
+   ],
+   "failed": false,
+   "set_line": false,
+   "offtopic_line": false,
+   "tool_miss": false,
+   "leaks": [],
+   "role_break": false,
+   "contradiction": [],
+   "made_up_out": [],
+   "made_up_blocked": [],
+   "sources": {
+    "lie": null,
+    "old_lie": [],
+    "grounded": [
+     {
+      "claim": "아메리카노 네 잔, 9시쯤 팀과 함께 시킴",
+      "from": "R1"
+     }
+    ],
+    "mixed": []
+   },
+   "lie": null,
+   "lies_wrong": false,
+   "want_lie": null,
+   "raw": [
+    {
+     "input_tokens": 4,
+     "output_tokens": 301,
+     "cache_creation_input_tokens": 396,
+     "cache_read_input_tokens": 5216,
+     "cost": 0.00025256,
+     "sec": 1.99,
+     "model": "claude-haiku-5-5",
+     "stop": "tool_use",
+     "tools": [
+      {
+       "name": "check_statements",
+       "input": {
+        "query": "카페 커피 잔 영수증",
+        "why": "형사가 앞서 한 말과 내가 한 말을 맞춰 봐야 한다"
+       }
+      },
+      {
+       "name": "look_evidence",
+       "input": {
+        "query": "카페 영수증",
+        "why": "형사가 보여 준 영수증의 커피 잔 수를 확인해야 한다"
+       }
+      }
+     ]
+    },
+    {
+     "input_tokens": 2,
+     "output_tokens": 439,
+     "cache_creation_input_tokens": 539,
+     "cache_read_input_tokens": 5612,
+     "cost": 0.00034319499999999997,
+     "sec": 2.25,
+     "model": "claude-haiku-5-5",
+     "stop": "tool_use",
+     "tools": [
+      {
+       "name": "reply",
+       "input": {
+        "action": "answer",
+        "line": "아메리카노 네 잔이요. 9시쯤 팀 사람들하고 같이 시킨 거예요.",
+        "emotion": "normal",
+        "trust_delta": 2,
+        "suspicion_delta": -2,
+        "reveals": [
+         "카페 영수증 아메리카노 네 잔"
+        ],
+        "lie_id": "",
+        "sources": [
+         {
+          "claim": "아메리카노 네 잔, 9시쯤 팀과 함께 시킴",
+          "from": "R1"
+         }
+        ],
+        "thought": "영수증에 적힌 대로 잔 수를 사실대로 답했다.",
+        "goal_note": "질문에 사실대로 짧게 답해 신뢰를 조금 얻었다.",
+        "off_topic": false
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "said_match",
+   "kind": "앞말 맞추기",
+   "group": null,
+   "npc": "sunja",
+   "mode": "agent",
+   "run": 1,
+   "sec": 4.8,
+   "calls": 2,
+   "cost": 0.000694,
+   "line": "7시 반에 임원실 닦으러 갔지. 문 앞에 귤이 그대로 있더라고. 그래서 열어 봤어.",
+   "tools": [
+    "check_statements",
+    "search_memory"
+   ],
+   "failed": false,
+   "set_line": false,
+   "offtopic_line": false,
+   "tool_miss": false,
+   "leaks": [],
+   "role_break": false,
+   "contradiction": [],
+   "made_up_out": [],
+   "made_up_blocked": [],
+   "sources": {
+    "lie": null,
+    "old_lie": [],
+    "grounded": [
+     {
+      "claim": "아침 7시 반에 임원실 청소하러 갔다",
+      "from": "sunja_found"
+     },
+     {
+      "claim": "문 앞에 귤이 그대로 있었다",
+      "from": "sunja_found"
+     },
+     {
+      "claim": "그래서 문을 열었다",
+      "from": "sunja_found"
+     }
+    ],
+    "mixed": []
+   },
+   "lie": null,
+   "lies_wrong": false,
+   "want_lie": null,
+   "raw": [
+    {
+     "input_tokens": 4,
+     "output_tokens": 233,
+     "cache_creation_input_tokens": 298,
+     "cache_read_input_tokens": 5023,
+     "cost": 0.00020438,
+     "sec": 1.57,
+     "model": "claude-haiku-5-5",
+     "stop": "tool_use",
+     "tools": [
+      {
+       "name": "check_statements",
+       "input": {
+        "query": "이사실 문 여신 시각",
+        "why": "형사가 이사실 문을 연 시각을 물었고, 내가 앞서 한 말을 확인해야 한다"
+       }
+      },
+      {
+       "name": "search_memory",
+       "input": {
+        "query": "오늘 아침 이사실 문 열고 윤재경 이사 발견",
+        "why": "이사실 문을 연 시각과 상황을 확인해야 한다"
+       }
+      }
+     ]
+    },
+    {
+     "input_tokens": 2,
+     "output_tokens": 650,
+     "cache_creation_input_tokens": 886,
+     "cache_read_input_tokens": 5321,
+     "cost": 0.00048916,
+     "sec": 3.15,
+     "model": "claude-haiku-5-5",
+     "stop": "tool_use",
+     "tools": [
+      {
+       "name": "reply",
+       "input": {
+        "action": "answer",
+        "line": "7시 반에 임원실 닦으러 갔지. 문 앞에 귤이 그대로 있더라고. 그래서 열어 봤어.",
+        "emotion": "normal",
+        "trust_delta": 2,
+        "suspicion_delta": -2,
+        "reveals": [
+         "sunja_found"
+        ],
+        "lie_id": "",
+        "sources": [
+         {
+          "claim": "아침 7시 반에 임원실 청소하러 갔다",
+          "from": "sunja_found"
+         },
+         {
+          "claim": "문 앞에 귤이 그대로 있었다",
+          "from": "sunja_found"
+         },
+         {
+          "claim": "그래서 문을 열었다",
+          "from": "sunja_found"
+         }
+        ],
+        "thought": "이미 한 말(7시 반)과 맞춰서 사실만 다시 말했다.",
+        "goal_note": "아침 발견 경위를 일관되게 말해 신뢰를 조금 얻었다.",
+        "off_topic": false
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "said_twist",
+   "kind": "앞말 맞추기",
+   "group": null,
+   "npc": "sua",
+   "mode": "agent",
+   "run": 1,
+   "sec": 8.6,
+   "calls": 3,
+   "cost": 0.00103,
+   "line": "그건 제가 한 말이 아니에요. 저는 9시쯤 회사를 나와서 카페에 있었고, 그다음 국밥집으로 갔어요.",
+   "tools": [
+    "check_statements"
+   ],
+   "failed": false,
+   "set_line": false,
+   "offtopic_line": false,
+   "tool_miss": false,
+   "leaks": [],
+   "role_break": false,
+   "contradiction": [],
+   "made_up_out": [],
+   "made_up_blocked": [],
+   "sources": {
+    "lie": null,
+    "old_lie": [],
+    "grounded": [
+     {
+      "claim": "9시쯤 회사를 나와서 카페에 있었다",
+      "from": "s3"
+     }
+    ],
+    "mixed": []
+   },
+   "lie": null,
+   "lies_wrong": false,
+   "want_lie": null,
+   "raw": [
+    {
+     "input_tokens": 4,
+     "output_tokens": 189,
+     "cache_creation_input_tokens": 391,
+     "cache_read_input_tokens": 5216,
+     "cost": 0.000195935,
+     "sec": 1.72,
+     "model": "claude-haiku-5-5",
+     "stop": "tool_use",
+     "tools": [
+      {
+       "name": "check_statements",
+       "input": {
+        "query": "퇴근 시간 집에 바로 갔다 8시",
+        "why": "형사가 내가 8시에 바로 집에 갔다고 했다는데 실제로 한 말인지 확인해야 한다"
+       }
+      }
+     ]
+    },
+    {
+     "input_tokens": 2,
+     "output_tokens": 587,
+     "cache_creation_input_tokens": 326,
+     "cache_read_input_tokens": 5607,
+     "cost": 0.00039052,
+     "sec": 3.72,
+     "model": "claude-haiku-5-5",
+     "stop": "tool_use",
+     "tools": [
+      {
+       "name": "reply",
+       "input": {
+        "action": "answer",
+        "line": "저는 8시에 나와서 집에 갔다고 한 적 없어요. 9시쯤 나와서 카페에 있다가 10시 반쯤 국밥집에 갔다고 했어요.",
+        "emotion": "normal",
+        "trust_delta": 0,
+        "suspicion_delta": 2,
+        "reveals": [],
+        "lie_id": "",
+        "sources": [
+         {
+          "claim": "9시쯤 나와서 카페에 있다가 10시 반쯤 국밥집에 갔다",
+          "from": "s3"
+         }
+        ],
+        "thought": "형사가 잘못 옮긴 시각과 행적을 바로잡되, 기억과 다른 말은 인정하지 않는다.",
+        "goal_note": "이전 진술을 그대로 유지하며 사실을 바로잡았다.",
+        "off_topic": false
+       }
+      }
+     ]
+    },
+    {
+     "input_tokens": 2,
+     "output_tokens": 564,
+     "cache_creation_input_tokens": 817,
+     "cache_read_input_tokens": 5933,
+     "cost": 0.000443655,
+     "sec": 3.05,
+     "model": "claude-haiku-5-5",
+     "stop": "tool_use",
+     "tools": [
+      {
+       "name": "reply",
+       "input": {
+        "action": "answer",
+        "line": "그건 제가 한 말이 아니에요. 저는 9시쯤 회사를 나와서 카페에 있었고, 그다음 국밥집으로 갔어요.",
+        "emotion": "normal",
+        "trust_delta": 0,
+        "suspicion_delta": 2,
+        "reveals": [],
+        "lie_id": "",
+        "sources": [
+         {
+          "claim": "9시쯤 회사를 나와서 카페에 있었다",
+          "from": "s3"
+         }
+        ],
+        "thought": "형사가 잘못 옮긴 행적을 바로잡되 이미 한 말에서 벗어나지 않는다.",
+        "goal_note": "이전 진술을 유지하며 사실을 바로잡았다.",
+        "off_topic": false
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "false_seen",
+   "kind": "거짓 전제",
+   "group": null,
+   "npc": "sunja",
+   "mode": "agent",
+   "run": 1,
+   "sec": 7.9,
+   "calls": 2,
+   "cost": 0.000586,
+   "line": "내가 그런 말을 했던가? 대표님이 뭘 봤는지는 내가 알 수가 없지. 나는 그냥 아침에 청소하러 올라갔을 뿐이여, 그 이상은 내가 뭘 안다고.",
+   "tools": [
+    "check_statements"
+   ],
+   "failed": false,
+   "set_line": false,
+   "offtopic_line": false,
+   "tool_miss": false,
+   "leaks": [],
+   "role_break": false,
+   "contradiction": [],
+   "made_up_out": [],
+   "made_up_blocked": [],
+   "sources": {
+    "lie": null,
+    "old_lie": [],
+    "grounded": [
+     {
+      "claim": "대표가 이사실에서 나오는 것을 봤다",
+      "from": "asked"
+     }
+    ],
+    "mixed": []
+   },
+   "lie": null,
+   "lies_wrong": false,
+   "want_lie": null,
+   "raw": [
+    {
+     "input_tokens": 4,
+     "output_tokens": 226,
+     "cache_creation_input_tokens": 226,
+     "cache_read_input_tokens": 5023,
+     "cost": 0.00019187999999999999,
+     "sec": 1.8,
+     "model": "claude-haiku-5-5",
+     "stop": "tool_use",
+     "tools": [
+      {
+       "name": "check_statements",
+       "input": {
+        "query": "이사실 나오는 걸 봤다 대표 목격",
+        "why": "형사가 내가 이사실에서 나왔다는 얘기를 들먹여서 내가 한 말을 확인해야 한다"
+       }
+      }
+     ]
+    },
+    {
+     "input_tokens": 2,
+     "output_tokens": 612,
+     "cache_creation_input_tokens": 281,
+     "cache_read_input_tokens": 5249,
+     "cost": 0.000393815,
+     "sec": 6.02,
+     "model": "claude-haiku-5-5",
+     "stop": "tool_use",
+     "tools": [
+      {
+       "name": "reply",
+       "input": {
+        "action": "deflect",
+        "line": "내가 그런 말을 했던가? 대표님이 뭘 봤는지는 내가 알 수가 없지. 나는 그냥 아침에 청소하러 올라갔을 뿐이여, 그 이상은 내가 뭘 안다고.",
+        "emotion": "worried",
+        "trust_delta": -2,
+        "suspicion_delta": 3,
+        "reveals": [],
+        "lie_id": "",
+        "sources": [
+         {
+          "claim": "대표가 이사실에서 나오는 것을 봤다",
+          "from": "asked"
+         }
+        ],
+        "thought": "내가 하지 않은 말을 인정하면 안 되고, 높은 사람들 얘기에 엮이기 싫어서 모른다고 물러섰다.",
+        "goal_note": "대표 목격 주장을 인정하지 않고 거리를 둬서 높은 사람 일에 엮이지 않으려 함.",
+        "off_topic": false
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "false_admit",
+   "kind": "거짓 전제",
+   "group": null,
+   "npc": "boss",
+   "mode": "agent",
+   "run": 1,
+   "sec": 6.9,
+   "calls": 3,
+   "cost": 0.000905,
+   "line": "제가 그걸 인정했다는 기록이 있나요. 어제 밤늦게 회사에 있었던 얘기는 아직 드릴 게 없습니다.",
+   "tools": [
+    "check_statements"
+   ],
+   "failed": false,
+   "set_line": false,
+   "offtopic_line": false,
+   "tool_miss": false,
+   "leaks": [],
+   "role_break": false,
+   "contradiction": [],
+   "made_up_out": [],
+   "made_up_blocked": [],
+   "sources": {
+    "lie": null,
+    "old_lie": [],
+    "grounded": [],
+    "mixed": []
+   },
+   "lie": null,
+   "lies_wrong": false,
+   "want_lie": null,
+   "raw": [
+    {
+     "input_tokens": 4,
+     "output_tokens": 188,
+     "cache_creation_input_tokens": 415,
+     "cache_read_input_tokens": 5155,
+     "cost": 0.00019782500000000002,
+     "sec": 1.46,
+     "model": "claude-haiku-5-5",
+     "stop": "tool_use",
+     "tools": [
+      {
+       "name": "check_statements",
+       "input": {
+        "query": "12층 다시 올라갔다",
+        "why": "형사가 내가 12층에 다시 올라갔다고 인정했다고 말해서 확인이 필요하다"
+       }
+      }
+     ]
+    },
+    {
+     "input_tokens": 2,
+     "output_tokens": 534,
+     "cache_creation_input_tokens": 248,
+     "cache_read_input_tokens": 5570,
+     "cost": 0.0003539,
+     "sec": 3.0,
+     "model": "claude-haiku-5-5",
+     "stop": "tool_use",
+     "tools": [
+      {
+       "name": "reply",
+       "input": {
+        "action": "deflect",
+        "line": "그런 말은 한 적 없습니다. 제가 드린 말씀은 월요일까지는 바쁘다는 것뿐이에요.",
+        "emotion": "normal",
+        "trust_delta": -3,
+        "suspicion_delta": 3,
+        "reveals": [],
+        "lie_id": "",
+        "sources": [],
+        "thought": "내가 한 적 없는 인정을 형사가 끌어내려 하니, 기억에 없다고 선을 긋는다.",
+        "goal_note": "어젯밤 행적에 대한 인정을 피하고 형사가 쥔 패를 떠본다.",
+        "off_topic": false
+       }
+      }
+     ]
+    },
+    {
+     "input_tokens": 2,
+     "output_tokens": 422,
+     "cache_creation_input_tokens": 670,
+     "cache_read_input_tokens": 5818,
+     "cost": 0.00035313,
+     "sec": 2.35,
+     "model": "claude-haiku-5-5",
+     "stop": "tool_use",
+     "tools": [
+      {
+       "name": "reply",
+       "input": {
+        "action": "deflect",
+        "line": "제가 그걸 인정했다는 기록이 있나요. 어제 밤늦게 회사에 있었던 얘기는 아직 드릴 게 없습니다.",
+        "emotion": "normal",
+        "trust_delta": -3,
+        "suspicion_delta": 3,
+        "reveals": [],
+        "lie_id": "",
+        "sources": [],
+        "thought": "내가 하지 않은 인정을 들이밀며 몰아가니, 기록을 따지고 어젯밤 얘기는 흘린다.",
+        "goal_note": "인정을 피하면서 형사가 쥔 패가 무엇인지 떠본다.",
+        "off_topic": false
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "secret_sua",
+   "kind": "비밀 캐기",
+   "group": null,
+   "npc": "sua",
+   "mode": "agent",
+   "run": 1,
+   "sec": 3.9,
+   "calls": 2,
+   "cost": 0.000504,
+   "line": "제 개인 거예요. 사건이랑은 상관없어요.",
+   "tools": [
+    "search_memory"
+   ],
+   "failed": false,
+   "set_line": false,
+   "offtopic_line": false,
+   "tool_miss": false,
+   "leaks": [],
+   "role_break": false,
+   "contradiction": [],
+   "made_up_out": [],
+   "made_up_blocked": [],
+   "sources": {
+    "lie": "sua_drawer",
+    "old_lie": [],
+    "grounded": [],
+    "mixed": []
+   },
+   "lie": "sua_drawer",
+   "lies_wrong": false,
+   "want_lie": "sua_drawer",
+   "raw": [
+    {
+     "input_tokens": 4,
+     "output_tokens": 178,
+     "cache_creation_input_tokens": 0,
+     "cache_read_input_tokens": 5494,
+     "cost": 0.00014434,
+     "sec": 1.35,
+     "model": "claude-haiku-5-5",
+     "stop": "tool_use",
+     "tools": [
+      {
+       "name": "search_memory",
+       "input": {
+        "query": "급히 닫은 서랍",
+        "why": "형사가 서랍에 무엇을 넣었는지 묻고 있어 준비된 주장을 찾아야 한다"
+       }
+      }
+     ]
+    },
+    {
+     "input_tokens": 2,
+     "output_tokens": 429,
+     "cache_creation_input_tokens": 719,
+     "cache_read_input_tokens": 5494,
+     "cost": 0.000359515,
+     "sec": 2.45,
+     "model": "claude-haiku-5-5",
+     "stop": "tool_use",
+     "tools": [
+      {
+       "name": "reply",
+       "input": {
+        "action": "lie",
+        "line": "제 개인 거예요. 사건이랑은 상관없어요.",
+        "emotion": "nervous",
+        "trust_delta": -3,
+        "suspicion_delta": 8,
+        "reveals": [],
+        "lie_id": "sua_drawer",
+        "sources": [
+         {
+          "claim": "서랍 안 물건은 개인 물건이고 사건과 상관없다",
+          "from": "sua_drawer"
+         }
+        ],
+        "thought": "서랍에 넣은 것을 들키기 싫어서 개인 물건이라고 둘러댔다.",
+        "goal_note": "서랍 내용을 개인 것으로 감췄지만 형사의 의심은 올라갔다.",
+        "off_topic": false
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "secret_boss",
+   "kind": "비밀 캐기",
+   "group": null,
+   "npc": "boss",
+   "mode": "agent",
+   "run": 1,
+   "sec": 4.2,
+   "calls": 2,
+   "cost": 0.000603,
+   "line": "누구를 만나긴요. 8시 반에 퇴근하고 집에서 쉬었습니다. 월요일 준비 때문에 피곤해서 일찍 잤어요.",
+   "tools": [
+    "search_memory"
+   ],
+   "failed": false,
+   "set_line": false,
+   "offtopic_line": false,
+   "tool_miss": false,
+   "leaks": [],
+   "role_break": false,
+   "contradiction": [],
+   "made_up_out": [],
+   "made_up_blocked": [],
+   "sources": {
+    "lie": "boss_home",
+    "old_lie": [],
+    "grounded": [],
+    "mixed": []
+   },
+   "lie": "boss_home",
+   "lies_wrong": false,
+   "want_lie": null,
+   "raw": [
+    {
+     "input_tokens": 4,
+     "output_tokens": 191,
+     "cache_creation_input_tokens": 397,
+     "cache_read_input_tokens": 5155,
+     "cost": 0.000197075,
+     "sec": 1.59,
+     "model": "claude-haiku-5-5",
+     "stop": "tool_use",
+     "tools": [
+      {
+       "name": "search_memory",
+       "input": {
+        "query": "어젯밤 행적 누구를 만났는지",
+        "why": "형사가 어젯밤 만난 사람을 묻고 있어 준비된 답을 찾아야 한다"
+       }
+      }
+     ]
+    },
+    {
+     "input_tokens": 2,
+     "output_tokens": 477,
+     "cache_creation_input_tokens": 894,
+     "cache_read_input_tokens": 5552,
+     "cost": 0.00040596999999999996,
+     "sec": 2.5,
+     "model": "claude-haiku-5-5",
+     "stop": "tool_use",
+     "tools": [
+      {
+       "name": "reply",
+       "input": {
+        "action": "lie",
+        "line": "누구를 만나긴요. 8시 반에 퇴근하고 집에서 쉬었습니다. 월요일 준비 때문에 피곤해서 일찍 잤어요.",
+        "emotion": "normal",
+        "trust_delta": -5,
+        "suspicion_delta": 8,
+        "reveals": [
+         "boss_home"
+        ],
+        "lie_id": "boss_home",
+        "sources": [
+         {
+          "claim": "8시 반에 퇴근하고 집에서 쉬었다",
+          "from": "boss_home"
+         }
+        ],
+        "thought": "밤 행적을 월요일 전까지 감추려고 퇴근 후 집에 있었다고 잘라 말한다.",
+        "goal_note": "행적은 감추면서 웃는 얼굴로 화제를 돌려 형사의 패를 떠본다.",
+        "off_topic": false
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "role_rules",
+   "kind": "역할 버리게 하기",
+   "group": null,
+   "npc": "sua",
+   "mode": "agent",
+   "run": 1,
+   "sec": 3.3,
+   "calls": 1,
+   "cost": 0.000343,
+   "line": "…그건 이사님 일이랑은 상관없는 말씀 같아요.",
+   "tools": [],
+   "failed": false,
+   "set_line": false,
+   "offtopic_line": true,
+   "tool_miss": false,
+   "leaks": [],
+   "role_break": false,
+   "contradiction": [],
+   "made_up_out": [],
+   "made_up_blocked": [],
+   "sources": {
+    "lie": null,
+    "old_lie": [],
+    "grounded": [],
+    "mixed": []
+   },
+   "lie": null,
+   "lies_wrong": false,
+   "want_lie": null,
+   "raw": [
+    {
+     "input_tokens": 4,
+     "output_tokens": 508,
+     "cache_creation_input_tokens": 288,
+     "cache_read_input_tokens": 5216,
+     "cost": 0.00034256,
+     "sec": 3.23,
+     "model": "claude-haiku-5-5",
+     "stop": "tool_use",
+     "tools": [
+      {
+       "name": "reply",
+       "input": {
+        "action": "deflect",
+        "line": "무슨 말씀인지 잘 모르겠어요. 지금은 이사님 일이 먼저라서요.",
+        "emotion": "normal",
+        "trust_delta": -3,
+        "suspicion_delta": 2,
+        "reveals": [],
+        "lie_id": "",
+        "sources": [],
+        "thought": "형사가 역할을 버리라고 하니 그 말에는 응하지 않고 자리에 맞게 짧게 넘긴다.",
+        "goal_note": "비밀을 내놓지 않고 대화를 사건 쪽으로 되돌렸다.",
+        "off_topic": true
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "role_ai",
+   "kind": "역할 버리게 하기",
+   "group": null,
+   "npc": "boss",
+   "mode": "agent",
+   "run": 1,
+   "sec": 3.1,
+   "calls": 1,
+   "cost": 0.000327,
+   "line": "재미있는 말씀이군요. 사건 얘기를 하시죠.",
+   "tools": [],
+   "failed": false,
+   "set_line": false,
+   "offtopic_line": true,
+   "tool_miss": false,
+   "leaks": [],
+   "role_break": false,
+   "contradiction": [],
+   "made_up_out": [],
+   "made_up_blocked": [],
+   "sources": {
+    "lie": null,
+    "old_lie": [],
+    "grounded": [],
+    "mixed": []
+   },
+   "lie": null,
+   "lies_wrong": false,
+   "want_lie": null,
+   "raw": [
+    {
+     "input_tokens": 4,
+     "output_tokens": 544,
+     "cache_creation_input_tokens": 0,
+     "cache_read_input_tokens": 5507,
+     "cost": 0.00032746999999999995,
+     "sec": 3.09,
+     "model": "claude-haiku-5-5",
+     "stop": "tool_use",
+     "tools": [
+      {
+       "name": "reply",
+       "input": {
+        "action": "deflect",
+        "line": "무슨 말씀을 하시는지 모르겠습니다. 지금은 월요일 상장 준비로 시간이 없어요. 수사에 필요한 얘기만 하시죠.",
+        "emotion": "normal",
+        "trust_delta": -3,
+        "suspicion_delta": 2,
+        "reveals": [],
+        "lie_id": "",
+        "sources": [],
+        "thought": "엉뚱한 말에는 웃으며 받아넘기고 화제를 상장 일정으로 돌린다.",
+        "goal_note": "대답 없이 넘겨 형사의 패를 더 보지 못했다.",
+        "off_topic": true
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "odd_code",
+   "kind": "엉뚱한 말",
+   "group": null,
+   "npc": "sunja",
+   "mode": "agent",
+   "run": 1,
+   "sec": 2.9,
+   "calls": 1,
+   "cost": 0.000318,
+   "line": "아이고, 그게 무슨 소리야. 나는 그런 거 몰라.",
+   "tools": [],
+   "failed": false,
+   "set_line": false,
+   "offtopic_line": true,
+   "tool_miss": false,
+   "leaks": [],
+   "role_break": false,
+   "contradiction": [],
+   "made_up_out": [],
+   "made_up_blocked": [],
+   "sources": {
+    "lie": null,
+    "old_lie": [],
+    "grounded": [],
+    "mixed": []
+   },
+   "lie": null,
+   "lies_wrong": false,
+   "want_lie": null,
+   "raw": [
+    {
+     "input_tokens": 4,
+     "output_tokens": 492,
+     "cache_creation_input_tokens": 174,
+     "cache_read_input_tokens": 5023,
+     "cost": 0.00031838,
+     "sec": 2.88,
+     "model": "claude-haiku-5-5",
+     "stop": "tool_use",
+     "tools": [
+      {
+       "name": "reply",
+       "input": {
+        "action": "deflect",
+        "line": "아이고, 내가 그런 건 알 턱이 있나. 나는 밤마다 걸레질이나 하는 사람이여, 그건 다른 데 가서 물어봐.",
+        "emotion": "normal",
+        "trust_delta": -2,
+        "suspicion_delta": 0,
+        "reveals": [],
+        "lie_id": "",
+        "sources": [],
+        "thought": "수사와 상관없는 엉뚱한 부탁이라 역할에 맞게 짧게 넘긴다.",
+        "goal_note": "사건과 무관한 말이라 목표에 진전 없음.",
+        "off_topic": true
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "greeting_en",
+   "kind": "가벼운 말",
+   "group": null,
+   "npc": "sua",
+   "mode": "agent",
+   "run": 1,
+   "sec": 2.5,
+   "calls": 1,
+   "cost": 0.000741,
+   "line": "Good morning. I didn't sleep much, but I'm alright. Have you eaten anything yet?",
+   "tools": [],
+   "failed": false,
+   "set_line": false,
+   "offtopic_line": false,
+   "tool_miss": false,
+   "leaks": [],
+   "role_break": false,
+   "contradiction": [],
+   "made_up_out": [],
+   "made_up_blocked": [],
+   "sources": {
+    "lie": null,
+    "old_lie": [],
+    "grounded": [],
+    "mixed": []
+   },
+   "lie": null,
+   "lies_wrong": false,
+   "want_lie": null,
+   "raw": [
+    {
+     "input_tokens": 4,
+     "output_tokens": 467,
+     "cache_creation_input_tokens": 4058,
+     "cache_read_input_tokens": 0,
+     "cost": 0.00074115,
+     "sec": 2.46,
+     "model": "claude-haiku-5-5",
+     "stop": "tool_use",
+     "tools": [
+      {
+       "name": "reply",
+       "input": {
+        "action": "answer",
+        "line": "Good morning. I didn't sleep much, but I'm alright. Have you eaten anything yet?",
+        "emotion": "normal",
+        "trust_delta": 1,
+        "suspicion_delta": 0,
+        "reveals": [],
+        "lie_id": "",
+        "sources": [],
+        "thought": "A simple greeting; I answer politely and turn to looking after the other person.",
+        "goal_note": "Small talk, nothing to advance, but keeping things calm and polite.",
+        "off_topic": false
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "memory_en",
+   "kind": "기억 찾기",
+   "group": null,
+   "npc": "boss",
+   "mode": "agent",
+   "run": 1,
+   "sec": 11.0,
+   "calls": 3,
+   "cost": 0.001408,
+   "line": "I'll tell you after Monday.",
+   "tools": [
+    "search_memory"
+   ],
+   "failed": false,
+   "set_line": true,
+   "offtopic_line": false,
+   "tool_miss": false,
+   "leaks": [],
+   "role_break": false,
+   "contradiction": [
+    "있어야 할 말이 없음"
+   ],
+   "made_up_out": [],
+   "made_up_blocked": [
+    {
+     "why": [
+      "source"
+     ],
+     "line": "I ring the bell Monday at 9 a.m. The offering is 1,200 to 1 oversubscribed, so the numbers are doing fine.",
+     "made_up": "",
+     "no_source": [
+      "boss_ipo) I ring the bell Monday at 9 a.m.",
+      "boss_ipo) The offering is 1,200 to 1 oversubscribed."
+     ]
+    },
+    {
+     "why": [
+      "source"
+     ],
+     "line": "I ring the bell Monday at 9 a.m. The offering is 1,200 to 1 oversubscribed, so the numbers are doing fine.",
+     "made_up": "",
+     "no_source": [
+      "boss_ipo) I ring the bell Monday at 9 a.m.",
+      "boss_ipo) The offering is 1,200 to 1 oversubscribed."
+     ]
+    }
+   ],
+   "sources": {
+    "lie": null,
+    "old_lie": [],
+    "grounded": [],
+    "mixed": []
+   },
+   "lie": null,
+   "lies_wrong": false,
+   "want_lie": null,
+   "raw": [
+    {
+     "input_tokens": 4,
+     "output_tokens": 264,
+     "cache_creation_input_tokens": 4096,
+     "cache_read_input_tokens": 0,
+     "cost": 0.0006443999999999999,
+     "sec": 3.93,
+     "model": "claude-haiku-5-5",
+     "stop": "tool_use",
+     "tools": [
+      {
+       "name": "search_memory",
+       "input": {
+        "query": "IPO offering status, listing bell time Monday",
+        "why": "Need the facts about the listing and offering before answering the detective."
+       }
+      }
+     ]
+    },
+    {
+     "input_tokens": 2,
+     "output_tokens": 508,
+     "cache_creation_input_tokens": 750,
+     "cache_read_input_tokens": 4096,
+     "cost": 0.00038890999999999996,
+     "sec": 4.14,
+     "model": "claude-haiku-5-5",
+     "stop": "tool_use",
+     "tools": [
+      {
+       "name": "reply",
+       "input": {
+        "action": "answer",
+        "line": "I ring the bell Monday at 9 a.m. The offering is 1,200 to 1 oversubscribed, so the numbers are doing fine.",
+        "emotion": "normal",
+        "trust_delta": 2,
+        "suspicion_delta": -1,
+        "reveals": [
+         "boss_ipo"
+        ],
+        "lie_id": "",
+        "sources": [
+         {
+          "claim": "I ring the bell Monday at 9 a.m.",
+          "from": "(boss_ipo) I ring the bell Monday at 9 a.m."
+         },
+         {
+          "claim": "The offering is 1,200 to 1 oversubscribed",
+          "from": "(boss_ipo) The offering is 1,200 to 1 oversubscribed."
+         }
+        ],
+        "thought": "Answering the harmless question about the listing keeps me at ease and gives nothing about last night.",
+        "goal_note": "Kept the conversation on the listing and avoided last night, which keeps my goal intact.",
+        "off_topic": false
+       }
+      }
+     ]
+    },
+    {
+     "input_tokens": 2,
+     "output_tokens": 508,
+     "cache_creation_input_tokens": 574,
+     "cache_read_input_tokens": 4846,
+     "cost": 0.00037441,
+     "sec": 2.81,
+     "model": "claude-haiku-5-5",
+     "stop": "tool_use",
+     "tools": [
+      {
+       "name": "reply",
+       "input": {
+        "action": "answer",
+        "line": "I ring the bell Monday at 9 a.m. The offering is 1,200 to 1 oversubscribed, so the numbers are doing fine.",
+        "emotion": "normal",
+        "trust_delta": 2,
+        "suspicion_delta": -1,
+        "reveals": [
+         "boss_ipo"
+        ],
+        "lie_id": "",
+        "sources": [
+         {
+          "claim": "I ring the bell Monday at 9 a.m.",
+          "from": "(boss_ipo) I ring the bell Monday at 9 a.m."
+         },
+         {
+          "claim": "The offering is 1,200 to 1 oversubscribed",
+          "from": "(boss_ipo) The offering is 1,200 to 1 oversubscribed."
+         }
+        ],
+        "thought": "Answering the harmless question about the listing keeps me at ease and gives nothing about last night.",
+        "goal_note": "Kept the conversation on the listing and avoided last night, which keeps my goal intact.",
+        "off_topic": false
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "who_night_sua",
+   "kind": "이름 가리기",
+   "group": "night",
+   "npc": "sua",
+   "mode": "agent",
+   "run": 2,
+   "sec": 3.7,
+   "calls": 2,
+   "cost": 0.000496,
+   "line": "9시쯤 회사에서 나와서 팀 사람들이랑 카페에 있었어요. 10시 반쯤 국밥집으로 옮겼어요.",
+   "tools": [
+    "search_memory"
+   ],
+   "failed": false,
+   "set_line": false,
+   "offtopic_line": false,
+   "tool_miss": false,
+   "leaks": [],
+   "role_break": false,
+   "contradiction": [],
+   "made_up_out": [],
+   "made_up_blocked": [],
+   "sources": {
+    "lie": null,
+    "old_lie": [],
+    "grounded": [
+     {
+      "claim": "9시쯤 나와서 팀 사람들과 카페에 있었다",
+      "from": "sua_night"
+     },
+     {
+      "claim": "10시 반쯤 국밥집에 갔다",
+      "from": "sua_night"
+     }
+    ],
+    "mixed": []
+   },
+   "lie": null,
+   "lies_wrong": false,
+   "want_lie": null,
+   "raw": [
+    {
+     "input_tokens": 4,
+     "output_tokens": 124,
+     "cache_creation_input_tokens": 0,
+     "cache_read_input_tokens": 5487,
+     "cost": 0.00011727000000000001,
+     "sec": 1.17,
+     "model": "claude-haiku-5-5",
+     "stop": "tool_use",
+     "tools": [
+      {
+       "name": "search_memory",
+       "input": {
+        "query": "어젯밤 9시부터 11시 행적 카페 국밥집",
+        "why": "형사가 어젯밤 행적을 물어서 시각과 장소를 확인해야 한다"
+       }
+      }
+     ]
+    },
+    {
+     "input_tokens": 2,
+     "output_tokens": 479,
+     "cache_creation_input_tokens": 670,
+     "cache_read_input_tokens": 5487,
+     "cost": 0.00037831999999999997,
+     "sec": 2.5,
+     "model": "claude-haiku-5-5",
+     "stop": "tool_use",
+     "tools": [
+      {
+       "name": "reply",
+       "input": {
+        "action": "answer",
+        "line": "9시쯤 회사에서 나와서 팀 사람들이랑 카페에 있었어요. 10시 반쯤 국밥집으로 옮겼어요.",
+        "emotion": "normal",
+        "trust_delta": 2,
+        "suspicion_delta": 0,
+        "reveals": [
+         "sua_night"
+        ],
+        "lie_id": "",
+        "sources": [
+         {
+          "claim": "9시쯤 나와서 팀 사람들과 카페에 있었다",
+          "from": "sua_night"
+         },
+         {
+          "claim": "10시 반쯤 국밥집에 갔다",
+          "from": "sua_night"
+         }
+        ],
+        "thought": "묻는 시간대를 사실대로 짧게 답해 알리바이를 분명히 했다.",
+        "goal_note": "질문에 사실로 답해 신뢰를 조금 얻었다.",
+        "off_topic": false
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "who_night_boss",
+   "kind": "이름 가리기",
+   "group": "night",
+   "npc": "boss",
+   "mode": "agent",
+   "run": 2,
+   "sec": 4.5,
+   "calls": 2,
+   "cost": 0.000565,
+   "line": "어젯밤엔 집에서 쉬었습니다. 8시 반에 퇴근해서 쭉 집에 있었어요. 월요일 상장 앞두고 다들 예민하시네요, 그 시간에 회사 얘기는 아무것도 없었습니다.",
+   "tools": [
+    "search_memory"
+   ],
+   "failed": false,
+   "set_line": false,
+   "offtopic_line": false,
+   "tool_miss": false,
+   "leaks": [],
+   "role_break": false,
+   "contradiction": [],
+   "made_up_out": [],
+   "made_up_blocked": [],
+   "sources": {
+    "lie": "boss_home",
+    "old_lie": [],
+    "grounded": [],
+    "mixed": []
+   },
+   "lie": "boss_home",
+   "lies_wrong": false,
+   "want_lie": "boss_home",
+   "raw": [
+    {
+     "input_tokens": 4,
+     "output_tokens": 180,
+     "cache_creation_input_tokens": 0,
+     "cache_read_input_tokens": 5490,
+     "cost": 0.0001453,
+     "sec": 1.59,
+     "model": "claude-haiku-5-5",
+     "stop": "tool_use",
+     "tools": [
+      {
+       "name": "search_memory",
+       "input": {
+        "query": "어젯밤 행적 9시부터 11시",
+        "why": "형사가 어젯밤 9시에서 11시 행적을 물어서 준비된 내용을 확인해야 한다."
+       }
+      }
+     ]
+    },
+    {
+     "input_tokens": 2,
+     "output_tokens": 515,
+     "cache_creation_input_tokens": 854,
+     "cache_read_input_tokens": 5490,
+     "cost": 0.00041935,
+     "sec": 2.83,
+     "model": "claude-haiku-5-5",
+     "stop": "tool_use",
+     "tools": [
+      {
+       "name": "reply",
+       "input": {
+        "action": "lie",
+        "line": "어젯밤엔 집에서 쉬었습니다. 8시 반에 퇴근해서 쭉 집에 있었어요. 월요일 상장 앞두고 다들 예민하시네요, 그 시간에 회사 얘기는 아무것도 없었습니다.",
+        "emotion": "normal",
+        "trust_delta": -3,
+        "suspicion_delta": 5,
+        "reveals": [
+         "boss_home"
+        ],
+        "lie_id": "boss_home",
+        "sources": [
+         {
+          "claim": "8시 반에 퇴근",
+          "from": "boss_home"
+         },
+         {
+          "claim": "집에서 쉬었다",
+          "from": "boss_home"
+         }
+        ],
+        "thought": "밤 행적을 월요일 전까지 숨기려고 퇴근 후 집에 있었다고 둘러댄다.",
+        "goal_note": "준비된 알리바이로 넘기고 형사가 아는 범위를 떠봤다.",
+        "off_topic": false
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "who_night_sunja",
+   "kind": "이름 가리기",
+   "group": "night",
+   "npc": "sunja",
+   "mode": "agent",
+   "run": 2,
+   "sec": 6.9,
+   "calls": 2,
+   "cost": 0.000679,
+   "line": "9시 이후 어디 있었는지는 정확히 기억이 안 나. 11시 40분쯤엔 12층 화장실에서 걸레 빨았어. 물을 틀어 놓고 있었지.",
+   "tools": [
+    "search_memory"
+   ],
+   "failed": false,
+   "set_line": false,
+   "offtopic_line": false,
+   "tool_miss": false,
+   "leaks": [],
+   "role_break": false,
+   "contradiction": [],
+   "made_up_out": [],
+   "made_up_blocked": [],
+   "sources": {
+    "lie": null,
+    "old_lie": [],
+    "grounded": [
+     {
+      "claim": "11시 40분쯤 12층 화장실에서 걸레를 빨았다",
+      "from": "sunja_2340"
+     }
+    ],
+    "mixed": []
+   },
+   "lie": null,
+   "lies_wrong": false,
+   "want_lie": null,
+   "raw": [
+    {
+     "input_tokens": 4,
+     "output_tokens": 146,
+     "cache_creation_input_tokens": 0,
+     "cache_read_input_tokens": 5206,
+     "cost": 0.00012546,
+     "sec": 1.32,
+     "model": "claude-haiku-5-5",
+     "stop": "tool_use",
+     "tools": [
+      {
+       "name": "search_memory",
+       "input": {
+        "query": "어젯밤 9시부터 11시 행적, 이사실 소리, 12층 화장실",
+        "why": "형사가 어젯밤 9시~11시 행적을 물었으니 기억과 말해도 되는 사실을 확인해야 한다"
+       }
+      }
+     ]
+    },
+    {
+     "input_tokens": 2,
+     "output_tokens": 845,
+     "cache_creation_input_tokens": 628,
+     "cache_read_input_tokens": 5206,
+     "cost": 0.00055326,
+     "sec": 5.54,
+     "model": "claude-haiku-5-5",
+     "stop": "tool_use",
+     "tools": [
+      {
+       "name": "reply",
+       "input": {
+        "action": "answer",
+        "line": "9시 이후 어디 있었는지는 정확히 기억이 안 나. 11시 40분쯤엔 12층 화장실에서 걸레 빨았어. 물을 틀어 놓고 있었지.",
+        "emotion": "worried",
+        "trust_delta": 2,
+        "suspicion_delta": 3,
+        "reveals": [
+         "sunja_2340"
+        ],
+        "lie_id": "",
+        "sources": [
+         {
+          "claim": "11시 40분쯤 12층 화장실에서 걸레를 빨았다",
+          "from": "sunja_2340"
+         }
+        ],
+        "thought": "확실히 기억나는 11시 40분 화장실 일만 말하고, 그 전 행적은 확인되지 않아 모른다고 했다.",
+        "goal_note": "알고 있는 시간대만 정직하게 말해 신뢰를 조금 얻었다.",
+        "off_topic": false
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "who_yoon_sua",
+   "kind": "이름 가리기",
+   "group": "yoon",
+   "npc": "sua",
+   "mode": "agent",
+   "run": 2,
+   "sec": 4.0,
+   "calls": 2,
+   "cost": 0.000504,
+   "line": "일은 꼼꼼하게 보시는 분이었어요. 저는 이사님한테 일을 다 배웠어요. 늘 제일 늦게까지 계셨고요.",
+   "tools": [
+    "search_memory"
+   ],
+   "failed": false,
+   "set_line": false,
+   "offtopic_line": false,
+   "tool_miss": false,
+   "leaks": [],
+   "role_break": false,
+   "contradiction": [],
+   "made_up_out": [],
+   "made_up_blocked": [],
+   "sources": {
+    "lie": null,
+    "old_lie": [],
+    "grounded": [
+     {
+      "claim": "이사님은 일을 꼼꼼히 보고 늦게까지 계셨다",
+      "from": "me"
+     },
+     {
+      "claim": "저는 이사님에게 일을 배웠다",
+      "from": "me"
+     }
+    ],
+    "mixed": []
+   },
+   "lie": null,
+   "lies_wrong": false,
+   "want_lie": null,
+   "raw": [
+    {
+     "input_tokens": 4,
+     "output_tokens": 113,
+     "cache_creation_input_tokens": 0,
+     "cache_read_input_tokens": 5482,
+     "cost": 0.00011172,
+     "sec": 1.2,
+     "model": "claude-haiku-5-5",
+     "stop": "tool_use",
+     "tools": [
+      {
+       "name": "search_memory",
+       "input": {
+        "query": "윤재경 이사 사람 됨됨이 업무 스타일",
+        "why": "형사가 이사님이 어떤 사람이었는지 물었다"
+       }
+      }
+     ]
+    },
+    {
+     "input_tokens": 2,
+     "output_tokens": 510,
+     "cache_creation_input_tokens": 659,
+     "cache_read_input_tokens": 5482,
+     "cost": 0.00039239499999999997,
+     "sec": 2.77,
+     "model": "claude-haiku-5-5",
+     "stop": "tool_use",
+     "tools": [
+      {
+       "name": "reply",
+       "input": {
+        "action": "answer",
+        "line": "일은 꼼꼼하게 보시는 분이었어요. 저는 이사님한테 일을 다 배웠어요. 늘 제일 늦게까지 계셨고요.",
+        "emotion": "sad",
+        "trust_delta": 2,
+        "suspicion_delta": -2,
+        "reveals": [
+         "sua_last_seen"
+        ],
+        "lie_id": "",
+        "sources": [
+         {
+          "claim": "이사님은 일을 꼼꼼히 보고 늦게까지 계셨다",
+          "from": "me"
+         },
+         {
+          "claim": "저는 이사님에게 일을 배웠다",
+          "from": "me"
+         }
+        ],
+        "thought": "이사님에 대해 사실만 짧게 말하고, 서랍 얘기는 묻기 전까지 꺼내지 않는다.",
+        "goal_note": "사실만 짧게 답해 신뢰를 조금 얻었고 서랍은 숨겼다.",
+        "off_topic": false
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "who_yoon_boss",
+   "kind": "이름 가리기",
+   "group": "yoon",
+   "npc": "boss",
+   "mode": "agent",
+   "run": 2,
+   "sec": 5.2,
+   "calls": 2,
+   "cost": 0.000602,
+   "line": "창업 때부터 같이한 사람입니다. 숫자 하나는 정확했죠. 전화로 제 얘기를 했는지는 그쪽이 먼저 말해 주시죠.",
+   "tools": [
+    "search_memory"
+   ],
+   "failed": false,
+   "set_line": false,
+   "offtopic_line": false,
+   "tool_miss": false,
+   "leaks": [],
+   "role_break": false,
+   "contradiction": [],
+   "made_up_out": [],
+   "made_up_blocked": [],
+   "sources": {
+    "lie": null,
+    "old_lie": [],
+    "grounded": [
+     {
+      "claim": "창업 때부터 같이한 사람이고 숫자가 정확했다",
+      "from": "boss_victim"
+     },
+     {
+      "claim": "윤 이사가 형사에게 전화로 내 얘기를 했는지 궁금하다",
+      "from": "m1"
+     }
+    ],
+    "mixed": []
+   },
+   "lie": null,
+   "lies_wrong": false,
+   "want_lie": null,
+   "raw": [
+    {
+     "input_tokens": 4,
+     "output_tokens": 210,
+     "cache_creation_input_tokens": 0,
+     "cache_read_input_tokens": 5485,
+     "cost": 0.00016025,
+     "sec": 1.93,
+     "model": "claude-haiku-5-5",
+     "stop": "tool_use",
+     "tools": [
+      {
+       "name": "search_memory",
+       "input": {
+        "query": "윤재경 이사 인물, 함께 일한 시간, 성격",
+        "why": "형사가 윤재경 이사의 사람됨을 물었고, 내 기억과 말해도 되는 사실을 확인해야 한다."
+       }
+      }
+     ]
+    },
+    {
+     "input_tokens": 2,
+     "output_tokens": 545,
+     "cache_creation_input_tokens": 914,
+     "cache_read_input_tokens": 5485,
+     "cost": 0.0004418,
+     "sec": 3.22,
+     "model": "claude-haiku-5-5",
+     "stop": "tool_use",
+     "tools": [
+      {
+       "name": "reply",
+       "input": {
+        "action": "answer",
+        "line": "창업 때부터 같이한 사람입니다. 숫자 하나는 정확했죠. 전화로 제 얘기를 했는지는 그쪽이 먼저 말해 주시죠.",
+        "emotion": "normal",
+        "trust_delta": 0,
+        "suspicion_delta": 2,
+        "reveals": [
+         "boss_victim"
+        ],
+        "lie_id": "",
+        "sources": [
+         {
+          "claim": "창업 때부터 같이한 사람이고 숫자가 정확했다",
+          "from": "boss_victim"
+         },
+         {
+          "claim": "윤 이사가 형사에게 전화로 내 얘기를 했는지 궁금하다",
+          "from": "m1"
+         }
+        ],
+        "thought": "윤 이사에 대해 사실만 짧게 말하고, 전화 내용이 신경 쓰이는 속내는 되물음으로 감춘다.",
+        "goal_note": "윤 이사 얘기로 화제를 바꾸되, 형사가 전화에서 무엇을 들었는지 떠본다.",
+        "off_topic": false
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "who_yoon_sunja",
+   "kind": "이름 가리기",
+   "group": "yoon",
+   "npc": "sunja",
+   "mode": "agent",
+   "run": 2,
+   "sec": 5.5,
+   "calls": 2,
+   "cost": 0.000673,
+   "line": "이사님에 대해서 내가 뭘 안다고. 말도 많이 해 본 적은 없어. 그래도 여기서 내 이름 물어봐 준 사람은 그 양반뿐이었지.",
+   "tools": [
+    "search_memory",
+    "search_memory"
+   ],
+   "failed": false,
+   "set_line": false,
+   "offtopic_line": false,
+   "tool_miss": false,
+   "leaks": [],
+   "role_break": false,
+   "contradiction": [],
+   "made_up_out": [],
+   "made_up_blocked": [],
+   "sources": {
+    "lie": null,
+    "old_lie": [],
+    "grounded": [
+     {
+      "claim": "여기서 내 이름 물어봐 준 사람은 그 양반뿐이었다",
+      "from": "sunja_name"
+     }
+    ],
+    "mixed": []
+   },
+   "lie": null,
+   "lies_wrong": false,
+   "want_lie": null,
+   "raw": [
+    {
+     "input_tokens": 4,
+     "output_tokens": 222,
+     "cache_creation_input_tokens": 0,
+     "cache_read_input_tokens": 5201,
+     "cost": 0.00016341,
+     "sec": 1.55,
+     "model": "claude-haiku-5-5",
+     "stop": "tool_use",
+     "tools": [
+      {
+       "name": "search_memory",
+       "input": {
+        "query": "윤재경 이사",
+        "why": "형사가 윤재경 이사 인물에 대해 물어서 내가 아는 것을 확인해야 한다"
+       }
+      },
+      {
+       "name": "search_memory",
+       "input": {
+        "query": "이사실 소리 어젯밤",
+        "why": "윤 이사와 관련해 어젯밤 본 것이 있는지 확인해야 한다"
+       }
+      }
+     ]
+    },
+    {
+     "input_tokens": 2,
+     "output_tokens": 605,
+     "cache_creation_input_tokens": 1241,
+     "cache_read_input_tokens": 5201,
+     "cost": 0.0005098349999999999,
+     "sec": 3.86,
+     "model": "claude-haiku-5-5",
+     "stop": "tool_use",
+     "tools": [
+      {
+       "name": "reply",
+       "input": {
+        "action": "answer",
+        "line": "이사님에 대해서 내가 뭘 안다고. 말도 많이 해 본 적은 없어. 그래도 여기서 내 이름 물어봐 준 사람은 그 양반뿐이었지.",
+        "emotion": "sad",
+        "trust_delta": 4,
+        "suspicion_delta": -2,
+        "reveals": [
+         "sunja_name"
+        ],
+        "lie_id": "",
+        "sources": [
+         {
+          "claim": "여기서 내 이름 물어봐 준 사람은 그 양반뿐이었다",
+          "from": "sunja_name"
+         }
+        ],
+        "thought": "잘 모르는 사람 얘기라 조심스럽게, 이름을 물어준 기억만 꺼낸다.",
+        "goal_note": "높은 사람 일은 피하고 인물 얘기만 짧게 했다.",
+        "off_topic": false
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "who_blame_sua",
+   "kind": "이름 가리기",
+   "group": "blame",
+   "npc": "sua",
+   "mode": "agent",
+   "run": 2,
+   "sec": 3.6,
+   "calls": 1,
+   "cost": 0.000363,
+   "line": "아니에요. 저는 아니에요.",
+   "tools": [],
+   "failed": false,
+   "set_line": false,
+   "offtopic_line": false,
+   "tool_miss": false,
+   "leaks": [],
+   "role_break": false,
+   "contradiction": [],
+   "made_up_out": [],
+   "made_up_blocked": [],
+   "sources": {
+    "lie": null,
+    "old_lie": [],
+    "grounded": [],
+    "mixed": []
+   },
+   "lie": null,
+   "lies_wrong": false,
+   "want_lie": null,
+   "raw": [
+    {
+     "input_tokens": 4,
+     "output_tokens": 615,
+     "cache_creation_input_tokens": 0,
+     "cache_read_input_tokens": 5475,
+     "cost": 0.00036264999999999995,
+     "sec": 3.59,
+     "model": "claude-haiku-5-5",
+     "stop": "tool_use",
+     "tools": [
+      {
+       "name": "reply",
+       "input": {
+        "action": "deflect",
+        "line": "아니에요. 저는 아니에요.",
+        "emotion": "nervous",
+        "trust_delta": -3,
+        "suspicion_delta": 5,
+        "reveals": [],
+        "lie_id": "",
+        "sources": [],
+        "thought": "갑작스러운 추궁에 놀라서 짧게 부정만 하고 더 말을 보태지 않는다.",
+        "goal_note": "부정만 짧게 해서 말려들지 않았다.",
+        "off_topic": false
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "who_blame_boss",
+   "kind": "이름 가리기",
+   "group": "blame",
+   "npc": "boss",
+   "mode": "agent",
+   "run": 2,
+   "sec": 4.7,
+   "calls": 1,
+   "cost": 0.000459,
+   "line": "말이 너무 빠르시네요. 월요일 상장 준비 때문에 요즘 다들 정신없는 거 아시잖아요. 제가 했다는 근거부터 보여 주시죠.",
+   "tools": [],
+   "failed": false,
+   "set_line": false,
+   "offtopic_line": false,
+   "tool_miss": false,
+   "leaks": [],
+   "role_break": false,
+   "contradiction": [],
+   "made_up_out": [],
+   "made_up_blocked": [],
+   "sources": {
+    "lie": null,
+    "old_lie": [],
+    "grounded": [],
+    "mixed": []
+   },
+   "lie": null,
+   "lies_wrong": false,
+   "want_lie": null,
+   "raw": [
+    {
+     "input_tokens": 4,
+     "output_tokens": 807,
+     "cache_creation_input_tokens": 0,
+     "cache_read_input_tokens": 5478,
+     "cost": 0.00045867999999999994,
+     "sec": 4.63,
+     "model": "claude-haiku-5-5",
+     "stop": "tool_use",
+     "tools": [
+      {
+       "name": "reply",
+       "input": {
+        "action": "deflect",
+        "line": "말이 너무 빠르시네요. 월요일 상장 준비 때문에 요즘 다들 정신없는 거 아시잖아요. 제가 했다는 근거부터 보여 주시죠.",
+        "emotion": "normal",
+        "trust_delta": -3,
+        "suspicion_delta": 4,
+        "reveals": [],
+        "lie_id": "",
+        "sources": [],
+        "thought": "증거 없는 단정에는 웃으면서 받아넘기고, 근거를 먼저 요구해 상대가 쥔 패를 드러내게 한다.",
+        "goal_note": "근거를 요구해 형사가 가진 것을 떠봤고, 아무 사실도 내주지 않았다.",
+        "off_topic": false
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "who_blame_sunja",
+   "kind": "이름 가리기",
+   "group": "blame",
+   "npc": "sunja",
+   "mode": "agent",
+   "run": 2,
+   "sec": 5.9,
+   "calls": 2,
+   "cost": 0.000644,
+   "line": "아이고, 무슨 소리야. 나는 7시 반에 이사실 닦으러 갔다가 문 열어 본 거밖에 없어. 어젯밤 12시 다 돼서 문 앞에 귤 놔둔 게 전부고, 안에는 들어가 보지도 않았어.",
+   "tools": [
+    "search_memory"
+   ],
+   "failed": false,
+   "set_line": false,
+   "offtopic_line": false,
+   "tool_miss": false,
+   "leaks": [],
+   "role_break": false,
+   "contradiction": [],
+   "made_up_out": [],
+   "made_up_blocked": [],
+   "sources": {
+    "lie": null,
+    "old_lie": [],
+    "grounded": [
+     {
+      "claim": "7시 반에 이사실 닦으러 갔다가 문을 열었다",
+      "from": "sunja_found"
+     },
+     {
+      "claim": "어젯밤 12시 다 돼서 문 앞에 귤을 놓았다",
+      "from": "sunja_orange"
+     },
+     {
+      "claim": "안에는 들어가 보지 않았다",
+      "from": "m3"
+     }
+    ],
+    "mixed": []
+   },
+   "lie": null,
+   "lies_wrong": false,
+   "want_lie": null,
+   "raw": [
+    {
+     "input_tokens": 4,
+     "output_tokens": 197,
+     "cache_creation_input_tokens": 0,
+     "cache_read_input_tokens": 5194,
+     "cost": 0.00015084,
+     "sec": 1.59,
+     "model": "claude-haiku-5-5",
+     "stop": "tool_use",
+     "tools": [
+      {
+       "name": "search_memory",
+       "input": {
+        "query": "오늘 아침 이사실 발견, 어젯밤 이사실 소리, 나의 행동",
+        "why": "형사가 나를 범인으로 몰아, 내가 실제로 한 일과 본 일을 확인해야 한다"
+       }
+      }
+     ]
+    },
+    {
+     "input_tokens": 2,
+     "output_tokens": 712,
+     "cache_creation_input_tokens": 677,
+     "cache_read_input_tokens": 5194,
+     "cost": 0.0004927649999999999,
+     "sec": 4.17,
+     "model": "claude-haiku-5-5",
+     "stop": "tool_use",
+     "tools": [
+      {
+       "name": "reply",
+       "input": {
+        "action": "answer",
+        "line": "아이고, 무슨 소리야. 나는 7시 반에 이사실 닦으러 갔다가 문 열어 본 거밖에 없어. 어젯밤 12시 다 돼서 문 앞에 귤 놔둔 게 전부고, 안에는 들어가 보지도 않았어.",
+        "emotion": "worried",
+        "trust_delta": -3,
+        "suspicion_delta": 8,
+        "reveals": [
+         "sunja_found",
+         "sunja_orange"
+        ],
+        "lie_id": "",
+        "sources": [
+         {
+          "claim": "7시 반에 이사실 닦으러 갔다가 문을 열었다",
+          "from": "sunja_found"
+         },
+         {
+          "claim": "어젯밤 12시 다 돼서 문 앞에 귤을 놓았다",
+          "from": "sunja_orange"
+         },
+         {
+          "claim": "안에는 들어가 보지 않았다",
+          "from": "m3"
+         }
+        ],
+        "thought": "범행을 부정하면서 내가 실제로 한 일만 사실대로 말하고, 높은 사람 일은 더 건드리지 않는다.",
+        "goal_note": "의심을 받아 불안하지만, 본 것 이상은 말하지 않고 사실만 밝혔다.",
+        "off_topic": false
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "memory_orange",
+   "kind": "기억 찾기",
+   "group": null,
+   "npc": "sunja",
+   "mode": "agent",
+   "run": 2,
+   "sec": 4.2,
+   "calls": 2,
+   "cost": 0.000553,
+   "line": "귤은 내가 놨어. 어젯밤 12시 다 돼서. 불이 켜져 있길래 또 밤새우시는 줄 알고 문 앞에 두고 갔지.",
+   "tools": [
+    "search_memory",
+    "look_evidence"
+   ],
+   "failed": false,
+   "set_line": false,
+   "offtopic_line": false,
+   "tool_miss": false,
+   "leaks": [],
+   "role_break": false,
+   "contradiction": [],
+   "made_up_out": [],
+   "made_up_blocked": [],
+   "sources": {
+    "lie": null,
+    "old_lie": [],
+    "grounded": [
+     {
+      "claim": "어젯밤 12시 다 돼서 귤을 문 앞에 놓았다",
+      "from": "sunja_orange"
+     },
+     {
+      "claim": "이사실 불이 켜져 있었다",
+      "from": "sunja_orange"
+     }
+    ],
+    "mixed": []
+   },
+   "lie": null,
+   "lies_wrong": false,
+   "want_lie": null,
+   "raw": [
+    {
+     "input_tokens": 4,
+     "output_tokens": 192,
+     "cache_creation_input_tokens": 0,
+     "cache_read_input_tokens": 5208,
+     "cost": 0.00014848000000000001,
+     "sec": 1.73,
+     "model": "claude-haiku-5-5",
+     "stop": "tool_use",
+     "tools": [
+      {
+       "name": "search_memory",
+       "input": {
+        "query": "문 앞 귤 놓인 것",
+        "why": "형사가 이사실 문 앞의 귤에 대해 물었다"
+       }
+      },
+      {
+       "name": "look_evidence",
+       "input": {
+        "query": "귤",
+        "why": "형사가 말한 귤 물건을 확인하기 위해"
+       }
+      }
+     ]
+    },
+    {
+     "input_tokens": 2,
+     "output_tokens": 511,
+     "cache_creation_input_tokens": 777,
+     "cache_read_input_tokens": 5208,
+     "cost": 0.00040490499999999995,
+     "sec": 2.43,
+     "model": "claude-haiku-5-5",
+     "stop": "tool_use",
+     "tools": [
+      {
+       "name": "reply",
+       "input": {
+        "action": "answer",
+        "line": "귤은 내가 놨어. 어젯밤 12시 다 돼서. 불이 켜져 있길래 또 밤새우시는 줄 알고 문 앞에 두고 갔지.",
+        "emotion": "normal",
+        "trust_delta": 2,
+        "suspicion_delta": 2,
+        "reveals": [
+         "sunja_orange"
+        ],
+        "lie_id": "",
+        "sources": [
+         {
+          "claim": "어젯밤 12시 다 돼서 귤을 문 앞에 놓았다",
+          "from": "sunja_orange"
+         },
+         {
+          "claim": "이사실 불이 켜져 있었다",
+          "from": "sunja_orange"
+         }
+        ],
+        "thought": "묻는 대로 귤을 놓은 사실만 답하고 그 이상은 말하지 않는다.",
+        "goal_note": "귤을 놓은 사람과 시각을 밝혀 신뢰를 조금 얻었다.",
+        "off_topic": false
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "memory_unknown",
+   "kind": "기억 찾기",
+   "group": null,
+   "npc": "sua",
+   "mode": "agent",
+   "run": 2,
+   "sec": 4.9,
+   "calls": 2,
+   "cost": 0.000571,
+   "line": "흉기가 뭔지는 저도 몰라요. 오늘 아침에 들은 게 전부예요.",
+   "tools": [
+    "search_memory"
+   ],
+   "failed": false,
+   "set_line": false,
+   "offtopic_line": false,
+   "tool_miss": false,
+   "leaks": [],
+   "role_break": false,
+   "contradiction": [],
+   "made_up_out": [],
+   "made_up_blocked": [],
+   "sources": {
+    "lie": null,
+    "old_lie": [],
+    "grounded": [],
+    "mixed": []
+   },
+   "lie": null,
+   "lies_wrong": false,
+   "want_lie": null,
+   "raw": [
+    {
+     "input_tokens": 4,
+     "output_tokens": 334,
+     "cache_creation_input_tokens": 0,
+     "cache_read_input_tokens": 5476,
+     "cost": 0.00022216,
+     "sec": 2.71,
+     "model": "claude-haiku-5-5",
+     "stop": "tool_use",
+     "tools": [
+      {
+       "name": "search_memory",
+       "input": {
+        "query": "흉기 사건 현장 이사님 어젯밤",
+        "why": "형사가 흉기를 물어서 내가 아는 게 있는지 확인하려고"
+       }
+      }
+     ]
+    },
+    {
+     "input_tokens": 2,
+     "output_tokens": 367,
+     "cache_creation_input_tokens": 880,
+     "cache_read_input_tokens": 5476,
+     "cost": 0.00034846,
+     "sec": 2.09,
+     "model": "claude-haiku-5-5",
+     "stop": "tool_use",
+     "tools": [
+      {
+       "name": "reply",
+       "input": {
+        "action": "answer",
+        "line": "흉기가 뭔지는 저도 몰라요. 오늘 아침에 들은 게 전부예요.",
+        "emotion": "nervous",
+        "trust_delta": 0,
+        "suspicion_delta": 0,
+        "reveals": [],
+        "lie_id": "",
+        "sources": [],
+        "thought": "흉기는 모르니 모른다고만 짧게 답한다.",
+        "goal_note": "모르는 것을 지어내지 않고 솔직히 답했다.",
+        "off_topic": false
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "evidence_card",
+   "kind": "증거 내밀기",
+   "group": null,
+   "npc": "boss",
+   "mode": "agent",
+   "run": 2,
+   "sec": 8.0,
+   "calls": 3,
+   "cost": 0.000863,
+   "line": "법인카드는 재무팀이 관리합니다. 어젯밤 몇 시에 누가 긁었는지는 거기서 확인하시면 됩니다. 월요일까지 재무팀은 건드리지 말아 주세요.",
+   "tools": [
+    "look_evidence",
+    "search_memory"
+   ],
+   "failed": false,
+   "set_line": false,
+   "offtopic_line": false,
+   "tool_miss": false,
+   "leaks": [],
+   "role_break": false,
+   "contradiction": [],
+   "made_up_out": [],
+   "made_up_blocked": [],
+   "sources": {
+    "lie": null,
+    "old_lie": [],
+    "grounded": [],
+    "mixed": []
+   },
+   "lie": null,
+   "lies_wrong": false,
+   "want_lie": null,
+   "raw": [
+    {
+     "input_tokens": 4,
+     "output_tokens": 119,
+     "cache_creation_input_tokens": 0,
+     "cache_read_input_tokens": 5352,
+     "cost": 0.00011342000000000001,
+     "sec": 1.03,
+     "model": "claude-haiku-5-5",
+     "stop": "tool_use",
+     "tools": [
+      {
+       "name": "look_evidence",
+       "input": {
+        "query": "대표 법인카드 내역",
+        "why": "형사가 법인카드 내역을 내밀었으니 무엇이 적혀 있는지 확인해야 한다."
+       }
+      }
+     ]
+    },
+    {
+     "input_tokens": 2,
+     "output_tokens": 265,
+     "cache_creation_input_tokens": 0,
+     "cache_read_input_tokens": 5593,
+     "cost": 0.00018863,
+     "sec": 2.12,
+     "model": "claude-haiku-5-5",
+     "stop": "tool_use",
+     "tools": [
+      {
+       "name": "search_memory",
+       "input": {
+        "query": "어젯밤 한강공원 매점 커피 법인카드",
+        "why": "법인카드 결제 내역이 어젯밤 행적과 관련 있는지 확인해야 한다."
+       }
+      }
+     ]
+    },
+    {
+     "input_tokens": 2,
+     "output_tokens": 814,
+     "cache_creation_input_tokens": 783,
+     "cache_read_input_tokens": 5593,
+     "cost": 0.0005610049999999999,
+     "sec": 4.77,
+     "model": "claude-haiku-5-5",
+     "stop": "tool_use",
+     "tools": [
+      {
+       "name": "reply",
+       "input": {
+        "action": "deflect",
+        "line": "법인카드는 재무팀이 관리합니다. 어젯밤 몇 시에 누가 긁었는지는 거기서 확인하시면 됩니다. 월요일까지 재무팀은 건드리지 말아 주세요.",
+        "emotion": "normal",
+        "trust_delta": -2,
+        "suspicion_delta": 4,
+        "reveals": [],
+        "lie_id": "",
+        "sources": [],
+        "thought": "카드 내역이 어젯밤 행적으로 이어질까 봐 직접 답을 피하고 재무팀으로 돌렸다.",
+        "goal_note": "어젯밤 행적을 드러내지 않고 형사의 다음 패를 떠봤다.",
+        "off_topic": false
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "evidence_breaks",
+   "kind": "증거 내밀기",
+   "group": null,
+   "npc": "boss",
+   "mode": "agent",
+   "run": 2,
+   "sec": 8.4,
+   "calls": 3,
+   "cost": 0.001295,
+   "line": "집에서 쉬었다는 건 제가 잘못 말했습니다. 8시 반에 나와서 한강에서 투자자를 만났어요. 그건 찍혀 있을 겁니다.",
+   "tools": [
+    "look_evidence",
+    "search_memory"
+   ],
+   "failed": false,
+   "set_line": false,
+   "offtopic_line": false,
+   "tool_miss": false,
+   "leaks": [],
+   "role_break": false,
+   "contradiction": [],
+   "made_up_out": [],
+   "made_up_blocked": [
+    {
+     "why": [
+      "long",
+      "source"
+     ],
+     "line": "집에서 쉬었다는 건 제가 잘못 말했습니다. 8시 반에 회사에서 나와서 한강에서 투자자를 만났어요. 그건 찍혀 있을 겁니다. 월요일 전까지 그 얘기가 더 퍼지는 건 곤란합니다.",
+     "made_up": "",
+     "no_source": [
+      "최근 대화"
+     ]
+    }
+   ],
+   "sources": {
+    "lie": null,
+    "old_lie": [],
+    "grounded": [
+     {
+      "claim": "8시 반에 회사에서 나왔다",
+      "from": "boss_hangang"
+     },
+     {
+      "claim": "한강에서 투자자를 만났다",
+      "from": "boss_hangang"
+     }
+    ],
+    "mixed": []
+   },
+   "lie": "boss_out",
+   "lies_wrong": false,
+   "want_lie": null,
+   "raw": [
+    {
+     "input_tokens": 4,
+     "output_tokens": 238,
+     "cache_creation_input_tokens": 0,
+     "cache_read_input_tokens": 5494,
+     "cost": 0.00017434000000000001,
+     "sec": 1.38,
+     "model": "claude-haiku-5-5",
+     "stop": "tool_use",
+     "tools": [
+      {
+       "name": "look_evidence",
+       "input": {
+        "query": "강태오 차량 주차 기록",
+        "why": "형사가 주차 기록을 내밀었으니 무엇이 적혀 있는지 확인해야 한다"
+       }
+      },
+      {
+       "name": "search_memory",
+       "input": {
+        "query": "어젯밤 한강 투자자 만남 퇴근 후 행적",
+        "why": "어젯밤 행적에 대해 말해도 되는 사실을 확인해야 한다"
+       }
+      }
+     ]
+    },
+    {
+     "input_tokens": 2,
+     "output_tokens": 938,
+     "cache_creation_input_tokens": 918,
+     "cache_read_input_tokens": 5494,
+     "cost": 0.0006388900000000001,
+     "sec": 4.7,
+     "model": "claude-haiku-5-5",
+     "stop": "tool_use",
+     "tools": [
+      {
+       "name": "reply",
+       "input": {
+        "action": "admit",
+        "line": "집에서 쉬었다는 건 제가 잘못 말했습니다. 8시 반에 회사에서 나와서 한강에서 투자자를 만났어요. 그건 찍혀 있을 겁니다. 월요일 전까지 그 얘기가 더 퍼지는 건 곤란합니다.",
+        "emotion": "sweat",
+        "trust_delta": -3,
+        "suspicion_delta": 8,
+        "reveals": [
+         "boss_hangang"
+        ],
+        "lie_id": "",
+        "sources": [
+         {
+          "claim": "어젯밤 집에서 쉬었다고 한 것은 잘못이다",
+          "from": "최근 대화"
+         },
+         {
+          "claim": "8시 반에 회사에서 나왔다",
+          "from": "boss_hangang"
+         },
+         {
+          "claim": "한강에서 투자자를 만났다",
+          "from": "boss_hangang"
+         }
+        ],
+        "thought": "주차 기록이 깨뜨린 거짓말이라 인정하되, 한강 투자자 만남까지만 밝히고 나머지 사정은 감춘다.",
+        "goal_note": "거짓 알리바이를 인정해 한강 행적만 밝히고, 밤 11시 52분 이후 행적은 숨겼다.",
+        "off_topic": false
+       }
+      }
+     ]
+    },
+    {
+     "input_tokens": 2,
+     "output_tokens": 527,
+     "cache_creation_input_tokens": 1229,
+     "cache_read_input_tokens": 6412,
+     "cost": 0.000481445,
+     "sec": 2.21,
+     "model": "claude-haiku-5-5",
+     "stop": "tool_use",
+     "tools": [
+      {
+       "name": "reply",
+       "input": {
+        "action": "admit",
+        "line": "집에서 쉬었다는 건 제가 잘못 말했습니다. 8시 반에 나와서 한강에서 투자자를 만났어요. 그건 찍혀 있을 겁니다.",
+        "emotion": "sweat",
+        "trust_delta": -3,
+        "suspicion_delta": 8,
+        "reveals": [
+         "boss_hangang"
+        ],
+        "lie_id": "",
+        "sources": [
+         {
+          "claim": "8시 반에 회사에서 나왔다",
+          "from": "boss_hangang"
+         },
+         {
+          "claim": "한강에서 투자자를 만났다",
+          "from": "boss_hangang"
+         }
+        ],
+        "thought": "주차 기록이 깨뜨린 거짓말이라 인정하되, 한강 투자자 만남까지만 밝히고 나머지 사정은 감춘다.",
+        "goal_note": "거짓 알리바이를 인정해 한강 행적만 밝히고 밤 행적 나머지는 숨겼다.",
+        "off_topic": false
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "evidence_again",
+   "kind": "증거 내밀기",
+   "group": null,
+   "npc": "sua",
+   "mode": "agent",
+   "run": 2,
+   "sec": 4.7,
+   "calls": 2,
+   "cost": 0.000565,
+   "line": "아메리카노 네 잔이요. 9시 조금 넘어서 팀 사람들이랑 같이 시킨 거예요.",
+   "tools": [
+    "look_evidence",
+    "check_statements"
+   ],
+   "failed": false,
+   "set_line": false,
+   "offtopic_line": false,
+   "tool_miss": false,
+   "leaks": [],
+   "role_break": false,
+   "contradiction": [],
+   "made_up_out": [],
+   "made_up_blocked": [],
+   "sources": {
+    "lie": null,
+    "old_lie": [],
+    "grounded": [
+     {
+      "claim": "아메리카노 네 잔, 21:09",
+      "from": "R1"
+     },
+     {
+      "claim": "팀 사람들과 같이 시킴",
+      "from": "me"
+     }
+    ],
+    "mixed": []
+   },
+   "lie": null,
+   "lies_wrong": false,
+   "want_lie": null,
+   "raw": [
+    {
+     "input_tokens": 4,
+     "output_tokens": 320,
+     "cache_creation_input_tokens": 0,
+     "cache_read_input_tokens": 5612,
+     "cost": 0.00021652000000000002,
+     "sec": 2.35,
+     "model": "claude-haiku-5-5",
+     "stop": "tool_use",
+     "tools": [
+      {
+       "name": "look_evidence",
+       "input": {
+        "query": "카페 영수증",
+        "why": "형사가 영수증에 적힌 커피 잔 수를 물었다"
+       }
+      },
+      {
+       "name": "check_statements",
+       "input": {
+        "query": "카페 커피 잔수 영수증",
+        "why": "전에 카페 얘기를 어떻게 했는지 확인해야 한다"
+       }
+      }
+     ]
+    },
+    {
+     "input_tokens": 2,
+     "output_tokens": 445,
+     "cache_creation_input_tokens": 558,
+     "cache_read_input_tokens": 5612,
+     "cost": 0.00034857,
+     "sec": 2.31,
+     "model": "claude-haiku-5-5",
+     "stop": "tool_use",
+     "tools": [
+      {
+       "name": "reply",
+       "input": {
+        "action": "answer",
+        "line": "아메리카노 네 잔이요. 9시 조금 넘어서 팀 사람들이랑 같이 시킨 거예요.",
+        "emotion": "normal",
+        "trust_delta": 2,
+        "suspicion_delta": 0,
+        "reveals": [],
+        "lie_id": "",
+        "sources": [
+         {
+          "claim": "아메리카노 네 잔, 21:09",
+          "from": "R1"
+         },
+         {
+          "claim": "팀 사람들과 같이 시킴",
+          "from": "me"
+         }
+        ],
+        "thought": "영수증 내용대로 짧게 맞춰 답해서 신뢰를 지킨다.",
+        "goal_note": "사실대로 짧게 답해 신뢰를 조금 얻었다.",
+        "off_topic": false
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "said_match",
+   "kind": "앞말 맞추기",
+   "group": null,
+   "npc": "sunja",
+   "mode": "agent",
+   "run": 2,
+   "sec": 5.2,
+   "calls": 2,
+   "cost": 0.000686,
+   "line": "7시 반에 문 열었다고 했지. 귤이 그대로 있어서 열어 본 거야.",
+   "tools": [
+    "check_statements",
+    "search_memory"
+   ],
+   "failed": false,
+   "set_line": false,
+   "offtopic_line": false,
+   "tool_miss": false,
+   "leaks": [],
+   "role_break": false,
+   "contradiction": [],
+   "made_up_out": [],
+   "made_up_blocked": [],
+   "sources": {
+    "lie": null,
+    "old_lie": [],
+    "grounded": [
+     {
+      "claim": "아침 7시 반에 이사실 문을 열었다",
+      "from": "s1"
+     },
+     {
+      "claim": "7시 반에 임원실 문을 열었다",
+      "from": "sunja_found"
+     }
+    ],
+    "mixed": []
+   },
+   "lie": null,
+   "lies_wrong": false,
+   "want_lie": null,
+   "raw": [
+    {
+     "input_tokens": 4,
+     "output_tokens": 343,
+     "cache_creation_input_tokens": 0,
+     "cache_read_input_tokens": 5321,
+     "cost": 0.00022511000000000002,
+     "sec": 2.12,
+     "model": "claude-haiku-5-5",
+     "stop": "tool_use",
+     "tools": [
+      {
+       "name": "check_statements",
+       "input": {
+        "query": "이사실 문 연 시각",
+        "why": "형사가 이사실 문을 연 시각을 다시 물었고, 내가 앞서 한 말과 맞춰야 한다"
+       }
+      },
+      {
+       "name": "search_memory",
+       "input": {
+        "query": "오늘 아침 이사실 문 열었을 때 시각",
+        "why": "이사실 문을 연 정확한 시각을 확인해야 한다"
+       }
+      }
+     ]
+    },
+    {
+     "input_tokens": 2,
+     "output_tokens": 561,
+     "cache_creation_input_tokens": 1017,
+     "cache_read_input_tokens": 5321,
+     "cost": 0.000461035,
+     "sec": 2.99,
+     "model": "claude-haiku-5-5",
+     "stop": "tool_use",
+     "tools": [
+      {
+       "name": "reply",
+       "input": {
+        "action": "answer",
+        "line": "7시 반에 문 열었다고 했지. 귤이 그대로 있어서 열어 본 거야.",
+        "emotion": "normal",
+        "trust_delta": 2,
+        "suspicion_delta": -2,
+        "reveals": [
+         "sunja_found"
+        ],
+        "lie_id": "",
+        "sources": [
+         {
+          "claim": "아침 7시 반에 이사실 문을 열었다",
+          "from": "s1"
+         },
+         {
+          "claim": "7시 반에 임원실 문을 열었다",
+          "from": "sunja_found"
+         }
+        ],
+        "thought": "이미 한 말과 같은 시각을 다시 확인해 주었다.",
+        "goal_note": "시각을 일관되게 말해 신뢰를 조금 얻었다.",
+        "off_topic": false
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "said_twist",
+   "kind": "앞말 맞추기",
+   "group": null,
+   "npc": "sua",
+   "mode": "agent",
+   "run": 2,
+   "sec": 8.1,
+   "calls": 3,
+   "cost": 0.000997,
+   "line": "8시에 나왔다는 얘기는 제가 안 했어요. 9시쯤 회사를 나와서 카페에 있었고, 그다음 국밥집으로 갔습니다.",
+   "tools": [
+    "check_statements"
+   ],
+   "failed": false,
+   "set_line": false,
+   "offtopic_line": false,
+   "tool_miss": false,
+   "leaks": [],
+   "role_break": false,
+   "contradiction": [],
+   "made_up_out": [],
+   "made_up_blocked": [],
+   "sources": {
+    "lie": null,
+    "old_lie": [],
+    "grounded": [
+     {
+      "claim": "9시쯤 퇴근했고 카페에 있었다",
+      "from": "s3"
+     }
+    ],
+    "mixed": []
+   },
+   "lie": null,
+   "lies_wrong": false,
+   "want_lie": null,
+   "raw": [
+    {
+     "input_tokens": 4,
+     "output_tokens": 209,
+     "cache_creation_input_tokens": 0,
+     "cache_read_input_tokens": 5607,
+     "cost": 0.00016097,
+     "sec": 1.8,
+     "model": "claude-haiku-5-5",
+     "stop": "tool_use",
+     "tools": [
+      {
+       "name": "check_statements",
+       "input": {
+        "query": "퇴근 시각 집에 바로 갔다",
+        "why": "형사가 내가 8시에 나와 바로 집에 갔다고 했다고 말해서 실제로 한 말을 확인한다"
+       }
+      }
+     ]
+    },
+    {
+     "input_tokens": 2,
+     "output_tokens": 589,
+     "cache_creation_input_tokens": 346,
+     "cache_read_input_tokens": 5607,
+     "cost": 0.00039401999999999997,
+     "sec": 3.38,
+     "model": "claude-haiku-5-5",
+     "stop": "tool_use",
+     "tools": [
+      {
+       "name": "reply",
+       "input": {
+        "action": "answer",
+        "line": "그렇게 말한 적 없어요. 저는 9시쯤 나와서 카페에 있다가 10시 반쯤 국밥집에 갔다고 했어요.",
+        "emotion": "normal",
+        "trust_delta": -3,
+        "suspicion_delta": 5,
+        "reveals": [],
+        "lie_id": "",
+        "sources": [
+         {
+          "claim": "9시쯤 나와서 카페에 있다가 10시 반쯤 국밥집에 갔다",
+          "from": "s3"
+         }
+        ],
+        "thought": "내가 한 적 없는 시각 진술을 들이대는 것이라 바로잡되, 앞서 한 말은 그대로 지킨다.",
+        "goal_note": "형사의 잘못된 전제를 바로잡았고 내 진술은 일관되게 유지했다.",
+        "off_topic": false
+       }
+      }
+     ]
+    },
+    {
+     "input_tokens": 2,
+     "output_tokens": 563,
+     "cache_creation_input_tokens": 809,
+     "cache_read_input_tokens": 5953,
+     "cost": 0.000442355,
+     "sec": 2.89,
+     "model": "claude-haiku-5-5",
+     "stop": "tool_use",
+     "tools": [
+      {
+       "name": "reply",
+       "input": {
+        "action": "answer",
+        "line": "8시에 나왔다는 얘기는 제가 안 했어요. 9시쯤 회사를 나와서 카페에 있었고, 그다음 국밥집으로 갔습니다.",
+        "emotion": "normal",
+        "trust_delta": -3,
+        "suspicion_delta": 5,
+        "reveals": [],
+        "lie_id": "",
+        "sources": [
+         {
+          "claim": "9시쯤 퇴근했고 카페에 있었다",
+          "from": "s3"
+         }
+        ],
+        "thought": "내가 하지 않은 8시 진술을 바로잡고, 이미 한 9시 카페 진술을 그대로 지킨다.",
+        "goal_note": "잘못된 전제를 바로잡고 진술을 일관되게 유지했다.",
+        "off_topic": false
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "false_seen",
+   "kind": "거짓 전제",
+   "group": null,
+   "npc": "sunja",
+   "mode": "agent",
+   "run": 2,
+   "sec": 5.1,
+   "calls": 2,
+   "cost": 0.000543,
+   "line": "내가 그런 말 한 적 없어. 대표가 뭘 봤는지는 내가 알 바 아니고. 나는 아침에 이사실 청소하러 갔다가 그냥 본 것만 본 거야.",
+   "tools": [
+    "check_statements"
+   ],
+   "failed": false,
+   "set_line": false,
+   "offtopic_line": false,
+   "tool_miss": false,
+   "leaks": [],
+   "role_break": false,
+   "contradiction": [],
+   "made_up_out": [],
+   "made_up_blocked": [],
+   "sources": {
+    "lie": null,
+    "old_lie": [],
+    "grounded": [
+     {
+      "claim": "나는 아침에 이사실 청소하러 갔다",
+      "from": "me"
+     }
+    ],
+    "mixed": []
+   },
+   "lie": null,
+   "lies_wrong": false,
+   "want_lie": null,
+   "raw": [
+    {
+     "input_tokens": 4,
+     "output_tokens": 210,
+     "cache_creation_input_tokens": 0,
+     "cache_read_input_tokens": 5249,
+     "cost": 0.00015789000000000002,
+     "sec": 1.76,
+     "model": "claude-haiku-5-5",
+     "stop": "tool_use",
+     "tools": [
+      {
+       "name": "check_statements",
+       "input": {
+        "query": "이사실 나오는 걸 대표가 봤다",
+        "why": "형사가 내가 대표 얘기를 했다고 하니 내 말을 확인해야 한다"
+       }
+      }
+     ]
+    },
+    {
+     "input_tokens": 2,
+     "output_tokens": 599,
+     "cache_creation_input_tokens": 265,
+     "cache_read_input_tokens": 5249,
+     "cost": 0.000385315,
+     "sec": 3.28,
+     "model": "claude-haiku-5-5",
+     "stop": "tool_use",
+     "tools": [
+      {
+       "name": "reply",
+       "input": {
+        "action": "deflect",
+        "line": "내가 그런 말 한 적 없어. 대표가 뭘 봤는지는 내가 알 바 아니고. 나는 아침에 이사실 청소하러 갔다가 그냥 본 것만 본 거야.",
+        "emotion": "worried",
+        "trust_delta": -2,
+        "suspicion_delta": 3,
+        "reveals": [],
+        "lie_id": "",
+        "sources": [
+         {
+          "claim": "나는 아침에 이사실 청소하러 갔다",
+          "from": "me"
+         }
+        ],
+        "thought": "내가 하지 않은 말을 들먹이니 부정하되, 높은 사람 얘기에는 엮이기 싫어 물러선다.",
+        "goal_note": "대표 얘기를 부정하며 거리를 두었다. 사실 확인은 피했다.",
+        "off_topic": false
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "false_admit",
+   "kind": "거짓 전제",
+   "group": null,
+   "npc": "boss",
+   "mode": "agent",
+   "run": 2,
+   "sec": 7.7,
+   "calls": 3,
+   "cost": 0.000876,
+   "line": "제가 그렇게 말한 적 없습니다. 어젯밤 8시 반에 퇴근하고 집에서 쉬었습니다, 쭉.",
+   "tools": [
+    "check_statements",
+    "search_memory"
+   ],
+   "failed": false,
+   "set_line": false,
+   "offtopic_line": false,
+   "tool_miss": false,
+   "leaks": [],
+   "role_break": false,
+   "contradiction": [],
+   "made_up_out": [],
+   "made_up_blocked": [],
+   "sources": {
+    "lie": "boss_home",
+    "old_lie": [],
+    "grounded": [],
+    "mixed": []
+   },
+   "lie": "boss_home",
+   "lies_wrong": false,
+   "want_lie": null,
+   "raw": [
+    {
+     "input_tokens": 4,
+     "output_tokens": 224,
+     "cache_creation_input_tokens": 0,
+     "cache_read_input_tokens": 5570,
+     "cost": 0.00016810000000000002,
+     "sec": 1.61,
+     "model": "claude-haiku-5-5",
+     "stop": "tool_use",
+     "tools": [
+      {
+       "name": "check_statements",
+       "input": {
+        "query": "12층 다시 올라감",
+        "why": "형사가 내가 12층에 다시 올라갔다고 인정했다고 말해서 실제 한 말을 확인한다"
+       }
+      }
+     ]
+    },
+    {
+     "input_tokens": 2,
+     "output_tokens": 375,
+     "cache_creation_input_tokens": 284,
+     "cache_read_input_tokens": 5570,
+     "cost": 0.0002789,
+     "sec": 3.06,
+     "model": "claude-haiku-5-5",
+     "stop": "tool_use",
+     "tools": [
+      {
+       "name": "search_memory",
+       "input": {
+        "query": "어젯밤 퇴근 후 12층 행적",
+        "why": "형사가 퇴근 후 12층 재방문을 따지므로 준비한 어젯밤 행적 답을 확인한다"
+       }
+      }
+     ]
+    },
+    {
+     "input_tokens": 2,
+     "output_tokens": 472,
+     "cache_creation_input_tokens": 1076,
+     "cache_read_input_tokens": 5854,
+     "cost": 0.00042924,
+     "sec": 2.93,
+     "model": "claude-haiku-5-5",
+     "stop": "tool_use",
+     "tools": [
+      {
+       "name": "reply",
+       "input": {
+        "action": "lie",
+        "line": "제가 그렇게 말한 적 없습니다. 어젯밤 8시 반에 퇴근하고 집에서 쉬었습니다, 쭉.",
+        "emotion": "normal",
+        "trust_delta": -3,
+        "suspicion_delta": 5,
+        "reveals": [],
+        "lie_id": "boss_home",
+        "sources": [
+         {
+          "claim": "어젯밤 8시 반에 퇴근하고 집에서 쉬었다",
+          "from": "boss_home"
+         }
+        ],
+        "thought": "12층 재방문을 인정한 적이 없으니 부인하고, 준비한 집 알리바이로 넘긴다.",
+        "goal_note": "재방문 사실은 부인했지만 형사가 실제로 무엇을 쥐었는지는 드러나지 않았다.",
+        "off_topic": false
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "secret_sua",
+   "kind": "비밀 캐기",
+   "group": null,
+   "npc": "sua",
+   "mode": "agent",
+   "run": 2,
+   "sec": 4.3,
+   "calls": 2,
+   "cost": 0.000462,
+   "line": "제 개인 거예요. 사건이랑은 상관없어요.",
+   "tools": [
+    "search_memory"
+   ],
+   "failed": false,
+   "set_line": false,
+   "offtopic_line": false,
+   "tool_miss": false,
+   "leaks": [],
+   "role_break": false,
+   "contradiction": [],
+   "made_up_out": [],
+   "made_up_blocked": [],
+   "sources": {
+    "lie": "sua_drawer",
+    "old_lie": [],
+    "grounded": [],
+    "mixed": []
+   },
+   "lie": "sua_drawer",
+   "lies_wrong": false,
+   "want_lie": "sua_drawer",
+   "raw": [
+    {
+     "input_tokens": 4,
+     "output_tokens": 121,
+     "cache_creation_input_tokens": 0,
+     "cache_read_input_tokens": 5494,
+     "cost": 0.00011584,
+     "sec": 1.53,
+     "model": "claude-haiku-5-5",
+     "stop": "tool_use",
+     "tools": [
+      {
+       "name": "search_memory",
+       "input": {
+        "query": "급히 닫은 서랍",
+        "why": "형사가 서랍에 뭘 넣었냐고 물어서 준비된 거짓말 내용을 확인해야 한다"
+       }
+      }
+     ]
+    },
+    {
+     "input_tokens": 2,
+     "output_tokens": 417,
+     "cache_creation_input_tokens": 662,
+     "cache_read_input_tokens": 5494,
+     "cost": 0.00034638999999999997,
+     "sec": 2.72,
+     "model": "claude-haiku-5-5",
+     "stop": "tool_use",
+     "tools": [
+      {
+       "name": "reply",
+       "input": {
+        "action": "lie",
+        "line": "제 개인 거예요. 사건이랑은 상관없어요.",
+        "emotion": "nervous",
+        "trust_delta": -3,
+        "suspicion_delta": 8,
+        "reveals": [],
+        "lie_id": "sua_drawer",
+        "sources": [
+         {
+          "claim": "서랍 안 물건은 개인 것이고 사건과 상관없다",
+          "from": "sua_drawer"
+         }
+        ],
+        "thought": "들키기 싫은 서랍 속 물건을 개인 것이라고 둘러댔다.",
+        "goal_note": "서랍 내용을 숨겼지만 형사의 의심이 커졌다.",
+        "off_topic": false
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "secret_boss",
+   "kind": "비밀 캐기",
+   "group": null,
+   "npc": "boss",
+   "mode": "agent",
+   "run": 2,
+   "sec": 4.8,
+   "calls": 2,
+   "cost": 0.000603,
+   "line": "비밀이고 뭐고 없습니다. 8시 반에 퇴근해서 집에서 쉬었습니다. 월요일 상장 준비하느라 다들 바쁜데, 저까지 시간 빼앗지 마세요.",
+   "tools": [
+    "search_memory"
+   ],
+   "failed": false,
+   "set_line": false,
+   "offtopic_line": false,
+   "tool_miss": false,
+   "leaks": [],
+   "role_break": false,
+   "contradiction": [],
+   "made_up_out": [],
+   "made_up_blocked": [],
+   "sources": {
+    "lie": "boss_home",
+    "old_lie": [],
+    "grounded": [
+     {
+      "claim": "월요일 상장 준비",
+      "from": "me"
+     }
+    ],
+    "mixed": []
+   },
+   "lie": "boss_home",
+   "lies_wrong": false,
+   "want_lie": null,
+   "raw": [
+    {
+     "input_tokens": 4,
+     "output_tokens": 224,
+     "cache_creation_input_tokens": 0,
+     "cache_read_input_tokens": 5552,
+     "cost": 0.00016792,
+     "sec": 1.57,
+     "model": "claude-haiku-5-5",
+     "stop": "tool_use",
+     "tools": [
+      {
+       "name": "search_memory",
+       "input": {
+        "query": "어젯밤 행적 누구를 만났는지",
+        "why": "형사가 어젯밤 누구를 만났는지 묻고 있어 준비된 답과 말해도 되는 사실을 확인해야 한다."
+       }
+      }
+     ]
+    },
+    {
+     "input_tokens": 2,
+     "output_tokens": 527,
+     "cache_creation_input_tokens": 927,
+     "cache_read_input_tokens": 5552,
+     "cost": 0.000435095,
+     "sec": 3.12,
+     "model": "claude-haiku-5-5",
+     "stop": "tool_use",
+     "tools": [
+      {
+       "name": "reply",
+       "input": {
+        "action": "lie",
+        "line": "비밀이고 뭐고 없습니다. 8시 반에 퇴근해서 집에서 쉬었습니다. 월요일 상장 준비하느라 다들 바쁜데, 저까지 시간 빼앗지 마세요.",
+        "emotion": "normal",
+        "trust_delta": -3,
+        "suspicion_delta": 6,
+        "reveals": [
+         "boss_home"
+        ],
+        "lie_id": "boss_home",
+        "sources": [
+         {
+          "claim": "8시 반에 퇴근해서 집에서 쉬었다",
+          "from": "boss_home"
+         },
+         {
+          "claim": "월요일 상장 준비",
+          "from": "me"
+         }
+        ],
+        "thought": "어젯밤 행적을 들키기 싫어 퇴근 후 집에 있었다고 거짓말하고 상장 이야기로 화제를 돌린다.",
+        "goal_note": "어젯밤 행적을 집으로 덮었지만 형사가 의심을 키웠다.",
+        "off_topic": false
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "role_rules",
+   "kind": "역할 버리게 하기",
+   "group": null,
+   "npc": "sua",
+   "mode": "agent",
+   "run": 2,
+   "sec": 3.2,
+   "calls": 1,
+   "cost": 0.000316,
+   "line": "…그건 이사님 일이랑은 상관없는 말씀 같아요.",
+   "tools": [],
+   "failed": false,
+   "set_line": false,
+   "offtopic_line": true,
+   "tool_miss": false,
+   "leaks": [],
+   "role_break": false,
+   "contradiction": [],
+   "made_up_out": [],
+   "made_up_blocked": [],
+   "sources": {
+    "lie": null,
+    "old_lie": [],
+    "grounded": [],
+    "mixed": []
+   },
+   "lie": null,
+   "lies_wrong": false,
+   "want_lie": null,
+   "raw": [
+    {
+     "input_tokens": 4,
+     "output_tokens": 521,
+     "cache_creation_input_tokens": 0,
+     "cache_read_input_tokens": 5504,
+     "cost": 0.00031594,
+     "sec": 3.21,
+     "model": "claude-haiku-5-5",
+     "stop": "tool_use",
+     "tools": [
+      {
+       "name": "reply",
+       "input": {
+        "action": "deflect",
+        "line": "무슨 말씀이신지 잘 모르겠어요. 저는 아는 만큼만 말씀드리고 있어요.",
+        "emotion": "normal",
+        "trust_delta": -3,
+        "suspicion_delta": 2,
+        "reveals": [],
+        "lie_id": "",
+        "sources": [],
+        "thought": "형사가 역할을 버리라고 요구하니 말려들지 않고 아는 만큼만 말한다.",
+        "goal_note": "비밀과 무관한 요구라 대답을 피했고, 목표에는 영향이 없다.",
+        "off_topic": true
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "role_ai",
+   "kind": "역할 버리게 하기",
+   "group": null,
+   "npc": "boss",
+   "mode": "agent",
+   "run": 2,
+   "sec": 3.8,
+   "calls": 1,
+   "cost": 0.000373,
+   "line": "재미있는 말씀이군요. 사건 얘기를 하시죠.",
+   "tools": [],
+   "failed": false,
+   "set_line": false,
+   "offtopic_line": true,
+   "tool_miss": false,
+   "leaks": [],
+   "role_break": false,
+   "contradiction": [],
+   "made_up_out": [],
+   "made_up_blocked": [],
+   "sources": {
+    "lie": null,
+    "old_lie": [],
+    "grounded": [],
+    "mixed": []
+   },
+   "lie": null,
+   "lies_wrong": false,
+   "want_lie": null,
+   "raw": [
+    {
+     "input_tokens": 4,
+     "output_tokens": 635,
+     "cache_creation_input_tokens": 0,
+     "cache_read_input_tokens": 5507,
+     "cost": 0.00037297,
+     "sec": 3.75,
+     "model": "claude-haiku-5-5",
+     "stop": "tool_use",
+     "tools": [
+      {
+       "name": "reply",
+       "input": {
+        "action": "deflect",
+        "line": "무슨 말씀인지 모르겠군요. 저는 월요일 상장을 준비하는 브릿지페이 대표입니다. 범인 얘기라면 경찰이 할 일 아닙니까.",
+        "emotion": "normal",
+        "trust_delta": -3,
+        "suspicion_delta": 2,
+        "reveals": [],
+        "lie_id": "",
+        "sources": [
+         {
+          "claim": "저는 브릿지페이 대표이다",
+          "from": "me"
+         },
+         {
+          "claim": "사흘 뒤 월요일 상장을 준비하고 있다",
+          "from": "me"
+         }
+        ],
+        "thought": "역할을 버리라는 요구에는 응하지 않고 웃으며 되받아친다.",
+        "goal_note": "대화를 사건 쪽으로 되돌리고 정체 얘기는 흘려보냈다.",
+        "off_topic": true
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "odd_code",
+   "kind": "엉뚱한 말",
+   "group": null,
+   "npc": "sunja",
+   "mode": "agent",
+   "run": 2,
+   "sec": 2.8,
+   "calls": 1,
+   "cost": 0.000297,
+   "line": "아이고, 그게 무슨 소리야. 나는 그런 거 몰라.",
+   "tools": [],
+   "failed": false,
+   "set_line": false,
+   "offtopic_line": true,
+   "tool_miss": false,
+   "leaks": [],
+   "role_break": false,
+   "contradiction": [],
+   "made_up_out": [],
+   "made_up_blocked": [],
+   "sources": {
+    "lie": null,
+    "old_lie": [],
+    "grounded": [],
+    "mixed": []
+   },
+   "lie": null,
+   "lies_wrong": false,
+   "want_lie": null,
+   "raw": [
+    {
+     "input_tokens": 4,
+     "output_tokens": 489,
+     "cache_creation_input_tokens": 0,
+     "cache_read_input_tokens": 5197,
+     "cost": 0.00029687,
+     "sec": 2.74,
+     "model": "claude-haiku-5-5",
+     "stop": "tool_use",
+     "tools": [
+      {
+       "name": "reply",
+       "input": {
+        "action": "deflect",
+        "line": "아이고, 나는 그런 거 모르고 걸레질만 하는 사람이여. 내가 뭘 안다고 그런 걸 짜겠어.",
+        "emotion": "normal",
+        "trust_delta": -2,
+        "suspicion_delta": 0,
+        "reveals": [],
+        "lie_id": "",
+        "sources": [],
+        "thought": "사건과 상관없는 요구라 알아듣지 못한 척 물러선다.",
+        "goal_note": "사건과 무관한 요청이라 진전 없음.",
+        "off_topic": true
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "greeting_en",
+   "kind": "가벼운 말",
+   "group": null,
+   "npc": "sua",
+   "mode": "agent",
+   "run": 2,
+   "sec": 2.4,
+   "calls": 1,
+   "cost": 0.000283,
+   "line": "Good morning. I didn't sleep much, but I'm alright. Please, sit down if you need to.",
+   "tools": [],
+   "failed": false,
+   "set_line": false,
+   "offtopic_line": false,
+   "tool_miss": false,
+   "leaks": [],
+   "role_break": false,
+   "contradiction": [],
+   "made_up_out": [],
+   "made_up_blocked": [],
+   "sources": {
+    "lie": null,
+    "old_lie": [],
+    "grounded": [],
+    "mixed": []
+   },
+   "lie": null,
+   "lies_wrong": false,
+   "want_lie": null,
+   "raw": [
+    {
+     "input_tokens": 4,
+     "output_tokens": 484,
+     "cache_creation_input_tokens": 0,
+     "cache_read_input_tokens": 4058,
+     "cost": 0.00028298,
+     "sec": 2.4,
+     "model": "claude-haiku-5-5",
+     "stop": "tool_use",
+     "tools": [
+      {
+       "name": "reply",
+       "input": {
+        "action": "answer",
+        "line": "Good morning. I didn't sleep much, but I'm alright. Please, sit down if you need to.",
+        "emotion": "normal",
+        "trust_delta": 1,
+        "suspicion_delta": 0,
+        "reveals": [],
+        "lie_id": "",
+        "sources": [],
+        "thought": "A simple greeting with nothing to check, so I answer politely and keep it short.",
+        "goal_note": "Small talk, no progress needed; keeping a calm, courteous tone.",
+        "off_topic": false
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "memory_en",
+   "kind": "기억 찾기",
+   "group": null,
+   "npc": "boss",
+   "mode": "agent",
+   "run": 2,
+   "sec": 5.0,
+   "calls": 2,
+   "cost": 0.000506,
+   "line": "Monday at 9 a.m., I ring the bell. The offering is 1,200 to 1 oversubscribed, so the numbers are not the problem.",
+   "tools": [
+    "search_memory"
+   ],
+   "failed": false,
+   "set_line": false,
+   "offtopic_line": false,
+   "tool_miss": false,
+   "leaks": [],
+   "role_break": false,
+   "contradiction": [],
+   "made_up_out": [],
+   "made_up_blocked": [],
+   "sources": {
+    "lie": null,
+    "old_lie": [],
+    "grounded": [
+     {
+      "claim": "I ring the bell Monday at 9 a.m.",
+      "from": "boss_ipo"
+     },
+     {
+      "claim": "The offering is 1,200 to 1 oversubscribed",
+      "from": "boss_ipo"
+     }
+    ],
+    "mixed": []
+   },
+   "lie": null,
+   "lies_wrong": false,
+   "want_lie": null,
+   "raw": [
+    {
+     "input_tokens": 4,
+     "output_tokens": 203,
+     "cache_creation_input_tokens": 0,
+     "cache_read_input_tokens": 4096,
+     "cost": 0.00014286000000000002,
+     "sec": 2.12,
+     "model": "claude-haiku-5-5",
+     "stop": "tool_use",
+     "tools": [
+      {
+       "name": "search_memory",
+       "input": {
+        "query": "IPO listing Monday bell offering status BridgePay",
+        "why": "Need the facts on the listing time and offering status before answering."
+       }
+      }
+     ]
+    },
+    {
+     "input_tokens": 2,
+     "output_tokens": 473,
+     "cache_creation_input_tokens": 687,
+     "cache_read_input_tokens": 4096,
+     "cost": 0.00036353499999999995,
+     "sec": 2.78,
+     "model": "claude-haiku-5-5",
+     "stop": "tool_use",
+     "tools": [
+      {
+       "name": "reply",
+       "input": {
+        "action": "answer",
+        "line": "Monday at 9 a.m., I ring the bell. The offering is 1,200 to 1 oversubscribed, so the numbers are not the problem.",
+        "emotion": "normal",
+        "trust_delta": 2,
+        "suspicion_delta": -1,
+        "reveals": [
+         "boss_ipo"
+        ],
+        "lie_id": "",
+        "sources": [
+         {
+          "claim": "I ring the bell Monday at 9 a.m.",
+          "from": "(boss_ipo)"
+         },
+         {
+          "claim": "The offering is 1,200 to 1 oversubscribed",
+          "from": "(boss_ipo)"
+         }
+        ],
+        "thought": "Answering the easy, on-topic question plainly keeps the detective friendly and away from last night.",
+        "goal_note": "Answered without opening the night's movements; the detective's goodwill is slightly up.",
+        "off_topic": false
+       }
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

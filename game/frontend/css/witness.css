@@ -1,8 +1,5 @@
 /* 「기억을 잃은 목격자」 (js/witness/). 색과 글씨는 css/kit.css 의 변수를 쓴다. 상자와 테두리는 쓰지 않는다 */
-#whud { position: absolute; z-index: 10; left: calc(6 * var(--u)); right: calc(6 * var(--u)); top: calc(5 * var(--u)); display: flex; justify-content: space-between; align-items: flex-start; pointer-events: none; }
-#whud > div { min-height: calc(18 * var(--u)); padding: 0 calc(8 * var(--u)); background: var(--haze); display: flex; align-items: center; }
-#whud .lead { max-width: calc(330 * var(--u)); font: var(--s) / 1.4 var(--font-small); color: var(--ivory); padding-block: calc(3 * var(--u)); word-break: keep-all; } #whud .lead:empty { visibility: hidden; }
-#whud .tools { gap: calc(10 * var(--u)); pointer-events: auto; } #whud .btn { padding-inline: 0; } #whud [data-w=recall] { color: var(--lamp); }
+#whud [data-w=recall] { color: var(--lamp); }
 #stage:has(.modal:not(.hidden)) #whud, #stage:has(#dialog:not(.hidden)) #whud, #stage:has(#film:not(.hidden)) #whud { visibility: hidden; }
 
 /* 대화: 화제 단추 + 직접 묻기 + 보여 주기 */

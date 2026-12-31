@@ -13,18 +13,18 @@ const D = { body: `${WOOD}/wood`, top: '#57506c/wood', wine: '#7a3b48/leather', 
 
 /** 조사 지점과 나가는 곳의 안내 글씨가 붙는 자리 [x, 높이, z] */
 export const ANCHOR = {
-  l_cctv: [58, 15, 103], l_radio: [100.5, 22, 117], l_trash: [121.5, 9, 116], l_mail: [93, 41, 58], l_logo: [161, 52.5, 58], l_wreath: [234, 34, 70], l_stairs: [280, 42, 58], l_vending: [306.5, 41.5, 66],
+  l_cctv: [58, 15, 103], l_radio: [100.5, 22, 117], l_trash: [121.5, 9, 116], l_mail: [93, 41, 58], l_logo: [161, 52.5, 58], l_wreath: [234, 50, 70], l_stairs: [280, 42, 58], l_vending: [306.5, 41.5, 66],
   office: [44, 49, 58], gukbap: [160, 4, 174],
 };
 
-/** 화환: 삼발이 위의 꽃 원반과 리본 두 줄 */
+/** 화환: 삼발이 위의 꽃 원반과 리본 두 줄. 리본은 원반 아래에 넓게 드리워 글씨가 가리지 않는다 */
 function wreath(k, x, z, key, cols, [left, right]) {
   at(k, x, z, 0, () => {
-    for (const [a, b] of [[-5.4, 2.4], [5.4, 2.4], [0, -4.6]]) k.rod([0, 17, 0], [a, 0, b], 0.45, M.dsteel);
-    k.rod([0, 15, -0.4], [0, 34, -1.6], 0.5, M.dsteel);
-    k.at(0, 26, 0, { rx: 1.3 }, () => { k.cyl(0, 0, 0, 8.4, 8, 1.6, 14, '#2f5a47/plain', { top: k.atlas.art(`wreath_${key}`, 31, 26, A2.wreathFace(key, cols)) }); });
-    for (let i = 0; i < 9; i++) { const a = (i / 9) * 6.283 + 0.3; k.box(Math.cos(a) * 8.6 - 1.1, 26 + Math.sin(a) * 8.2 - 1, 0.4, 2.2, 2.2, 1.2, i % 2 ? '#3f7359/flat' : '#2f5a47/flat'); }     // 둘레로 삐져나온 잎
-    k.box(-7.4, 0.8, 2.2, 6.6, 20.6, 0.3, { f: A2.ribbon(left, '#f3eee2', '#2a2338'), all: '#cfc8b8/flat' }, { glow: 0.08 }); k.box(0.8, 1.8, 2.4, 6.6, 20.6, 0.3, { f: A2.ribbon(right, '#f6dfe3'), all: '#d8c3c8/flat' }, { glow: 0.08 });
+    for (const [a, b] of [[-5.4, 2.4], [5.4, 2.4], [0, -4.6]]) k.rod([0, 22, 0], [a, 0, b], 0.45, M.dsteel);
+    k.rod([0, 20, -0.4], [0, 45, -1.6], 0.5, M.dsteel);
+    k.at(0, 37, 0, { rx: 1.3 }, () => { k.cyl(0, 0, 0, 8.4, 8, 1.6, 14, '#2f5a47/plain', { top: k.atlas.art(`wreath_${key}`, 31, 26, A2.wreathFace(key, cols)) }); });
+    for (let i = 0; i < 9; i++) { const a = (i / 9) * 6.283 + 0.3; k.box(Math.cos(a) * 8.6 - 1.1, 37 + Math.sin(a) * 8.2 - 1, 0.4, 2.2, 2.2, 1.2, i % 2 ? '#3f7359/flat' : '#2f5a47/flat'); }     // 둘레로 삐져나온 잎
+    for (const [at0, str, c, ink] of [[-9, left, '#fbf6ea', '#1c1830'], [0.6, right, '#ffe9ec', '#8e1c2a']]) k.box(at0, 1.5, 3, 8.4, 27, 0.3, { f: A2.ribbon(str, c, ink), all: '#d8d0c4/flat' }, { glow: { f: 0.42 }, snap: true });
   });
 }
 
@@ -61,7 +61,7 @@ function walls(k) {
   k.part('spot:l_logo', () => { k.box(114, 12, 57, 94, 40, 1.2, { f: A2.logoWall, all: '#1b1e2c/plain' }, { glow: { f: 0.5 }, snap: true }); k.box(114, 10.4, 57, 94, 1.6, 2, D.gold); });
   k.part('spot:l_stairs', () => doorway(k, 268, 24, 40, A2.steelDoor(), { frame: '#3f4a5a/metal' }));
   k.part('spot:l_vending', () => vending(k, 297, 57.4, 19, 41, 8.6, '#b8323c', A2.vendFront('lobby', '#b8323c', ['#d8434d', '#3f7fc8', '#4aa07c', '#e9c46a', '#e6e9f0'])));
-  k.part('spot:l_wreath', () => { wreath(k, 222, 70, 'a', ['#f3f0e4', '#e9a6bd', '#d9b964'], ['축상장', '한빛증권']); wreath(k, 246.5, 71, 'b', ['#f1e7c8', '#e9c46a', '#d86a7a'], ['축발전', '임직원']); });
+  k.part('spot:l_wreath', () => { wreath(k, 221, 70, 'a', ['#f3f0e4', '#e9a6bd', '#d9b964'], ['축상장', '한빛']); wreath(k, 247.5, 71, 'b', ['#f1e7c8', '#e9c46a', '#d86a7a'], ['축발전', '임직원']); });
 }
 
 function desk(k) {

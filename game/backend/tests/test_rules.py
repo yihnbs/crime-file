@@ -19,22 +19,28 @@ def s(c):
     return st
 
 
-def test_action_rejected_when_no_ap(c, s):
-    s.ap = 0
+def test_looking_costs_nothing(c, s):
+    for o in ("trophy", "diary", "l_trash", "g_pos"):
+        rules.investigate(s, c, o)
+    assert s.clues == ["CALL", "W1", "T4", "L1", "G1"] and s.lives == 5
+
+
+def test_only_one_thing_when_it_says_once(c, s):
+    s.flags["once"] = ""
+    rules.investigate(s, c, "clock")                  # 증거가 안 나오는 소품은 세지 않는다
+    assert rules.investigate(s, c, "trophy")["clue"] == "W1"
     before = s.model_dump()
-    with pytest.raises(rules.NoAP):
-        rules.investigate(s, c, "trophy")
+    with pytest.raises(rules.Spent):
+        rules.investigate(s, c, "diary")
+    with pytest.raises(rules.Spent):
+        rules.once(s, "t:sua")
     assert s.model_dump() == before
+    rules.once(s, "o:trophy")                         # 하던 것은 이어서 해도 된다
 
 
-def test_investigate_costs_one_and_gives_clue(c, s):
-    out = rules.investigate(s, c, "trophy")
-    assert out["clue"] == "W1" and s.ap == 5 and "W1" in s.clues
-
-
-def test_locked_phone_is_free_and_gives_nothing(c, s):
+def test_locked_phone_gives_nothing(c, s):
     out = rules.investigate(s, c, "phone")            # 1일차에는 잠금 화면만 보인다
-    assert out["clue"] is None and out["cost"] == 0 and s.ap == 6 and s.clues == ["CALL"]
+    assert out["clue"] is None and s.clues == ["CALL"]
 
 
 def test_clue_added_once(c, s):
@@ -84,14 +90,6 @@ def test_lie_with_when_stays_hidden_until_its_time(c, s):
     assert rules.active_lie(c, s, "boss", "last_night") is None
 
 
-def test_autopsy_after_boss_contradiction(c, s):
-    assert rules.maybe_end_day(s) is None
-    s.flags["boss_contradicted"] = True
-    ev = rules.maybe_end_day(s)
-    assert ev == {"type": "autopsy"} and {"K2", "T1"} <= set(s.clues) and s.phase == "evening"
-    assert rules.maybe_end_day(s) is None  # 한 번만
-
-
-def test_autopsy_when_ap_runs_out(c, s):
-    s.ap = 0
-    assert rules.maybe_end_day(s) == {"type": "autopsy"}
+def test_the_end_of_day_one_brings_the_autopsy(c, s):
+    rules.end_day(s)
+    assert {"K2", "T1"} <= set(s.clues) and s.phase == "evening"

@@ -15,7 +15,7 @@ const CAST = [
 ];
 
 /** 사람 목록. 조연은 증언을 했거나 증거에 이름이 나온 뒤에만 */
-function people(s) {
+export function people(s) {
   const text = s.clues.map((c) => `${c.name} ${c.text}`).join('\n');
   const extras = Object.entries(s.extras || {}).filter(([id, x]) => s.testimonies.some((t) => t.npc === id) || text.includes(x.name));
   return [...(s.case === 'village' ? [] : CAST), ...extras.map(([id, x]) => ({ id, name: x.name, role: (x.role || '').replace(/\s*\(.*\)$/, ''), small: true, re: { test: (v) => v.includes(x.name) } }))];

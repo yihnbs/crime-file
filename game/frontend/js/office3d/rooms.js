@@ -13,6 +13,7 @@ import { buildLobby, ANCHOR as LOBBY_ANCHOR, LOOK as LOBBY_LOOK } from './lobby.
 import { buildHall, ANCHOR as HALL_ANCHOR, LOOK as HALL_LOOK, LIFE as HALL_LIFE } from './hall.js';
 import { buildWard, ANCHOR as WARD_ANCHOR, LOOK as WARD_LOOK, LIFE as WARD_LIFE } from './ward.js';
 import { buildGukbap, ANCHOR as GUKBAP_ANCHOR, LOOK as GUKBAP_LOOK, LIFE as GUKBAP_LIFE } from './gukbap.js';
+import { buildServer, ANCHOR as SERVER_ANCHOR, LOOK as SERVER_LOOK } from './server.js';
 import { buildVillage, ANCHOR as VILLAGE_ANCHOR, LIFE as VILLAGE_LIFE, DUSK, DAY, DAY3, EVE, NIGHT } from './village.js';
 
 const office = {
@@ -24,14 +25,15 @@ const office = {
   ],
 };
 
-const lobby = { look: LOBBY_LOOK, anchor: LOBBY_ANCHOR, cast: ['det', 'guard'], build: buildLobby };
+const lobby = { look: LOBBY_LOOK, anchor: LOBBY_ANCHOR, cast: ['det', 'guard', 'kim'], build: buildLobby };
 
 const gukbap = { look: GUKBAP_LOOK, anchor: GUKBAP_ANCHOR, cast: ['det', 'owner', 'kim'], build: buildGukbap, ...GUKBAP_LIFE };
+const server = { look: SERVER_LOOK, anchor: SERVER_ANCHOR, cast: ['det', 'jiho'], build: buildServer };
 const ward = { look: WARD_LOOK, anchor: WARD_ANCHOR, cast: ['yeoreum', 'det', 'sunja', 'sera', 'mansu'], build: buildWard, ...WARD_LIFE };
 const hall = { look: HALL_LOOK, anchor: HALL_ANCHOR, cast: ['yeoreum', 'det', 'doyun', 'sera'], build: buildHall, ...HALL_LIFE };
 
 // 수상한 마을은 한 곳을 때마다 다른 색으로 짓는다. 자리(village.js 의 PLACE)는 모두 같다
 const village = (look) => ({ look, anchor: { ...VILLAGE_ANCHOR, v_hall: VILLAGE_ANCHOR.hall }, cast: ['sodam', 'hyesuk', 'boksun', 'chunho', 'eunchan', 'jeongsik', 'gapsu', 'suncheol', 'malsuk', 'tak'], build: buildVillage, ...VILLAGE_LIFE });
 
-export const ROOMS = { office, lobby, gukbap, ward, hall, village_dusk: village(DUSK), village_day: village(DAY), village_day3: village(DAY3), village_eve: village(EVE), village_night: village(NIGHT) };
+export const ROOMS = { office, lobby, gukbap, server, ward, hall, village_dusk: village(DUSK), village_day: village(DAY), village_day3: village(DAY3), village_eve: village(EVE), village_night: village(NIGHT) };
 for (const [id, r] of Object.entries(ROOMS)) r.id = id;

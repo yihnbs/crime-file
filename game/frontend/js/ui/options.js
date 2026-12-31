@@ -18,13 +18,14 @@ const ROWS = [
   { k: 'full', name: tr('opt.full'), pick: [[false, tr('opt.off')], [true, tr('opt.on')]] },
   { k: 'shake', name: tr('opt.shake'), pick: [[0, tr('opt.off')], [0.5, tr('opt.weak')], [1, tr('opt.normal')]] },
   { k: 'map', name: tr('opt.map'), pick: [['3d', tr('opt.map3d')], ['2d', tr('opt.map2d')]] },
+  { k: 'nudge', name: tr('opt.nudge'), pick: [[false, tr('opt.off')], [true, tr('opt.on')]] },
   tr('opt.text'),
   { k: 'textSize', name: tr('opt.size'), pick: [['small', tr('opt.small')], ['mid', tr('opt.mid')], ['big', tr('opt.big')]] },
   { k: 'textSpeed', name: tr('opt.speed'), pick: [[0.6, tr('opt.slow')], [1, tr('opt.normal')], [2, tr('opt.fast')], [99, tr('opt.at_once')]] },
 ];
 const KEYS = [
   [tr('help.all'), [[tr('help.arrows'), tr('help.walk')], [tr('help.mouse'), tr('help.mouse_do')], ['Space · Enter', tr('help.space')], ['N', tr('keys.book')], ['P', tr('pause.ai')], ['⌘S · Ctrl+S', tr('help.save')], ['Esc', tr('help.esc')]]],
-  [tr('case.ipo'), [['L', tr('help.laptop')], [tr('help.zoom'), tr('help.zoom_do')], [tr('help.tie'), tr('board.tie')], [tr('help.beside'), tr('help.beside_do')]]],
+  [tr('case.ipo'), [['L', tr('help.laptop')], [tr('help.zoom'), tr('help.zoom_do')], [tr('help.tie'), tr('board.tie')]]],
   [tr('case.witness'), [['R', tr('keys.recall')], [tr('help.beside'), tr('help.beside_do')]]],
 ];
 

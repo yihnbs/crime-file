@@ -9,7 +9,7 @@ const SEATS = {
   1: { ward: [at('det', 106, 98, true), at('sunja', 212, 100, false, 'down')], hall: [] },
   2: { ward: [at('sera', 110, 92, true), at('mansu', 156, 106, false, 'down'), at('sunja', 212, 100, false, 'down')], hall: [at('det', 128, 82, false, 'down'), at('doyun', 84, 118)] },
   3: { ward: [at('sera', 110, 92, true), at('mansu', 156, 106, false, 'down'), at('sunja', 212, 100, false, 'down')], hall: [at('det', 128, 82, false, 'down'), at('doyun', 84, 118)] },
-  4: { ward: [at('det', 106, 98, true), at('mansu', 156, 106, false, 'down'), at('sunja', 212, 100, false, 'down')], hall: [at('sera', 128, 82, false, 'down'), at('doyun', 60, 96)] },
+  4: { ward: [at('det', 106, 98, true), at('mansu', 156, 106, false, 'down'), at('sunja', 212, 100, false, 'down')], hall: [at('sera', 128, 82, false, 'down'), at('doyun', 88, 100)] },
 };
 const SPOTS = { ward: ['w_hand', 'w_locker', 'w_window', 'w_monitor', 'w_charger', 'w_food'], hall: ['h_station', 'h_vending', 'h_board', 'h_clock', 'h_floor', 'h_bag'] };
 export const placeOf = (spot) => (SPOTS.ward.includes(spot) ? 'ward' : 'hall');
@@ -18,6 +18,7 @@ export const BED = { x: 82, y: 112, row: 'down', flip: false };       // 깨어�
 export function seat(n) {
   chapter = n;
   for (const id of ['ward', 'hall']) PLACES[id].npcs = SEATS[n][id];
+  PLACES.hall.extras = n > 1 ? [{ ...at('rookie', 58, 72, false, 'down'), r: 0 }] : [];   // 맹기우. 문 옆에 서 있기만 한다 (r 0: 말을 못 건다)
   PLACES.ward.spots = WARD.filter((s) => s.id !== 'w_food' || n > 1);
   PLACES.hall.spots = HALL.filter((s) => s.id !== 'h_bag' || n > 1);
 }

@@ -20,14 +20,21 @@ def mem():
 
 @pytest.fixture
 def play(tmp_path, mem):
-    c = TestClient(create_app(store=Store(tmp_path / "t.db"), memory=mem, llm=MockLLM()))
+    store = Store(tmp_path / "t.db")
+    c = TestClient(create_app(store=store, memory=mem, llm=MockLLM()))
     sid = c.post("/api/w/new").json()["sid"]
+
+    def refill():
+        """틀린 것까지 다 눌러 보는 시험에서만 쓴다. 칸이 주는 것은 test_lives.py 가 본다"""
+        s = store.load(sid)
+        s.lives = 5
+        store.save(s)
 
     def do(path, ok=True, **body):
         r = c.post(f"/api/w/{path}", json={"sid": sid, **body})
         assert (r.status_code == 200) == ok, r.text
         return r.json()
-    do.client, do.sid = c, sid
+    do.client, do.sid, do.refill = c, sid, refill
     return do
 
 
@@ -37,16 +44,23 @@ def have(r):
 
 def to_ch4(do):
     do("look", spot="w_hand")
-    assert do("recall", text="비")["event"] == {"type": "chapter", "n": 2}
+    r = do("recall", text="비")
+    assert r["event"] is None and r["state"]["chapter"] == 1 and r["state"]["leave"]      # 저절로 안 넘어간다
+    assert do("next", n=1)["event"] == {"type": "chapter", "n": 2}
+    assert do("next", n=1)["event"] is None                     # 끊겼다가 두 번 온 부름
+    do("next", ok=False, n=2)
     for n in ("doyun", "sera", "mansu"):
         do("talk", npc=n, topic="night")
     do("recall", text="싸웠다")
-    r = do("recall", text="문자")
+    do("recall", text="문자")
+    r = do("next", n=2)
     assert r["event"]["n"] == 3 and {"BUTTON", "MSG", "GATE"} <= have(r)
     assert do("recall", text="손")["kind"] == "locked"          # 단추가 먼저다
     do("recall", text="단추")
     r = do("recall", text="손")
-    assert r["id"] == "M3" and r["event"]["n"] == 4
+    assert r["id"] == "M3" and r["event"] is None
+    r = do("next", n=3)
+    assert r["event"]["n"] == 4 and not r["state"]["leave"]
 
 
 def to_final(do):
@@ -76,9 +90,11 @@ def test_hold_ending(play):
     r = play("finish", answers=RIGHT)
     assert r["step"] == "culprit" and r["state"]["stated"]
     assert play("finish", culprit="mansu")["step"] == "proof"            # 이름만으로는 안 된다
+    play.refill()
     for bad in ("KEY", "GATE", "RESTORE", "BRUISE", "M8"):               # 근거가 약하면 왜 약한지 말해 준다
         r = play("finish", culprit="mansu", proof=bad)
-        assert r["step"] == "proof" and r["say"] and "ending" not in r
+        assert r["step"] == "proof" and r["say"] and "ending" not in r and r["state"]["lives"] == 4
+        play.refill()
     play("look", spot="h_floor")
     assert play("finish", culprit="mansu", proof="FOOT")["step"] == "motive"
     assert play("finish", culprit="mansu", proof="FOOT", motive="KEY")["step"] == "motive"
@@ -141,11 +157,11 @@ def test_words_heard_from_others_break_a_lie(play):
 def test_topics_change_after_the_lie_breaks(play):
     """또 물으면 짧게, 들통난 뒤에는 옛말을 다시 하지 않는다"""
     to_ch4(play)
-    first = play("talk", npc="det", topic="scene")["lines"]
-    assert play("talk", npc="det", topic="scene")["lines"] != first
-    again = play("talk", npc="doyun", topic="night")["lines"]
+    first = play("talk", npc="det", topic="scene")["weave"]
+    assert play("talk", npc="det", topic="scene")["weave"] != first
+    again = play("talk", npc="doyun", topic="night")["weave"]
     play("talk", npc="doyun", present="GATE")
-    after = play("talk", npc="doyun", topic="night")["lines"]
+    after = play("talk", npc="doyun", topic="night")["weave"]
     assert after != again and not any("안 만났" in l["text"] for l in after)
 
 
@@ -160,9 +176,10 @@ def test_right_guess_too_early_is_not_called_wrong(play):
 def test_first_hand_memory_shows_no_face(play):
     play("look", spot="w_hand")
     play("recall", text="비")
+    play("next", n=1)
     for n in ("doyun", "sera", "mansu"):
         play("talk", npc=n, topic="night")
-    play("recall", text="싸웠다"); play("recall", text="문자"); play("recall", text="단추")
+    play("recall", text="싸웠다"); play("recall", text="문자"); play("next", n=2); play("recall", text="단추")
     r = play("recall", text="아저씨가 손을 밀었다")
     assert r["kind"] == "miss" and "M3" not in have(r)
     assert play("recall", text="손")["id"] == "M3"
@@ -205,7 +222,7 @@ def test_recall_proof_must_be_owned(play):
 
 def test_content_refs():
     clues, mems, cast, final = _read("clues"), _read("memories"), _read("cast"), _read("final")
-    known = set(clues) | set(mems) | {f"ch{n}" for n in range(1, 5)}
+    known = set(clues) | set(mems) | {f"ch{n}" for n in range(1, 5)} | {"flag:" + _read("close")["close"]["close"]["flag"]}
     assert set(mems) == set(MEMORY_IDS)
     for m in mems.values():
         assert set(m["need"]) <= known and (not m["need"] or m["hint"])
@@ -253,3 +270,109 @@ def test_early_right_guess_is_heard(play):
     play("look", spot="w_hand")
     r = play("recall", text="누가 내 손등을 밟았다")
     assert r["kind"] == "locked" and "못 믿겠다" in r["lines"][1] and "M8" not in have(r)
+
+
+def test_rookie_only_jokes_and_keeps_quiet(play):
+    """맹기우: 복도에서 처음 한 번 만난 뒤부터, 같은 말은 한 번만, 말한 다음 물건 하나와 단서를 얻은 순간에는 조용하다"""
+    aside = lambda spot: play("look", spot=spot)["aside"]      # noqa: E731
+    assert not play("corridor")["lines"] and not aside("h_clock")          # 1장에는 없다
+    play("look", spot="w_hand")
+    play("recall", text="비")
+    play("next", n=1)
+    assert play("look", spot="w_window")["state"]["rookie"] and not aside("h_clock")        # 만나기 전에는 말이 없다
+    assert len(play("corridor")["lines"]) == 7 and not play("corridor")["lines"]
+    assert not aside("h_clock")                                            # 첫 등장 바로 다음 물건
+    r = play("look", spot="h_clock")
+    assert [x["who"] for x in r["aside"]] == ["맹기우"] * 2 and not r["clue"] and not r["state"]["rookie"]
+    assert not aside("w_window") and aside("w_window") and not aside("h_vending")
+    assert not aside("h_clock") and not aside("w_hand")
+
+
+# ------------------------------------------------------------------ 하루 마감과 되돌아보기 (대본/목격자_하루마감과_되돌아보기.md)
+def to_ch2_done(do):
+    do("look", spot="w_hand")
+    do("recall", text="비")
+    do("close", ok=False)                                       # 1장에는 없다
+    do("next", n=1)
+    do("close", ok=False)                                       # 덜 했으면 막힌다
+    for n in ("doyun", "sera", "mansu"):
+        do("talk", npc=n, topic="night")
+    do("recall", text="싸웠다")
+    do("recall", text="문자")
+
+
+def text_of(r):
+    assert 1 <= len(r["moments"]) <= 4 and all(m["lines"] for m in r["moments"])
+    t = "\n".join([l for m in r["moments"] for l in m["lines"]])
+    assert not re.search(r"\{|\}|None|틀렸|맞았", t), t
+    return t
+
+
+def test_the_night_between_two_and_three(play):
+    to_ch2_done(play)
+    r = play("close")
+    assert r["close"]["met"]["pairs"] == [["박말례", "오세라"], ["최도윤", "강만수"]] and r["state"]["chapter"] == 2 and "안 놔줬" not in json.dumps(r, ensure_ascii=False)
+    play("close")
+    r = play("next", n=2)
+    assert r["event"]["n"] == 3 and "hold" in [t["id"] for t in r["state"]["people"]["sera"]["topics"]] and '"notes"' not in json.dumps(r) and '"nights"' not in json.dumps(r)
+    r = play("talk", npc="sera", topic="hold")
+    assert "안 놔줬나 봐" in r["weave"][3]["text"] and "안 놔줬나 봐" in r["state"]["testimonies"][-1]["text"]
+    r = play("recall", text="단추")
+    assert r["id"] == "M5" and r["lines"][-1] == "…싸우다가 그랬나. 내가 안 놔줬나."
+    assert r["lines"][-1] not in next(c for c in r["state"]["clues"] if c["id"] == "M5")["lines"]      # 수첩에는 안 남는다
+    assert play("recall", text="손")["id"] == "M3"
+    play("lookback", ok=False)
+    play("finish", confess=True)
+    t = play("lookback")["look"]
+    assert "오세라에게 「안 놔줬대」라는 말을 들었다.\n단추를 떠올릴 때, 그 말이 같이 떠올랐다.\n「손」이라고 쳤다." in text_of(t) and "「…제가 그랬어요.」라고 말했다." in text_of(t)
+    assert [l["who"] for l in t["night"]["talk"]] == ["박말례", "오세라"] * 2
+
+
+def test_looking_back_without_the_night(play):
+    """마감이 없던 옛 저장: 화제도 섞인 줄도 없고, 끝까지 간다"""
+    to_final(play)
+    assert "hold" not in [t["id"] for t in play("look", spot="h_clock")["state"]["people"]["sera"]["topics"]]
+    play("finish", answers=RIGHT | {"voice": "dain"} if "dain" in str(_read("final")["ask"]) else RIGHT)
+    play("finish", answers=RIGHT)
+    play("look", spot="h_floor")
+    play("finish", culprit="doyun")
+    play("finish", culprit="mansu")
+    play("finish", culprit="mansu", proof="FOOT")
+    assert play("finish", culprit="mansu", proof="FOOT", motive="RESTORE")["ending"] == "hold"
+    r = play("lookback")["look"]
+    assert r["night"] is None and "처음에는 「최도윤」, 다음에는 「강만수」를 짚었다." in text_of(r) and "「신발」" not in text_of(r)
+
+
+def test_nothing_to_look_back_on(play):
+    play("finish", confess=True)
+    assert text_of(play("lookback")["look"]) == "형사에게 「…제가 그랬어요.」라고 말했다."
+
+
+def test_a_later_memory_does_not_spoil_the_one_before(play):
+    """놓친 손(M3)이 떠오르기 전에는 '놓기 전에'라는 실마리를 흘리지 않는다"""
+    to_ch2_done(play)
+    play("next", n=2)
+    said = "붙잡다"
+    early = play("recall", text=said)
+    assert early["kind"] == "locked" and not any("놓기 전" in l for l in early["lines"])
+    play("recall", text="단추")
+    assert play("recall", text="손")["id"] == "M3"
+    assert any("놓기 전" in l for l in play("recall", text=said)["lines"])
+
+
+def test_a_thing_put_away_makes_me_let_it_go(tmp_path, mem):
+    from app.npc_agent import NpcReply
+
+    class Ai(MockLLM):
+        name, line = "claude", "그건 벌써 치웠어."
+
+        def reply(self, spec):
+            return NpcReply(action="answer", line=self.line, emotion="normal", trust_delta=0, suspicion_delta=0, reveals=[], thought="")
+    ai = Ai()
+    c = TestClient(create_app(store=Store(tmp_path / "p.db"), memory=mem, llm=ai))
+    sid = c.post("/api/w/new").json()["sid"]
+    ask = lambda text: c.post("/api/w/talk", json={"sid": sid, "npc": "sunja", "text": text}).json()      # noqa: E731
+    assert "그만 묻자" in ask("주머니에 든 거 보여 주세요")["mine"]
+    assert "mine" not in ask("밥은 드셨어요?")
+    ai.line = "싫어."
+    assert "mine" not in ask("주머니에 든 거 보여 주세요")

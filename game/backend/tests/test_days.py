@@ -11,7 +11,8 @@ from app.content import load_content
 from app.llm import MockLLM
 from app.main import create_app
 from app.memory import FakeEmbedder, Memory
-from app.state import GameState, Store, new_state
+from app.state import GameState, Store, Testimony, new_state
+from tests.test_api import told
 
 TRIAL = json.loads((Path(__file__).parent / "fixtures" / "days_trial.json").read_text(encoding="utf-8"))
 TRIAL_CONTENT = replace(load_content(), days=TRIAL)
@@ -22,7 +23,7 @@ class Play:
     """화면이 하는 것과 같은 순서로 서버를 부른다"""
 
     def __init__(self, path, content=TRIAL_CONTENT):
-        self.store = Store(path / "d.db")
+        self.store, self.content = Store(path / "d.db"), content
         self.http = TestClient(create_app(content=content, store=self.store, memory=Memory(days.shelf(content), FakeEmbedder()), llm=MockLLM()))
         self.sid, self.heard, self.raw = "", [], []
         self.post("/api/new")
@@ -41,7 +42,7 @@ class Play:
     clues = property(lambda self: [c["id"] for c in self.s["clues"]])
 
     def next(self):
-        return self.post("/api/next", at=self.beat)
+        return self.post("/api/next", at=self.beat, met=next(iter((self.s["beat"] or {}).get("meet", [])), None))
 
     def edit(self, **kw):
         s = self.store.load(self.sid)
@@ -50,8 +51,46 @@ class Play:
         self.store.save(s)
 
     def end_day1(self):
-        self.edit(ap=0)
-        assert self.post("/api/investigate", object="balloons")["event"] == {"type": "autopsy"}
+        self.idle()
+        assert self.post("/api/end_day")["event"] == {"type": "autopsy"}
+
+    now = property(lambda self: days.at(self.content, self.store.load(self.sid)))
+    must = property(lambda self: (days.beat(self.content, self.store.load(self.sid)) or self.content.days.get("day1", {})).get("must", []))
+
+    def idle(self, skip=None):
+        """그날 꼭 할 것만 화면에서 하듯이 하나씩 한다. skip: 이것 하나는 안 한다"""
+        for m in self.must:
+            if m["id"] != skip:
+                self.fulfil(m["when"]) if "when" in m else None      # when 이 없는 것은 말을 거는 것 (next 가 한다)
+
+    def fulfil(self, when):
+        when = when["any"][0] if "any" in when else when
+        (kind, v), = when.items()
+        now = self.now
+        if kind == "looked":
+            return [self.see(o) for o in v]
+        if kind == "told":
+            return [self.hear(n, t) for n, t in v.items()]
+        assert kind == "clue", when
+        if v in self.clues:
+            return
+        for o, x in now.objects.items():
+            if x.get("clue") == v:
+                return self.see(o)
+        n, t = next((n, t["id"]) for n, x in now.extras.items() for t in x["topics"] if t.get("clue") == v or f"'give': '{v}'" in str(t.get("then")) or f"'give': ['{v}'" in str(t.get("then")))
+        self.hear(n, t)
+
+    def see(self, o):
+        assert self.now.objects[o].get("place", "office") in ((self.s["beat"] or {}).get("places") or self.content.places), o      # 갈 수 있는 곳에 있다
+        assert self.post("/api/investigate", object=o)["event"] == ({"type": "beat"} if days.due(self.now, self.store.load(self.sid)) else None)
+
+    def hear(self, npc, topic):
+        """화제를 골라 끝까지 듣는다"""
+        path, key, rows = ("/api/talk", "choice", "choices") if npc in self.now.characters else ("/api/extra", "topic", "topics")
+        assert topic in [t["id"] for t in self.post(path, npc=npc)[rows]], (npc, topic)      # 화제 단추가 떠 있다
+        r = self.post(path, npc=npc, **{key: topic})
+        while r.get("ask"):
+            r = self.post(path, npc=npc, reply=0, **{key: topic})
 
     def scene(self, choose=None):
         """장면 하나를 끝까지. 물음에는 통할 때까지 하나씩 다 골라 본다"""
@@ -63,9 +102,12 @@ class Play:
                 self.next()
                 return
             ask = r["ask"]
+            self.edit(lives=5)                            # 틀린 것까지 다 눌러 보는 시험이다. 칸이 주는 것은 test_lives.py 가 본다
             for p in self.clues if ask["pick"] else [o["id"] for o in ask["options"]]:
                 got = self.post("/api/answer", at=ask["at"], pick=p)
                 self.heard += [l["text"] for l in got["lines"]]
+                if not got["ok"]:
+                    self.edit(lives=5)
                 if got["ok"]:
                     break
             else:
@@ -73,13 +115,15 @@ class Play:
         raise AssertionError(f"{here}: 안 끝난다")
 
     def until(self, beat):
-        """아무것도 안 찾고 단추만 눌러 간다"""
+        """그날 꼭 할 것만 하고 넘어간다"""
         for _ in range(60):
             if self.beat == beat:
                 return
             if self.s["beat"] and self.s["beat"]["kind"] == "scene":
                 self.scene()
             else:
+                if self.s["beat"] and self.s["beat"]["kind"] == "free":
+                    self.idle()
                 self.next()
         raise AssertionError((beat, self.beat))
 
@@ -94,14 +138,15 @@ def p(tmp_path):
 # ------------------------------------------------------------------ 조건과 덮어쓰기
 def test_conditions():
     s = new_state(TRIAL_CONTENT)
-    s.day, s.beat, s.flags = 2, "b", {"x": True, "who": "jiho"}
+    s.day, s.beat, s.flags = 2, "b", {"x": True, "who": "jiho", "asked": {"sua": ["victim"]}, "heard": {"kim": ["night"]}}
     s.npc["boss"].contradicted, s.clues = ["boss_out"], ["CALL", "P1"]
     s.flags["xbroken"] = {"owner": ["owner_same"]}
     s.interrogated = {"1": "sua"}
+    s.testimonies = [Testimony(id="x", npc="boss", text="집에 있었다", lie_id="boss_home")]
     yes = [None, {}, {"day": 2}, {"from": 1}, {"beat": "b"}, {"clue": "P1"}, {"clue": ["P1", "CALL"]}, {"flag": "x"}, {"broken": "boss_out"}, {"broken": "owner_same"},
-           {"is": {"who": "jiho"}}, {"not": {"clue": "K9"}}, {"any": [{"clue": "K9"}, {"flag": "x"}]}, {"interrogated": {"1": "sua"}}]
+           {"is": {"who": "jiho"}}, {"not": {"clue": "K9"}}, {"any": [{"clue": "K9"}, {"flag": "x"}]}, {"interrogated": {"1": "sua"}}, {"told": {"sua": "victim", "kim": "night"}}, {"told": {"kim": None}}, {"said": "boss_home"}]
     no = [{"day": 1}, {"from": 3}, {"beat": ["a"]}, {"clue": ["P1", "K9"]}, {"flag": ["x", "y"]}, {"broken": "boss_home"}, {"is": {"who": "sua"}}, {"not": {"flag": "x"}}, {"any": []},
-          {"day": 2, "clue": "K9"}, {"interrogated": {"1": "boss"}}]
+          {"day": 2, "clue": "K9"}, {"interrogated": {"1": "boss"}}, {"told": {"sua": "night"}}, {"told": {"boss": None}}, {"said": "boss_out"}]
     assert [w for w in yes if not days.holds(w, s)] == [] and [w for w in no if days.holds(w, s)] == []
     with pytest.raises(ValueError):                       # 오타가 '늘 참'이 되면 정답이 일찍 샌다
         days.holds({"cleu": "K9"}, s)
@@ -142,21 +187,20 @@ def test_day_two_refills_and_changes(tmp_path):
     p.post("/api/investigate", object="phone")            # 1일차에 이미 본 물건들
     p.post("/api/investigate", object="body")
     p.end_day1()
-    p.edit(searches_left=0)
     p.next()
     assert p.beat == "t2_call" and p.s["day"] == 2 and p.s["phase"] == "scene"
     assert {"K2", "T1"} <= set(p.clues)                   # 심문을 건너뛰어도 부검 결과는 있다
     p.scene()
-    assert p.beat == "t2_day" and p.s["phase"] == "day" and p.s["ap"] == 6 and p.s["searches_left"] == 10 and "Z1" in p.clues
+    assert p.beat == "t2_day" and p.s["phase"] == "day" and "Z1" in p.clues
     assert "첫날 밤에 백수아를 불렀다." not in p.heard
     assert p.s["lead"] == "시험. 휴대폰을 본다."
     assert p.s["suspects"]["boss"]["greeting"].startswith("시험.")
     assert any(n["id"] == "sunja" and n["gone"] for n in p.s["stage"]["office"]["npcs"])
     assert set(p.s["fresh"]) == {"phone", "body", "floor_line"}         # 글이 바뀌었으니 다시 새것으로 보인다
     r = p.post("/api/investigate", object="phone")
-    assert r["clue"]["id"] == "Z2" and p.s["ap"] == 5 and p.s["lead"] == "시험. 돌아가도 된다." and set(p.s["fresh"]) == {"body", "floor_line"}
+    assert r["clue"]["id"] == "Z2" and p.s["lead"] == "시험. 돌아가도 된다." and set(p.s["fresh"]) == {"body", "floor_line"}
     r = p.post("/api/investigate", object="floor_line")
-    assert r["cost"] == 0 and [l["text"] for l in r["after"]] == ["시험. 기름칠을 안 해서."] and r["after"][0]["id"] == "guard"
+    assert [l["text"] for l in r["after"]] == ["시험. 기름칠을 안 해서."] and r["after"][0]["id"] == "guard"
     assert "시험. 주말에도 나오셨네요." in p.post("/api/extra", npc="guard")["lines"]
     found = p.post("/api/search", query="코끼리 보고서")["results"]
     assert "d_trial" in [d["id"] for d in found]
@@ -172,21 +216,29 @@ def test_new_things_are_unknown_before_their_day(tmp_path):
     assert "시험" not in "".join(g.raw)
 
 
-def test_zero_ap_ends_the_day_or_stays(p):
-    p.until("t2_day")
-    p.edit(ap=1)
-    r = p.post("/api/investigate", object="phone")
-    assert p.s["ap"] == 0 and r["event"] == {"type": "beat"} and p.s["beat"]["due"]
-    p.until("t3_pm")
-    p.edit(ap=0)
-    r = p.post("/api/investigate", object="g_stairs")     # 꼭 볼 것은 칸이 0이어도 공짜로 볼 수 있다
-    assert r["clue"]["id"] == "Z5" and r["cost"] == 0 and r["event"] is None and not p.s["beat"]["due"]
-
-
-def test_must_see_clue_ends_the_part_by_itself(p):
+def test_the_button_is_always_there_and_the_server_says_no(p):
     p.until("t3_am")
-    assert p.s["beat"]["places"] == ["office"] and p.s["beat"]["closed"] and p.s["ap"] == 6
-    assert p.post("/api/investigate", object="copier")["event"] == {"type": "beat"}
+    assert p.s["beat"]["places"] == ["office"] and p.s["beat"]["closed"] and p.s["leave"]
+    assert p.post("/api/next", 409, at="t3_am")["detail"] == {"error": "stuck", "message": "시험. 아직 못 간다."}
+    assert p.post("/api/hint") == {"text": "시험. 복합기."}
+    before = p.s
+    r = p.post("/api/investigate", object="copier")
+    assert r["event"] is None and p.s["leave"] and not p.s["beat"]["due"] and p.beat == "t3_am"
+    assert {k for k in before if before[k] != p.s[k]} == {"clues", "enough", "fresh", "pages"}      # 다 했다는 것만 안다. 무엇을 했는지는 모른다
+    assert p.post("/api/hint") == {"text": ""}
+    p.post("/api/investigate", object="phone")            # 더 볼 수도 있다
+    p.next()
+    assert p.beat != "t3_am"
+
+
+def test_a_part_with_until_goes_on_by_itself(tmp_path):
+    """until 이 있는 토막만 저절로 이어진다 (수상한 마을에서 방을 물었을 때)"""
+    d = TRIAL_CONTENT.days
+    loose = replace(TRIAL_CONTENT, days=d | {"beats": [b | {"until": {"clue": "Z4"}} if b["id"] == "t3_am" else b for b in d["beats"]]})
+    p = Play(tmp_path, loose)
+    p.end_day1()
+    p.until("t3_am")
+    assert p.post("/api/investigate", object="copier")["event"] == {"type": "beat"} and p.s["beat"]["due"]
 
 
 def test_interrogation_comes_back_every_day(p):
@@ -251,8 +303,8 @@ def test_scripted_answers_to_shown_evidence(p):
     assert r["line"] is None and [(l["id"], l["text"]) for l in r["after"]] == [("boss", "시험. 실사 얘기였습니다.")]
     r = p.post("/api/talk", npc="boss", present={"clue": "Z1"})
     assert [(l["id"], l["text"]) for l in r["after"]] == [(None, "시험. 이건 우리만 알기로 했다.")]
-    assert p.post("/api/talk", npc="boss", choice="t_call")["line"] == "시험. 3분이면 끝날 얘기예요."
-    assert p.post("/api/talk", npc="boss", choice="t_call")["line"] == "시험. 3분 12초요."
+    assert told(p.post("/api/talk", npc="boss", choice="t_call")) == ["시험. 3분이면 끝날 얘기예요."]
+    assert told(p.post("/api/talk", npc="boss", choice="t_call")) == ["시험. 3분 12초요."]
 
 
 def test_breaking_a_lie_runs_what_follows(p):
@@ -352,9 +404,12 @@ def test_one_more_look_only_once(p):
     assert p.s["beat"]["back"]
     p.post("/api/final", do="back")
     p.scene()
-    assert p.beat == "t_extra" and p.s["ap"] == 1
-    r = p.post("/api/investigate", object="g_stairs")
-    assert r["event"] == {"type": "beat"}
+    assert p.beat == "t_extra" and p.s["leave"]
+    assert told(p.post("/api/talk", npc="sua", choice="victim"))
+    assert p.post("/api/investigate", 409, object="trophy")["detail"]["error"] == "no_ap"      # 한 가지만 할 수 있다
+    p.post("/api/talk", 409, npc="boss", choice="victim")
+    r = p.post("/api/investigate", object="g_stairs")     # 꼭 볼 것은 그래도 볼 수 있다
+    assert r["clue"]["id"] == "Z5" and r["event"] is None
     p.next()
     assert p.beat == "t_pick" and not p.s["beat"]["back"]
     assert p.s["beat"]["name"] == "sua" and p.s["beat"]["slots"][0]["full"]      # 채워 둔 것은 남아 있다
@@ -369,8 +424,8 @@ def test_answers_never_reach_the_browser(p):
         assert word not in blob, word
 
 
-def test_nothing_found_still_reaches_an_ending(p):
-    """아무것도 안 찾고 단추만 눌러도 막히지 않는다"""
+def test_only_the_musts_still_reach_an_ending(p):
+    """꼭 할 것만 하고 넘어가도 막히지 않는다"""
     p.until("t_pick")
     p.post("/api/final", do="name", name="sua")
     p.post("/api/final", do="close")

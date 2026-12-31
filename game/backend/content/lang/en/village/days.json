@@ -1,0 +1,15 @@
+{
+ "no": "My feet won't move yet.",
+ "beats.v1_walk.must.room.hint": "I need to stop by the inn.",
+ "beats.v2_day.must.book.hint": "I haven't looked all around the village hall.",
+ "beats.v2_day.must.stamp.hint": "I haven't looked all around the village hall.",
+ "beats.v2_day.must.photo.hint": "I haven't looked all around the village hall.",
+ "beats.v2_eve.must.gran.hint": "I should go to the old lady's house.",
+ "beats.v3_go.must.phone.hint": "I forgot about my phone.",
+ "beats.v3_day.must.bus.hint": "I haven't looked all around the bus.",
+ "beats.v3_day.must.eunchan.hint": "I still have something to ask Eunchan.",
+ "beats.v3_day.must.report.hint": "I haven't looked all around the police box.",
+ "beats.v3_day.must.tak.hint": "I still have something to ask Detective Tak.",
+ "beats.v3_day.must.four.hint": "I still have something to ask the village elders.",
+ "beats.v3_shed.must.shed.hint": "I should go to the shed."
+}

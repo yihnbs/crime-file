@@ -189,6 +189,13 @@ class Memory:
         hits.sort(key=lambda h: h["score"], reverse=True)
         return hits[:k]
 
+    def near(self, query: str, rows: list, text, k: int) -> list:
+        """rows 가운데 뜻이 query 에 가까운 순으로 k 개. text(row) 는 견줄 글"""
+        if not rows:
+            return []
+        q, *vecs = self.embedder.embed([query] + [text(r) for r in rows])
+        return [r for _, r in sorted(zip((-cosine(q, v) for v in vecs), rows), key=lambda p: p[0])[:k]]
+
     def classify(self, text: str, options: list[tuple[str, str]], threshold: float = 0.3) -> str | None:
         """직접 친 말이 어느 주제에 가까운지 (임베딩 유사도). options: [(id, 견줄 글)]. 글을 여러 개 견주려면 같은 id 를 여러 번 넣는다."""
         if not options:

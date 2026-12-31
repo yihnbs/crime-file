@@ -10,6 +10,7 @@ const DEFAULTS = {
   quiet: true,     // 다른 창이나 탭을 보는 동안 소리를 끈다
   textSpeed: 1,    // 글자 속도 배율 (2 = 두 배 빠르게, 50 이상 = 한 번에 다 나온다)
   textSize: 'mid', // 글자 크기 'small' | 'mid' | 'big' (창이 작으면 저절로 한 단계 크게 보인다. js/ui/options.js)
+  nudge: true,     // 오래 헤매면 선배의 문자나 혼잣말이 온다 (js/nudge.js)
   shake: 1,        // 화면 흔들림 세기 0~1 (0 = 끔)
   map: '3d',       // 걸어 다니는 장소 '3d' | '2d' (주소에 ?map= 이 있으면 그쪽이 먼저)
 };

@@ -1,22 +1,25 @@
 """2일차부터 결말까지. 무엇이 언제 바뀌는지는 전부 content/days.json 에 있고, 여기는 그것을 돌리기만 한다.
 
-- beats   : 차례대로 지나가는 토막. scene 정해진 장면 · free 돌아다니는 낮 · night 고르는 심문 · final 지목 · end 끝 화면
+- beats   : 차례대로 지나가는 토막. scene 정해진 장면 · free 돌아다니는 낮 · night 고르는 심문 · final 지목 · close 하루 마감 (app/closing.py) · end 끝 화면
 - patches : 조건(when)이 맞는 동안 1일차 내용 위에 덮어쓰는 것. 물건, 문서, 인물, 조연, 자리(stage)
+- lookback: 결말 뒤의 되돌아보기 (app/lookback.py). 물음이나 줄이나 화제에 note 가 있으면 그 이름으로 고른 것과 들은 말을 적어 둔다
 - clues, people : 새 단서와, 대화 상대가 아닌 사람의 이름
 
 장면은 다음 물음까지 한 토막씩만 화면으로 보낸다. 답이 맞는지도 서버가 정한다. 정답이 미리 나가지 않게.
+- must    : 그날(토막) 꼭 할 것 [{id, when, hint}]. 다 해야 「경찰서로 돌아간다」가 통한다. 1일차 것은 day1 에 있다.
+            막을 때는 no 한 줄만 말한다. 무엇이 남았는지는 플레이어가 힌트를 눌렀을 때만, 하나씩 나간다 (hint)
 days.json 이 비어 있으면 게임은 1일차 끝에서 멈춘다. 형식 설명: 대본/옮기는_법.md
 """
 import re
 import zlib
 from dataclasses import replace
 
+from . import lives, slips, weave
 from .content import Content
 from .lang import again
-from .state import GameState, Testimony
+from .state import GameState, Testimony, stamp
 
-AP, SEARCHES = 6, 10                       # 새날에 다시 차는 만큼 (state.py 의 처음 값과 같다)
-KINDS = {"scene": "scene", "free": "day", "night": "evening", "final": "scene", "end": "end"}      # 토막 → state.phase
+KINDS = {"scene": "scene", "free": "day", "night": "evening", "final": "scene", "close": "scene", "end": "end"}      # 토막 → state.phase
 
 
 class Stuck(Exception):
@@ -32,6 +35,11 @@ def _broken(s: GameState) -> set[str]:
     return {l for n in s.npc.values() for l in n.contradicted} | {l for v in s.flags.get("xbroken", {}).values() for l in v}
 
 
+def _told(s: GameState, npc: str, topic: str | None) -> bool:
+    done = s.flags.get("asked", {}).get(npc, []) + s.flags.get("heard", {}).get(npc, [])
+    return topic in done if topic else bool(done)
+
+
 CHECK = {
     "day": lambda v, s: s.day in _all(v),
     "from": lambda v, s: s.day >= v,                                          # 그날부터 쭉
@@ -42,6 +50,8 @@ CHECK = {
     "is": lambda v, s: all(s.flags.get(k) == x for k, x in v.items()),
     "interrogated": lambda v, s: all(s.interrogated.get(d) == n for d, n in v.items()),      # {"1": "boss"} 첫날 밤에 대표를 불렀다
     "looked": lambda v, s: all(s.flags.get("looked_day", {}).get(o, 99) <= d for o, d in v.items()),      # {"body": 1} 그 물건을 1일차가 가기 전에 봤다
+    "told": lambda v, s: all(_told(s, n, t) for n, t in v.items()),           # {"kim": "night"} 그 사람에게 그 화제를 물었다. null 이면 아무 화제나
+    "said": lambda v, s: any(v in (t.id, t.lie_id) for t in s.testimonies),   # 이 말이 증언으로 적혀 있다 (직접 친 말로 들었을 때)
     "not": lambda v, s: not holds(v, s),
     "any": lambda v, s: any(holds(w, s) for w in v),
 }
@@ -133,6 +143,11 @@ def clue_text(content: Content, s: GameState, c: str) -> dict:
     return {"name": content.clues[c]["name"], "text": _words(content, s, content.clues[c]["text"])}
 
 
+def note(s: GameState, key: str, value, **more) -> None:
+    """되돌아보기에 쓸 것을 적어 둔다. 되돌아간 자리에는 redo 가 적힌다"""
+    s.notes.append({"key": key, "value": value, **more})
+
+
 def _effects(content: Content, s: GameState, line: dict, text: str) -> list[str]:
     """줄 하나가 남기는 것: 단서 give, 깃발 flag, 증언 say, 깨진 거짓말 broken. 새로 얻은 단서를 돌려준다"""
     new = [c for c in _all(line.get("give", [])) if c not in s.clues]
@@ -146,6 +161,9 @@ def _effects(content: Content, s: GameState, line: dict, text: str) -> list[str]
         tid = say.get("id") or lie or f"d_{zlib.crc32(said.encode()):x}"
         if not any(t.id == tid or (lie and t.lie_id == lie) for t in s.testimonies):
             s.testimonies.append(Testimony(id=tid, npc=npc, text=said, lie_id=lie))
+    stamp(s)                                              # 장면이 바뀌기 전에 지금 자리로 적는다
+    if line.get("note"):
+        note(s, line["note"], line.get("who"))
     for npc, lies in line.get("broken", {}).items():
         had = s.npc[npc].contradicted if npc in s.npc else s.flags.setdefault("xbroken", {}).setdefault(npc, [])
         had += [l for l in lies if l not in had]
@@ -157,7 +175,7 @@ def _line(content: Content, s: GameState, l: dict) -> dict:
     who = l.get("who") or None
     known = people(content)
     return {"id": who if who in known or who in ("me", "senior") else None, "who": known[who]["name"] if who in known else who or "", "text": _words(content, s, l.get("text", "")),
-            **{k: l[k] for k in ("sfx", "auto", "face", "show", "pic", "wait", "paper", "come") if k in l}}
+            **{k: l[k] for k in ("sfx", "face", "show", "pic", "wait", "paper", "come") if k in l}}
 
 
 def run(content: Content, s: GameState, lines, name: str | None = None) -> list[dict]:
@@ -226,16 +244,44 @@ def enter(content: Content, s: GameState, bid: str) -> None:
         b = beats[i]
         if holds(b.get("when"), s):
             s.beat, s.at, s.chose, s.miss = b["id"], 0, None, 0
+            s.flags.pop("shield", None)
             s.phase, s.talk_session, s.interro = KINDS[b["kind"]], None, None
+            if b["kind"] == "free":
+                s.flags.pop("once", None)
+                if b.get("once"):                        # 한 가지만 할 수 있다 (rules.once)
+                    s.flags["once"] = ""
             if b.get("day", s.day) != s.day:
-                s.day, s.ap, s.searches_left = b["day"], AP, SEARCHES
-            s.ap = b.get("ap", s.ap)
+                bygone(s)
+                s.day = b["day"]
+                lives.morning(s)
             if b.get("mark"):
-                s.mark = s.model_dump_json(exclude={"mark"})
+                s.mark = lives.shot(s)
+            if b["kind"] == "close":
+                settle(s, b)
+            if b.get("save"):                            # 대결 바로 앞
+                lives.before(s)
             if b["kind"] != "scene" or any(holds(l.get("when"), s) for l in b["lines"]):
                 return
         i = _after(beats, i)
     raise Stuck(bid)
+
+
+def bygone(s: GameState) -> None:
+    """날이 넘어간다. 여태 물은 화제를 적어 둔다 (stale)"""
+    s.flags["bygone"] = {k: {n: list(v) for n, v in s.flags.get(k, {}).items()} for k in ("asked", "heard")}
+
+
+def stale(s: GameState, npc: str, topic: str) -> bool:
+    """지난날 이미 물은 화제인가. 다시 물어도 새 말이 없으므로 고르는 목록에서 뺀다. 이어지는 대화가 새로 열렸으면 남긴다.
+    전에 저장한 판에는 적어 둔 것이 없으니, 여태 물은 것을 다 지난날 것으로 본다"""
+    old = s.flags.get("bygone") or (s.flags if s.day > 1 and s.flags.get("case") != "village" else {})
+    return any(topic in old.get(k, {}).get(npc, []) for k in ("asked", "heard")) and not weave.Talk(weave.shelf(s), s, npc, topic, lambda w: holds(w, s)).fresh
+
+
+def settle(s: GameState, b: dict) -> None:
+    """하루 마감. 퍼지는 말은 대본이 정했으므로 깃발은 여기서 바로 켜고, 나눈 말은 미리 써 둔 것으로 채워 둔다. AI 가 쓴 말은 나중에 갈아 끼운다 (app/closing.py)"""
+    s.flags[b["close"]["flag"]] = True
+    s.nights.setdefault(b["id"], {"talks": [p["lines"] for p in b["close"]["pairs"]], "asked": False})
 
 
 def rewind(content: Content, s: GameState) -> GameState:
@@ -243,7 +289,10 @@ def rewind(content: Content, s: GameState) -> GameState:
     b = beat(content, s)
     if not b or not b.get("again") or not s.mark:
         raise Stuck(s.beat)
-    return GameState.model_validate_json(s.mark).model_copy(update={"mark": s.mark})
+    new = GameState.model_validate_json(s.mark).model_copy(update={"sid": s.sid, "mark": s.mark, "dawn": s.dawn, "notes": [*s.notes, {"key": "redo", "value": s.beat}], "nights": s.nights})
+    if calls := s.flags.get("ai_calls"):                  # 이미 부른 AI 횟수는 없던 일이 안 된다 (돈)
+        new.flags["ai_calls"] = calls
+    return new
 
 
 def start(content: Content, s: GameState) -> None:
@@ -353,7 +402,8 @@ def question(content: Content, s: GameState, l: dict | None) -> dict | None:
         return _line(content, s, l) | {"at": s.at, **{k: l[k] for k in ("bag", "also", "inside") if k in l}, "look": [
             {"id": o["id"], "text": _words(content, s, o["text"]), "seen": o["id"] in seen, **{k: o[k] for k in ("talk", "box", "out") if k in o}}
             for o in l["look"] if holds(o.get("when"), s)]}
-    return _line(content, s, l) | {"at": s.at, "pick": "pick" in l, **{k: True for k in ("book", "bare") if l.get(k)},      # book: 고르는 동안 수첩을 펴 볼 수 있다 · bare: 그림이 다 보이게 글을 내린다
+    slip = {"slip": again(slips.of(l["who"], s)["line"])} if "slip" in l and slips.fresh(l["slip"]["id"], s) else {}
+    return _line(content, s, l) | slip | {"at": s.at, "pick": "pick" in l, **{k: True for k in ("book", "bare") if l.get(k)},      # book: 고르는 동안 수첩을 펴 볼 수 있다 · bare: 그림이 다 보이게 글을 내린다
                                    "options": [{"id": i, "text": o["text"]} for i, o in enumerate(l.get("ask", [])) if holds(o.get("when"), s)]}
 
 
@@ -369,6 +419,11 @@ def answer(content: Content, s: GameState, i: int, pick) -> dict:
         return {"ok": True, "lines": []}
     if "look" in l:
         return _look(content, s, l, i, pick)
+    if pick == "slip":                                       # 말실수를 짚는다. 이것만으로는 안 깨진다
+        if "slip" not in l or not slips.fresh(l["slip"]["id"], s):
+            raise KeyError(pick)
+        slips.point(l["slip"]["id"], l["who"], s)
+        return {"ok": False, "slip": True, "lines": run(content, s, l["slip"]["then"])}
     opts = list(enumerate(_choices(l)))
     if "pick" in l:
         if pick not in s.clues:
@@ -380,15 +435,21 @@ def answer(content: Content, s: GameState, i: int, pick) -> dict:
         k = next((k for k, o in opts if k == pick and holds(o.get("when"), s)), None)
         if k is None:
             raise KeyError(pick)
+    if usable and l.get("note") and "pick" in l:
+        note(s, l["note"], pick, ok=k is not None and l_ok(l, k), beat=s.beat)
     if not usable:                                           # 맞는 것을 하나도 안 가졌다. 막히지 않게 아무거나 받는다
         k = -1
     elif k is None or not l_ok(l, k):
         s.miss += 1
+        lives.lose(s)
         nudge = l.get("nudge")
         return {"ok": False, "lines": run(content, s, _choices(l)[k].get("then", []) if k is not None else []) + (run(content, s, nudge["lines"]) if nudge and s.miss == nudge["after"] else [])}
+    s.flags.pop("shield", None)
     if k >= 0 and l.get("set"):
         o = _choices(l)[k]
         s.flags[l["set"]] = o.get("id") or o.get("text") or pick
+    if k >= 0 and l.get("note") and "pick" not in l:
+        note(s, l["note"], _choices(l)[k].get("id", k), text=_choices(l)[k]["text"])
     s.at, s.chose, s.miss = i + 1, [i, k], 0
     return {"ok": True, "lines": []}
 
@@ -398,22 +459,71 @@ def l_ok(line: dict, k: int) -> bool:
 
 
 def due(content: Content, s: GameState) -> bool:
-    """돌아다니는 낮이 저절로 끝날 때인가"""
+    """돌아다니는 낮이 저절로 이어질 때인가 (until 이 있는 토막만: 민박집에서 방을 물었다)"""
     b = beat(content, s)
-    if not b or b["kind"] != "free":
-        return False
-    return (s.ap <= 0 and b.get("zero") != "stay") or bool(b.get("until") and holds(b["until"], s))
+    return bool(b and b["kind"] == "free" and b.get("until") and holds(b["until"], s))
 
 
-def forward(content: Content, s: GameState) -> None:
-    """다음 토막으로. 1일차에서는 밤이 된 뒤에만"""
+def _raw(content: Content) -> dict:
+    return (content.raw or content).days or {}
+
+
+def left(must: list[dict], s: GameState) -> list[dict]:
+    """꼭 할 것 가운데 남은 것. when 이 없는 것은 문으로 들어가는 것처럼, 하면 바로 다음 장면이 되는 일이다"""
+    return [m for m in must if "when" not in m or not holds(m["when"], s)]
+
+
+def _here(content: Content, s: GameState) -> dict | None:
+    """꼭 할 것이 적힌 자리: 돌아다니는 토막이거나 1일차의 낮"""
+    b = beat(content, s)
+    if b:
+        return b if b["kind"] == "free" else None
+    return _raw(content).get("day1", {}) if not s.beat and s.phase == "day" else None
+
+
+def can_leave(content: Content, s: GameState) -> bool:
+    """넘어가는 단추를 눌러 볼 수 있는 때인가. 다 했는지와는 상관없다: 화면에는 이것만 나간다"""
+    return _here(content, s) is not None
+
+
+def ready(content: Content, s: GameState) -> bool:
+    """꼭 할 것을 다 했나. 이 답은 화면으로 안 나간다"""
+    b = _here(content, s)
+    return b is not None and not left(b.get("must", []), s)
+
+
+def leftover(content: Content, s: GameState) -> list[dict]:
+    return left((_here(content, s) or {}).get("must", []), s)
+
+
+def hint(content: Content, s: GameState) -> str:
+    """플레이어가 힌트를 눌렀다. 남은 것 하나를, 장소나 사람 이름까지만"""
+    return next((m["hint"] for m in leftover(content, s)), "")
+
+
+def nudge(must: list[dict], s: GameState) -> str:
+    """새로 알아낸 것 없이 오래 헤맨다. 남은 것 하나를 정해진 글로 (nudge 가 없으면 hint). 같은 일로 두 번은 안 한다. AI 는 안 쓴다"""
+    said = s.flags.setdefault("nudged", [])
+    m = next((m for m in must if m["hint"] not in said), None)
+    if m:
+        said.append(m["hint"])
+    return m.get("nudge", m["hint"]) if m else ""
+
+
+def refusal(content: Content) -> str:
+    """덜 했을 때 하는 한마디"""
+    return _raw(content).get("no", "")
+
+
+def forward(content: Content, s: GameState, met: str | None = None) -> None:
+    """다음 토막으로. 1일차에서는 밤이 된 뒤에만. met: 이 사람에게 말을 걸었다 (토막의 meet 에 있으면 그 대화가 다음 장면이다)"""
     b = beat(content, s)
     if not b:
         if not has_next(content) or s.phase != "evening":
             raise Stuck("day1")
         enter(content, s, _beats(content)[0]["id"])
         return
-    if b["kind"] in ("final", "end"):
+    if b["kind"] in ("final", "end") or (b["kind"] == "free" and met not in b.get("meet", []) and not due(content, s) and not ready(content, s)):
         raise Stuck(b["id"])
     if b["kind"] == "scene":
         trial = s.model_copy(deep=True)
@@ -433,6 +543,11 @@ def _full(s: GameState, slot: dict) -> bool:
     return len(_filled(s, slot)) >= slot.get("need", 1)
 
 
+def _done(s: GameState, b: dict) -> str | None:
+    """이름도 칸도 다 찼으면 선배가 하는 말. 이름이 맞는지는 말하지 않는다"""
+    return b.get("done") if s.flags.get("accused") and all(_full(s, x) for x in b["slots"]) else None
+
+
 def final(content: Content, s: GameState, do: str, name=None, slot=None, clue=None) -> dict:
     """봉투. 증거가 칸에 맞는지는 이름과 상관없이 정한다. 그래야 돌려주는 말로 이름이 새지 않는다"""
     b = beat(content, s)
@@ -446,7 +561,7 @@ def final(content: Content, s: GameState, do: str, name=None, slot=None, clue=No
             s.flags.pop("accused", None)
         else:
             s.flags["accused"] = name
-        return {"ok": True, "line": _words(content, s, b["wrote"]) if first and b.get("wrote") else None}
+        return {"ok": True, "line": _words(content, s, b["wrote"]) if first and b.get("wrote") else None, "done": _done(s, b) if first else None}
     if do in ("put", "take"):
         x = next((x for x in b["slots"] if x["id"] == slot), None)
         if not x or clue not in s.clues:
@@ -456,10 +571,12 @@ def final(content: Content, s: GameState, do: str, name=None, slot=None, clue=No
             have[:] = [c for c in have if c != clue]
             return {"ok": True, "line": None}
         if clue not in x["ok"]:
+            note(s, "show", clue, ok=False, beat=b["id"])
             return {"ok": False, "line": x["no"].get(clue, x["no"]["default"])}
-        if clue not in have:
+        new = clue not in have
+        if new:
             have.append(clue)
-        return {"ok": True, "line": b["fits"] if _full(s, x) else x.get("part", {}).get(clue, b["fits"])}
+        return {"ok": True, "line": b["fits"] if _full(s, x) else x.get("part", {}).get(clue, b["fits"]), "done": _done(s, b) if new else None}
     if do == "back":
         if not b.get("back") or s.flags.get("looked_back"):
             raise Stuck("back")
@@ -468,6 +585,7 @@ def final(content: Content, s: GameState, do: str, name=None, slot=None, clue=No
         return {"ok": True, "line": None}
     if do == "close":
         who = s.flags.get("accused")
+        note(s, "who", who or "none", text=people(content)[who]["name"] if who else b.get("none", ""))
         s.flags["ending"] = "miss" if who and who != b["culprit"] else "truth" if who and all(_full(s, x) for x in b["slots"]) else "closed"
         beats = _beats(content)
         enter(content, s, beats[_after(beats, beats.index(b))]["id"])
@@ -479,12 +597,15 @@ def final(content: Content, s: GameState, do: str, name=None, slot=None, clue=No
 def public(content: Content, s: GameState) -> dict:
     """지금 토막. 정답(ok, culprit, 결말 이름, 다음에 올 것)은 하나도 안 보낸다"""
     b = beat(content, s)
-    out = {"has_next": has_next(content), "beat": None, "stage": content.stage or {}, "fresh": [o for o, m in content.marks.items() if s.flags.get("looked", {}).get(o) != m]}
+    out = {"has_next": has_next(content), "leave": can_leave(content, s), "beat": None, "stage": content.stage or {}, "fresh": [o for o, m in content.marks.items() if s.flags.get("looked", {}).get(o) != m]}
     if not b:
         return out
-    row = {"id": b["id"], "kind": b["kind"], **{k: b[k] for k in ("place", "with", "time", "places", "closed", "title", "note", "seats", "open", "me", "walk", "mute", "face", "focus", "tight", "desk") if k in b}}
+    row = {"id": b["id"], "kind": b["kind"], **{k: b[k] for k in ("place", "with", "time", "places", "closed", "title", "note", "seats", "open", "me", "walk", "mute", "face", "focus", "tight", "desk", "meet") if k in b}}
     if b["kind"] == "free":
         row["due"] = due(content, s)
+    if b["kind"] == "close":                                 # 무슨 말을 했는지는 안 보낸다. 누가 만났는지뿐이다
+        c, known = b["close"], people(content)
+        row |= {"remark": b.get("remark", ""), "met": {"lead": c["lead"], "tail": c.get("tail", ""), "pairs": [[known[n]["name"] for n in pair(p)] for p in c["pairs"]]}}
     if b["kind"] == "end" and b.get("again") and s.mark:
         row["again"] = True
     if b["kind"] == "night":
@@ -494,10 +615,15 @@ def public(content: Content, s: GameState) -> dict:
         part = any(_filled(s, x) and not _full(s, x) for x in b["slots"])      # 넣기는 했는데 모자란 칸
         who, known = s.flags.get("accused"), people(content)
         row |= {"text": b["text"], "none": b["none"], "suspects": [{"id": i, "name": known[i]["name"]} for i in b["suspects"]], "name": who,
-                "slots": [{"id": x["id"], "label": x["label"], "clues": _filled(s, x), "full": _full(s, x)} for x in b["slots"]],
+                "slots": [{"id": x["id"], "label": x["label"], "clues": _filled(s, x), "full": _full(s, x), "count": x.get("need", 1)} for x in b["slots"]],
                 "closing": b["blank"] if not who else b["short"].format(slots=", ".join(empty)) if empty else b.get("thin", b["blank"]) if part else b["full"],
                 "back": bool(b.get("back")) and not s.flags.get("looked_back")}
     return out | {"beat": row}
+
+
+def pair(p: dict) -> list[str]:
+    """하루 마감에 만난 두 사람. 먼저 말한 사람부터"""
+    return list(dict.fromkeys(l["who"] for l in p["lines"]))
 
 
 def lead(content: Content, s: GameState) -> str:
@@ -524,6 +650,9 @@ def problems(content: Content) -> list[str]:
             bad.append(f"{where}: {e}")
         for c in _all((w or {}).get("clue", [])):
             clue(c, where)
+        for n, t in (w or {}).get("told", {}).items():
+            if n not in known or t and t not in [x["id"] for x in known[n].get("topics", [])]:
+                bad.append(f"{where}: 없는 화제 {n}.{t}")
 
     def clue(c, where):
         if c not in clues:
@@ -541,7 +670,7 @@ def problems(content: Content) -> list[str]:
             for k, v in o.items():
                 if k not in ("when", "unlock"):
                     walk(v, f"{where}.{k}")
-    walk({k: d[k] for k in ("beats", "patches") if k in d}, "days")
+    walk({k: d[k] for k in ("day1", "beats", "patches") if k in d}, "days")
     if len(set(ids)) != len(ids):
         bad.append("beats: 같은 id 가 둘")
     for b in beats:
@@ -551,8 +680,13 @@ def problems(content: Content) -> list[str]:
         for o in [o for l in b.get("lines", []) for o in l.get("look", [])]:
             if "enter" in o and o["enter"] not in ids:
                 bad.append(f"{b['id']}.{o['id']}: 없는 토막 {o['enter']}")
+        if b.get("kind") == "free" and not b.get("must") and not b.get("once"):
+            bad.append(f"{b['id']}: 꼭 할 것(must)이 없다")
         if b.get("kind") not in KINDS:
             bad.append(f"{b['id']}: 모르는 종류 {b.get('kind')}")
+        for p in b.get("close", {}).get("pairs", []):
+            if len(pair(p)) != 2 or [l["who"] for l in p["lines"]] != pair(p) * 2 or not set(pair(p)) <= set(known) & set(b["close"]["cast"]):
+                bad.append(f"{b['id']}: 두 사람이 번갈아 두 번씩이 아니다 {pair(p)}")
         for i, l in enumerate(b.get("lines", [])):
             if _choices(l) and "look" not in l and not any(o.get("ok") for o in _choices(l)):
                 bad.append(f"{b['id']}.lines.{i}: 맞는 답이 없다")

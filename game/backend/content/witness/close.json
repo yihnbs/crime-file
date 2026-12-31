@@ -1,0 +1,328 @@
+{
+ "close": {
+  "id": "w2_close",
+  "kind": "close",
+  "title": "잠깐 눈을 감았다",
+  "remark": "나는 소리쳤다. 그리고 나는 웃고 있었다.",
+  "close": {
+   "game": "기억을 잃은 목격자",
+   "lang": "ko",
+   "flag": "wc2_hold",
+   "lead": "내가 눈을 감은 사이에 만난 사람들",
+   "tail": "(빗소리는 그대로였다.)",
+   "cast": {
+    "sunja": {
+     "speech": "반말. 짧고 구수하다. '~더라고', '~지'.",
+     "knows": "그날 밤 둘이 다투는 소리와 '놔!' 하는 젊은 여자 목소리를 들었다. 본 것은 없다.",
+     "wants": "들은 만큼만 말하고 싶다.",
+     "must": [
+      "놔"
+     ],
+     "never": [
+      "커튼",
+      "새벽",
+      "공구",
+      "강 씨"
+     ]
+    },
+    "sera": {
+     "speech": "할머니에게 다정한 존댓말.",
+     "knows": "다인이와 여름이가 그날 다퉜다고 들었다. 방금 할머니에게 '놔!' 소리 얘기를 들었다.",
+     "wants": "여름이가 일부러 그런 게 아니라고 감싸고 싶다.",
+     "must": [
+      "안 놔줬"
+     ],
+     "never": [
+      "보증금",
+      "삼백",
+      "안 잤",
+      "한 번만",
+      "아저씨",
+      "케이크",
+      "휴대폰"
+     ]
+    },
+    "doyun": {
+     "speech": "어른에게 짧은 존댓말. 날이 서 있다.",
+     "knows": "병실 안에서, 싸우다가 여름이가 안 놔줬다는 말을 들었다.",
+     "wants": "누구 탓이든 하고 싶다.",
+     "must": [
+      "안 놔줬"
+     ],
+     "never": [
+      "아저씨",
+      "헤어지",
+      "지하 계단",
+      "아홉 시",
+      "숨도 안",
+      "문 앞"
+     ]
+    },
+    "mansu": {
+     "speech": "느린 반말. 투박하고 순하다.",
+     "knows": "여름이 먹으라고 계란죽을 쒀 왔다. 그날 일은 방금 도윤이가 하는 말만 듣는다.",
+     "wants": "죽이 식기 전에 먹이고 싶다.",
+     "never": [
+      "놔줬",
+      "빌었",
+      "빌고",
+      "나사",
+      "난간",
+      "옥상",
+      "문자",
+      "구청",
+      "지웠",
+      "신발",
+      "열쇠",
+      "관리실"
+     ]
+    }
+   },
+   "never": [
+    "너까지",
+    "창밖",
+    "밟았",
+    "밟혔",
+    "밀었",
+    "죽였",
+    "범인",
+    "단추",
+    "내가 그랬",
+    "출입 기록"
+   ],
+   "pairs": [
+    {
+     "place": "병실, 한여름의 침대 옆",
+     "lines": [
+      {
+       "who": "sunja",
+       "text": "둘이 다투는 소리가 나더라고. '놔!' 하고. 젊은 여자 목소리였어."
+      },
+      {
+       "who": "sera",
+       "text": "다인이가요? …싸우다가, 여름이가 안 놔줬나 봐요."
+      },
+      {
+       "who": "sunja",
+       "text": "나야 모르지. 귀로 들은 것만 알지."
+      },
+      {
+       "who": "sera",
+       "text": "일부러 그런 건 아닐 거예요. 여름이가 깨면 제가 말할게요."
+      }
+     ]
+    },
+    {
+     "place": "병원 복도, 자판기 앞",
+     "lines": [
+      {
+       "who": "doyun",
+       "text": "안에서 그러는데요. 싸우다가, 여름이가 안 놔줬대요."
+      },
+      {
+       "who": "mansu",
+       "text": "젊을 때는 다 그러고 싸우지."
+      },
+      {
+       "who": "doyun",
+       "text": "놔 달라고 했다잖아요. 그럼 놔야죠."
+      },
+      {
+       "who": "mansu",
+       "text": "…그래. 죽 식겠네. 학생 깨면 먹으라고 해."
+      }
+     ]
+    }
+   ]
+  }
+ },
+ "mixed": "…싸우다가 그랬나. 내가 안 놔줬나.",
+ "lookback": {
+  "title": "들은 말, 떠오른 말",
+  "most": 4,
+  "clean": {
+   "is": {
+    "ending": "hold"
+   },
+   "not": {
+    "any": [
+     {
+      "flag": "missed"
+     },
+     {
+      "flag": "who_changed"
+     },
+     {
+      "flag": "say_gate_changed"
+     },
+     {
+      "flag": "say_button_changed"
+     },
+     {
+      "flag": "say_voice_changed"
+     },
+     {
+      "flag": "say_msg_changed"
+     },
+     {
+      "flag": "say_hand_changed"
+     }
+    ]
+   }
+  },
+  "moments": [
+   {
+    "tag": "눈을 떴을 때",
+    "need": [
+     "heard"
+    ],
+    "lines": [
+     {
+      "text": "{heard_names}에게 「안 놔줬대」라는 말을 들었다."
+     },
+     {
+      "text": "단추를 떠올릴 때, 그 말이 같이 떠올랐다.",
+      "when": {
+       "flag": "mixed"
+      }
+     }
+    ]
+   },
+   {
+    "tag": "놓친 손",
+    "need": [
+     "m3"
+    ],
+    "lines": [
+     {
+      "text": "「{m3_pick}」{이라고/라고} 쳤다. 「내가 놓았다.」가 떠올랐다."
+     },
+     {
+      "text": "나중에 「{m7_pick}」{이라고/라고} 쳤다. 「안 놓을 거야.」가 떠올랐다. 같은 손이었다.",
+      "when": {
+       "flag": "m7_pick"
+      }
+     }
+    ]
+   },
+   {
+    "tag": "마지막 진술",
+    "need": [
+     "say_voice"
+    ],
+    "lines": [
+     {
+      "text": "「놔!」를 두고 처음에는 「{say_voice_first}」, 다음에는 「{say_voice_pick}」{을/를} 골랐다.",
+      "when": {
+       "flag": "say_voice_changed"
+      }
+     },
+     {
+      "text": "단추를 두고 처음에는 「{say_button_first}」, 다음에는 「{say_button_pick}」{을/를} 골랐다.",
+      "when": {
+       "flag": "say_button_changed",
+       "not": {
+        "flag": "say_voice_changed"
+       }
+      }
+     },
+     {
+      "text": "손을 두고 처음에는 「{say_hand_first}」, 다음에는 「{say_hand_pick}」{을/를} 골랐다.",
+      "when": {
+       "flag": "say_hand_changed",
+       "not": {
+        "any": [
+         {
+          "flag": "say_voice_changed"
+         },
+         {
+          "flag": "say_button_changed"
+         }
+        ]
+       }
+      }
+     },
+     {
+      "text": "「놔!」를 두고 「{say_voice_pick}」{을/를} 골랐다.",
+      "when": {
+       "not": {
+        "any": [
+         {
+          "flag": "say_voice_changed"
+         },
+         {
+          "flag": "say_button_changed"
+         },
+         {
+          "flag": "say_hand_changed"
+         }
+        ]
+       }
+      }
+     },
+     {
+      "text": "고른 말마다 그날의 기억이나 물건이 하나씩 있었다.",
+      "when": {
+       "flag": "clean"
+      }
+     }
+    ]
+   },
+   {
+    "tag": "마지막",
+    "need": [
+     "who"
+    ],
+    "when": {
+     "not": {
+      "is": {
+       "ending": "confess"
+      }
+     }
+    },
+    "lines": [
+     {
+      "text": "「{who_pick}」{을/를} 짚었다.",
+      "when": {
+       "not": {
+        "flag": "who_changed"
+       }
+      }
+     },
+     {
+      "text": "처음에는 「{who_first}」, 다음에는 「{who_pick}」{을/를} 짚었다.",
+      "when": {
+       "flag": "who_changed"
+      }
+     }
+    ]
+   },
+   {
+    "tag": "마지막",
+    "need": [
+     "confess"
+    ],
+    "when": {
+     "is": {
+      "ending": "confess"
+     }
+    },
+    "lines": [
+     {
+      "text": "형사에게 「…제가 그랬어요.」라고 말했다."
+     }
+    ]
+   }
+  ],
+  "night": {
+   "close": "w2_close",
+   "pair": 0,
+   "before": "내가 눈을 감은 사이, 침대 옆. 박말례와 오세라.",
+   "after": "조금 뒤 복도에서, 최도윤이 강만수에게 그 말을 옮겼다."
+  },
+  "last": [
+   "나중에 들은 말이, 내가 겪은 기억에 섞일 때가 있다.",
+   "(거짓 기억 — 로프터스의 연구)"
+  ]
+ }
+}

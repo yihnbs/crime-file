@@ -1,19 +1,18 @@
-"""사람이 정한 규칙: 행동력, 조사, 단서, 들이밀기, 공개 기준, 하루 끝."""
+"""사람이 정한 규칙: 조사, 단서, 들이밀기, 공개 기준, 하루 끝."""
 from .content import Content
 from .state import GameState
 
-COST = {"investigate": 1, "talk": 1, "present": 0, "search": 0, "warrant": 1}
+
+class Spent(Exception):
+    """한 가지만 할 수 있는 때(once)에 이미 다른 것을 했다."""
 
 
-class NoAP(Exception):
-    """행동력이 모자라다."""
-
-
-def spend(state: GameState, kind: str) -> None:
-    cost = COST[kind]
-    if state.ap < cost:
-        raise NoAP(kind)
-    state.ap -= cost
+def once(state: GameState, key: str) -> None:
+    """마지막 밤에 다시 나왔을 때는 물건 하나나 한 사람과의 이야기 하나만 된다 (days.json 의 once)"""
+    if "once" in state.flags and state.flags["once"] not in ("", key):
+        raise Spent(key)
+    if "once" in state.flags:
+        state.flags["once"] = key
 
 
 def add_clue(state: GameState, clue_id: str | None) -> bool:
@@ -24,16 +23,13 @@ def add_clue(state: GameState, clue_id: str | None) -> bool:
 
 
 def investigate(state: GameState, content: Content, object_id: str) -> dict:
-    """증거가 나오는 곳만 행동력을 쓴다. 그냥 둘러보는 소품은 공짜."""
     obj = content.objects[object_id]
-    cost = 0
-    if obj.get("clue") and not (obj.get("free_at_zero") and state.ap < COST["investigate"]):      # 꼭 볼 것은 힘이 없어도 볼 수 있다
-        spend(state, "investigate")
-        cost = COST["investigate"]
+    if obj.get("clue") and not obj.get("must"):      # must: 꼭 볼 것은 언제든 볼 수 있다
+        once(state, f"o:{object_id}")
     if obj.get("flag"):
         state.flags[obj["flag"]] = True
     new = add_clue(state, obj.get("clue"))
-    return {"text": obj["text"], "clue": obj["clue"] if new else None, "cost": cost}
+    return {"text": obj["text"], "clue": obj["clue"] if new else None}
 
 
 def lie_open(lie: dict, state: GameState | None, npc_id: str) -> bool:
@@ -92,11 +88,11 @@ def lie_wording(lie: dict, state: GameState) -> dict:
     return lie
 
 
-def active_lie(content: Content, state: GameState, npc_id: str, topic: str | None) -> dict | None:
-    """이 주제에 대해 아직 깨지지 않은 거짓말."""
+def active_lie(content: Content, state: GameState, npc_id: str, topic: str | None, lie_id: str | None = None) -> dict | None:
+    """이 주제에 대해 아직 깨지지 않은 거짓말. lie_id: 여럿이면 이것"""
     if not topic:
         return None
-    for lie in content.characters[npc_id]["lies"]:
+    for lie in sorted(content.characters[npc_id]["lies"], key=lambda l: l["id"] != lie_id):
         if lie["topic"] == topic and lie["id"] not in state.npc[npc_id].contradicted and lie_open(lie, state, npc_id):
             return lie_wording(lie, state)
     return None
@@ -108,15 +104,8 @@ def autopsy_report(state: GameState) -> None:
     add_clue(state, "T1")
 
 
-def maybe_end_day(state: GameState, talking: bool = False) -> dict | None:
-    """1일차 끝: 대표 첫 승리 뒤 또는 행동력 0 → 부검 전화 (반전 1).
-    talking: 낮 대화 중에 끝났으면 부검 결과는 심문실에 들어갈 때 준다. 전화가 오기 전에 수첩에 보이면 안 된다."""
-    if state.phase != "day" or state.flags.get("autopsy_done"):
-        return None
-    if state.flags.get("boss_contradicted") or state.ap <= 0:
-        state.flags["autopsy_done"] = True
-        state.phase = "evening"
-        if not talking:
-            autopsy_report(state)
-        return {"type": "autopsy"}
-    return None
+def end_day(state: GameState) -> None:
+    """1일차 끝. 경찰서로 돌아가면 부검 전화가 온다 (반전 1)"""
+    state.flags["autopsy_done"] = True
+    state.phase, state.talk_session = "evening", None
+    autopsy_report(state)

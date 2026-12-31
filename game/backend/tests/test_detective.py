@@ -17,6 +17,7 @@ from app.witness import Witness
 def ch2(do):
     do("look", spot="w_hand")
     do("recall", text="비")
+    do("next", n=1)
 
 
 def case(r):

@@ -7,9 +7,12 @@ import { bgm, sfx, stopBgm } from '../audio.js';
 import { PLACES } from '../places.js';
 import { answer, closeDialog, converse, intro, isOpen as talking, playAs, press, say } from '../ui/dialog.js';
 import { closeUp } from '../ui/closeup.js';
-import { INTO, closeEyes, keysBar, openEyes, shake, toast } from '../ui/fx.js';
+import { INTO, fadeOut, fadeIn, shake, toast } from '../ui/fx.js';
 import { dayEnd } from '../ui/night.js';
-import { goHome, pause, quit } from '../ui/pause.js';
+import { lapse, showLives } from '../ui/lives.js';
+import { lookBack } from '../ui/lookback.js';
+import { goHome, pause } from '../ui/pause.js';
+import { goBack } from '../days.js';
 import { panel } from '../ui/panel.js';
 import { reopen, rest, start, view } from '../stage.js';
 import { witness } from './api.js';
@@ -27,11 +30,11 @@ const free = () => playing && !acting && !store.busy && !talking() && !recallOpe
 const cast = () => store.state.people;
 
 bus.addEventListener('arrive', () => { if (free()) interact(); });   // 눌러서 걸어온 끝 (js/world.js)
-bus.addEventListener('witness', ({ detail: s }) => { hud.querySelector('.lead').textContent = s.lead; });
+bus.addEventListener('witness', ({ detail: s }) => { hud.querySelector('.lead').textContent = s.lead; hud.querySelector('[data-w=next]').classList.toggle('hidden', !s.leave); });
 /** 새로 얻은 것을 알린다 */
 const got = (r) => { if (r.clue) { sfx.clue(); closeUp(picture(r.clue.id), r.clue.name, { note: INTO(), ms: 1700 }); } };
 
-const lines = (rows) => rows.map((l) => ({ who: l.who, text: l.text, id: l.who === tr('me') ? 'me' : l.id, portrait: l.face === undefined ? (l.who === tr('me') ? undefined : null) : `${l.who === tr('me') ? 'yeoreum' : l.id}_f${l.face}` }));
+const lines = (rows) => rows.map((l) => ({ who: l.who, text: l.text, id: l.who === tr('me') ? 'me' : l.id, sfx: l.sfx, portrait: l.face === undefined ? (l.who === tr('me') ? undefined : null) : `${l.who === tr('me') ? 'yeoreum' : l.id}_f${l.face}` }));
 const tell = async (name) => say(lines(await witness.scene(name)));
 
 /** 한 가지 일을 하는 동안 다른 일을 막는다. 그 일로 장이 넘어가면 이어서 보여 준다 */
@@ -43,16 +46,29 @@ async function act(work) {
 }
 
 const remember = () => act(() => recall(store.state.lead));
+/** 이 장은 여기까지. 저절로는 안 넘어가고, 덜 했으면 막힌다 */
+const sleepOn = () => act(async () => {
+  const n = store.state.chapter; const r = await goBack(tr('witness.next'), n === 2 ? witness.close : () => witness.next(n), witness.hint);
+  if (r?.close) { await asleep(r.close); return (await witness.next(n)).event; }
+  return r?.event;
+});
+/** 내가 눈을 감은 사이: 그동안 인물끼리 만난다. 화면에는 누가 만났는지만 나온다 */
+async function asleep({ title, remark, met }) {
+  const s = store.state; prompt.classList.add('hidden'); await fadeOut(); stopBgm(0.6); hud.classList.add('hidden'); showLives(false);
+  let wake = null; const on = new Promise((r) => { wake = r; }); const n = (k) => s.clues.filter((c) => c.kind === k).length;
+  const off = dayEnd({ title, remark, met, sum: [['quill', tr('sum.memories', n('memory'), s.memories_total)], ['quill', tr('sum.said', s.testimonies.length)]], acts: [[tr('witness.wake'), wake], [tr('pause.save'), saveNow], [tr('go.home'), goHome]] });
+  $('#lids').className = ''; await on; await fadeOut(); off(); hud.classList.remove('hidden'); showLives();
+}
 
 async function interact() {
   const v = view(); const t = v?.target; if (!t || !free()) return;
-  if (t.kind === 'exit') { await v.travel(t.id); toast(PLACES[t.id].name, 'place'); watch(); return; }
+  if (t.kind === 'exit') { await v.travel(t.id); toast(PLACES[t.id].name, 'place'); if (t.id === 'hall' && store.state.rookie) await act(async () => { await say(lines((await witness.corridor()).lines)); }); watch(); return; }
   await act(async () => {
     v.face(t.id);
     if (t.kind === 'npc') return talk(t.id);
     store.busy = true; v.focus(t.id, 'look'); sfx.lean();
     const [r] = await Promise.all([witness.look(t.id), wait(200)]);
-    await say(r.lines.map((text) => ({ who: r.name, text, id: t.id, portrait: null }))); got(r); return r.event;
+    await say(r.lines.map((text) => ({ who: r.name, text, id: t.id, portrait: null }))); got(r); if (r.aside.length) await say(lines(r.aside)); return r.event;
   });
 }
 
@@ -85,7 +101,7 @@ async function confront() {
   const p = cast().det; let told = false;
   store.busy = true; sfx.steps(); await view().world.approach('det'); view().face('det'); await wait(250);
   const r = await converse({
-    id: 'det', name: p.name, greeting: store.state.detective.ask, picture, pick: () => book.pick({ head: tr('final.show', p.name) }),
+    id: 'det', name: p.name, says: true, greeting: store.state.detective.ask, picture, pick: () => book.pick({ head: tr('final.show', p.name) }),
     topics: () => ['fix', 'stand'].map((id) => ({ id, label: tr(`det.${id}`), heard: false })),
     send: async (ask) => { const a = await (ask.topic ? witness.settle(ask.topic) : witness.talk('det', ask)); if (!a.failed) { told = true; a.event ??= { type: 'settled' }; } return a; },
     after(a) { panel.show(a.panel); got(a); },
@@ -98,9 +114,9 @@ async function confront() {
 function tune() { if (!store.state) return; const n = store.state.chapter; bgm(n >= 4 ? 'maze' : n === 3 ? 'interro' : 'ward'); sfx.rain(n >= 4 ? 0.25 : 0.55); }
 
 async function chapter(n) {
-  playing = false; store.busy = true; prompt.classList.add('hidden'); await wait(300); await closeEyes(700);   // 대사가 나올 때까지 못 걷게
+  playing = false; store.busy = true; prompt.classList.add('hidden'); await wait(300); await fadeOut();   // 대사가 나올 때까지 못 걷게
   if (n > 2) stopBgm(0.6);
-  seat(n); await reopen('ward', BED); await wait(500); await openEyes(); view().face('det');
+  seat(n); await reopen('ward', BED); await wait(500); await fadeIn(); view().face('det');
   if (n === 4) { sfx.heart(); shake(); }
   await tell(`ch${n}`);
   if (n === 3) for (const c of store.state.clues.filter((k) => ['BUTTON', 'MSG', 'GATE'].includes(k.id))) toast(tr('fx.kept_name', c.name), 'clue');
@@ -127,13 +143,13 @@ async function statement() {
         if (await sure()) { await witness.finish({ confess: true }); await ending('confess'); return; }
       }
     }
-    const r = await witness.finish({ answers }); if (r.say) { await hear(r.say); back(); return; }
+    const r = await witness.finish({ answers }); if (r.say) { await hear(r.say); await lapse(); back(); return; }
   }
   const who = await det(told ? tr('final.again') : tr('final.ask'), suspects.map((s) => ({ id: s.id, text: `${s.name} · ${s.role}` })), 1); if (!who) { later(); return; }
   const HEAD = { proof: tr('final.proof'), motive: tr('final.motive') }; const body = { culprit: who };
   for (;;) {
     const r = await witness.finish(body); if (r.ending) { await ending(r.ending); return; }
-    await hear(r.say ?? r.ask, { keepOpen: true });
+    await hear(r.say ?? r.ask, { keepOpen: true }); await lapse();
     const it = await book.pick({ head: HEAD[r.step], label: tr('final.hold_out'), mixed: true }); if (!it) { later(); return; }   // 약한 근거면 그 자리에서 다시 고른다
     body[r.step] = it.id;
   }
@@ -141,20 +157,20 @@ async function statement() {
 
 const END = { hold: [tr('end.hold.0'), tr('end.hold.1')], visitor: [tr('end.visitor.0'), tr('end.visitor.1')], confess: [tr('end.confess.0'), tr('end.confess.1')] };
 async function ending(name) {
-  playing = false; closeDialog(); hud.classList.add('hidden');
+  playing = false; closeDialog(); hud.classList.add('hidden'); showLives(false);
   const all = await witness.scene(`end_${name}`); const plain = (rows) => rows.map((l) => (l.who ? `"${l.text}"` : l.text));
   if (name === 'hold') {
-    sfx.bang(); shake(); await say(lines(all)); stopBgm(1.5); await closeEyes(700); bgm('lullaby');
+    sfx.bang(); shake(); await say(lines(all)); stopBgm(1.5); await fadeOut(); bgm('lullaby');
     const more = await witness.scene('end_hold2'); $('#lids').className = ''; await film('hold', plain(more), { keep: true });
   } else {
-    const cut = name === 'visitor' ? 2 : 4; await say(lines(all.slice(0, cut))); stopBgm(1.5); await closeEyes(700); $('#lids').className = '';
+    const cut = name === 'visitor' ? 3 : 4; await say(lines(all.slice(0, cut))); stopBgm(1.5); await fadeOut(); $('#lids').className = '';
     if (name === 'visitor') sfx.steps(); await film(name === 'visitor' ? 'visitor' : 'bruise', plain(all.slice(cut)), { keep: true });
   }
-  await closeEyes(900); closeFilm(); rest(); sfx.rain(0); if (name !== 'hold') bgm('lullaby'); finale(name); await wait(300); $('#lids').className = '';
+  await fadeOut(900); closeFilm(); rest(); sfx.rain(0); if (name !== 'hold') bgm('lullaby'); $('#black').classList.remove('hidden'); $('#lids').className = ''; await lookBack(witness.lookback); finale(name); await wait(300); $('#black').classList.add('hidden');
 }
 function finale(name) {
   const s = store.state; const [title, note] = END[name]; const n = (k) => s.clues.filter((c) => c.kind === k).length; const st = s.stats ?? {};
-  dayEnd({ title, note, sum: [['quill', tr('sum.memories', n('memory'), s.memories_total)], ['pin', tr('sum.found', n('clue'))], ['quill', tr('sum.broke', st.broke ?? 0, st.lies ?? 4)], ['quill', tr('sum.asked', st.asked ?? 0)]], acts: [[tr('go.home'), goHome], [tr('go.quit'), quit]] });
+  dayEnd({ title, note, sum: [['quill', tr('sum.memories', n('memory'), s.memories_total)], ['pin', tr('sum.found', n('clue'))], ['quill', tr('sum.broke', st.broke ?? 0, st.lies ?? 4)], ['quill', tr('sum.asked', st.asked ?? 0)]], acts: [[tr('go.home'), goHome]] });
 }
 
 // ------------------------------------------------------------------ 입력
@@ -168,17 +184,18 @@ export function key(e) {
 }
 /** 메뉴나 저장 칸을 띄워도 되는 때인가 (js/main.js 의 calm 이 나머지를 본다) */
 export const calm = () => playing && !filmOpen();
-function menuOpen() { if (!calm() || $('.modal:not(.hidden)') || $('#lids').className) return; pause.open(saveNow); }
+export const nudge = () => witness.nudge();
+function menuOpen() { if (!calm() || $('.end') || $('.modal:not(.hidden)') || $('#lids').className) return; pause.open(saveNow); }
 hud.addEventListener('click', (e) => {
   const d = e.target.closest('[data-w]')?.dataset.w; if (!d) return; e.target.blur?.();
-  if (d === 'menu') menuOpen(); else if (free()) ({ recall: remember, book: () => book.toggle() })[d]();
+  if (d === 'menu') menuOpen(); else if (free()) ({ recall: remember, next: sleepOn, book: () => book.toggle() })[d]();
 });
 
 /** 사건을 시작한다. old = 이어하기 (js/save.js 의 loadFrom()), 없으면 새 판. 부르는 동안 화면은 까맣다 */
 export async function play(old, save) {
   if (old) await begin(old, save); else await intro(() => begin(null, save));                                  // 새 판이면 1장의 첫 대화까지 건너뛸 수 있다
   if (store.state.ending) return;
-  playing = true; keysBar([[tr('keys.move'), tr('keys.walk')], ['Space', tr('keys.act')], ['R', tr('keys.recall')], ['N', tr('keys.book')]]);
+  playing = true;
 }
 async function begin(old, save) {
   saveNow = save; playAs('yeoreum', [tr('witness.eg.0'), tr('witness.eg.1'), tr('witness.eg.2'), tr('witness.eg.3')]); preload();
@@ -186,9 +203,9 @@ async function begin(old, save) {
   if (old) { witness.resume(old.state); store.seen = new Set(old.seen); }
   else { await say(lines(await witness.scene('opening'))); store.seen.clear(); await witness.newGame(); }
   const s = store.state; seat(s.chapter);
-  if (s.ending) { finale(s.ending); $('#black').classList.add('hidden'); bgm('lullaby'); return; }
+  if (s.ending) { bgm('lullaby'); await lookBack(witness.lookback); finale(s.ending); $('#black').classList.add('hidden'); return; }
   const spot = old?.spot && PLACES[old.spot.place] ? old.spot : { place: 'ward', ...BED };
-  await start(spot); await closeEyes(250); $('#black').classList.add('hidden'); hud.classList.remove('hidden'); tune(); await openEyes();
+  await start(spot); await fadeOut(0); $('#black').classList.add('hidden'); hud.classList.remove('hidden'); hud.querySelector('.hud-right').prepend($('#agents')); showLives(); tune(); await fadeIn();
   if (!old) { store.busy = true; view().face('det'); await tell('ch1'); }
 }
 /** 걸어 다닐 수 있는 때인가 */

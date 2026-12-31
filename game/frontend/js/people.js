@@ -8,7 +8,7 @@ export const NPCS = {
   boss: { name: tr('name.boss'), role: tr('role.boss'), again: tr('again.boss') },
   sunja: { name: tr('name.sunja'), role: tr('role.sunja'), again: tr('again.sunja') },
 };
-const EXTRAS = { guard: { name: tr('name.guard'), role: tr('role.guard') }, owner: { name: tr('name.owner'), role: tr('role.owner') }, kim: { name: tr('name.kim'), role: tr('role.kim') } };
+const EXTRAS = { jiho: { name: tr('name.jiho'), role: tr('role.jiho') }, guard: { name: tr('name.guard'), role: tr('role.guard') }, owner: { name: tr('name.owner'), role: tr('role.owner') }, kim: { name: tr('name.kim'), role: tr('role.kim') } };
 
 /** 이 사람의 {name, role, met}. 얘기해 본 적 없으면 아직 이름을 모른다 */
 export function who(id) {

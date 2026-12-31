@@ -6,7 +6,7 @@
     {"who": "???", "text": "@"},
     {"who": "???", "text": "@"},
     {"who": "@", "text": "@"},
-    {"who": "???", "text": "......", "auto": 1400},
+    {"who": "???", "text": "......"},
     {"who": "???", "text": "@", "sfx": "glitch"},
     {"who": "@", "text": "@"},
     {"who": "", "text": "@", "sfx": "door"},
@@ -17,6 +17,7 @@
     {"who": "", "text": "@", "sfx": "busy"},
     {"who": "", "text": "@"}
   ],
+  "news": [{"who": "@", "text": "@"}, {"who": "@", "text": "@"}, {"who": "@", "text": "@"}, {"who": "@", "text": "@"}],
   "arrival": [
     {"who": "", "text": "@"},
     {"who": "", "text": "@", "sfx": "steps"},
@@ -63,6 +64,16 @@
     },
     {"who": "@", "text": "@", "sfx": "heart"},
     {"who": "@", "text": "@"}
+  ],
+  "over": [
+    {"who": "", "text": "@"},
+    {"who": "@", "text": "@"},
+    {"who": "", "text": "@"}
+  ],
+  "over_village": [
+    {"who": "", "text": "@"},
+    {"who": "", "text": "@"},
+    {"who": "", "text": "@"}
   ],
   "to_be_continued": "@"
 }

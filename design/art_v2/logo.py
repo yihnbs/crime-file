@@ -1,105 +1,130 @@
-"""첫 화면 로고 「CRIME BOARD」. → game/frontend/assets/home/logo.png
+"""첫 화면 로고 「WHO LIED?」 → game/frontend/assets/home/
 
-한 칸 = 3px. CRIME 은 크림색, BOARD 는 빨강. E 에 꽂은 압정에서 보드의 첫 사진까지 빨간 실이 이어진다
+logo.png      매달린 전등이 큼직한 도트 글자를 비춘다
+logo_off.png  전등이 꺼졌을 때. 첫 화면의 불이 깜빡일 때와 켤 때 손전등이 훑는 동안 쓴다 (home.js)
 
-python logo.py [저장 폴더]
+작은 판(130×76)에 한 칸씩 그리고 3배로 키운다. python logo.py [저장 폴더]
 """
 import sys
 from pathlib import Path
 
-import numpy as np
 from PIL import Image, ImageDraw
 
-from title import ASSETS, rgb
+from title import ASSETS
 
-W, H = 390, 226
-NAME = 'CRIME BOARD'
-PIN, PHOTO = (238, 14), (381, 39)                                      # 실의 양 끝: E 의 귀퉁이, 보드 사진의 압정 (home.js 의 LOGO 만큼 옮긴 자리)
-X0, Y0 = 30, 6                                                        # 글자가 시작하는 자리
-GAP = 4                                                               # 두 줄 사이 (칸)
-yy, xx = np.mgrid[0:H, 0:W]
+K, W, H = 3, 130, 76
+CX = 45                                               # 전등과 글자의 가운데
+BAYER = [[0, 8, 2, 10], [12, 4, 14, 6], [3, 11, 1, 9], [15, 7, 13, 5]]
+CREAM = ['#fff0c8', '#d2cdb6', '#a9b0b0', '#7d8a94', '#5d6a78']      # 빛을 받는 위 → 어두운 아래
+RED = ['#d04a4c', '#b83c42', '#93303a', '#6e2632', '#54202c']
+CREAM_OFF = ['#5c6874', '#525e6a', '#495460', '#3f4a56', '#36404c']     # 전등이 꺼졌을 때
+RED_OFF = ['#7a2f38', '#6d2933', '#60252f', '#53212b', '#471d27']
+T = 21                                                # 글자 높이
 
 
-TALL, BAR = 29, 5                                                     # 글자 높이, 획 두께 (칸)
+def box(d, *r):
+    for x0, y0, x1, y1 in r: d.rectangle((x0, y0, x1 - 1, y1 - 1), fill=255)
+
+
+def cut(d, *p):
+    for x, y in p: d.point((x, y), fill=0)
+
+
+def corners(d, w, h, tl=0, tr=0, bl=0, br=0):
+    """모서리를 계단으로 깎는다"""
+    for n, sx, sy in ((tl, 0, 0), (tr, 1, 0), (bl, 0, 1), (br, 1, 1)):
+        for i in range(n):
+            for j in range(n - i): d.point((w - 1 - i if sx else i, h - 1 - j if sy else j), fill=0)
 
 
 def glyph(ch):
-    """영어 대문자 하나. 모서리를 깎은 네모난 글자"""
-    w = {'I': 6, 'M': 20, 'E': 14}.get(ch, 14); m = np.zeros((TALL, w), bool); h, b, c = TALL, BAR, TALL // 2
-
-    def r(x, y, rw, rh, v=True): m[y:y + rh, x:x + rw] = v
-
-    def chip(x, y, n, sx, sy, v=False):                                 # 모서리를 계단으로 깎는다
-        for i in range(n): r(x if sx > 0 else x - (n - i) + 1, y + sy * i, n - i, 1, v)
-
-    def bowl(y0, y1, round_left=False):                                 # 속이 빈 네모
-        r(0, y0, w, y1 - y0); r(b, y0 + b, w - 2 * b, y1 - y0 - 2 * b, False); chip(w - 1, y0, 3, -1, 1); chip(w - 1, y1 - 1, 3, -1, -1); chip(w - b - 1, y0 + b, 1, -1, 1, True); chip(w - b - 1, y1 - b - 1, 1, -1, -1, True)
-        if round_left: chip(0, y0, 3, 1, 1); chip(0, y1 - 1, 3, 1, -1); chip(b, y0 + b, 1, 1, 1, True); chip(b, y1 - b - 1, 1, 1, -1, True)
-    if ch in 'OC': bowl(0, h, True)
-    if ch == 'C': r(b + 1, 10, w, 9, False)
-    if ch == 'D': bowl(0, h)
-    if ch == 'B': bowl(0, c + 3); bowl(c - 2, h); r(w - 1, c - 1, 1, 3, False)
-    if ch == 'R': bowl(0, 17); r(0, 0, b, h); [r(4 + i // 2, 17 + i, b, 1) for i in range(12)]
-    if ch == 'A': bowl(0, h, True); r(0, h - 6, w, 6, False); r(0, 8, b, h - 8); r(w - b, 8, b, h - 8); r(b, h - 6, w - 2 * b, 6, False); r(b, h - 13, w - 2 * b, b); r(b, h - 8, w - 2 * b, 8, False)
-    if ch == 'I': r(0, 0, w, h)
-    if ch == 'E': r(0, 0, b, h); r(0, 0, w, b); r(0, c - 2, w - 2, b); r(0, h - b, w, b)
-    if ch == 'M':
-        r(0, 0, b, h); r(w - b, 0, b, h)
-        for x in range(b, w - b): r(x, round((w / 2 - b - abs(x + .5 - w / 2)) * 1.9), 1, 10)
-    return m
-
-
-def cells(rows):
-    """줄마다 글자를 놓는다. 줄 너비는 글자 사이로 맞춘다"""
-    line = []
-    for s in rows:
-        gs = [glyph(c) if c != ' ' else np.zeros((TALL, 4), bool) for c in s]; o = np.zeros((TALL, 0), bool)
-        for i, a in enumerate(gs): o = np.hstack([o, a] + ([np.zeros((TALL, 2), bool)] if i < len(gs) - 1 else []))
-        line.append(o)
-    w = max(o.shape[1] for o in line); m = np.zeros((TALL * len(line) + GAP * (len(line) - 1), w), bool)
-    for i, o in enumerate(line): m[i * (TALL + GAP):i * (TALL + GAP) + TALL, :o.shape[1]] = o
-    return m
-
-
-def move(m, dx, dy):
-    o = np.zeros_like(m); o[max(0, dy):H + min(0, dy), max(0, dx):W + min(0, dx)] = m[max(0, -dy):H - max(0, dy), max(0, -dx):W - max(0, dx)]; return o
-
-
-def grow(m):
-    o = m.copy()
-    for dx in (-1, 0, 1):
-        for dy in (-1, 0, 1):
-            o |= move(m, dx, dy)
-    return o
-
-
-class Layer:
-    def __init__(s): s.c = np.zeros((H, W, 3)); s.a = np.zeros((H, W))
-    def shadow(s, m, k=.55): s.c[m] = rgb('#04050d'); s.a[m] = k * 255
-    def put(s, m, c): s.c[m] = c[m] if getattr(c, 'ndim', 0) == 3 else rgb(c); s.a[m] = 255
-    def image(s): return Image.fromarray(np.dstack([s.c, s.a]).clip(0, 255).astype('uint8'), 'RGBA')
-
-
-def letters(rows):
-    m = np.zeros((H, W), bool); k = np.kron(cells(rows), np.ones((3, 3), bool)); m[Y0:Y0 + k.shape[0], X0:X0 + k.shape[1]] = k
-    low = m & (yy >= Y0 + (TALL + GAP) * 3 - 3); deep = lambda a, n: np.any([move(a, 0, i) for i in range(1, n + 1)], 0)
-    L = Layer(); full = grow(m | deep(m, 6)); L.shadow(move(full, -3, 5) & ~full); L.put(full, '#07060f')
-    L.put(deep(m, 6), '#5a1630'); L.put(deep(m, 2), '#8e2438'); L.put(deep(low, 6), '#4a0f1e')
-    for a, face, lit in ((m & ~low, '#efe6d6', '#fffaf0'), (low, '#d8303f', '#ff6a66')): L.put(a, face); L.put(a & ~move(a, 0, 3), lit)
-    return L.image()
-
-
-def thread(im, p, q, sag=9):
-    d = ImageDraw.Draw(im); at = lambda k: (p[0] + (q[0] - p[0]) * k, p[1] + (q[1] - p[1]) * k + sag * 4 * k * (1 - k)); pts = [at(i / 60) for i in range(61)]
-    for dy, c in ((3, '#1c0a10'), (1, '#b3202f'), (0, '#ff4a4f')): d.line([(x, y + dy) for x, y in pts], fill=c)
-    for x, y in (p, q): d.rectangle((x - 3, y - 2, x + 3, y + 4), fill='#5a1018'); d.rectangle((x - 3, y - 3, x + 2, y + 2), fill='#e03a44'); d.rectangle((x - 2, y - 2, x - 1, y - 1), fill='#ffb0a8')
+    w = {'W': 21, 'H': 15, 'O': 14, 'L': 13, 'I': 7, 'E': 13, 'D': 14, '?': 12}[ch]
+    im = Image.new('L', (w, T)); d = ImageDraw.Draw(im); s = 5
+    if ch == 'W':
+        for y in range(T):                            # 아래로 갈수록 안으로 모이고, 가운데 봉우리는 밑에서만 붙는다
+            k = min(3, y // 5)
+            box(d, (k, y, k + s, y + 1), (w - k - s, y, w - k, y + 1))
+            if y >= 6: box(d, (9, y, 12, y + 1))
+            if y >= 14: box(d, (k + s, y, w - k - s, y + 1))
+            if y >= 16: d.point((10, y), fill=0)
+        box(d, (0, 0, 6, 3), (w - 6, 0, w, 3))
+    elif ch == 'H':
+        box(d, (0, 0, s, T), (w - s, 0, w, T), (0, 8, w, 12))
+    elif ch == 'O':
+        box(d, (0, 0, w, T)); corners(d, w, T, 2, 2, 2, 2); d.rectangle((s, 4, w - s - 1, T - 5), fill=0)
+        for p in ((s, 4), (w - s - 1, 4), (s, T - 5), (w - s - 1, T - 5)): d.point(p, fill=255)
+    elif ch == 'L':
+        box(d, (1, 0, 1 + s, T), (0, 0, 7, 3), (0, T - 4, w, T), (w - 3, T - 5, w, T)); corners(d, w, T, br=1)
+    elif ch == 'I':
+        box(d, (1, 0, 1 + s, T), (0, 0, w, 3), (0, T - 3, w, T))
+    elif ch == 'E':
+        box(d, (1, 0, 1 + s, T), (0, 0, w, 4), (0, T - 4, w, T), (1, 8, w - 2, 12), (w - 2, 0, w, 5), (w - 2, T - 5, w, T))
+    elif ch == 'D':
+        box(d, (1, 0, w, T), (0, 0, 3, 3), (0, T - 3, 3, T)); corners(d, w, T, tr=3, br=3); d.rectangle((1 + s, 4, w - s - 1, T - 5), fill=0)
+        for p in ((w - s - 1, 4), (w - s - 1, T - 5)): d.point(p, fill=255)
+    else:
+        box(d, (0, 0, w, 11)); corners(d, w, 40, tl=2, tr=2); d.rectangle((s - 1, 4, w - s - 1, 6), fill=0); d.rectangle((0, 7, 3, 12), fill=0)
+        d.rectangle((s - 1, 7, w - s - 1, 7), fill=0)
+        for y in range(8, 12): x = w - s - (y - 7); d.rectangle((0, y, x - 1, y), fill=0); d.rectangle((x, y, min(w - 1, x + 5), y), fill=255); d.rectangle((min(w, x + 6), y, w, y), fill=0)
+        box(d, (4, 11, 9, 15), (4, T - 4, 9, T))
     return im
 
 
-def main():
-    out = Path(sys.argv[1]) if len(sys.argv) > 1 else ASSETS / 'home'; out.mkdir(parents=True, exist_ok=True)
-    thread(letters(NAME.split()), PIN, PHOTO).save(out / 'logo.png')
+def write(im, word, x, y, on, gap=2):
+    for ch in word:
+        g = glyph(ch); ramp = (RED if on else RED_OFF) if ch == '?' else CREAM if on else CREAM_OFF
+        for j in range(T):
+            for i in range(g.width):
+                if not g.getpixel((i, j)): continue
+                v = j / (T - 1) * 4.6; step = int(v)       # 이웃한 두 색만, 바뀌는 자리의 두 줄에서만 섞는다
+                if v - step > .6 and (i + j + x) % 2: step += 1
+                step = max(0, min(4, step - (j < 8)))
+                im.putpixel((x + i, y + j), tuple(bytes.fromhex(ramp[step][1:])) + (255,))
+        x += g.width + gap
+
+
+def width(word, gap=2): return sum(glyph(c).width for c in word) + gap * (len(word) - 1)
+
+
+def light(im):
+    """전등 아래로 퍼지는 빛. 단계가 정해진 색을 체크무늬로 섞어 아래로 갈수록 사라진다"""
+    top = 17
+    for y in range(top, H - 2):
+        k = (y - top) / (H - 2 - top); half = 13 + (y - top) * .56
+        for x in range(int(CX - half), int(CX + half) + 1):
+            if not 0 <= x < 91: continue
+            edge = 1 - abs(x - CX) / (half + 1)
+            v = (1 - k) ** 1.5 * (.45 + .75 * edge)
+            t = (BAYER[y % 4][x % 4] + .5) / 16
+            tone = ['#0d1222', '#171b2a', '#262834', '#3a3a40', '#55524e']
+            n = int(v * 5 + t) - 1
+            if n >= 0: im.putpixel((x, y), tuple(bytes.fromhex(tone[min(n, 4)][1:])) + (255,))
+
+
+def lamp(d, on):
+    r = lambda x0, y0, x1, y1, c: d.rectangle((CX + x0, y0, CX + x1, y1), fill=c)
+    r(0, 0, 0, 3, '#4c5a68')                                                   # 줄
+    r(-1, 3, 1, 4, '#2c3846'); r(-1, 3, -1, 4, '#6d7c88')
+    r(-3, 5, 3, 6, '#22303e'); r(-2, 5, -2, 6, '#7f8e98'); r(-4, 7, 4, 7, '#33424f')
+    for y, h in ((8, 6), (9, 9), (10, 11), (11, 12), (12, 13), (13, 13)):       # 갓
+        r(-h, y, h, y, '#1a2533'); r(-h, y, -h, y, '#5b6b78'); r(h, y, h, y, '#3a4856')
+    r(-6, 8, 6, 8, '#3f4e5c'); r(-6, 9, -4, 9, '#8d9ba3'); r(-8, 10, -6, 10, '#8d9ba3'); r(-9, 11, -8, 11, '#6d7c88')
+    r(-13, 14, 13, 14, '#5b6b78')
+    rim, inner, bulb, tip = ('#d9c48c', '#a8976c', '#fff6d8', '#f3dfa4') if on else ('#2a3542', '#1e2833', '#6a747c', '#4c565f')
+    r(-13, 15, 13, 15, rim); r(-11, 16, 11, 16, inner)                          # 갓 안쪽과 전구
+    r(-5, 14, 5, 16, bulb); r(-4, 17, 4, 17, bulb); r(-3, 18, 3, 18, tip)
+
+
+def logo(on):
+    im = Image.new('RGBA', (W, H))
+    if on:
+        light(im)
+        for x, y in ((CX - 14, 21), (CX + 12, 20)): im.putpixel((x, y), (243, 226, 184, 255))      # 떠다니는 먼지
+    lamp(ImageDraw.Draw(im), on)
+    for word, y in (('WHO', 26), ('LIED?', 50)): write(im, word, CX - width(word) // 2, y, on)
+    return im.resize((W * K, H * K), 0)
 
 
 if __name__ == '__main__':
-    main()
+    out = Path(sys.argv[1]) if len(sys.argv) > 1 else ASSETS / 'home'
+    logo(True).save(out / 'logo.png'); logo(False).save(out / 'logo_off.png')

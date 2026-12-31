@@ -2,6 +2,7 @@
 from dataclasses import dataclass, field
 from functools import lru_cache
 
+from . import weave
 from .lang import BASE, CONTENT_DIR, fill  # noqa: F401  (CONTENT_DIR 은 다른 곳에서 여기서 가져다 쓴다)
 
 
@@ -42,13 +43,13 @@ def load_village(lang: str = BASE) -> Content:
 def load_content(lang: str = BASE) -> Content:
     return Content(
         lang=lang,
-        characters=fill("characters", lang),
+        characters=weave.graft(fill("characters", lang), "talks", lang),
         clues=fill("clues", lang),
         objects=fill("objects", lang),
         docs=fill("docs", lang),
         scenes=fill("scenes", lang),
         glossary=fill("glossary", lang),
-        extras=fill("extras", lang),
+        extras=weave.graft(fill("extras", lang), "talks", lang),
         places=fill("places", lang),
         days=fill("days", lang),
     )

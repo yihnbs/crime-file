@@ -191,7 +191,7 @@ def test_evade_rule_differs_by_character(c, mem, s):
     agent.run(s, "sua", "어제 뭐 했어요?")
     assert "피하는 티가 나게" not in llm.seen[-1] and c.characters["sua"]["evade"] in llm.seen[-1]
     agent.run(s, "boss", "어제 뭐 했어요?")
-    assert "피하는 티가 나게" in llm.seen[-1]
+    assert "피하는 티가 나게" not in llm.seen[-1] and c.characters["boss"]["evade"] in llm.seen[-1]
 
 
 def test_reseeding_removes_old_memories(c, tmp_path):

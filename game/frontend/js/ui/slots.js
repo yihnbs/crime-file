@@ -33,7 +33,7 @@ export async function pickSlot({ saving = false } = {}) {
 async function fill(at = null) {
   const saving = mode; const { count, slots: full } = await slots(); const by = Object.fromEntries(full.map((d) => [d.n, d]));
   m.querySelector('.ticket').textContent = saving ? tr('slots.where_save') : tr('slots.where_load');
-  rows.replaceChildren(...[...(saving ? [] : full.filter((d) => d.n <= 0).map((d) => d.n)), ...Array.from({ length: count }, (_, i) => i + 1)].map((n) => {
+  rows.replaceChildren(...[...(saving ? [] : full.filter((d) => d.n <= 0).map((d) => d.n)), ...Array.from({ length: count }, (_, i) => i + 1).filter((n) => saving || by[n])].map((n) => {
     const b = row(n, by[n]); const note = b.querySelector('small'); const said = note.textContent;
     b.disabled = !saving && !by[n];
     b.onclick = () => {
@@ -44,7 +44,7 @@ async function fill(at = null) {
     return b;
   }));
   const all = [...rows.children]; const find = (n) => all.find((b) => +b.dataset.n === n && !b.disabled);
-  first = find(at) ?? (saving ? find(last) ?? all.find((b) => b.classList.contains('empty')) ?? all[0] : all.find((b) => !b.disabled) ?? m.querySelector('.back'));
+  first = find(at) ?? (saving ? find(last) ?? all.find((b) => b.classList.contains('empty')) ?? all[0] : find(full.toSorted((a, b) => b.time - a.time)[0]?.n) ?? m.querySelector('.back'));
 }
 // Delete: 고른 칸을 지운다. 한 번 더 눌러야 지워진다
 addEventListener('keydown', async (e) => {

@@ -29,7 +29,7 @@ def sid(client):
 
 def test_new_and_state(client, sid):
     st = client.get("/api/state", params={"sid": sid}).json()["state"]
-    assert st["ap"] == 6 and st["phase"] == "day"
+    assert st["lives"] == 5 and "ap" not in st and st["phase"] == "day"
     assert [c["id"] for c in st["clues"]] == ["CALL"]
     assert "history" not in str(st) and "thought" not in str(st)
 
@@ -54,9 +54,8 @@ def test_open_parking_doc_gives_P1(client, sid):
 
 def test_talk_flow_boss_first_win(client, sid):
     r = client.post("/api/talk", json={"sid": sid, "npc": "boss"}).json()
-    assert r["state"]["ap"] == 5 and r["choices"]
+    assert r["choices"]
     r = client.post("/api/talk", json={"sid": sid, "npc": "boss", "choice": "last_night"}).json()
-    assert r["state"]["ap"] == 5                      # 같은 대화 안에서는 추가 소모 없음
     assert any(t["id"] == "boss_home" for t in r["state"]["testimonies"])
     bad = client.post("/api/talk", json={"sid": sid, "npc": "boss",
                                          "present": {"clue": "P1", "lie_id": "boss_home"}})
@@ -65,10 +64,11 @@ def test_talk_flow_boss_first_win(client, sid):
     r = client.post("/api/talk", json={"sid": sid, "npc": "boss",
                                        "present": {"clue": "P1", "lie_id": "boss_home"}}).json()
     assert r["contradiction"] is True
-    assert r["event"] == {"type": "autopsy"}
+    assert r["event"] is None and r["state"]["phase"] == "day"        # 저절로 안 넘어간다
     assert not {"K2", "T1"} & {c["id"] for c in r["state"]["clues"]}      # 부검 전화가 오기 전에는 안 보인다
     early = client.post("/api/talk", json={"sid": sid, "npc": "boss", "present": {"clue": "T1", "lie_id": "boss_out"}})
     assert early.status_code == 400
+    assert finish_day(client, sid)["event"] == {"type": "autopsy"}
     r = client.post("/api/interrogate", json={"sid": sid, "npc": "boss"}).json()
     assert {"K2", "T1"} <= {c["id"] for c in r["state"]["clues"]}
 
@@ -88,28 +88,14 @@ def test_drawer_topic_opens_after_seeing_the_desk(client, sid):
     assert not r["event"] and r["state"]["phase"] == "day"                  # 대표 거짓말이 아니면 하루가 안 끝난다
 
 
-def test_search_limit(client, sid):
+def test_search_has_no_limit(client, sid):
     def find(q):
         return client.post("/api/search", json={"sid": sid, "query": q})
     words = ["출입", "주차", "난방", "퇴근", "커피", "구두", "통화", "엘리베이터", "국밥"]
-    left = 10
-    for q in words:                              # 문서 속 밑줄 낱말은 공짜, 나머지는 한 번씩
-        r = find(q).json()
-        left -= not r["free"]
-        assert r["results"] and r["state"]["searches_left"] == left, q
-    assert left < 10
-    assert find("커피").json()["free"] and find("커피").json()["state"]["searches_left"] == left     # 찾아본 말은 또 찾아도 된다
-    none = find("ㅋㅋㅋ").json()
-    assert none["results"] == [] and none["state"]["searches_left"] == left                         # 못 찾으면 안 줄어든다
+    for q in words * 2:                          # 몇 번이든 찾는다
+        assert find(q).json()["results"], q
+    assert find("ㅋㅋㅋ").json()["results"] == []
     assert find("츨입").json()["meant"] == "출입"
-
-
-def test_search_stops_at_the_limit(client, sid, tmp_path):
-    store = Store(tmp_path / "t.db")
-    s = store.load(sid)
-    s.searches_left = 0
-    store.save(s)
-    assert client.post("/api/search", json={"sid": sid, "query": "커피"}).status_code == 409
 
 
 def test_typed_words_reach_the_script_without_ai(client, sid):
@@ -155,38 +141,68 @@ def test_unanswered_question_costs_nothing(tmp_path, mem):
     assert r["failed"] and r["lines"] == [] and r["state"] == w["state"]
 
 
-def drain_ap(client, sid):
-    """증거가 나오는 곳 4군데 + 영장 1번 + 대화 1번 = 행동력 6"""
-    for obj in ["trophy", "diary", "l_trash", "g_pos"]:
+TALKS = {"sua": ["last_night", "victim", "company"], "boss": ["last_night", "victim", "company"], "sunja": ["discovery", "last_night", "victim"]}
+THINGS = ["body", "phone", "trophy", "diary", "whiteboard", "clock", "l_trash", "g_pos"]
+
+
+def finish_day(client, sid):
+    """첫날 꼭 할 것을 다 하고 「경찰서로 돌아간다」"""
+    for obj in ("body", "trophy", "server_door"):
         client.post("/api/investigate", json={"sid": sid, "object": obj})
-    client.post("/api/warrant", json={"sid": sid, "doc": "d_card_boss"})
-    client.post("/api/talk", json={"sid": sid, "npc": "sunja"})
+    for path, key, npc, topic in (("talk", "choice", "sua", "last_night"), ("talk", "choice", "boss", "last_night"), ("talk", "choice", "sunja", "discovery"), ("extra", "topic", "kim", "night")):
+        r = client.post(f"/api/{path}", json={"sid": sid, "npc": npc, key: topic}).json()
+        while r.get("ask"):
+            r = client.post(f"/api/{path}", json={"sid": sid, "npc": npc, key: topic, "reply": 0}).json()
+    r = client.post("/api/end_day", json={"sid": sid})
+    assert r.status_code == 200, r.text
+    return r.json()
 
 
-def test_no_ap_blocks_action(client, sid):
-    drain_ap(client, sid)
-    r = client.post("/api/talk", json={"sid": sid, "npc": "sua"})
-    assert r.status_code in (200, 409)
-    st = client.get("/api/state", params={"sid": sid}).json()["state"]
-    assert st["ap"] == 0 and st["phase"] == "evening"
+def now(client, sid):
+    return client.get("/api/state", params={"sid": sid}).json()["state"]
+
+
+@pytest.mark.parametrize("acts", [
+    [("talk", {"npc": n, "choice": t}) for n, ts in TALKS.items() for t in ts],                       # 사람들과 얘기만
+    [("investigate", {"object": o}) for o in THINGS],                                                 # 조사만
+    [("extra", {"npc": n, "topic": "night"}) for n in ("guard", "kim")] + [("open_doc", {"doc": "d_parking"}), ("warrant", {"doc": "d_card_boss"}), ("open_doc", {"doc": "d_card_boss"})]
+    + [("investigate", {"object": o}) for o in THINGS[:4]],                                           # 섞어서
+])
+def test_the_day_never_ends_by_itself(client, sid, acts):
+    assert client.post("/api/end_day", json={"sid": sid}).status_code == 409
+    for path, body in acts:
+        r = client.post(f"/api/{path}", json={"sid": sid, **body})
+        assert r.status_code == 200 and r.json().get("event") is None and r.json()["state"]["phase"] == "day", (path, body)
+        assert r.json()["state"]["leave"]                                          # 단추는 늘 있다
+    assert client.post("/api/end_day", json={"sid": sid}).status_code == 409       # 많이 했다고 되는 것이 아니다
+    finish_day(client, sid)
+    a, b = (client.post("/api/end_day", json={"sid": sid}).json() for _ in range(2))
+    assert a["event"] == b["event"] == {"type": "autopsy"} and a["state"] == b["state"] and a["state"]["phase"] == "evening"      # 두 번 불러도 한 번
+
+
+def test_the_boss_can_be_broken_first(client, sid):
+    client.post("/api/open_doc", json={"sid": sid, "doc": "d_parking"})
+    client.post("/api/talk", json={"sid": sid, "npc": "boss", "choice": "last_night"})
+    r = client.post("/api/talk", json={"sid": sid, "npc": "boss", "present": {"clue": "P1", "lie_id": "boss_home"}}).json()
+    assert r["contradiction"] and r["event"] is None and r["state"]["phase"] == "day"
+    assert client.post("/api/talk", json={"sid": sid, "npc": "sua", "choice": "victim"}).status_code == 200      # 남은 사람과 더 얘기한다
 
 
 def test_interrogation_once_per_night(client, sid):
     # 낮에는 안 된다
     r = client.post("/api/interrogate", json={"sid": sid, "npc": "sua"})
     assert r.status_code == 409
-    # 행동력을 다 쓰면 부검 전화 → 저녁
-    drain_ap(client, sid)
+    # 경찰서로 돌아가면 부검 전화 → 저녁
+    finish_day(client, sid)
     st = client.get("/api/state", params={"sid": sid}).json()["state"]
     assert st["phase"] == "evening" and st["can_interrogate"]
-    ap = st["ap"]
     st = client.post("/api/interrogate", json={"sid": sid, "npc": "sua"}).json()["state"]
     assert st["interro"] == {"npc": "sua", "left": 5} and not st["can_interrogate"]
-    # 심문 질문은 행동력을 안 쓰고 5번까지
+    # 심문 질문은 5번까지
     for i in range(5):
         r = client.post("/api/talk", json={"sid": sid, "npc": "sua", "text": f"질문 {i}", "room": "interrogation"})
         assert r.status_code == 200, r.text
-    assert r.json()["state"]["ap"] == ap and r.json()["state"]["interro"]["left"] == 0
+    assert r.json()["state"]["interro"]["left"] == 0
     r = client.post("/api/talk", json={"sid": sid, "npc": "sua", "text": "하나 더", "room": "interrogation"})
     assert r.status_code == 409
     client.post("/api/interrogate/end", json={"sid": sid})
@@ -194,13 +210,7 @@ def test_interrogation_once_per_night(client, sid):
     assert client.post("/api/interrogate", json={"sid": sid, "npc": "boss"}).status_code == 409
 
 
-def test_link_search_is_free_and_deep_docs_need_links(client, sid):
-    # 문서 속 링크 낱말 검색은 횟수를 안 쓴다
-    r = client.post("/api/search", json={"sid": sid, "query": "국밥집"}).json()
-    assert r["free"] and r["state"]["searches_left"] == 10
-    # 직접 친 검색은 1 쓴다
-    r = client.post("/api/search", json={"sid": sid, "query": "국밥 먹은 사람"}).json()
-    assert not r["free"] and r["state"]["searches_left"] == 9
+def test_deep_docs_need_links(client, sid):
     # 깊은 문서(재경의 답장)는 검색에 안 뜨고, 실사 메일의 관련 문서로만 이어진다
     for q in ["실사 보완 요청", "312건 목요일 밤까지 정리", "윤재경 주관사 책임자"]:
         ids = [x["id"] for x in client.post("/api/search", json={"sid": sid, "query": q}).json()["results"]]
@@ -209,16 +219,16 @@ def test_link_search_is_free_and_deep_docs_need_links(client, sid):
     assert "d_mail_audit_re" in [x["id"] for x in rel]
 
 
-def test_flavor_objects_are_free_and_set_flags(client, sid):
+def test_flavor_objects_set_flags(client, sid):
     r = client.post("/api/investigate", json={"sid": sid, "object": "g_calendar"}).json()
-    assert r["cost"] == 0 and r["state"]["ap"] == 6
+    assert r["clue"] is None
     r = client.post("/api/investigate", json={"sid": sid, "object": "l_trash"}).json()
-    assert r["clue"]["id"] == "L1" and r["state"]["ap"] == 5
+    assert r["clue"]["id"] == "L1"
 
 
 def test_extra_topics_unlock_and_lie_breaks(client, sid):
     r = client.post("/api/extra", json={"sid": sid, "npc": "guard"}).json()
-    assert r["lines"][0].startswith("강의하셨던") and r["state"]["ap"] == 6
+    assert r["lines"][0].startswith("강의하셨던")
     ids = [t["id"] for t in r["topics"]]
     assert "night" in ids and "boss" not in ids and "gap" not in ids
     r = client.post("/api/extra", json={"sid": sid, "npc": "guard", "topic": "night"}).json()
@@ -238,12 +248,17 @@ def test_extra_topics_unlock_and_lie_breaks(client, sid):
     assert not r["contradiction"] and r["new_testimonies"] == []
 
 
+def told(r) -> list[str]:
+    """화제 단추를 눌렀을 때 그 사람이 한 말만 (내 질문과, 묻기 전에 떠올리는 말은 뺀다)"""
+    return [l["text"] for l in r.get("weave") or [] if l["who"] not in ("me", "")]
+
+
 def test_owner_calendar_unlocks_shop_topic(client, sid):
     client.post("/api/extra", json={"sid": sid, "npc": "owner", "topic": "guests"})
     assert client.post("/api/extra", json={"sid": sid, "npc": "owner", "topic": "shop"}).status_code == 400
     client.post("/api/investigate", json={"sid": sid, "object": "g_calendar"})
     r = client.post("/api/extra", json={"sid": sid, "npc": "owner", "topic": "shop"}).json()
-    assert "준호" in r["lines"][0] and not r["contradiction"]
+    assert "준호" in told(r)[0] and not r["contradiction"]
 
 
 def test_topic_can_break_an_earlier_lie(tmp_path, mem):
@@ -272,20 +287,20 @@ def test_showing_evidence_to_extra_leaves_testimony(client, sid):
 
 def test_extra_topic_gives_clue(client, sid):
     r = client.post("/api/extra", json={"sid": sid, "npc": "kim", "topic": "night"}).json()
-    assert "R1" in [c["id"] for c in r["state"]["clues"]] and r["state"]["ap"] == 6
+    assert "R1" in [c["id"] for c in r["state"]["clues"]]
 
 
-def test_warrant_costs_one_and_gives_boss_card(client, sid):
+def test_warrant_gives_boss_card(client, sid):
     r = client.post("/api/open_doc", json={"sid": sid, "doc": "d_card_boss"}).json()
     assert r["doc"]["locked"] and r["doc"]["unlock"] == "warrant" and r["clue"] is None
     r = client.post("/api/warrant", json={"sid": sid, "doc": "d_card_boss"}).json()
-    assert r["state"]["ap"] == 5 and r["state"]["warrants"] == ["d_card_boss"]
+    assert r["state"]["warrants"] == ["d_card_boss"]
     r = client.post("/api/open_doc", json={"sid": sid, "doc": "d_card_boss"}).json()
     assert r["clue"]["id"] == "B1" and "22:38" in r["doc"]["body"]
     # 법인카드로도 '쭉 집에'가 깨진다
     client.post("/api/talk", json={"sid": sid, "npc": "boss", "choice": "last_night"})
     r = client.post("/api/talk", json={"sid": sid, "npc": "boss", "present": {"clue": "B1", "lie_id": "boss_home"}}).json()
-    assert r["contradiction"] and r["event"] == {"type": "autopsy"}
+    assert r["contradiction"]
 
 
 def test_second_boss_lie_is_logged_and_broken_at_night(client, sid):
@@ -295,6 +310,7 @@ def test_second_boss_lie_is_logged_and_broken_at_night(client, sid):
     r = client.post("/api/talk", json={"sid": sid, "npc": "boss", "present": {"clue": "P1", "lie_id": "boss_home"}}).json()
     second = [t for t in r["state"]["testimonies"] if "한강에서" in t["text"]]
     assert len(second) == 1 and not second[0]["broken"]
+    finish_day(client, sid)
     client.post("/api/interrogate", json={"sid": sid, "npc": "boss"})
     # 같은 화제를 다시 물어도 ②가 수첩에 두 번 적히지 않는다
     r = client.post("/api/talk", json={"sid": sid, "npc": "boss", "choice": "last_night", "room": "interrogation"}).json()
@@ -307,7 +323,7 @@ def test_second_boss_lie_is_logged_and_broken_at_night(client, sid):
 
 def test_greeting_changes_at_night(client, sid):
     day = client.get("/api/state", params={"sid": sid}).json()["state"]["suspects"]
-    drain_ap(client, sid)
+    finish_day(client, sid)
     night = client.get("/api/state", params={"sid": sid}).json()["state"]["suspects"]
     for npc, ch in load_content().characters.items():
         assert day[npc]["greeting"] == ch["scripted"]["greeting"]
@@ -337,3 +353,40 @@ def test_search_finds_what_was_said(client, sid):
     assert said("집에서 쉬었습니다", other) == []                                    # 다른 판에서 들은 말
     client.put("/api/slots/1", json={"sid": sid})
     assert said("집에서 쉬었습니다", client.post("/api/slots/1/load").json()["sid"]) == got      # 저장 칸을 불러와도 찾는다
+
+
+def test_the_laptop_remembers_what_i_looked_up(client, sid):
+    """찾아본 말과 본 문서는 저장에 남고, 새것이 뒤에 온다. 못 찾은 말은 안 남는다"""
+    go = lambda q: client.post("/api/search", json={"sid": sid, "query": q}).json()      # noqa: E731
+    for q in ("강태오", "문지호", "강태오"):
+        go(q)
+    for d in ("d_access", "d_news1", "d_access", "d_member_raw"):                        # 마지막 것은 잠겨 있다
+        s = client.post("/api/open_doc", json={"sid": sid, "doc": d}).json()["state"]
+    assert s["searched"] == ["문지호", "강태오"] and [d["id"] for d in s["read"]] == ["d_news1", "d_access"] and all(d["title"] and "body" not in d for d in s["read"])
+
+
+def test_the_notebook_knows_where_and_when(client, sid):
+    """수첩: 증거는 얻은 곳과 때, 증언은 내가 물은 말까지. 가진 것만 나간다"""
+    notes = lambda st: st["pages"]      # noqa: E731
+    st = client.get("/api/state", params={"sid": sid}).json()["state"]
+    assert set(notes(st)["clues"]) == {"CALL"} and notes(st)["clues"]["CALL"]["paper"]["body"] and notes(st)["said"] == {}
+    st = client.post("/api/investigate", json={"sid": sid, "object": "trophy"}).json()["state"]
+    assert notes(st)["clues"]["W1"]["got"] == {"day": 1, "night": False} and "이사실" in notes(st)["clues"]["W1"]["from"]
+    topic = client.get("/api/state", params={"sid": sid}).json()["state"]["suspects"]["sua"]["topics"][0]["id"]
+    st = client.post("/api/talk", json={"sid": sid, "npc": "sua", "choice": topic}).json()["state"]
+    for t in st["testimonies"]:
+        said = notes(st)["said"][t["id"]]
+        assert said["at"] == "12층 재무팀" and said["got"]["day"] == 1 and said["ask"]
+    assert notes(st)["people"]["sua"]["age"] == 27
+    client.post("/api/search", json={"sid": sid, "query": "주차"})
+    assert client.get("/api/state", params={"sid": sid}).json()["state"]["pages"]["looked"]["q:주차"] == 1
+
+
+def test_every_clue_has_a_page_in_the_notebook():
+    from app.content import load_village
+    from app.records import book
+    for village, content in ((False, load_content()), (True, load_village())):
+        ids = set(content.clues) | set(content.days.get("clues", {}))
+        assert ids == set(book(village)["clues"]), ids ^ set(book(village)["clues"])
+        drawn = (__import__("pathlib").Path(__file__).parents[2] / "frontend/js/ui/evidence.js").read_text(encoding="utf-8")
+        assert not [c for c in ids if f"\n  {c}(g)" not in drawn]      # 증거마다 그림 한 장

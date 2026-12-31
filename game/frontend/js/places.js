@@ -41,7 +41,7 @@ export const PLACES = {
       { id: 'whiteboard', x: 160, y: 42, r: 20, label: tr('spot.whiteboard') },
       { id: 'clock', x: 199, y: 40, r: 30, label: tr('spot.clock') },
       { id: 'balloons', x: 197, y: 74, r: 16, label: tr('spot.balloons') },
-      { id: 'server_door', x: 299, y: 132, r: 16, label: tr('spot.server_door') },
+      { id: 'server_door', x: 299, y: 132, r: 16, label: tr('spot.server_door'), enter: 'server' },
     ],
     exits: [{ to: 'lobby', x: 157, y: 160, r: 12, label: tr('exit.office.lobby') }],
     npcs: [
@@ -50,7 +50,24 @@ export const PLACES = {
       { id: 'sunja', x: 30, y: 136, row: 'side', flip: false },
     ],
     extras: [],
-    spawn: { _: { x: 157, y: 150, facing: 'up' }, lobby: { x: 157, y: 152, facing: 'up' } },
+    spawn: { _: { x: 157, y: 150, facing: 'up' }, lobby: { x: 157, y: 152, facing: 'up' }, server: { x: 297, y: 150, facing: 'side' } },
+  },
+
+  // 서버실. 첫날에만 들어간다 (날이 바뀌면 days.json 의 stage 가 문의 enter 를 지운다)
+  server: {
+    name: tr('place.server'), deep: true, tint: 0xc8cdf0, fg: [],
+    blocks: [
+      [0, 0, 320, 58], [126, 0, 172, 66],          // 뒷벽과 책상
+      [0, 0, 126, 180], [194, 0, 320, 180],        // 방 바깥
+      [0, 90, 147, 180], [173, 90, 320, 180],      // 랙
+      [157, 62, 194, 96],                          // 문지호와 상자. 말은 옆에서 건다 (바로 앞에 서면 얼굴을 가린다)
+      [0, 177, 320, 180],
+    ],
+    spots: [],
+    exits: [{ to: 'office', x: 160, y: 171, r: 10, label: tr('exit.server.office') }],
+    npcs: [],
+    extras: [{ id: 'jiho', x: 174, y: 76, row: 'down', flip: false, r: 30 }],
+    spawn: { _: { x: 160, y: 161, facing: 'up' }, office: { x: 160, y: 161, facing: 'up' } },
   },
 
   lobby: {

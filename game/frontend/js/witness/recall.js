@@ -8,6 +8,7 @@ import { film, thumb } from './film.js';
 import { sfx } from '../audio.js';
 import { toast } from '../ui/fx.js';
 import { panel } from '../ui/panel.js';
+import { lapse } from '../ui/lives.js';
 import { menu } from '../ui/kit.js';
 import { voice } from '../voice.js';
 
@@ -74,7 +75,7 @@ async function why(t, r, me) {
   if (c) try { a = await witness.recall(t, c.id); } catch (err) { sfx.deny(); toast(err.message, 'warn'); }
   root.classList.remove('hidden'); asking = false;
   if (a?.kind === 'memory') { asking = true; await tell([a.because], me); await wait(300); asking = false; return a; }
-  input.focus({ preventScroll: true }); if (a) tell(a.lines, me); else suggest(); return null;
+  input.focus({ preventScroll: true }); if (a) { await tell(a.lines, me); await wait(400); await lapse(); } else suggest(); return null;
 }
 function close() { root.classList.add('hidden'); cancelAnimationFrame(raf); input.blur(); turn++; }
 function finish(v) { const d = done; done = null; d?.(v ?? null); }

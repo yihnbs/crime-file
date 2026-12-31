@@ -7,7 +7,7 @@ import { LANG } from '../i18n.js';
 import { sfx } from '../audio.js';
 
 // ------------------------------------------------------------------ 아이콘
-const INK = { '#': '#141a33', k: '#04060f', i: '#f1ede2', w: '#fffdf6', s: '#cfc7b4', g: '#a89f8d', b: '#8ea8e2', B: '#cfd6e8', d: '#7d8cb8', n: '#22315f', e: '#2a3a70', y: '#ffe9a8', o: '#d9a45e', r: '#ff4d55', m: '#a8263f', p: '#ffd9d4' };
+const INK = { G: '#6fe0a0', '#': '#141a33', k: '#04060f', i: '#f1ede2', w: '#fffdf6', s: '#cfc7b4', g: '#a89f8d', b: '#8ea8e2', B: '#cfd6e8', d: '#7d8cb8', n: '#22315f', e: '#2a3a70', y: '#ffe9a8', o: '#d9a45e', r: '#ff4d55', m: '#a8263f', p: '#ffd9d4' };
 const LINE = { ...INK, '#': '#a3b8ea', w: '#0a0f24', i: '#cfd6e8' };      // 단추 앞의 선 그림: 어두운 바탕에 하늘빛 선
 const THIN = new Set(['t-log', 't-record', 't-mail', 't-notice', 't-chat', 't-news', 't-hr', 't-web', 't-file', 'pen', 'lens', 'show', 'tell', 'book', 'screen', 'quill', 'spot', 'next', 'disk']);
 const ART = {
@@ -33,6 +33,7 @@ const ART = {
   link: ['.bbbb.....', 'b....b....', 'b..bbbbbb.', 'b..b.b...b', '.bbbbbb..b', '...b....b.', '....bbbb..'],
   file: ['iiiiii..', 'iiiiisi.', 'iiiiisss', 'iddddiii', 'iiiiiiii', 'iddddddi', 'iiiiiiii', 'idddddii', 'iiiiiiii', 'ssssssss'],
   pin: ['.mmmmm.', 'mprrrrm', 'mprrrrm', '.mrrrm.', '.mrrrm.', 'mrrrrrm', '.mmmmm.', '...B...', '...B...', '...d...'],
+  phone: ['.GG......G', 'GGG...G..G', 'GGG....G.G', '.GG..G.G.G', '.GGG......', '..GGG.GG..', '...GGGGGG.', '....GGGGG.', '......GG..'],                          // 통화 중: 수화기와 소리
   bang: ['mmmm', 'mrrm', 'mrrm', 'mrrm', 'mrrm', '.mm.', '....', 'mmmm', 'mrrm', 'mmmm'],
   quill: ['#########', '#wwwwwww#', '#w#####w#', '#wwwwwww#', '#w####ww#', '#wwwwwww#', '#w###www#', '#wwwwwww#', '#########'],                          // 받아 적은 증언
   spot: ['..###..', '.#nnn#.', '#nnwnn#', '#nwwwn#', '#nnwnn#', '.#nnn#.', '.#nnn#.', '..#n#..', '...#...'],                                                   // 장소
@@ -66,7 +67,7 @@ export async function letters(text, { fill = '#fffdf6', edge = '#ff4d55', shade 
 }
 
 // ------------------------------------------------------------------ 고르기
-// menu({ on, items, input, sent, empty, first, view, esc, short, side })
+// menu({ on, items, input, sent, empty, first, view, esc, side })
 //   on()     지금 이 화면이 맨 앞인가        items()  고를 수 있는 것들 (지금 눌러도 되는 것만 거른다)
 //   input    글 치는 칸 (있으면 늘 여기에 글자가 들어간다. 비어 있을 때만 방향키·Space 가 고르기로 쓰인다)
 //            쓰던 글이 있으면 그게 먼저다: 방향키나 스친 마우스가 선택을 가져가지 못하고, Enter 는 언제나 그 글을 보낸다. 다른 단추는 직접 눌러야만 눌린다
@@ -74,7 +75,7 @@ export async function letters(text, { fill = '#fffdf6', edge = '#ff4d55', shade 
 //   empty()  빈 칸에서 Enter 를 쳤을 때 대신 비출 것
 //   first()  처음에 비출 것 (없으면 글 치는 칸)   view()  길면 훑어 내릴 판
 //   side(d, cur)  ← → 를 눌렀을 때 (d = -1 · 1). 처리했으면 true: 값을 바꾸는 줄에서 쓴다 (js/ui/options.js)
-//   esc(full)  Esc 를 눌렀을 때. 처리했으면 true. full = 글자가 있나    short(e)  빈 칸에서만 먹는 단축키. 처리했으면 true
+//   esc(full)  Esc 를 눌렀을 때. 처리했으면 true. full = 글자가 있나
 const CALM = 350;                        // 대사를 넘기던 Space 연타가 단추까지 누르지 않게: 이만큼 손을 뗐다가 눌러야 먹는다
 const stage = document.getElementById('stage'); const hand = document.createElement('div'); hand.id = 'hand'; hand.className = 'hidden'; hand.innerHTML = ico('arrow'); stage.append(hand);
 const menus = []; let now = null; let cur = null; let calm = false; let tapped = -1e9; let still = null;
@@ -137,7 +138,7 @@ addEventListener('keydown', (e) => {
     if (cur && list(now).includes(cur)) press(cur); return;
   }
   if (text && (e.key.length === 1 || e.key === 'Backspace' || e.key === 'Process')) {   // 어디를 고르고 있었든 치면 글 치는 칸으로
-    if (!full && now.short?.(e)) { stop(); return; } if (document.activeElement !== text) text.focus({ preventScroll: true }); pick(text, true);
+    if (document.activeElement !== text) text.focus({ preventScroll: true }); pick(text, true);
   }
 }, true);
 

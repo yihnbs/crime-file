@@ -2,14 +2,21 @@
 import json
 import re
 from pathlib import Path
+from types import SimpleNamespace as NS
 
 import pytest
+from fastapi.testclient import TestClient
 
-from app import days
+from app import days, village_minds
 from app.content import load_village
 from app.state import GameState, Store
 from tests.test_days import Play as Base
 from app.content import load_content
+from app.main import create_app
+from app.memory import FakeEmbedder, Memory
+from app.npc_agent import GAME_CALLS, contains_secret
+from tests.test_suspect import DOWN, Fake, look, say
+from tests.test_api import told
 
 V = load_village()
 FIRST = {"V_LETTER", "V_MOM", "V_BUS", "V_REPORT", "V_SEEN", "V_SCARF", "V_CALLS", "V_PHOTO", "V_BUNDLE", "V_GRAN", "V_GIFT", "V_BOOK", "V_STAMP", "V_OLD"}
@@ -24,6 +31,13 @@ class Play(Base):
         super().__init__(path, content=load_content())
         self.sid = ""
         self.sid = self.post("/api/new", case="village")["sid"]
+
+    def post(self, path, code=200, **body):
+        if path == "/api/answer" and code == 200:        # 이 시험은 맞을 때까지 골라 본다. 마을 인심이 바닥나지 않게 채운다
+            s = self.store.load(self.sid)
+            s.lives = 5
+            self.store.save(s)
+        return super().post(path, code, **body)
 
     def tell(self, lines):
         self.heard += [r["text"] for r in lines]
@@ -100,12 +114,14 @@ class Play(Base):
             self.meet(ev["npc"])
         return ev.get("type") == "scene"
 
+    done = property(lambda self: days.ready(V, self.store.load(self.sid)))      # 화면은 모른다. 눌러 봐야 안다
+
     def free(self, order=None):
         """돌아다니는 낮: 열린 것을 다 눌러 보고 선 사람에게 다 말을 건다. 장면으로 들어가면 True"""
         here = self.beat
         for who in SEATS.get(self.s["beat"].get("seats"), []):
             self.meet(who)
-            if self.beat != here or self.s["beat"]["due"]:
+            if self.beat != here or self.done:
                 return
         for o in order or self.s["beat"]["open"]:
             if o == "gran" or self.beat != here or self.went.get((here, o), 0) > 1:      # 같은 문은 두 번까지만
@@ -121,14 +137,18 @@ class Play(Base):
             b = self.s["beat"]
             if b["kind"] == "end" or b["id"] == until:
                 return b
+            if b["kind"] == "close":
+                assert self.post("/api/close")["ok"]
+                self.next()
+                continue
             if b["kind"] == "free":
-                if b["due"]:
+                if self.done:
                     self.next()
                     continue
                 n = self.steps = getattr(self, "steps", 0) + 1
                 opened = b["open"][n % len(b["open"]):] + b["open"][:n % len(b["open"])]
                 self.free(opened)
-                if self.s["beat"]["kind"] == "free" and self.s["beat"]["id"] == b["id"] and b.get("due"):
+                if self.s["beat"]["kind"] == "free" and self.s["beat"]["id"] == b["id"] and self.done:
                     self.next()
                 continue
             self.scene()
@@ -264,7 +284,7 @@ def test_an_old_save_goes_on(tmp_path):
         b = p.s["beat"]
         if b["kind"] == "end":
             break
-        if b["kind"] == "free" and not b["due"]:
+        if b["kind"] == "free" and not p.done:
             p.steps = getattr(p, "steps", 0) + 1
             p.free(b["open"][p.steps % len(b["open"]):] + b["open"][:p.steps % len(b["open"])])
         else:
@@ -286,7 +306,7 @@ def test_an_old_save_goes_on(tmp_path):
             b = p.s["beat"]
             if b["id"] != bid or b["kind"] == "end":
                 break
-            if b["kind"] == "free" and not b["due"]:
+            if b["kind"] == "free" and not p.done:
                 p.free()
             else:
                 if b["kind"] == "scene":
@@ -359,11 +379,11 @@ def test_words_after_they_have_told(tmp_path):
     p.edit(clues=[*p.clues, "V_SEEN", "V_SCARF"], flags={**p.store.load(p.sid).flags, "tak_told": True})
     ask = lambda who, **kw: p.post("/api/extra", npc=who, **kw)      # noqa: E731
     r = ask("eunchan", topic="thu")
-    assert (r["lines"], r["face"]) == (["이 버스에 있었어요. …기다렸어요, 밤새."], 2)
+    assert (told(r), r["face"]) == (["이 버스에 있었어요. …기다렸어요, 밤새."], 2)
     assert "일찍 잤어요" not in str([x for x in p.s["testimonies"] if x["npc"] == "eunchan"])
     assert ask("tak")["lines"] == ["1, 1, 2. …눌렀다가 지웠어. 조금만 기다려."]
     p.edit(clues=[*p.clues, "V_BUS", "V_LETTER"])
-    said = [str((q["lines"], q["after"])) for q in (ask(w, **kw) for w in ("malsuk", "gapsu", "jeongsik", "suncheol") for kw in ({}, {"topic": "thu"}, {"present": {"clue": "V_LETTER"}}))]
+    said = [str((q["lines"] or told(q), q["after"])) for q in (ask(w, **kw) for w in ("malsuk", "gapsu", "jeongsik", "suncheol") for kw in ({}, {"topic": "thu"}, {"present": {"clue": "V_LETTER"}}))]
     assert len(set(said)) == 12 and not any("일찍 잤어요" in t or "초저녁" in t for t in said) and "잘 웃고 있지?" in said[0]
     r = ask("eunchan", present={"clue": "V_BUS"})        # 긴 장면은 한 번만. 그 뒤로는 한마디
     assert (r["event"] or {}).get("type") != "scene" and r["lines"] == ["0명이요. 지우려다가 못 지웠어요."]
@@ -405,7 +425,7 @@ def test_the_hall_is_searched_by_hand(tmp_path):
     p.scene()
     p.next()
     pick(hall(), "out")
-    assert p.post("/api/beat")["lines"][0]["text"].startswith("말숙 할머니가 우산을")
+    assert "v2_mal" in p.store.load(p.sid).flags
 
 
 def test_the_second_evening_is_quiet(tmp_path):
@@ -533,3 +553,198 @@ def test_the_police_box_window_is_dark_in_the_evening(tmp_path):
         days.enter(V, s, "v2_cop")
         days.play(V, s)
         assert days.scenery(V, s) == pic
+
+
+# ------------------------------------------------------------------ 직접 친 말에 AI 가 답한다 (app/village_minds.py). 가짜 AI 라 돈이 안 든다
+MINDS = json.loads((Path(__file__).resolve().parents[1] / "content" / "village" / "minds.json").read_text(encoding="utf-8"))
+ODD = "우주선 궤도 계산"                                   # 어느 화제에도 안 걸리는 말
+
+
+def talker(tmp_path, *turns):
+    """마을에 AI(가짜)를 켠 판"""
+    llm = Fake(*turns)
+    app = create_app(content=load_content(), store=Store(tmp_path / "ai.db"), memory=Memory(load_content(), FakeEmbedder()), llm=llm)
+    web, store = TestClient(app), Store(tmp_path / "ai.db")
+    sid = web.post("/api/new", json={"case": "village"}).json()["sid"]
+
+    def tell(npc="chunho", text=ODD, lang="ko", **kw):
+        r = web.post("/api/extra", json={"sid": sid, "npc": npc, "text": text, **kw}, headers={"X-Lang": lang})
+        assert r.status_code == 200, r.text
+        return r.json()
+
+    def put(**kw):
+        s = store.load(sid)
+        for k, v in kw.items():
+            setattr(s, k, {**s.flags, **v} if k == "flags" else v)
+        store.save(s)
+    return NS(tell=tell, put=put, load=lambda: store.load(sid), llm=llm)
+
+
+def reply(line, **kw):
+    return [say(line, **{"sources": [{"claim": "c", "from": "me"}]} | kw)]
+
+
+def blanks(npc):
+    return V.extras[npc]["blank"]
+
+
+def test_typed_words_are_answered_by_the_agent_and_change_nothing(tmp_path):
+    g = talker(tmp_path, [look()], reply("국만 안 타면 살 만해.", reveals=["c_town"]))
+    before = g.load()
+    r = g.tell()
+    assert r["lines"] == ["국만 안 타면 살 만해."] and r["new_testimonies"] == [] and r["ai"]["state"] == "on"
+    after = g.load()
+    assert after.flags.pop("ai_calls") == 2 and after.flags.pop("ai_talk")["chunho"]["history"][-1]["text"] == "국만 안 타면 살 만해."
+    assert after.flags.pop("heard") == {"chunho": []}       # 화제 목록을 만들 때 늘 생기는 빈 칸
+    assert after == before                                  # 대화 기록과 AI 횟수 말고는 그대로
+    assert [t["name"] for t in g.llm.kw["tools"]] == ["search_memory", "check_statements", "reply"]
+
+
+@pytest.mark.parametrize("flags", [{}, {"tak_told": True}])
+@pytest.mark.parametrize("day,clues", [(1, []), (2, []), (3, ["V_MOM"]), (3, ["V_SEEN", "V_SCARF", "V_CALLS"])])
+def test_nothing_closed_reaches_the_prompt(day, clues, flags):
+    s = GameState(sid="x", day=day, clues=clues, flags=flags)
+    for npc, p in MINDS["people"].items():
+        ch = village_minds.character(MINDS, s, npc)
+        hidden = ch["facts"][-1]["keywords"]
+        given = [ch["persona"], *ch["unknown"], *ch["press"], *(f["text"] for f in ch["facts"][:-1]), *(x["statement"] for x in ch["lies"]), *(m["text"] for m in ch["memories"])]
+        for text in given + [ch["scripted"]["deflect"], *ch["deflects"]]:
+            assert not contains_secret(text, ch["facts"][-1:]) or npc == "tak" and "족제비" in text, (day, clues, npc, text, [w for w in hidden if w.replace(" ", "") in text.replace(" ", "")])
+        shut = {f["text"] for f in p["facts"]} - {f["text"] for f in ch["facts"]}
+        assert not any(t in "\n".join(given) for t in shut)
+
+
+def test_the_whole_prompt_has_no_secret(tmp_path):
+    g = talker(tmp_path, [look(), look("check_statements")], reply("글쎄."))
+    for npc in MINDS["people"]:
+        g.llm.turns[:] = [[look(), look("check_statements")], reply("글쎄.")]
+        g.llm.sent.clear()
+        g.tell(npc)
+        sent = str([g.llm.kw["system"], *g.llm.sent])
+        assert not contains_secret(sent, village_minds.character(MINDS, g.load(), npc)["facts"][-1:]) or npc == "tak", npc
+
+
+def test_a_secret_in_the_answer_is_thrown_away_at_once(tmp_path):
+    g = talker(tmp_path, reply("딸이 있어."))
+    line = g.tell()["lines"][0]
+    assert line != "딸이 있어." and line in blanks("chunho") and g.load().flags["ai_calls"] == 1
+
+
+def test_two_sentences_at_most(tmp_path):
+    g = talker(tmp_path, reply("하나야. 둘이야. 셋이야."))
+    assert g.tell()["lines"] == ["하나야. 둘이야."]
+
+
+def test_words_that_never_reach_the_model(tmp_path):
+    g = talker(tmp_path, reply("글쎄."))
+    r = g.tell("boksun", "밤에 무슨 소리 들으셨어요?")
+    assert r["lines"] == ["밥부터 먹어. 밥 먹고 얘기해."]
+    g.put(day=2)
+    r = g.tell("chunho", "그 선물 상자 누구 거예요 " + ODD)
+    assert r["lines"] == [] and r["after"][0]["id"] is None and "함부로" in r["after"][0]["text"]
+    assert g.llm.sent == [] and "ai_calls" not in g.load().flags
+
+
+def test_without_an_answer_it_is_the_usual_blank(tmp_path):
+    g = talker(tmp_path, DOWN)
+    r = g.tell()
+    assert r["lines"] == blanks("chunho")[:1] and r["ai"]["state"] == "lost" and g.load().flags["ai_calls"] == 1 and "ai_talk" not in g.load().flags
+    g.put(flags={"ai_calls": GAME_CALLS})
+    assert g.tell()["lines"] == blanks("chunho")[1:2] and g.load().flags["ai_calls"] == GAME_CALLS
+
+
+def test_topics_and_english_do_not_call_the_model(tmp_path):
+    g = talker(tmp_path, reply("글쎄."))
+    label = g.tell("chunho", ODD, lang="en")
+    assert label["lines"] == blanks("chunho")[:1]
+    topic = label["topics"][0]["id"]
+    r = g.tell("chunho", None, topic=topic)
+    assert r["lines"] or r["after"] or r.get("weave")
+    assert g.llm.sent == []
+
+
+def test_a_broken_lie_is_not_told_again(tmp_path):
+    old = "태워 드렸어요. 첫차에요."
+    g = talker(tmp_path, reply(old))
+    g.put(day=3, clues=["V_SEEN"], flags={"ai_talk": {"eunchan": {"history": [{"who": "은찬", "text": old}]}}})
+    assert g.tell("eunchan")["lines"][0] != old
+    assert "같이 가기로 했는데" in str(g.llm.sent) and g.llm.sent
+
+
+def test_typed_words_are_not_guessed_when_the_agent_can_answer(tmp_path):
+    """이름을 부른 화제만 대본으로. 나머지는 비슷해 보여도 그 사람이 스스로 답한다"""
+    g = talker(tmp_path, reply("간장에 찍어 먹어!"))
+    assert g.tell("gapsu", "제일 맛있게 먹는 방법은 뭐예요?")["lines"] == ["간장에 찍어 먹어!"]
+
+
+def test_he_remembers_what_the_buttons_made_him_say(tmp_path):
+    g = talker(tmp_path, reply("글쎄."))
+    topic = g.tell("gapsu", "여기는 뭐가 맛있어요?")
+    said = topic["lines"] or [w["text"] for w in topic["weave"] if w["who"] == "gapsu"]
+    assert said and not g.llm.sent
+    g.tell("gapsu")
+    assert said[0] in str(g.llm.sent)
+
+
+def test_the_bus_stop_and_the_thud_have_set_answers(tmp_path):
+    g = talker(tmp_path, reply("글쎄."))
+    assert "밥부터" in g.tell("boksun", "밤에 쿵 하는 거 났어요?")["lines"][0]
+    g.put(day=3)
+    assert "우편" in g.tell("chunho", "정류장에 계셨죠? 저 봤어요.")["lines"][0] and g.llm.sent == []
+
+
+def test_quotes_in_the_lookback_were_really_said():
+    data = json.dumps([{k: v for k, v in V.days.items() if k != "lookback"}, V.extras, V.objects], ensure_ascii=False)
+    quotes = [q for m in V.days["lookback"]["moments"] for l in m["lines"] for q in re.findall(r"에게 「([^」{]+)」", l["text"])]
+    assert quotes and not [q for q in quotes if q not in data]
+
+
+# ------------------------------------------------------------------ 상장 전야의 조연도 아는 만큼은 스스로 답한다 (content/extra_minds.json)
+def aide_game(tmp_path, *turns):
+    from app.content import load_content as ipo
+    llm, store = Fake(*turns), Store(tmp_path / "ipo.db")
+    web = TestClient(create_app(content=ipo(), store=store, memory=Memory(days.shelf(ipo()), FakeEmbedder()), llm=llm))
+    sid = web.post("/api/new", json={}).json()["sid"]
+    return NS(llm=llm, store=store, sid=sid, tell=lambda npc, lang="ko", **kw: web.post("/api/extra", json={"sid": sid, "npc": npc, **kw}, headers={"X-Lang": lang}).json())
+
+
+def test_the_guard_answers_typed_words_from_what_is_open_only(tmp_path):
+    g = aide_game(tmp_path, [look()], reply("볼펜 아직 잘 나와요."))
+    assert g.tell("guard")["typed"] is True and g.tell("guard", lang="en")["typed"] is False
+    r = g.tell("guard", text=ODD)
+    assert r["lines"] == ["볼펜 아직 잘 나와요."] and r["new_testimonies"] == []
+    sent = str([g.llm.kw["system"], *g.llm.sent])
+    assert "밤새 자리 안 비웠습니다" in sent and "형사" in sent and "마을" not in sent
+    assert "10시쯤에 30분" not in sent and "임원 카드" not in sent      # 안 깨진 거짓말, 아직 안 열린 화제는 안 간다
+
+
+def test_after_the_lie_breaks_the_guard_knows_he_was_caught(tmp_path):
+    g = aide_game(tmp_path, [look()], reply("네."))
+    s = g.store.load(g.sid)
+    s.flags["xbroken"] = {"guard": ["guard_desk"]}
+    g.store.save(s)
+    g.tell("guard", text=ODD)
+    sent = str(g.llm.sent)
+    assert "10시쯤에 30분" in sent and "밤새 자리 안 비웠습니다" not in sent
+
+
+def test_an_aide_who_puts_something_away_makes_me_stop_asking(tmp_path):
+    g = aide_game(tmp_path, reply("벌써 집어넣었어요.", put_away="순찰 일지"))
+    r = g.tell("guard", text="그 종이 좀 보여 주세요 " + ODD)
+    assert r["after"][-1]["id"] == "me" and "순찰 일지" in r["after"][-1]["text"] and r["state"]["pages"]["people"]["guard"]["kept"] == ["순찰 일지"]
+
+
+def test_without_ai_there_is_no_box_to_type_in(tmp_path):
+    p = Play(tmp_path)
+    assert p.post("/api/extra", npc="chunho")["typed"] is False
+
+
+def test_an_aide_thinks_before_answering_about_evidence(tmp_path):
+    """정해 둔 대답이 없는 증거를 내밀면 '잘 모르겠네요' 대신 스스로 답한다. AI 가 없거나 정해 둔 대답이 있으면 대본대로"""
+    g = aide_game(tmp_path, [look()], reply("이사님이 늘 쓰시던 거네요."))
+    s = g.store.load(g.sid)
+    s.clues += ["W1", "K6"]
+    g.store.save(s)
+    assert "안 찍으면" in str(g.tell("guard", present={"clue": "K6"})) and not g.llm.sent
+    r = g.tell("guard", present={"clue": "W1"})
+    assert r["lines"] == ["이사님이 늘 쓰시던 거네요."] and not r["contradiction"]

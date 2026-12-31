@@ -11,6 +11,7 @@ import uuid
 from fastapi import APIRouter, HTTPException
 from pydantic import BaseModel
 
+from . import lives
 from .lang import tr
 from .state import GameState, Store
 
@@ -67,7 +68,7 @@ def slot_routes(store: Store, cases: dict) -> APIRouter:
         full = [(n, d, s) for n, d in store.slots().items() if (s := store.load(d["sid"]))]
         full.sort(key=lambda r: (r[0] > AUTO, r[0] if r[0] > AUTO else -r[1].get("time", 0)))
         same = [s.model_dump(exclude={"sid"}) for n, _, s in full if n > AUTO]
-        return {"count": COUNT, "slots": [show(n, d, s) | ({"kept": s.model_dump(exclude={"sid"}) in same} if n <= AUTO else {}) for n, d, s in full]}
+        return {"count": COUNT, "slots": [show(n, d, lives.kept(s)[0] if lives.over(s) else s) | ({"kept": s.model_dump(exclude={"sid"}) in same} if n <= AUTO else {}) for n, d, s in full]}
 
     @r.put("/{n}")
     def put(n: int, req: SlotReq):
@@ -105,6 +106,8 @@ def slot_routes(store: Store, cases: dict) -> APIRouter:
         if not got:
             raise HTTPException(404, tr("err.no_save"))
         k, d, s = got
+        if lives.over(s):                        # 생명칸이 0 이 된 채로 껐다. 마지막 자동 저장(대결 앞이나 오늘 처음)에서 잇는다
+            s, d = lives.back(store, s), d | {"spot": None, "seen": list(s.flags.get("looked_day", {})) if case_of(s) == "ipo" else d.get("seen", [])}
         return show(k, d, s if k <= AUTO else copy(s))
 
     return r

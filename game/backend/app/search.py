@@ -33,11 +33,6 @@ def related(content: Content, state: GameState, doc: dict) -> list[dict]:
     return [brief(content.doc(i), state) for i in doc.get("links", [])]
 
 
-def is_free(content: Content, state: GameState, query: str) -> bool:
-    """문서 속 링크 낱말을 따라갔거나 오늘 이미 찾아본 말이면 횟수를 쓰지 않는다."""
-    return query in state.flags.get("searched", []) or any(g["q"] == query for g in content.glossary)
-
-
 def search(content: Content, memory: Memory, state: GameState, query: str, near: "Near | None" = None) -> list[dict]:
     """가까운 순서는 하이브리드 점수로, 상관이 있는지는 near 로 가린다. 상관없는 문서를 억지로 채워 넣지 않는다."""
     fit = near.docs(query) if near else None

@@ -30,15 +30,13 @@ class Testimony(BaseModel):
 class GameState(BaseModel):
     sid: str
     day: int = 1
-    ap: int = 6
-    searches_left: int = 10
     phase: str = "opening"  # opening | day | evening | end
     clues: list[str] = Field(default_factory=list)
     testimonies: list[Testimony] = Field(default_factory=list)
     npc: dict[str, NpcState] = Field(default_factory=dict)
     flags: dict = Field(default_factory=dict)
     warrants: list[str] = Field(default_factory=list)
-    talk_session: dict | None = None  # {"npc": id, "left": 3}
+    talk_session: dict | None = None  # {"npc": id} 낮에 말을 걸고 있는 사람. 이어서 물으면 인사를 다시 안 한다
     interrogated: dict[str, str] = Field(default_factory=dict)  # {"1": npc} 하루 한 번
     interro: dict | None = None       # 진행 중인 심문 {"npc": id, "left": 5}
     log: list[dict] = Field(default_factory=list)
@@ -47,6 +45,13 @@ class GameState(BaseModel):
     at: int = 0                       # 장면에서 몇 번째 줄까지 왔나
     chose: list | None = None         # 방금 고른 답 [줄, 답]. 딸린 말을 아직 안 봤다
     miss: int = 0                     # 이 물음에 몇 번 틀렸나
+    # 생명칸 (app/lives.py)
+    lives: int = 5
+    dawn: str | None = None           # 오늘(목격자는 이 장)의 처음. 「오늘 처음부터」가 여기로 돌아간다
+    check: str | None = None          # 대결 바로 앞
+    # 되돌아보기 (app/lookback.py, app/closing.py). 되돌아가도 안 지워지고, 결말을 보기 전에는 화면으로 안 나간다
+    notes: list[dict] = Field(default_factory=list)      # 고른 것과 들은 말, 일어난 차례로 [{key, value, ...}]
+    nights: dict = Field(default_factory=dict)           # 하루 마감에 인물끼리 나눈 말 {토막: {talks, asked}}
     mark: str | None = None           # mark 가 달린 토막에 들어선 순간의 판. 끝 화면에서 여기로 되돌아간다
 
 
@@ -55,7 +60,18 @@ def new_state(content: Content) -> GameState:
         nid: NpcState(trust=ch["init"]["trust"], suspicion=ch["init"]["suspicion"], psych=init_psych(ch))
         for nid, ch in content.characters.items()
     }
-    return GameState(sid=uuid.uuid4().hex[:12], npc=npcs, clues=["CALL"])
+    return GameState(sid=uuid.uuid4().hex[:12], npc=npcs, clues=["CALL"], flags={"when": {}})
+
+
+def stamp(s: GameState) -> None:
+    """새로 얻은 것마다 때를 찍는다: {종류:이름: [날, 때, 장면, 심문 중인가]}. 수첩과 노트북이 쓴다 (records.py)"""
+    if s.flags.get("case") == "witness":
+        return
+    keys = [*(f"c:{c}" for c in s.clues), *(f"t:{t.id}" for t in s.testimonies), *(f"q:{q}" for q in s.flags.get("searched", [])), *(f"d:{d}" for d in s.flags.get("read", []))]
+    if "when" not in s.flags:                             # 이 기능이 생기기 전의 판. 이미 가진 것은 때를 모른다
+        s.flags["when"] = dict.fromkeys(keys)
+    for k in keys:
+        s.flags["when"].setdefault(k, [s.day, s.phase, s.beat, bool(s.interro)])
 
 
 class Store:
@@ -68,6 +84,7 @@ class Store:
             db.execute("CREATE TABLE IF NOT EXISTS slots (n INTEGER PRIMARY KEY, sid TEXT NOT NULL, json TEXT NOT NULL)")
 
     def save(self, state: GameState) -> None:
+        stamp(state)
         with sqlite3.connect(self.path) as db:
             db.execute("INSERT OR REPLACE INTO sessions (sid, json) VALUES (?, ?)",
                        (state.sid, state.model_dump_json()))

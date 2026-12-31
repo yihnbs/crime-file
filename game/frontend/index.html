@@ -3,11 +3,16 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>CRIME BOARD</title>
+  <title>WHO LIED?</title>
   <link rel="icon" href="assets/icon.png">
+  <!-- 도트 글씨를 먼저 받아, 늦어서 대체 글씨(Pretendard)가 잠깐 보이는 일을 줄인다 -->
+  <link rel="preload" href="assets/fonts/Galmuri14.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="assets/fonts/Galmuri11.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="css/kit.css">
   <link rel="stylesheet" href="css/ui.css">
   <link rel="stylesheet" href="css/board.css">
+  <link rel="stylesheet" href="css/records.css">
+  <link rel="stylesheet" href="css/laptop.css">
   <link rel="stylesheet" href="css/cases.css">
   <link rel="stylesheet" href="css/witness.css">
   <link rel="stylesheet" href="css/village.css">
@@ -19,17 +24,22 @@
     <!-- HUD -->
     <div id="hud" class="hidden">
       <div class="hud-left">
-        <span class="date ticket">D-3</span>
-        <span class="ap" data-t="title:hud.ap"></span>
-        <span class="search" data-t="title:hud.search_left"></span>
+        <span class="date ticket"></span>
+        <span class="lives"></span>
       </div>
       <div class="hud-right">
         <button class="btn hidden" data-back><!--t:day.back--></button>
-        <button class="btn" data-open="notebook"><!--t:keys.book--> <kbd>N</kbd></button>
-        <button class="btn" data-open="laptop"><!--t:keys.laptop--> <kbd>L</kbd></button>
-        <button class="btn" data-menu><!--t:hud.menu--> <kbd>Esc</kbd></button>
+        <button class="btn" data-menu><kbd>Esc</kbd> <!--t:hud.menu--></button>
       </div>
-      <p class="lead"></p>
+      <div class="rail">
+        <p class="lead"></p>
+        <div class="tools">
+          <span><kbd><!--t:keys.move--></kbd> <!--t:keys.walk--></span>
+          <span><kbd>Space</kbd> <!--t:keys.act--></span>
+          <button class="btn" data-open="notebook"><kbd>N</kbd> <!--t:keys.book--></button>
+          <button class="btn" data-open="laptop"><kbd>L</kbd> <!--t:keys.laptop--></button>
+        </div>
+      </div>
     </div>
     <div id="prompt" class="strip hidden"></div>
 
@@ -44,10 +54,11 @@
     <div id="dialog" class="hidden">
       <div class="portrait hidden"></div>
       <div class="box slab">
-        <div class="name"></div>
+        <div class="name"></div><span class="on-call hidden"></span>
         <div class="left"></div>
         <div class="text"></div>
         <i class="next ico"></i>
+        <div class="offer hidden"></div>
         <div class="talk hidden">
           <button type="button" class="ask-open" tabindex="-1" data-t="aria-label:talk.speak"></button>
           <div class="choices"></div>
@@ -60,6 +71,7 @@
             <button class="btn share"><i class="ico tell"></i><!--t:talk.give--></button>
             <button class="btn open-nb"><i class="ico book"></i><!--t:keys.book--><kbd>N</kbd></button>
             <button class="btn open-lt"><i class="ico screen"></i><!--t:keys.laptop--><kbd>L</kbd></button>
+            <button class="btn hint"><!--t:talk.hint--><kbd>H</kbd></button>
             <span class="ai" role="status"></span>
             <button class="btn bye"><span><!--t:talk.bye--></span><kbd>Esc</kbd></button>
           </div>
@@ -67,7 +79,13 @@
       </div>
     </div>
 
-    <!-- 수첩 = 추리 보드 (js/ui/notebook.js) -->
+    <!-- 수첩의 첫 화면 = 수사 기록 (js/ui/records.js) -->
+    <div id="records" class="modal hidden" role="dialog" data-t="aria-label:book.title">
+      <header><h1><!--t:book.records--></h1><div class="tabs"></div><i class="gap"></i><button class="to-board" tabindex="-1"><!--t:book.board--><kbd>Z</kbd></button><button class="close" tabindex="-1"><!--t:go.close--><kbd>Esc</kbd></button></header>
+      <div class="page"></div><footer></footer>
+    </div>
+
+    <!-- 추리 보드 (js/ui/notebook.js) -->
     <div id="notebook" class="modal hidden" role="dialog" data-t="aria-label:book.title">
       <div class="view"><div class="board">
         <canvas class="cork"></canvas><canvas class="under"></canvas>
@@ -76,31 +94,30 @@
       </div></div>
       <canvas class="rim"></canvas>
       <div class="head"><b class="ticket"><!--t:book.title--></b><span class="count"></span><span class="hint strip hidden"></span><i class="gap"></i><button class="btn far"><!--t:board.far--><kbd>Z</kbd></button><button class="btn close"><!--t:go.close--><kbd>Esc</kbd></button></div>
-      <div class="read hidden"></div>
+      <div class="read"></div>
       <div class="foot"></div>
-      <div class="reader hidden"><div class="pages"></div><div class="acts"><button class="btn tie"><!--t:board.tie--><kbd>T</kbd></button><button class="btn duo"><!--t:board.beside--><kbd>C</kbd></button><button class="btn back"><!--t:board.drop--><kbd>Esc</kbd></button></div></div>
+      <div class="reader hidden"><div class="pages"></div><div class="acts"><button class="btn tie"><!--t:board.tie--><kbd>T</kbd></button><button class="btn back"><!--t:board.drop--><kbd>Esc</kbd></button></div></div>
     </div>
 
-    <!-- 노트북 -->
-    <div id="laptop" class="modal hidden">
-      <div class="win">
-        <div class="win-bar"><b class="ticket win-title"><!--t:laptop.title--></b><span class="left"></span><button class="btn close"><!--t:go.close--><kbd>Esc</kbd></button></div>
-        <div class="screen">
-          <form class="searchbar"><input class="field" autocomplete="off" data-t="placeholder:laptop.ph;aria-label:laptop.query"><button class="btn"><i class="ico lens"></i><!--t:laptop.search--><kbd>Enter</kbd></button></form>
-          <div class="trail"></div>
-          <div class="results scroll"><p class="muted"><!--h:laptop.intro--></p></div>
-          <div class="doc scroll hidden"></div>
-        </div>
+    <!-- 노트북 = 인터넷 창 (js/ui/laptop.js) -->
+    <div id="laptop" class="modal hidden" role="dialog" data-t="aria-label:laptop.title">
+      <div class="tabs"><ul></ul><button class="fresh" tabindex="-1" data-t="aria-label:laptop.new_tab">+</button><i class="gap"></i><button class="close" tabindex="-1"><!--t:go.close--><kbd>Esc</kbd></button></div>
+      <div class="bar"><button class="prev" tabindex="-1" data-t="aria-label:laptop.prev">◀</button><button class="next" tabindex="-1" data-t="aria-label:laptop.next">▶</button><div class="url"></div><button class="hist" tabindex="-1"><!--t:laptop.past--><kbd>H</kbd></button></div>
+      <div class="web scroll">
+        <form class="find"><b><!--t:laptop.site--></b><p><input class="field" autocomplete="off" data-t="placeholder:laptop.ph;aria-label:laptop.query"><button tabindex="-1"><!--t:laptop.search--></button></p></form>
+        <div class="body"></div>
       </div>
     </div>
 
     <!-- 연출 -->
     <div id="black" class="hidden"></div>
     <div id="home" class="hidden">
-      <canvas width="640" height="360" role="img" aria-label="CRIME BOARD"></canvas>
+      <canvas width="640" height="360" role="img" aria-label="WHO LIED?"></canvas>
       <p class="ai-note"></p>
       <div class="menu"></div>
     </div>
+    <!-- 도입부의 아침 뉴스 (js/ui/news.js) -->
+    <div id="news" class="hidden"><canvas width="640" height="360"></canvas><span class="spot"><i></i><!--t:news.spot--></span><span class="ch"><!--t:news.ch--></span><div class="low"><b class="bug"><!--t:news.bug--></b><b class="head"><!--t:news.head--></b><div class="run"><span><!--t:news.run--></span></div></div><div class="flash"><b><!--t:news.flash--></b></div></div>
     <div id="title" class="hidden">
       <canvas width="640" height="360" role="img" data-t="aria-label:case.ipo"></canvas>
       <div class="en">THE NIGHT BEFORE THE IPO</div>
@@ -111,11 +128,18 @@
     </div>
     <!-- 기억을 잃은 목격자 (js/witness/) -->
     <div id="whud" class="hidden">
-      <div class="lead"></div>
-      <div class="tools">
-        <button class="btn" data-w="recall"><!--t:keys.recall--> <kbd>R</kbd></button>
-        <button class="btn" data-w="book"><!--t:keys.book--> <kbd>N</kbd></button>
-        <button class="btn" data-w="menu"><!--t:hud.menu--> <kbd>Esc</kbd></button>
+      <div class="hud-right">
+        <button class="btn hidden" data-w="next"><!--t:witness.next--></button>
+        <button class="btn" data-w="menu"><kbd>Esc</kbd> <!--t:hud.menu--></button>
+      </div>
+      <div class="rail">
+        <p class="lead"></p>
+        <div class="tools">
+          <span><kbd><!--t:keys.move--></kbd> <!--t:keys.walk--></span>
+          <span><kbd>Space</kbd> <!--t:keys.act--></span>
+          <button class="btn" data-w="recall"><kbd>R</kbd> <!--t:keys.recall--></button>
+          <button class="btn" data-w="book"><kbd>N</kbd> <!--t:keys.book--></button>
+        </div>
       </div>
     </div>
     <div id="recall" class="modal hidden" role="dialog" data-t="aria-label:keys.recall">
@@ -150,6 +174,7 @@
     </div>
     <div id="closeup" class="hidden" role="status"><div class="pic"></div><small></small><b></b></div>
     <div id="bang" class="hidden" role="alert"></div>
+    <button id="keep" class="btn hidden" tabindex="-1"><!--t:pause.save--> <kbd>⌘S</kbd></button>
     <div id="toast"></div>
     <div id="lids"></div>
   </div>

@@ -1,0 +1,21 @@
+{
+ "CALL": {
+  "title": {"ko": "윤재경 휴대폰에서 걸려 온 전화", "en": "A call from Yoon Jaekyung's mobile"},
+  "brief": {"ko": "장부가 조작됐다고 했다. 누군가를 보고 놀란 뒤 전화가 끊겼다.", "en": "He said the books had been falsified. Then someone startled him, and the line went dead."},
+  "rows": [
+   {"ko": ["걸려 온 시각", "목요일 밤 11시 40분"], "en": ["Received", "Thursday, 11:40 p.m."]},
+   {"ko": ["건 사람", "윤재경 (브릿지페이 재무이사)"], "en": ["Caller", "Yoon Jaekyung (CFO of BridgePay)"]},
+   {"ko": ["건 번호", "윤재경 휴대폰"], "en": ["Number", "Yoon Jaekyung's mobile"]},
+   {"ko": ["통화 시간", "48초"], "en": ["Length", "48 seconds"]}
+  ],
+  "lines": [
+   {"who": "jaekyung", "ko": "경찰이죠. 브릿지페이 재무이사 윤재경입니다. 결론부터 말씀드리면, 장부가 조작됐습니다. 월요일에 상장하면, 아무도 못 막습니다.", "en": "Is this the police? This is Yoon Jaekyung, CFO of BridgePay. I'll start with the conclusion. The books have been falsified. Once we go public on Monday, no one can stop it."},
+   {"who": "me", "ko": "지금 어디세요?", "en": "Where are you now?"},
+   {"who": "", "ko": "대답이 없다", "en": "No answer"},
+   {"who": "jaekyung", "ko": "자료는 내일 아침에 직접 드리겠습니다.", "en": "I will hand you the files in person tomorrow morning."},
+   {"who": "", "ko": "문 열리는 소리", "en": "A door opens"},
+   {"who": "jaekyung", "ko": "…잠깐만요. 누가... 대표님? 여기 왜—", "en": "…One moment. Someone's... Mr. Kang? Why are you—"},
+   {"who": "", "ko": "전화가 끊긴다", "en": "The line goes dead"}
+  ]
+ }
+}

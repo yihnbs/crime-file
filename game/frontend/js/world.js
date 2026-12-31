@@ -1,6 +1,6 @@
 // 장소 하나에서 벌어지는 일: 걷기, 부딪힘, 대표 순찰, 가까운 대상 고르기, 서로 돌아보기, 안내 글씨.
 // 그리는 방식과 상관없는 규칙은 전부 여기 있다. 2D(scenes/OfficeScene.js)와 3D(office3d/scene.js)는
-// 이 값을 읽어서 그리기만 하므로 두 맵의 결과가 늘 같다. 행동력·증거 같은 게임 규칙은 서버에 있다.
+// 이 값을 읽어서 그리기만 하므로 두 맵의 결과가 늘 같다. 생명칸·증거 같은 게임 규칙은 서버에 있다.
 // 좌표는 places.js 의 칸(320×180), 시간은 초.
 import { tr } from './i18n.js';
 import { ai, bus, store } from './api.js';
@@ -19,7 +19,7 @@ const CYCLE = [1, 0, 2, 0];      // 걷는 그림: 왼발 → 모은 발 → 오
 const STRIDE = 6.2;              // 형사는 이만큼 갈 때마다 그림을 바꾼다. 다리 벌린 폭(6칸)에 가까울수록 발이 덜 미끄러진다
 const BOSS_STRIDE = 4;
 const EASY = 0.7;               // 사람은 물건보다 이만큼 쉽게 잡힌다. 계산대 뒤의 사장처럼 앞에 물건이 놓인 사람에게도 말을 걸 수 있게
-const FLOOR = { office: 'carpet', lobby: 'marble', gukbap: 'vinyl' };   // 바닥마다 발소리가 다르다 (js/audio.js)
+const FLOOR = { office: 'carpet', lobby: 'marble', gukbap: 'vinyl', server: 'marble' };   // 바닥마다 발소리가 다르다 (js/audio.js)
 
 const LOOK = { side: [1, 0], up: [0, -1], down: [0, 1] };   // 보는 쪽
 const FRONT = 0.5;              // 보고 있는 쪽의 것은 이만큼 가깝게, 등진 것은 이만큼 멀게 친다. 거울을 보고 섰는데 옆 사람이 잡히지 않게
@@ -148,7 +148,7 @@ export class World {
   /** 이 장소에서 말 걸거나 조사하거나 나갈 수 있는 것 전부 {kind, id, label, x, y, r(닿는 거리)} */
   things() {
     const P = this.place; return [...this.cast.filter((n) => n.r).map((n) => ({ kind: n.kind, id: n.id, label: talkLabel(n.id), x: n.x, y: n.y, r: n.r })),
-      ...P.spots.map((s) => ({ kind: 'spot', id: s.id, label: tr(seen(s.id) ? 'world.again' : 'world.look', s.label), x: s.x, y: s.y, r: s.r + REACH })), ...P.exits.map((e) => ({ kind: 'exit', id: e.to, label: e.label, x: e.x, y: e.y, r: e.r }))];
+      ...P.spots.map((s) => ({ kind: 'spot', id: s.id, enter: s.enter, label: s.enter ? s.label : tr(seen(s.id) ? 'world.again' : 'world.look', s.label), x: s.x, y: s.y, r: s.r + REACH })), ...P.exits.map((e) => ({ kind: 'exit', id: e.to, label: e.label, x: e.x, y: e.y, r: e.r }))];
   }
 
   // ---------------------------------------------------------------- 마우스로 걷기
@@ -201,7 +201,7 @@ export class World {
       const [x, y] = v.where(t); promptEl.style.left = `${Math.max(0.12, Math.min(0.88, x)) * 100}%`; promptEl.style.top = `${y * 100}%`;
     }
     const person = t && (t.kind === 'npc' || t.kind === 'extra'); aimEl.classList.toggle('hidden', !person); promptEl.classList.toggle('over', t?.kind === 'npc'); if (person) place(aimEl, v.bounds(t));
-    const quiet = off ? [] : this.cast.filter((n) => !who(n.id)?.met && n.id !== t?.id); while (marks.children.length < quiet.length) marks.append(document.createElement('i')); while (marks.children.length > quiet.length) marks.lastChild.remove();
+    const quiet = off ? [] : this.cast.filter((n) => n.r && !who(n.id)?.met && n.id !== t?.id); while (marks.children.length < quiet.length) marks.append(document.createElement('i')); while (marks.children.length > quiet.length) marks.lastChild.remove();
     quiet.forEach((n, i) => { const [x0, y0, x1] = v.bounds(n); marks.children[i].style.left = `${((x0 + x1) / 2) * 100}%`; marks.children[i].style.top = `${y0 * 100}%`; marks.children[i].className = n.kind === 'npc' ? 'over' : ''; });
     // AI 가 붙은 사람 머리 위의 전구. 혼자 수사하는 동안(store.digging)은 빠르게 깜빡인다
     const smart = off ? [] : this.cast.filter((n) => n.kind === 'npc'); while (bulbs.children.length < smart.length) bulbs.append(document.createElement('i')); while (bulbs.children.length > smart.length) bulbs.lastChild.remove();

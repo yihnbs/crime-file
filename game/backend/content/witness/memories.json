@@ -29,6 +29,7 @@
     "name": "@",
     "art": "m7",
     "need": ["ch4", "M6"],
+    "after": "M3",
     "order": 7,
     "hint": "@",
     "why": {

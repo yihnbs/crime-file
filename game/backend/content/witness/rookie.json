@@ -1,0 +1,19 @@
+{
+  "name": "@",
+  "me": "@",
+  "scenes": {
+    "meet": [{"text": "@"}, {"face": 1, "text": "@"}, {"me": 0, "text": "@"}, {"face": 2, "text": "@"}, {"text": "@", "sfx": "splash"}, {"face": 2, "text": "@"}, {"face": 0, "text": "@"}],
+    "hall4": [{"text": "@"}, {"face": 3, "text": "@"}, {"face": 2, "text": "@"}, {"text": "@"}, {"me": 0, "text": "@"}, {"face": 0, "text": "@"}]
+  },
+  "say": [
+    {"id": "clock", "spot": "h_clock", "ch": [2, 3], "lines": [{"face": 1, "text": "@"}, {"face": 2, "text": "@"}]},
+    {"id": "clock3", "spot": "h_clock", "ch": [3], "after": "clock", "lines": [{"face": 1, "text": "@"}, {"face": 2, "text": "@"}]},
+    {"id": "clock4", "spot": "h_clock", "ch": [4], "lines": [{"face": 3, "text": "@"}, {"face": 3, "text": "@"}]},
+    {"id": "window", "spot": "w_window", "ch": [2, 3], "lines": [{"face": 1, "text": "@"}, {"face": 2, "text": "@"}]},
+    {"id": "food", "spot": "w_food", "ch": [2, 3], "lines": [{"text": "@", "sfx": "growl"}, {"face": 2, "text": "@"}]},
+    {"id": "floor", "spot": "h_floor", "ch": [3], "lines": [{"face": 1, "text": "@"}, {"face": 2, "text": "@", "sfx": "splash"}]},
+    {"id": "monitor", "spot": "w_monitor", "ch": [3], "lines": [{"face": 0, "text": "@"}, {"face": 3, "text": "@"}]},
+    {"id": "vending", "spot": "h_vending", "ch": [3], "lines": [{"face": 2, "text": "@"}, {"face": 0, "text": "@"}]},
+    {"id": "station", "spot": "h_station", "ch": [4], "lines": [{"face": 3, "text": "@"}, {"face": 0, "text": "@"}]}
+  ]
+}

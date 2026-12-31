@@ -6,15 +6,18 @@ import { settings } from '../settings.js';
 import { speakAs, voice } from '../voice.js';
 import * as mood from '../mood.js';
 import { toast, tellClues, clash } from './fx.js';
-import { BUST, FACE } from '../busts.js';
+import { BUST, FACE, MUG } from '../busts.js';
 import { panel } from './panel.js';
 import { notebook } from './notebook.js';
+import { offer } from './offer.js';
 import { laptop } from './laptop.js';
 import { closeUp } from './closeup.js';
 import { leaf, scenery } from '../village/show.js';
 import { view } from '../stage.js';
+import { fatal, lapse } from './lives.js';
 import { ico, menu, peek, pick as aim } from './kit.js';
 import { note } from './log.js';
+import { hangUp, lineTag, takeCall } from './call.js';
 import { NPCS } from '../people.js';
 
 export { NPCS };
@@ -37,13 +40,12 @@ const freeInput = $('.free input');
 const leftEl = $('.left');
 const wear = () => $('.ask-open').style.setProperty('--me', `url(${new URL(`assets/spr_${ME}_fine.png`, document.baseURI)})`); wear();   // 내 말 앞에 선 내 얼굴
 
-const BEAT = 260;       // 형사가 묻고 상대가 입을 떼기까지 (ms). 카메라가 오가는 시간이기도 하다
 const wait = (ms) => new Promise((r) => { setTimeout(r, ms); });
 
 let advance = null;     // 대사 넘김 대기 중일 때의 resolve
 let typing = null;      // 타자 중일 때 즉시 완성 함수
 
-/** 얼굴: 심문실과 같은 도트 흉상 시트(표정 4칸)에서 한 칸. key = '<인물>_<표정>' */
+/** 얼굴: 대화창 전용 흉상 시트(표정 4칸, js/busts.js MUG)에서 한 칸. key = '<인물>_<표정>' */
 function setPortrait(key) {
   const [who, ...rest] = (key || '').split('_');
   if (!key || !BUST[who]) { portrait.classList.add('hidden'); el.classList.remove('with-portrait'); portrait.dataset.who = ''; return; }
@@ -51,7 +53,7 @@ function setPortrait(key) {
   const f = /^f\d$/.test(e) ? Number(e[1]) : (FACE[e] ?? 0);   // 'f2' 처럼 칸 번호로도
   if (portrait.dataset.who !== who) {          // 사람이 바뀔 때만 톡 튀어나온다
     portrait.dataset.who = who;
-    portrait.style.setProperty('--bust', `url(${new URL(`assets/bust_${who}.png`, document.baseURI)})`); portrait.style.setProperty('--bw', BUST[who][0]); portrait.style.setProperty('--bh', BUST[who][1]);
+    portrait.style.setProperty('--bust', `url(${new URL(`assets/bust_${who}_s.png`, document.baseURI)})`); portrait.style.setProperty('--bw', MUG[0]); portrait.style.setProperty('--bh', MUG[1]);
     portrait.style.animation = 'none'; void portrait.offsetWidth; portrait.style.animation = '';
   }
   portrait.style.setProperty('--f', f);
@@ -102,9 +104,12 @@ $('.box').addEventListener('click', (e) => { if (!e.target.closest('.talk')) pre
 
 export function isOpen() { return !el.classList.contains('hidden'); }
 
-function open() { if (!isOpen()) { freeInput.value = ''; freeInput.placeholder = tr('talk.eg', (store.state?.beat && ME === 'det' ? EG2 : EG)[Math.floor(Math.random() * EG.length)]); } el.classList.remove('hidden'); store.busy = true; }
+/** 빈칸에 옅게 깔리는 보기. 용의자는 사람마다 다르다. 말투만 알려 주고 답은 안 알려 준다 */
+const OWN = { boss: tr('ipo.eg.boss'), sua: tr('ipo.eg.sua'), sunja: tr('ipo.eg.sunja') };
+const eg = () => tr('talk.eg', (ME === 'det' && OWN[current?.npc]) || (store.state?.beat && ME === 'det' ? EG2 : EG)[Math.floor(Math.random() * EG.length)]);
+function open() { if (!isOpen()) { freeInput.value = ''; freeInput.placeholder = eg(); } el.classList.remove('hidden'); store.busy = true; }
 function close() {
-  el.classList.add('hidden'); talkEl.classList.add('hidden'); freeInput.blur();   // 닫히자마자 누른 N·L 이 글자로 새지 않게
+  el.classList.add('hidden'); talkEl.classList.add('hidden'); lineTag(null); freeInput.blur();   // 닫히자마자 누른 N·L 이 글자로 새지 않게
   setPortrait(null); store.busy = false;
   view()?.release?.(); calm();             // 다가갔던 카메라와 조명은 대화창이 닫히면 늘 제자리로
 }
@@ -127,18 +132,13 @@ export async function say(lines, { keepOpen = false } = {}) {
   talkEl.classList.add('hidden');
   for (const l of lines) {
     if (skip) { note(l.who || '', l.text); continue; }
-    nameEl.textContent = l.who || '';
+    nameEl.textContent = l.who || ''; lineTag(l.who === tr('who.senior') ? 'senior' : null);
     const face = l.portrait !== undefined ? l.portrait : l.who === tr('me') ? `${ME}_normal` : null; const id = l.id ?? (l.who && idOf(l.who));
     setPortrait(face); if (id) look(id);
     if (l.sfx) sfx[l.sfx]?.();
     await type(l.text, id, face?.split('_')[1]);
     if (skip) continue;
-    if (l.auto) await new Promise((r) => {   // 저절로 넘어가는 줄도 클릭/스페이스로 바로 넘길 수 있다
-      const go = () => { clearTimeout(t); advance = null; r(); };
-      const t = setTimeout(go, l.auto);
-      advance = go;
-    });
-    else await waitAdvance();
+    await waitAdvance();                     // 저절로 넘어가는 줄은 없다. 늘 플레이어가 넘긴다
   }
   if (!keepOpen) close();
 }
@@ -152,12 +152,14 @@ export async function tale(lines, where = 'world') {
     if (l.wait) { el.classList.add('hush'); await wait(l.wait); el.classList.remove('hush'); continue; }
     if (l.paper) { open(); el.classList.add('hush'); if (l.sfx) sfx[l.sfx]?.(); note('', l.text); const off = leaf(l.text); await waitAdvance(); off(); el.classList.remove('hush'); if (l.clue) { sfx.clue(); tellClues([l.clue, ...(l.more ?? [])]); } continue; }
     if (!l.text && !l.sfx) continue;
+    if (l.sfx === 'hangup') hangUp();
+    if (l.sfx === 'pickup') { open(); el.classList.add('hush'); await takeCall(); el.classList.remove('hush'); }
     if (!l.text) { sfx[l.sfx]?.(); await wait(500); continue; }                    // 소리만 나는 줄 (전화 끊는 소리)
     const hold = HOLD[l.sfx]; if (hold) { sfx[l.sfx](); el.classList.add('hush'); await wait(hold); el.classList.remove('hush'); }
     const { id } = l; const man = id && id !== 'me' && id !== 'senior';
     if (where === 'room' && man) view()?.setEmotion?.(l.face ?? 'normal');
     const portrait = l.show ? `${l.show}_${l.face ?? 'normal'}` : man && where !== 'room' ? `${id}_${l.face ?? 'normal'}` : id === 'me' && (where === 'world' || ME === 'sodam') ? (l.face ? `${ME}_${l.face}` : undefined) : null;      // show: 지문인데 이 사람 얼굴을 띄워 둔다
-    await say([{ who: id === 'me' ? tr('me') : id === 'senior' ? tr('who.senior') : l.who, id: man ? id : undefined, text: l.text, sfx: hold ? undefined : l.sfx, auto: l.auto, portrait }], { keepOpen: true }); sfx.still();      // 넘기면 그 줄의 긴 소리(전화벨, 두드림)도 멈춘다
+    await say([{ who: id === 'me' ? tr('me') : id === 'senior' ? tr('who.senior') : l.who, id: man ? id : undefined, text: l.text, sfx: hold || l.sfx === 'pickup' ? undefined : l.sfx, portrait }], { keepOpen: true }); sfx.still();      // 넘기면 그 줄의 긴 소리(전화벨, 두드림)도 멈춘다
     if (l.clue) { sfx.clue(); tellClues([l.clue, ...(l.more ?? [])]); }
   }
 }
@@ -179,11 +181,8 @@ function refreshLeft() {
     freeForm.querySelector('button').disabled = left <= 0;
     return;
   }
-  const s = store.state.talk_session;
-  const live = s && s.npc === current.npc && s.left > 0; const out = !live && store.state.ap <= 0;       // 행동력이 없으면 심문에서 질문을 다 쓴 때와 똑같이 막아 둔다
-  leftEl.innerHTML = live ? tr('talk.left3', s.left) : out ? tr('talk.no_time') : tr('talk.cost');
-  choicesEl.querySelectorAll('button').forEach((b) => { b.disabled = out; });
-  for (const b of [freeInput, freeForm.querySelector('button'), $('.share')]) b.disabled = out;                // 증거 보여 주기는 행동력이 안 들어서 열어 둔다
+  leftEl.textContent = '';                                                          // 낮에는 얼마든지 묻는다
+  for (const b of [...choicesEl.querySelectorAll('button'), freeInput, freeForm.querySelector('button'), $('.share')]) b.disabled = false;
 }
 
 /** AI 가 꺼져 있거나 끊겼으면 말하는 칸 아래에 그렇다고 적는다. 정해진 대답을 AI 의 대답으로 알지 않게 */
@@ -201,16 +200,42 @@ function nearby(npc) {
   return view()?.nearbyOf?.(npc) ?? [];
 }
 
+/** 이어지는 대화 (backend/app/weave.py). 한 줄씩 넘기고, 고를 말이 나오면 골라서 send(번호) 로 이어 받는다. 마지막 답을 돌려준다.
+ *  who = {id, name}, room = 심문실이면 그 장면. late: 뒤에 이어질 줄(after)이 있으면 수첩 알림은 그걸 다 들은 다음에 부른 쪽이 띄운다 */
+async function trade(r, { id, name }, send, room = null, late = false) {
+  for (;;) {
+    let last = null;
+    for (const l of r.weave) {
+      if (last) await waitAdvance();
+      const me = l.who === 'me'; const his = l.who === id; const face = typeof l.face === 'number' ? `f${l.face}` : l.face ?? 'normal'; last = l;
+      talkEl.classList.add('hidden'); if (l.clash) await strike(id); else if (me) calm();
+      nameEl.textContent = me ? tr('me') : his ? name : ''; setPortrait(me ? `${ME}_${l.face ?? 'think'}` : his && !room ? `${id}_${face}` : null); if (room && his) room.setEmotion(face);
+      if (!struck) look(me ? 'me' : his ? id : null); await type(l.text, me ? 'me' : his ? id : null, me ? l.face ?? 'think' : face); if (!late || !r.after?.length) jot(l.noted);
+    }
+    if (last) await waitAdvance();                         // 마지막 말도 다 읽고 넘긴 다음에 메뉴가 뜬다
+    if (last && !r.ask && last.who !== id) { nameEl.textContent = name; textEl.textContent = ''; setPortrait(room ? null : `${id}_normal`); look(id); }      // 내 말로 끝났으면 그 말이 메뉴 위에 남지 않게
+    if (!r.ask) return r;
+    for (let next = null; !next;) {
+      const plain = el.classList.contains('plain'); el.classList.add('plain', 'answer', 'stay'); const got = await topicMenu(r.ask.map((text, i) => ({ id: String(i), label: text }))); el.classList.remove('answer', 'stay'); el.classList.toggle('plain', plain);
+      talkEl.classList.add('hidden');
+      try { next = await send(+got.topic); } catch (e) { sfx.deny(); toast(e.message, 'warn'); if (e.status === 409) return { ...r, weave: [], ask: null }; }      // 409: 앞에 보낸 것이 이미 닿았다
+      if (next) r = next;
+    }
+  }
+}
+/** 새로 적은 증언을 알린다 */
+function jot(ids) { for (const id of ids ?? []) { const t = store.state.testimonies.find((x) => x.id === id); if (t?.slip) sfx.jot(); else if (t) toast(tr('talk.noted', cut(t.text)), 'note'); } }
+
 async function ask(opts, echo) {
   const { npc } = current;
   opts = current.room ? { ...opts, room: current.room } : { ...opts, nearby: nearby(npc) };
   setBusy(true);
   const before = textEl.textContent;
-  let r; let back = false; const reply = api.talk(npc, opts).finally(() => { back = true; });
+  let r;
   try {
-    [r] = await Promise.all([reply, echo && question(echo, opts.present ? 'sharp' : 'think').then(() => back || ponder(npc))]);
+    r = await hear(api.talk(npc, opts), echo, opts.present ? 'sharp' : 'think', () => ponder(npc));
   } catch (e) {
-    typing?.(); setBusy(false);
+    setBusy(false);
     sfx.deny();
     toast(e.message, 'warn'); if (opts.text) freeInput.value = opts.text;                                             // 친 말은 돌려준다
     nameEl.textContent = NPCS[npc].name; textEl.textContent = before; talkEl.classList.remove('hidden'); look(npc);   // 못 물어봤으니 아까 화면으로
@@ -222,16 +247,26 @@ async function ask(opts, echo) {
   setBusy(false);
   if (r.failed && opts.text) { giveBack(opts.text, npc, NPCS[npc].name); if (current.room) setPortrait(null); else setPortrait(`${npc}_normal`); renderChoices(r.choices); talkEl.classList.remove('hidden'); refreshLeft(); return; }
   if (r.contradiction && opts.present) notebook.proven(opts.present);
-  await showReply(r);
+  await showReply(r.weave ? { ...r, choice: opts.choice } : r);
 }
 
-/** 형사가 묻는다. 카메라가 형사 쪽으로 갔다가, 말을 마치고 한 박자 뒤에 끝난다. 대답이 바로 와도 카메라가 오락가락하지 않는다 */
+/** 내 말을 하고 대답을 받는다. 대답이 먼저 와 있어도 내 말을 읽고 넘긴 다음에 나온다. 아직이면 think 로 생각하는 모습을 보여 준다 */
+async function hear(reply, echo, face, think) {
+  let back = false; reply.then(() => { back = true; }, () => { back = true; });
+  if (echo) { await question(echo, face); if (!back) think(); }
+  return reply;
+}
+
+/** 형사가 묻는다. 카메라가 형사 쪽으로 가고, 말을 읽고 넘길 때까지 기다린다 */
 async function question(text, face) {
   nameEl.textContent = tr('me');
   setPortrait(`${ME}_${face}`); talkEl.classList.add('hidden'); calm(); look('me');
   await type(text, 'me', face);
-  await wait(BEAT);
+  await waitAdvance();
 }
+
+/** 조연과 목격자의 사람들. 답을 기다리는 점(■■■) */
+function mull(id, name) { if (!el.classList.contains('asked')) return; nameEl.textContent = name; textEl.textContent = ''; el.classList.add('thinking'); setPortrait(`${id}_f1`); look(id); }
 
 /** 대답이 아직 안 왔다: 상대가 눈을 돌리고 생각하는 모습을 보여 준다 */
 function ponder(npc) {
@@ -242,20 +277,23 @@ function ponder(npc) {
 
 async function showReply(r) {
   const { npc } = current;
+  const plain = r.weave && !('ask' in r); const noted = plain && r.weave.some((l) => l.noted?.length);      // 고를 말 없이 묻고 답하기만 한 화제
+  if (r.weave) { const { choice } = r; r = await trade(r, { id: npc, name: NPCS[npc].name }, (reply) => api.talk(npc, { choice, reply, ...(current.room ? { room: current.room } : { nearby: nearby(npc) }) }), current.room ? view() : null); r = { ...r, new_testimonies: [], woven: true, choices: store.state.suspects[npc].topics }; }
   if (r.panel) panel.show(r.panel);
   const room = current.room ? view() : null;
   if (r.contradiction) await strike(npc);
-  nameEl.textContent = NPCS[npc].name;
-  if (room) { setPortrait(null); room.setEmotion(r.emotion); }   // 심문실: 방 안의 도트 얼굴이 표정을 바꾼다
-  else setPortrait(`${npc}_${r.emotion}`);                       // 대답할 땐 다시 용의자 얼굴
+  if (!r.woven) {                                                // 주고받은 뒤에는 마지막 말과 얼굴을 그대로 둔다
+    nameEl.textContent = NPCS[npc].name;
+    if (room) { setPortrait(null); room.setEmotion(r.emotion); }   // 심문실: 방 안의 도트 얼굴이 표정을 바꾼다
+    else setPortrait(`${npc}_${r.emotion}`);                       // 대답할 땐 다시 용의자 얼굴
+  }
   talkEl.classList.add('hidden'); if (!struck) look(npc);   // 들통난 첫마디는 다가간 그대로 듣는다
   if (r.line) await type(r.line, npc, r.emotion);
-  for (const id of r.new_testimonies || []) {
-    const t = store.state.testimonies.find((x) => x.id === id);
-    if (t) toast(tr('talk.noted', cut(t.text)), 'note');
-  }
-  if (r.after?.length) { if (r.line) await waitAdvance(); await tale(r.after, current.room ? 'room' : 'world'); }
-  if (!current.room && !r.after?.length && !r.contradiction && !(r.new_testimonies || []).length) mood.miss();   // 건진 게 없는 질문
+  jot(r.new_testimonies);
+  if (r.line) await waitAdvance();                                 // 대답을 읽고 넘긴 다음에 메뉴가 뜬다
+  if (r.after?.length) await tale(r.after, current.room ? 'room' : 'world');
+  await lapse();                                                   // 반응을 들은 다음에 생명칸이 준다
+  if (!current.room && (plain ? !noted : !r.woven) && !r.after?.length && !r.contradiction && !(r.new_testimonies || []).length) mood.miss();   // 건진 게 없는 질문
   if (r.event) current.pendingEvent = r.event;
   if (r.choices) renderChoices(r.choices);
   talkEl.classList.remove('hidden');
@@ -263,12 +301,14 @@ async function showReply(r) {
   refreshLeft();
 }
 
+/** 심문실에서는 AI 가 켜져 있으면 정해진 물음을 안 내놓는다. 직접 말하거나 증거를 들이민다. AI 가 없으면 전처럼 고른다 */
 function renderChoices(choices) {
-  choicesEl.replaceChildren(...choices.map((c) => chip(c.label, marks(c), () => ask({ choice: c.id }, tr('talk.ask', c.label)))));
+  if (current?.room && ['ready', 'on'].includes(ai.state)) choices = [];
+  choicesEl.replaceChildren(...choices.map((c) => chip(c.label, marks(c), () => ask({ choice: c.id }))));
 }
 /** 이미 들은 얘기(✓)와 새로 물을 수 있게 된 얘기(NEW) */
 const marks = (c) => `topic${c.heard ? ' heard' : ''}${c.new ? ' new' : ''} ${c.cls ?? ''}`;
-/** 물어볼 거리 하나. 누르면 '~에 대해 묻는다' */
+/** 물어볼 거리 하나. 누르면 할 말은 서버가 대답과 같이 준다 (content/asks.json) */
 function chip(label, cls, onclick) { const b = document.createElement('button'); b.type = 'button'; b.className = `btn ${cls}`; b.textContent = label; b.setAttribute('aria-label', tr('talk.ask_label', label)); b.onclick = onclick; return b; }
 
 let penned = null;       // 직접 쓰기를 기다리는 중
@@ -285,8 +325,9 @@ freeForm.addEventListener('submit', (e) => {
 $('.present').addEventListener('click', async () => {
   if (extraPick) { extraPick({ present: true }); return; }
   if (!current) return;
-  const pick = await notebook.pick(current.npc);
+  const pick = await offer(current.npc);
   if (!pick) return;
+  if (pick.slip) { ask({ slip: pick.slip }); return; }
   const clue = store.state.clues.find((c) => c.id === pick.clue);
   hold(clue); ask({ present: pick }, tr('talk.show', clue?.name ?? ''));
 });
@@ -296,17 +337,28 @@ const hold = (clue) => closeUp(notebook.picture(clue.id), clue.name, { ms: 1100,
 
 $('.share').addEventListener('click', async () => {
   if (!current) return;
-  const pick = await notebook.pick(current.npc, 'share');
+  const pick = await offer(current.npc, 'share');
   if (!pick) return;
   const clue = store.state.clues.find((c) => c.id === pick.clue);
   ask({ share: pick }, tr('talk.share', clue?.name ?? ''));
+});
+// 심문실의 힌트: 누를 때만, 한 번에 하나씩 (backend 의 room_hint). 질문 수는 안 준다
+$('.hint').addEventListener('click', async () => {
+  if (!current?.room) return; let text; setBusy(true);
+  try { ({ text } = await api.hint()); } catch (e) { sfx.deny(); toast(e.message, 'warn'); }
+  setBusy(false); if (text) { talkEl.classList.add('hidden'); nameEl.textContent = ''; await type(text, 'me'); talkEl.classList.remove('hidden'); nextEl.classList.add('hidden'); }
+  refreshLeft();
 });
 $('.bye').addEventListener('click', () => (extraPick ? extraPick(null) : endTalk()));
 $('.ask-open').addEventListener('click', () => { aim(freeInput, true); freeInput.focus({ preventScroll: true }); });
 $('.open-lt').addEventListener('click', () => laptop.open());
 $('.open-nb').addEventListener('click', () => peek(() => notebook.open()));
+document.addEventListener('keydown', (e) => {      // 글 치는 칸이 없는 대화(AI 가 꺼졌을 때의 조연)에서도 N 으로 증거를 내민다
+  if (e.code !== 'KeyN' || !el.classList.contains('told') || el.classList.contains('offering') || !isOpen() || talkEl.classList.contains('hidden') || e.repeat || e.metaKey || e.ctrlKey || document.querySelector('.modal:not(.hidden)')) return;
+  const b = $('.present'); if (b.getClientRects().length && !b.disabled) b.click();
+});
 document.addEventListener('keydown', (e) => {
-  if (!el.classList.contains('tools') || !isOpen() || talkEl.classList.contains('hidden') || e.repeat || e.metaKey || e.ctrlKey || document.querySelector('.modal:not(.hidden)')) return;
+  if (!el.classList.contains('tools') || el.classList.contains('offering') || !isOpen() || talkEl.classList.contains('hidden') || e.repeat || e.metaKey || e.ctrlKey || document.querySelector('.modal:not(.hidden)')) return;
   if (e.code === 'KeyN') peek(() => notebook.open()); else if (e.code === 'KeyL') setTimeout(() => peek(() => laptop.open()));          // 한 박자 뒤에. 바로 열면 누른 글자가 검색창에 찍힌다
 });
 // 대화 중에 연 수첩·노트북을 닫으면 다시 입력창으로
@@ -314,20 +366,14 @@ const refocus = () => { if (current && !talkEl.classList.contains('hidden')) fre
 notebook.onClose(refocus);
 laptop.onClose(refocus);
 
-// 글 치는 칸은 메뉴가 떠 있는 내내 초점을 갖는다 → 바로 치면 들어가고 Enter 로 묻는다. 비어 있는 동안에만 방향키·Space 로 고르고 N·L·P 가 먹는다
-const press1 = (sel) => () => { const b = $(sel); if (b.getClientRects().length && !b.disabled) b.click(); };
-const TOOL = { KeyN: press1('.present'), KeyL: press1('.open-lt'), KeyP: () => panel.toggle() };
+// 글 치는 칸은 메뉴가 떠 있는 내내 초점을 갖는다 → 바로 치면 들어가고 Enter 로 묻는다. 단추는 방향키로 고른다. 글자 단축키는 없다: 누른 글자가 칸에 들어간다
 menu({
-  on: () => isOpen() && !talkEl.classList.contains('hidden') && !notebook.isOpen() && !laptop.isOpen() && !document.querySelector('.modal:not(.hidden)'),
+  on: () => isOpen() && !el.classList.contains('offering') && !talkEl.classList.contains('hidden') && !notebook.isOpen() && !laptop.isOpen() && !document.querySelector('.modal:not(.hidden)'),
   items: () => [...talkEl.querySelectorAll('.choices button, .field, .row button')], input: freeInput,
-  first: () => (el.classList.contains('answer') ? choicesEl.firstElementChild : freeInput.disabled ? $('.bye') : freeInput),
+  first: () => (el.classList.contains('answer') || el.classList.contains('told') ? choicesEl.firstElementChild : freeInput.disabled ? $('.bye') : freeInput),
   blank: () => penned?.(''),                       // 빈칸만 치고 Enter
   empty: (e) => (penned ? (e.key === 'Enter' && penned(''), null) : null) ?? choicesEl.querySelector('.btn:not(.heard)') ?? choicesEl.firstElementChild,                                         // 할 말이 없으면 물어볼 이야기로
   esc(full) { if (full) freeInput.value = ''; else if (penned) return true; else if (el.classList.contains('stay')) return true; else if (current?.room) aim($('.bye')); else $('.bye').click(); return true; },   // 심문은 되돌릴 수 없으니 끝내기를 비추기만 한다
-  short(e) {
-    const tool = TOOL[e.code]; if (!tool || e.shiftKey || penned) return false;
-    freeInput.disabled = true; setTimeout(() => { freeInput.value = ''; freeInput.disabled = false; aim(freeInput, true); tool(); }, 40); return true;   // 한글 입력기가 누른 글자를 뒤늦게 밀어 넣는 동안 칸을 잠가 둔다
-  },
 });
 
 /** 대화 중인지 (대화 끝나고 처리할 이벤트를 미뤄 둘 때 씀) */
@@ -339,13 +385,13 @@ function endTalk() {
   const c = current;
   current = null;
   sfx.close();
-  close();
+  close(); if (c.room) el.classList.remove('interro');       // 녹음 표시(REC)가 심문 뒤의 전화까지 따라가지 않게
   if (!c.room && store.state?.phase === 'day') mood.dayBgm();   // 모순 브금 뒤 지금 마음에 맞는 곡으로
   c.resolve(c.pendingEvent || null);
 }
 
 /** NPC와 대화. 끝나면 대화 중 생긴 이벤트(예: 부검 전화)를 돌려준다.
- *  room: 'interrogation' 이면 심문실 (초상화 대신 방 안 얼굴, 질문 5개, 행동력 안 씀) */
+ *  room: 'interrogation' 이면 심문실 (초상화 대신 방 안 얼굴, 질문 5개) */
 export function talk(npc, { room = null } = {}) {
   return new Promise(async (resolve) => {
     current = { npc, pendingEvent: null, resolve, room };
@@ -359,10 +405,10 @@ export function talk(npc, { room = null } = {}) {
     textEl.textContent = '';
     talkEl.classList.add('hidden');
     const s = store.state.talk_session;
-    if (!room && s && s.npc === npc && s.left > 0) {
+    if (!room && s && s.npc === npc) {
       // 같은 대화가 이어지는 중: 인사 없이 바로 질문
       nameEl.textContent = NPCS[npc].name;
-      await type(NPCS[npc].again, npc);
+      await type(NPCS[npc].again, npc); await waitAdvance();
       renderChoices(store.state.suspects[npc].topics);
       talkEl.classList.remove('hidden');
       refreshLeft();
@@ -370,7 +416,8 @@ export function talk(npc, { room = null } = {}) {
     }
     // 말을 걸면 짧게 인사만 하고 메뉴를 띄운다. 무엇을 물을지는 형사가 고른다.
     const sp = store.state.suspects[npc];
-    await type(sp.greeting, npc);
+    await type(sp.greeting, npc); await waitAdvance();
+    if (room) { nameEl.textContent = ''; await type(tr('night.guide'), 'me'); await waitAdvance(); nameEl.textContent = NPCS[npc].name; textEl.textContent = ''; }
     renderChoices(sp.topics);
     talkEl.classList.remove('hidden');
     refreshLeft();
@@ -379,8 +426,8 @@ export function talk(npc, { room = null } = {}) {
 
 
 // ------------------------------------------------------------------ 조연 (대본 대화)
-// 경비원·국밥집 사장처럼 정해진 이야기를 하는 사람. '~에 대해 묻는다' 화제를 골라 듣고,
-// 증거나 소품을 보면 새 화제가 열린다. 행동력을 쓰지 않는다.
+// 경비원·국밥집 사장처럼 정해진 이야기를 하는 사람. 화제를 골라 묻고,
+// 증거나 소품을 보면 새 화제가 열린다.
 let extraPick = null;   // 화제 메뉴가 떠 있을 때의 resolve
 
 function topicMenu(topics) {
@@ -413,37 +460,37 @@ export async function chatExtra(id) {
     $('.bye span').textContent = tr('talk.bye');
     while (!event) {
       if (!r.after?.length) { nameEl.textContent = x.name; setPortrait(`${id}_f0`); }      // 뒤따르는 줄이 있었으면 그 줄이 그대로 남아 있다. 지문이 이 사람 말로 보이지 않게
+      el.classList.toggle('told', r.typed === false);      // 정해진 말만 할 수 있는 사람: 말 치는 칸을 안 내놓는다
       const pick = await topicMenu(r.topics);
       if (!pick) break;
       let ask;
       if (pick.present) {
-        const sel = await notebook.pick(id, store.state.case === 'village' ? 'clue' : 'present');
+        const sel = await offer(id, store.state.case === 'village' ? 'clue' : 'present');
         if (!sel) continue;
         const clue = store.state.clues.find((c) => c.id === sel.clue);
         ask = { body: { present: sel }, echo: tr('talk.show', clue?.name ?? ''), face: 'sharp' }; hold(clue);
       } else if (pick.text) {
         ask = { body: { text: pick.text }, echo: pick.text, face: 'think' };
       } else {
-        ask = { body: { topic: pick.topic }, echo: pick.label.endsWith('?') ? pick.label : tr('talk.ask', pick.label), face: 'think' };
+        ask = { body: { topic: pick.topic }, echo: null, face: 'think' };
       }
-      await question(ask.echo, ask.face);
-      try { r = await api.extra(id, ask.body); } catch (e) { if (!pick.text) throw e; giveBack(pick.text, id, x.name); continue; }
-      if (r.contradiction) { notebook.proven(ask.body.present); await strike(id); }
-      await speakLines(id, x.name, r.lines, r.face);
-      for (const tid of r.new_testimonies || []) {
-        const t = store.state.testimonies.find((v) => v.id === tid);
-        if (t) toast(tr('talk.noted', cut(t.text)), 'note');
-      }
-      if (r.after?.length) await tale(r.after);
-      event = r.event ?? null;        // 이 말을 듣고 다음 장면으로 넘어간다
+      setBusy(true);
+      try { r = await hear(api.extra(id, ask.body), ask.echo, ask.face, () => mull(id, x.name)); }      // 이어지는 대화는 내 첫마디부터 적혀 있다
+      catch (e) { setBusy(false); if (!pick.text) throw e; giveBack(pick.text, id, x.name); continue; }
+      setBusy(false);
+      if (r.contradiction && !r.weave) { notebook.proven(ask.body.present); await strike(id); }
+      if (r.weave) { r = await trade(r, { id, name: x.name }, (reply) => api.extra(id, { topic: pick.topic, reply }), null, true); }
+      else { await speakLines(id, x.name, r.lines, r.face); if (!r.after?.length) jot(r.new_testimonies); }
+      if (r.after?.length) { await tale(r.after); jot(r.new_testimonies); }
+      await lapse(); event = r.event ?? null;        // 이 말을 듣고 다음 장면으로 넘어간다
       tellClues(store.state.clues);   // 조연이 증거를 건네줄 때도 있다
     }
   } catch (e) {
     sfx.deny();
     toast(e.message, 'warn');
   } finally {
-    extraPick = null;
-    el.classList.remove('extra');
+    extraPick = null; setBusy(false);
+    el.classList.remove('extra', 'told');
     sfx.close();
     close();
     mood.dayBgm();               // 모순 음악이 흐르고 있었으면 장소의 곡으로. 아니면 그대로 이어진다
@@ -453,27 +500,29 @@ export async function chatExtra(id) {
 // ------------------------------------------------------------------ 대본과 AI 가 섞인 대화 (js/witness)
 /** 한 사람과 이야기한다. c = { id, name, greeting, topics(), send(ask), pick(), after(r) }
  *  ask = {topic} 화제 단추 · {text} 직접 친 말 · {present} 보여 준 것. send 는 {lines: [{face, text}], contradiction, event} 를 돌려준다.
+ *  says: 단추에 적힌 것이 그대로 내 말이다. 아니면 내 말도 답과 같이 온다 (weave).
  *  이야기를 끊는 일(event)이 생기면 그 말까지 듣고 끝난다 */
 export async function converse(c) {
   const { id, name } = c; let event = null;
   open(); sfx.open(); el.classList.add('plain');
   $('.bye span').textContent = tr('talk.bye');
-  const first = async (text) => { nameEl.textContent = name; setPortrait(`${id}_f0`); talkEl.classList.add('hidden'); look(id); await type(text, id); };
+  const first = async (text) => { nameEl.textContent = name; setPortrait(`${id}_f0`); talkEl.classList.add('hidden'); look(id); await type(text, id); await waitAdvance(); };
   try {
     await first(c.greeting);
     while (!event) {
       const got = await topicMenu(c.topics()); if (!got) break;
       let ask; let echo; let face = 'think';
       if (got.present) { const sel = await c.pick(); if (!sel) continue; ask = { present: sel.id }; echo = tr('talk.shown', sel.name); face = 'normal'; closeUp(c.picture(sel.id), sel.name, { ms: 1100, away: 'them' }); }
-      else if (got.text) { ask = { text: got.text }; echo = got.text; face = 'normal'; } else { ask = { topic: got.topic }; echo = tr('talk.ask', got.label); }
-      let back = false; const reply = c.send(ask).finally(() => { back = true; }); setBusy(true);
-      let r;
-      try { [r] = await Promise.all([reply, question(echo, face).then(() => { if (!back) { nameEl.textContent = name; textEl.textContent = ''; el.classList.add('thinking'); setPortrait(`${id}_f1`); look(id); } })]); }
-      catch (e) { typing?.(); setBusy(false); sfx.deny(); toast(e.message, 'warn'); await first(c.greeting); if (got.text) freeInput.value = got.text; continue; }
+      else if (got.text) { ask = { text: got.text }; echo = got.text; face = 'normal'; } else { ask = { topic: got.topic }; echo = c.says ? got.label : null; }
+      setBusy(true); let r;
+      try { r = await hear(c.send(ask), echo, face, () => mull(id, name)); }
+      catch (e) { setBusy(false); sfx.deny(); toast(e.message, 'warn'); await first(c.greeting); if (got.text) freeInput.value = got.text; continue; }
       setBusy(false);
       if (r.failed) { setPortrait(`${id}_f0`); giveBack(got.text ?? '', id, name); continue; }
+      if (r.weave) { r = await trade(r, { id, name }, (reply) => c.send({ topic: got.topic, reply })); }
       if (r.contradiction) await strike(id);
       for (const l of r.lines) await speakLines(id, name, [l.text], l.face);
+      if (r.mine) await speakLines(id, name, [{ text: r.mine }], 0);
       c.after?.(r); event = r.event;
     }
   } finally {
@@ -484,12 +533,12 @@ export async function converse(c) {
 
 /** 한 마디 듣고 대답 하나를 고른다. options: [{id, text, dim}]. 고른 것의 id. stay = 그만둘 수 없는 물음 */
 const cell = (face) => (/^f\d$/.test(face) ? Number(face[1]) : typeof face === 'number' ? face : FACE[face] ?? 0);      // 표정: 칸 번호, 'f2', 'sad'
-export async function answer({ id, name, face: mood = 0, text, options, stay = false, tools = false }) {
+export async function answer({ id, name, face: mood = 0, text, options, stay = false, tools = false, still = false }) {
   const face = cell(mood);
-  open(); el.classList.add('plain', 'answer'); el.classList.toggle('tools', tools); el.classList.toggle('stay', stay);
+  open(); el.classList.add('plain', 'answer'); el.classList.toggle('tools', tools); el.classList.toggle('stay', stay); el.classList.toggle('still', still);      // still: 고를 말이 몇 개든 창의 크기와 자리가 그대로다
   nameEl.textContent = name; setPortrait(id ? `${id}_f${face}` : null); talkEl.classList.add('hidden'); if (id) look(id); await type(text, id, `f${face}`);
   const got = await topicMenu(options.map((o) => ({ id: o.id, label: o.text, heard: !!o.heard, cls: o.dim ? 'dim' : '' })));
-  el.classList.remove('plain', 'answer', 'stay', 'tools'); talkEl.classList.add('hidden');
+  el.classList.remove('plain', 'answer', 'stay', 'tools', 'still'); talkEl.classList.add('hidden');
   return got?.topic ?? null;
 }
 /** 직접 쓰기: 물음 아래에 글자 칸 하나. 비워 둬도 된다. 친 글은 서버가 그대로 적어 둔다 */

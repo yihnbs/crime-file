@@ -103,11 +103,7 @@ class Desk:
         return " ".join([*([tr("w.showed", name=self.w.content.clues[x["clue"]]["name"])] if "clue" in x else []), *([x["text"]] if x.get("text") else [])])
 
     def _near(self, query: str, rows: list, text, k: int) -> list:
-        """뜻이 가까운 순으로 k 개"""
-        if not rows:
-            return []
-        q, *vecs = self.w.memory.embedder.embed([query] + [text(r) for r in rows])
-        return [r for _, r in sorted(zip((-cosine(q, v) for v in vecs), rows), key=lambda p: p[0])[:k]]
+        return self.w.memory.near(query, rows, text, k)
 
     def _log(self, tool: str, query: str, found: list[str], who: str | None = None) -> None:
         self.steps.append({"tool": tool, "query": query[:60], "found": [f[:70] for f in found[:3]], "count": len(found), **({"who": self.w.cast[who]["name"]} if who else {})})
@@ -403,7 +399,7 @@ class Detective:
 
     def due(self, s: GameState, f: dict) -> bool:
         """움직일 때인가: 새로 들은 말이 두 마디 넘게 쌓였거나, 앞뒤가 안 맞는 말을 들었거나, 상황이 바뀌었다"""
-        if s.flags["chapter"] < 2 or s.flags.get("ending") or f["ask"] or f["runs"] >= RUNS:
+        if s.flags["chapter"] < 2 or s.flags.get("ending") or f["ask"] or f["runs"] + f.get("gone", 0) >= RUNS:      # gone: 생명칸이 0 이 되어 없던 일이 된 수사. AI 를 부른 것은 부른 것이다
             return False
         new = [x for x in s.flags.get("said", []) if x["n"] > f["seen"]]
         return bool(new) and (len(new) >= 2 or s.flags["chapter"] != f["chapter"] or any(x["n"] > f["seen"] for _, x in self._claims(s, f)))

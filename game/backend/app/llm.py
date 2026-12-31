@@ -1,5 +1,6 @@
 """NPC 대사 생성기. 키가 있으면 Claude, 없으면 대본(mock)."""
 import os
+import time
 from dataclasses import dataclass, field
 from typing import Literal
 
@@ -8,7 +9,9 @@ from pydantic import BaseModel
 
 from .lang import tr
 
-DEFAULT_MODEL = "claude-opus-5-5"
+DEFAULT_MODEL = "claude-haiku-5-5"
+KINDS = ("input_tokens", "output_tokens", "cache_creation_input_tokens", "cache_read_input_tokens")      # 입력 · 출력 · 캐시 쓰기(5분) · 캐시 읽기
+PRICES = {"claude-opus-5-5": (4, 20, 5, 0.2), "claude-haiku-5-5": (0.1, 0.5, 0.125, 0.01)}               # Anthropic 공개 단가, $/100만 토큰. Haiku 는 프롬프트 10만 토큰 이하
 
 
 class NpcReply(BaseModel):
@@ -23,6 +26,10 @@ class NpcReply(BaseModel):
 
 class LLMError(Exception):
     pass
+
+
+class Slow(LLMError):
+    """기다리기로 한 시간 안에 답이 안 왔다. 짧게만 기다리는 글(하루 끝의 한마디 등)에서는 AI 가 끊긴 것이 아니다"""
 
 
 WHY = ("network", "rate", "api 401", "api 403", "api 400", "api 5")          # 까닭. 글은 server.json 의 ai.* 에 있다
@@ -69,13 +76,16 @@ class ClaudeLLM:
         self.model = model or os.getenv("WHITEOUT_MODEL") or DEFAULT_MODEL
         self.client = anthropic.Anthropic(timeout=30.0, max_retries=1)     # 기본값은 10분이라 끊기면 게임이 멈춘 것처럼 보인다
 
-    def _call(self, send, **kw):
+    def _call(self, send, model: str | None = None, **kw):
         """부르고, 오류는 LLMError 하나로 바꾼다"""
+        model = model or self.model
         # 서버 쪽 거절 대체(fallbacks)는 Opus/Sonnet/Fable만 된다. Haiku는 빼고 보낸다.
-        if not self.model.startswith("claude-haiku"):
+        if not model.startswith("claude-haiku"):
             kw |= {"betas": ["server-side-fallback-2026-07-01"], "fallbacks": "default"}
         try:
-            resp = send(model=self.model, output_config={"effort": "low"}, **kw)
+            resp = send(model=model, output_config={"effort": "low"}, **kw)
+        except anthropic.APITimeoutError as e:
+            raise Slow(f"network: {e}") from e
         except anthropic.APIConnectionError as e:
             raise LLMError(f"network: {e}") from e
         except anthropic.RateLimitError as e:
@@ -94,13 +104,26 @@ class ClaudeLLM:
             raise LLMError(f"no parsed output (stop_reason={resp.stop_reason})")
         return resp.parsed_output
 
-    def investigate(self, system: str | list, brief: str, tools: list[dict], use, done, turns: int, last: str, nudge: str | None = None) -> None:
+    def say(self, system: str, prompt: str, wait: float) -> str:
+        """짧은 글 하나. 늘 Haiku 가 쓴다. wait 초까지만 기다린다 (SDK 가 한 번 더 해 보므로 반씩)"""
+        resp = self._call(self.client.beta.messages.create, model=DEFAULT_MODEL, max_tokens=1000, system=system, messages=[{"role": "user", "content": prompt}], timeout=wait / 2)
+        return "".join(b.text for b in resp.content if b.type == "text").strip()
+
+    def investigate(self, system: str | list, brief: str, tools: list[dict], use, done, turns: int, last: str, nudge: str | None = None,
+                    until: float | None = None, watch=None) -> None:
         """도구를 스스로 골라 쓰며 여러 번 생각한다 (app/detective.py). use(이름, 인자) → (결과, 잘못 불렀나). done() 이 참이면 끝.
         turns 번 안에 못 끝내면 오류다. 마지막 차례 앞에서는 last 로 이제 정하라고 알린다.
-        nudge 가 있으면, 도구 없이 글로만 답했을 때 그 말로 한 번 더 시킨다"""
+        nudge 가 있으면, 도구 없이 글로만 답했을 때 그 말로 한 번 더 시킨다.
+        until 은 이 시각(time.monotonic)까지만 기다린다는 뜻이고, watch(대답, 걸린 초) 는 대답이 올 때마다 부른다"""
         messages = [{"role": "user", "content": brief}]
         for i in range(turns):
-            resp = self._call(self.client.beta.messages.create, max_tokens=8000, cache_control={"type": "ephemeral"}, system=system, tools=tools, messages=messages)
+            start = time.monotonic()
+            if until and until - start < 1:
+                raise LLMError("slow")
+            limit = {"timeout": (until - start) / 2} if until else {}      # SDK 가 한 번 더 해 보므로 반씩
+            resp = self._call(self.client.beta.messages.create, max_tokens=8000, cache_control={"type": "ephemeral"}, system=system, tools=tools, messages=messages, **limit)
+            if watch:
+                watch(resp, time.monotonic() - start)
             if nudge and resp.stop_reason == "end_turn" and i < turns - 1:
                 messages += [*([{"role": "assistant", "content": resp.content}] if resp.content else []), {"role": "user", "content": nudge}]
                 continue
