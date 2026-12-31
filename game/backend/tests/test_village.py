@@ -811,3 +811,11 @@ def test_no_key_is_written_twice():
 def test_foreign_letters_never_reach_the_screen(tmp_path):
     g = talker(tmp_path, reply("국이 味 좋아."), reply("국이 忠 좋아."))
     assert g.tell()["lines"][0] in blanks("chunho")
+
+
+def test_a_line_cut_at_a_quote_loses_only_that_sentence():
+    from app.npc_agent import whole
+    assert whole("12층 화장실이야, 아니 화장실이야. 거기서.") == "12층 화장실이야. 거기서."      # 고쳐 말한다면서 같은 말을 또 한 것
+    assert whole("난 몰러. 다투는 소리 나고 '놔!'") == "난 몰러."
+    for line in ("'놔!' 하고 소리가 났지.", "다투는 소리 나고 '놔!'", 'I heard it. She yelled "Let go!"'):
+        assert whole(line) == line

@@ -15,7 +15,7 @@ from threading import Lock
 from . import days, extras
 from .content import Content
 from .lang import BASE, now, read, tr
-from .memory import Memory
+from .memory import Memory, grams
 from .npc_agent import NpcAgent
 from .state import GameState, NpcState
 from .suspect import TOOLS, Suspect
@@ -65,7 +65,8 @@ def character(data: dict, s: GameState, npc: str) -> dict:
                          "같은 마을에 사는 이웃: " + ", ".join(f"{q['name']}({q['role']})" for n, q in data["people"].items() if n != npc) + ". 이름을 들으면 바로 알아본다. 물어도 모르는 사람이라고 하지 않는다." if npc != "boksun" else "",
                          "'인사하러 왔다', '왔다 갔다'는 말은 앞에 살던 아가씨가 떠나던 금요일 아침 얘기다. 네가 이 마을에 온 때도, 지금 손님이 온 때도 아니다." if any(l["id"].endswith("_visit") for l in p["lies"]) and day >= 2 else "",
                          "마을 앞에는 버스 정류장이 있다.",      # 이 줄이 없으면 「버스 정류장」이 지어낸 장소로 걸린다
-                         f"손님을 부를 때는 '{call}'." if call else "손님을 이름으로 부르지 않는다.", "이럴 때는 이렇게 받는다(본보기):", cases,
+                         f"손님을 부를 때는 '{call}'." if call else "손님을 이름으로 부르지 않는다.", "물은 것을 모른다고 하기 전에 네 기억부터 찾아본다. 기억에 있으면 모른다고 하지 말고 거기 적힌 일로 답한다.",
+                         "이럴 때는 이렇게 받는다(본보기):", cases,
                          "너는 이렇게 하지 않는다:", *(f"- {r['text']}" for r in PEOPLE[npc]["never"] if days.holds(r.get("when"), s)), *(["너는 이런 식으로 말한다(보기. 같은 것을 물으면 이대로, 다른 것을 물으면 이 말투로):", shows] if shows else [])])
     open_ = lambda rows: [r for r in rows if days.holds(r.get("when"), s)]      # noqa: E731
     facts = [{"id": f["id"], "text": f["text"], "reveal": {"always": True}} for f in open_(p["facts"])]
@@ -118,7 +119,13 @@ class _Drawer:
         if self.memory.diary:
             self.memory._catch_up(self.col, self.npc, sid)
         vec = self.memory.embedder.embed([query])
-        rows = lambda who: self.col.query(query_embeddings=vec, n_results=self.col.count(), where={"sid": who}, include=["documents"])["documents"][0]      # noqa: E731
+        want = grams(query, BASE)
+
+        def rows(who: str) -> list[str]:
+            """뜻(벡터)과 글자가 겹치는 정도를 같이 본다. 뜻만 보면 '갑수', '주머니' 같은 낱말을 놓친다 (Memory.search_docs 와 같은 셈)"""
+            got = self.col.query(query_embeddings=vec, n_results=self.col.count(), where={"sid": who}, include=["documents", "distances"])
+            score = {t: 0.6 * (1 - d) + 0.4 * len(want & grams(t, BASE)) / max(1, len(want)) for t, d in zip(got["documents"][0], got["distances"][0])}
+            return sorted(score, key=score.get, reverse=True)
         return [{"text": t} for t in [*[t for t in rows("*") if t in self.open][:SEEDS], *[t for t in rows(sid) if not _says(self.hidden, t)][:TALKS]]]
 
     def remember(self, npc: str, sid: str, text: str, importance: int = 2) -> None:
