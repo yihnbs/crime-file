@@ -37,7 +37,7 @@ const talkEl = $('.talk');
 const choicesEl = $('.choices');
 const freeForm = $('.free');
 const freeInput = $('.free input');
-const leftEl = $('.left');
+const leftEl = $('.left'); const trailEl = $('.trail');
 const wear = () => $('.ask-open').style.setProperty('--me', `url(${new URL(`assets/spr_${ME}_fine.png`, document.baseURI)})`); wear();   // 내 말 앞에 선 내 얼굴
 
 const wait = (ms) => new Promise((r) => { setTimeout(r, ms); });
@@ -110,7 +110,7 @@ const eg = () => tr('talk.eg', (ME === 'det' && OWN[current?.npc]) || (store.sta
 function open() { if (!isOpen()) { freeInput.value = ''; freeInput.placeholder = eg(); } el.classList.remove('hidden'); store.busy = true; }
 function close() {
   el.classList.add('hidden'); talkEl.classList.add('hidden'); lineTag(null); freeInput.blur();   // 닫히자마자 누른 N·L 이 글자로 새지 않게
-  setPortrait(null); store.busy = false;
+  setPortrait(null); store.busy = false; trailEl.replaceChildren();
   view()?.release?.(); calm();             // 다가갔던 카메라와 조명은 대화창이 닫히면 늘 제자리로
 }
 
@@ -168,6 +168,7 @@ export async function tale(lines, where = 'world') {
 let current = null;   // { npc, pendingEvent, resolve }
 
 function setBusy(on) {
+  if (on) trailEl.replaceChildren();
   el.classList.toggle('asked', on); el.classList.remove('thinking');   // 답을 기다리는 점(■■■)은 질문을 다 말한 뒤에 켠다 (ponder)
   talkEl.querySelectorAll('button, input').forEach((b) => { b.disabled = on; });
 }
@@ -268,10 +269,23 @@ async function question(text, face) {
 /** 조연과 목격자의 사람들. 답을 기다리는 점(■■■) */
 function mull(id, name) { if (!el.classList.contains('asked')) return; nameEl.textContent = name; textEl.textContent = ''; el.classList.add('thinking'); setPortrait(`${id}_f1`); look(id); }
 
-/** 대답이 아직 안 왔다: 상대가 눈을 돌리고 생각하는 모습을 보여 준다 */
+/** 발표용 (주소 끝에 ?ai=1): AI 가 이번에 실제로 고른 도구를 고른 차례대로 켠다. 안 고른 것은 흐리게 둔다.
+ *  평소에는 안 켠다. 거짓말할 때와 아닐 때 고르는 도구가 달라서 힌트가 된다 */
+const SHOW_AI = new URLSearchParams(location.search).get('ai') === '1';
+const TOOL = { check_statements: 'said', search_statements: 'said', search_memory: 'memory', look_evidence: 'proof', check_evidence: 'proof', ask_witness: 'other' }; const MARK = { said: 'book', memory: 'tell', proof: 'show', other: 'tell' };
+async function trail(steps) {
+  if (!SHOW_AI || !steps) return;
+  const used = [...new Set(steps.map((s) => TOOL[s.tool]).filter(Boolean))]; const rest = ['said', 'memory', 'proof'].filter((k) => !used.includes(k));
+  const bit = (k, cls) => { const b = document.createElement('span'); b.className = cls; b.innerHTML = `${MARK[k] ? ico(MARK[k]) : ''}${tr(`think.${k}`)}`; return b; };
+  const on = [...used, 'reply'].map((k) => bit(k, 'step')); trailEl.replaceChildren(...on, ...rest.map((k) => bit(k, 'rest')));
+  for (const b of on) { await wait(420); b.classList.add('on'); sfx.tick(); }
+  await wait(300);
+}
+
+/** 대답이 아직 안 왔다: 상대가 눈을 돌리고 생각하는 모습을 보여 준다. 사람마다 늘 같은 한마디라 힌트가 안 된다 */
 function ponder(npc) {
   if (!el.classList.contains('asked')) return;
-  nameEl.textContent = NPCS[npc].name; textEl.textContent = ''; el.classList.add('thinking'); look(npc);
+  nameEl.textContent = NPCS[npc].name; textEl.textContent = ['sunja', 'boss', 'sua'].includes(npc) ? `${tr(`mull.${npc}`)} ` : ''; el.classList.add('thinking'); look(npc);
   if (current?.room) { setPortrait(null); view()?.setEmotion?.('think'); } else setPortrait(`${npc}_think`);
 }
 
@@ -288,6 +302,7 @@ async function showReply(r) {
     else setPortrait(`${npc}_${r.emotion}`);                       // 대답할 땐 다시 용의자 얼굴
   }
   talkEl.classList.add('hidden'); if (!struck) look(npc);   // 들통난 첫마디는 다가간 그대로 듣는다
+  if (r.line && r.steps) { textEl.textContent = ''; await trail(r.steps); }
   if (r.line) await type(r.line, npc, r.emotion);
   jot(r.new_testimonies);
   if (r.line) await waitAdvance();                                 // 대답을 읽고 넘긴 다음에 메뉴가 뜬다
@@ -521,6 +536,7 @@ export async function converse(c) {
       if (r.failed) { setPortrait(`${id}_f0`); giveBack(got.text ?? '', id, name); continue; }
       if (r.weave) { r = await trade(r, { id, name }, (reply) => c.send({ topic: got.topic, reply })); }
       if (r.contradiction) await strike(id);
+      if (r.lines.length && r.steps) { nameEl.textContent = name; textEl.textContent = ''; await trail(r.steps); }
       for (const l of r.lines) await speakLines(id, name, [l.text], l.face);
       if (r.mine) await speakLines(id, name, [{ text: r.mine }], 0);
       c.after?.(r); event = r.event;

@@ -69,6 +69,9 @@ body.village #hud { --rail: #2a1c14e6; --rule: #7a5634; }
 #dialog .text { min-height: calc(2.6 * var(--b)); white-space: pre-wrap; word-break: keep-all; overflow-wrap: anywhere; }
 #dialog .next { position: absolute; right: calc(9 * var(--u)); bottom: calc(8 * var(--u)); animation: nudge-down .8s steps(1) infinite; }
 @keyframes nudge-down { 50% { transform: translateY(calc(2 * var(--u))); } }
+/* 발표용: AI 가 고른 도구가 차례로 켜진다 (주소 끝에 ?ai=1) */
+#dialog .trail:empty { display: none; } #dialog:has(.trail:not(:empty)) .name { display: inline-block; margin-right: calc(12 * var(--u)); } #dialog .trail { font: var(--s) / 1 var(--font-small); color: var(--slate); white-space: nowrap; } #dialog .trail span { margin-right: calc(10 * var(--u)); opacity: .6; } #dialog .trail .step { margin-right: 0; } #dialog .trail .on { color: var(--lamp); opacity: 1; } #dialog .trail .ico { margin-right: calc(3 * var(--u)); }
+#dialog .trail .step:not(:first-child)::before { content: '▸'; margin: 0 calc(5 * var(--u)); } #dialog .trail .step + .rest { margin-left: calc(12 * var(--u)); } #dialog:has(.trail:not(:empty)) .left { top: calc(-14 * var(--u)); right: 0; padding: calc(2 * var(--u)) calc(4 * var(--u)); background: var(--haze); }
 /* 생각하는 중: 네모 점 셋이 하나씩 켜진다 */
 #dialog.thinking .text::after { content: ''; display: inline-block; vertical-align: calc(1 * var(--u)); height: calc(3 * var(--u)); background: repeating-linear-gradient(90deg, var(--pale) 0 calc(3 * var(--u)), transparent 0 calc(8 * var(--u))); animation: mull 1.2s steps(4) infinite; }
 @keyframes mull { from { width: 0; } to { width: calc(32 * var(--u)); } }
