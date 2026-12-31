@@ -10,4 +10,5 @@ export const FACE = {
   normal: 0, nervous: 1, worried: 1, cold: 1, annoyed: 1, think: 1,
   sweat: 2, sad: 2, surprise: 2,
   angry: 3, shocked: 3, sharp: 3,
+  teary: 4, tear: 5, cry: 6, sob: 7,               // 심문실의 백수아만 있다 (design/art_v2/sua_cry.py)
 };
