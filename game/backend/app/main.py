@@ -405,7 +405,7 @@ def create_app(content: Content | None = None, store: Store | None = None, memor
             lives.lose(s)
         if req.present and not breaks and fixed:      # 대답이 정해진 증거
             after = days.run(content, s, fixed, name=req.npc)
-            s.npc[req.npc].history += [{"who": tr("player.ipo.me"), "text": tr("npc.line.present")}] + [{"who": r["who"], "text": r["text"]} for r in after if r["id"] == req.npc]
+            s.npc[req.npc].history += [{"who": tr("player.ipo.me"), "text": tr("npc.line.present", name=content.clues[req.present["clue"]]["name"])}] + [{"who": r["who"], "text": r["text"]} for r in after if r["id"] == req.npc]
             return scripted(content, s, ch, after)
         nearby = [] if interro else [n for n in req.nearby if n in content.characters and n != req.npc]
         if woven:

@@ -112,6 +112,19 @@ def plain(text: str) -> str:
     return re.sub(r"[\W_]", "", text).lower()
 
 
+def named(text: str, me: str, me_ga: str) -> str:
+    """플레이어의 말로 적힌 증거를 AI 에게 줄 때 '내가'를 플레이어 이름으로 바꾼다. 그대로 주면 AI 가 제 물건으로 읽는다.
+    따옴표 안과 주고받은 메시지(→)는 남의 말이라 그대로 둔다. 영어는 바꿀 말이 없어 그대로다"""
+    batchim = me_ga.endswith("이")
+    to = {"내가": me_ga, "내": me + "의", "나는": me + ("은" if batchim else "는"), "나를": me + ("을" if batchim else "를"), "나한테": me + "한테", "나에게": me + "에게"}
+    def line(row: str) -> str:
+        if "→" in row:
+            return row
+        parts = re.split(r'("[^"]*")', row)
+        return "".join(p if i % 2 else re.sub(rf"(?<![가-힣])({'|'.join(to)})(?=\s)", lambda m: to[m[1]], p) for i, p in enumerate(parts))
+    return "\n".join(map(line, text.split("\n")))
+
+
 def whole(line: str) -> str:
     """따옴표에서 뚝 끊긴 마지막 문장은 뺀다 ("소리가 나고 '놔!'"). 한국어 문장은 따옴표로 끝나지 않는다. 그 문장뿐이면 그대로 둔다"""
     line = re.sub(r"(\S+), 아니,? \1(?=[.!?…]|$)", r"\1", line)      # '화장실이야, 아니 화장실이야'
@@ -267,7 +280,7 @@ class NpcAgent:
         pr = t.get("present_result")
         if t.get("present"):
             clue = t["content"].clues[t["present"]["clue"]]
-            lines.append(tr("npc.held_out", me_ga=me_ga, name=clue["name"]) if desk else tr("npc.shown", me=me, me_ga=me_ga, name=clue["name"], text=clue["text"]))
+            lines.append(tr("npc.held_out", me_ga=me_ga, name=clue["name"]) if desk else tr("npc.shown", me=me, me_ga=me_ga, name=clue["name"], text=named(clue["text"], me, me_ga)))
             if pr and not pr["contradiction"] and not desk:
                 lines.append(tr("npc.harmless"))
         if ns.history:                            # 이름은 지금 언어의 것으로. 하던 말은 그때 한 그대로다
@@ -327,7 +340,7 @@ class NpcAgent:
         if t.get("player_text"):
             return t["player_text"]
         if t.get("present"):
-            return tr("npc.line.present")
+            return tr("npc.line.present", name=t["content"].clues[t["present"]["clue"]]["name"])
         if t.get("share"):
             clue = t["content"].clues[t["share"]["clue"]]
             return tr("npc.line.share", name=clue["name"], text=clue["text"])

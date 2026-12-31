@@ -298,3 +298,28 @@ def test_each_character_knows_what_they_do_not_know(c, mem, s):
         assert all(u in llm.seen[-1] for u in ch["unknown"])
         hidden = [w for f in ch["facts"] if f.get("secret") for w in f.get("keywords", [])]
         assert not [w for w in hidden for x in [*ch["unknown"], *ch["press"], *ch["deflects"]] if w in x]
+
+
+def test_my_things_are_not_read_as_theirs():
+    """'내가 입고 있던 옷'을 그대로 주면 할머니가 제 옷이라고 한다. 이름으로 바꿔 준다"""
+    from app.npc_agent import named
+    to = lambda text: named(text, "한여름", "한여름이")
+    assert to("내가 그날 입고 있던 옷. 앞자락 올이 쓸려 나갔다.") == "한여름이 그날 입고 있던 옷. 앞자락 올이 쓸려 나갔다."
+    assert to('휴대폰에 "내가 그랬어"라고 쳤다. 나는 웃고 있었다.') == '휴대폰에 "내가 그랬어"라고 쳤다. 한여름은 웃고 있었다.'
+    assert to("22:36 여름 → 다인: 내가 그랬어\n내 손이 놓는다.") == "22:36 여름 → 다인: 내가 그랬어\n한여름의 손이 놓는다."
+    assert to("내일 구청에 신고할게요") == "내일 구청에 신고할게요"
+
+
+def test_shown_evidence_carries_its_name():
+    """증거 이름이 빠지면 '말없이 내미셨는데 안 보인다'고 답한다"""
+    from app.lang import tr
+    assert "젖은 카디건" in tr("npc.line.present", name="젖은 카디건")
+
+
+def test_a_quote_is_not_the_end_of_a_sentence():
+    """할머니 말이 '놔!'에서 잘리던 것"""
+    from app.psych import limit_sentences
+    line = "나는 본 게 없어. 난 몰러. 다투는 소리랑 '놔!' 하는 목소리만 들었어."
+    assert limit_sentences(line) == line
+    assert limit_sentences(line + " 귤이나 먹어.") == line
+    assert limit_sentences("창밖에서 '놔! 너까지' 하더라고. 그게 다여. 그만 물어. 가.") == "창밖에서 '놔! 너까지' 하더라고. 그게 다여. 그만 물어."
