@@ -155,7 +155,7 @@ def can_interrogate(s: GameState) -> bool:
 
 def enough(content: Content, s: GameState) -> str:
     """상장 전야의 낮에 얼마나 했나. '' 꼭 할 것이 남았다 · 'ready' 꼭 할 것은 다 했다 · 'all' 물을 것과 얻을 것까지 다 했다.
-    'all' 에는 아무것도 안 나오는 물건과 노트북은 안 친다. 무엇이 남았는지는 화면에 안 보낸다"""
+    'all' 은 깰 수 있는 거짓말까지 다 깬 때다. 아무것도 안 나오는 물건과 노트북은 안 친다. 무엇이 남았는지는 화면에 안 보낸다"""
     if s.flags.get("case") == "village" or not days.ready(content, s):
         return ""
     b = days.beat(content, s) or {}
@@ -170,12 +170,19 @@ def enough(content: Content, s: GameState) -> str:
     asks = [t for n, place in stand.items() if n != "jiho" and open_(place)      # 문지호는 서버실에서 정해진 대화만 한다
             for t in (open_topics(content.characters[n], s) if n in content.characters else extras.topics(content, s, n))]
     things = [o for o in content.objects.values() if o.get("clue") and open_(o.get("place"))]
+    for t in days.noted(content, s):                                 # 가진 증거로 깰 수 있는 거짓말이 남았으면 저절로 안 넘긴다
+        n, suspect = t.npc, t.npc in content.characters
+        if not t.lie_id or n not in stand or not open_(stand[n]) or t.lie_id in (s.npc[n].contradicted if suspect else s.flags.get("xbroken", {}).get(n, [])):
+            continue
+        lie = content.lie(n, t.lie_id) if suspect else next((x for x in content.extras[n].get("lies", []) if x["id"] == t.lie_id), None)
+        if lie and set(lie.get("contradicted_by", [])) & set(s.clues) and (not suspect or rules.lie_open(lie, s, n)):
+            return "ready"
     return "all" if all(t["heard"] for t in asks) and all(o["clue"] in s.clues for o in things) else "ready"
 
 
 def let_go(thing: str | None) -> list[dict]:
     """보여 달라는 것을 치워 버렸다. 수첩에 남고 (records.py), 형사는 더 묻지 않기로 한다"""
-    return [{"id": "me", "who": tr("player.ipo.me"), "text": tr("put_away.me", thing=thing)}] if thing else []
+    return [{"id": "me", "who": "", "text": tr("put_away.me", thing=thing)}] if thing else []
 
 
 def room_hint(content: Content, s: GameState) -> str:
@@ -191,9 +198,10 @@ def room_hint(content: Content, s: GameState) -> str:
             continue
         told[t.lie_id] = n + 1
         return tr("hint.room.show", clue=days.clue_text(content, s, have)["name"]) if n else tr("hint.room.doubt", said=t.text)
-    ask = next((t["label"] for t in open_topics(content.characters[npc], s) if not t["heard"]), None)
+    ask = next((t for t in open_topics(content.characters[npc], s) if not t["heard"] and f"ask:{npc}:{t['id']}" not in told), None)
     if ask:
-        return tr("hint.room.ask", what=ask)
+        told[f"ask:{npc}:{ask['id']}"] = 1                      # 직접 친 말로 이미 물었을 수 있다. 화제마다 한 번만 말한다
+        return tr("hint.room.ask", what=ask["label"])
     return tr("hint.room.any" if set(s.clues) - set(s.flags.get("shown", {}).get(npc, [])) else "hint.room.done")
 
 

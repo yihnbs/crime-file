@@ -64,7 +64,7 @@ const PAGE = {
   person(x) {
     const n = store.state.pages?.people?.[x.id] ?? {}; const said = saidBy(x.id);
     return [tag('main', '', tag('div', 'pic', face(x.id)), tag('div', 'txt', tag('h2', '', x.name), rows([['book.job', x.role], ['book.age', n.age ? tr('book.years', n.age) : ''], ['book.met', n.at]]), n.about ? tag('p', '', n.about) : null,
-      said.length ? tag('div', 'heard', tag('small', '', tr('book.said_n', said.length)), ...said.map((t) => tag('p', t.broken ? 'cut' : '', quote(t.text)))) : null, n.kept?.length ? tag('p', 'kept', tr('book.kept', n.kept.join(', '))) : null, said.length ? act(tr('book.say_closer'), 'J', grow) : null)), strip((p) => face(p.id))];
+      said.length ? tag('div', 'heard', tag('small', '', tr('book.said_n', said.length)), act(tr('book.say_closer'), 'J', grow), ...said.slice(-3).map((t) => tag('p', t.broken ? 'cut' : '', quote(t.text)))) : null, n.kept?.length ? tag('p', 'kept', tr('book.kept', n.kept.join(', '))) : null)), strip((p) => face(p.id))];
   },
 };
 const job = (id, p) => { const n = store.state.pages?.people?.[id]?.age; return [p?.role ?? '', n ? tr('book.years', n) : ''].filter(Boolean).join(' · '); };
@@ -78,7 +78,7 @@ function closer(x) {
 function render() {
   if (!store.state) return; if (sid !== store.state.sid) { sid = store.state.sid; Object.assign(at, { clue: null, say: null, person: null }); tab = 'clue'; big = false; }
   if (tab === 'person') at.person ??= people(store.state)[0]?.id ?? null; if (big && !list().length) big = false;
-  const v = view(); const x = now(); if (x) { at[v] = x.id; if (v !== 'person') book.saw(key(x.id)); } if (!x) big = false;
+  const v = view(); const x = now(); if (x) { at[v] = x.id; if (v !== 'person') book.saw(key(x.id)); else for (const t of saidBy(x.id)) book.saw(key(t.id, 'say')); } if (!x) big = false;
   $('.page').replaceChildren(...(x ? (big && v === 'clue' ? [closer(x)] : PAGE[v](x)) : [tag('main', 'none', tag('p', '', tr('book.no_clue')))])); el.dataset.tab = v; head();
   const l = list(); const i = spot(l) + 1;
   $('footer').replaceChildren(...[[v === 'say' ? '▲ ▼' : '◀ ▶', tr('keys.pick')], ['Tab', tr(`book.${TABS[(TABS.indexOf(tab) + 1) % 2]}`)], ...(big ? [['Esc', tr('book.small')]] : [])].flatMap(([k, t]) => [tag('kbd', '', k), tag('em', '', t)]), tag('span', '', l.length ? `${i} / ${l.length}` : ''));

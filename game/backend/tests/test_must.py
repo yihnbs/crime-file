@@ -177,6 +177,16 @@ def everything(p):
         for o, x in p.now.objects.items():
             if x.get("clue") and x["clue"] not in p.clues:
                 p.see(o)
+        st = p.store.load(p.sid)
+        for t in days.noted(p.now, st):                      # 가진 증거로 깰 수 있는 거짓말도 깬다
+            if not t.lie_id:
+                continue
+            mine = t.npc in p.now.characters
+            lie = p.now.lie(t.npc, t.lie_id) if mine else next(x for x in p.now.extras[t.npc]["lies"] if x["id"] == t.lie_id)
+            clue = next((c for c in lie["contradicted_by"] if c in p.clues), None)
+            if clue and t.lie_id not in (st.npc[t.npc].contradicted if mine else st.flags.get("xbroken", {}).get(t.npc, [])):
+                assert p.s["enough"] != "all"
+                p.post("/api/talk" if mine else "/api/extra", npc=t.npc, present={"clue": clue, "lie_id": t.id})
     raise AssertionError("아무리 해도 all 이 안 된다")
 
 
@@ -200,3 +210,12 @@ def test_room_hint_points_at_the_line_then_the_evidence_and_costs_no_question(tm
     clue = next(c["name"] for c in p.s["clues"] if c["id"] in REAL.lie("boss", "boss_home")["contradicted_by"])
     assert clue in p.post("/api/hint")["text"]
     assert p.post("/api/talk", npc="boss", room="interrogation", text="네?")["state"]["interro"]["left"] == 4
+
+
+def test_room_hint_moves_on_when_the_same_question_was_already_named(tmp_path):
+    p = Play(tmp_path, REAL)
+    p.end_day1()
+    p.post("/api/interrogate", npc="boss")
+    got = [p.post("/api/hint")["text"] for _ in range(12)]
+    asks = [t for t in got if t.startswith("아직 안 물은")]
+    assert len(set(asks)) == len(asks) and got[-1] not in asks

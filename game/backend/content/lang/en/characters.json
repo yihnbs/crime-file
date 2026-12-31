@@ -128,7 +128,7 @@
  "boss.facts.boss_beer.hear": "\\bbeers?\\b|payday|(yoon|director).*(close|memor|old days)",
  "boss.facts.boss_beer.again": "No beer has tasted better since.",
  "boss.facts.boss_diary.keywords": ["always wrote like that"],
- "boss.facts.boss_diary.text": "Director Yoon always wrote like that, even about work. The due diligence files were to be sorted out by Thursday night. I wasn't the only one who got strong words.",
+ "boss.facts.boss_diary.text": "Director Yoon always wrote like that, even about work. The due diligence files were to be sorted out by that night. I wasn't the only one who got strong words.",
  "boss.facts.boss_diary.hear": "diary|settle it",
  "boss.facts.boss_diary.again": "It was about the due diligence files. What gets settled gets settled on Monday.",
  "boss.facts.boss_finance.keywords": ["entering the numbers"],

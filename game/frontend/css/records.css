@@ -16,7 +16,7 @@
 #records dl { display: grid; grid-template-columns: calc(72 * var(--u)) 1fr; row-gap: calc(1 * var(--u)); padding: calc(6 * var(--u)) 0; border-block: calc(1 * var(--u)) solid #2a3a70; margin-bottom: calc(8 * var(--u)); } #records dl:empty { display: none; }
 #records dt { color: #a3b8ea; } #records dd { color: #f1ede2; word-break: keep-all; }
 #records .txt p { color: #f1ede2; word-break: keep-all; } #records .act { display: block; margin-top: calc(8 * var(--u)); color: #ffdf94; } #records .act kbd { margin-left: calc(6 * var(--u)); }
-#records .heard { margin-top: calc(8 * var(--u)); } #records .heard small { display: block; color: #a3b8ea; } #records .heard p { margin-bottom: calc(3 * var(--u)); } #records .cut { text-decoration: line-through; color: #8d9ac4 !important; }
+#records .heard { margin-top: calc(8 * var(--u)); } #records .heard small { color: #a3b8ea; } #records .heard .act { display: inline; margin: 0 0 0 calc(12 * var(--u)); } #records .heard p { margin-bottom: calc(3 * var(--u)); } #records .cut { text-decoration: line-through; color: #8d9ac4 !important; }
 /* 아래 한 줄 */
 #records .strip-row { flex: none; height: calc(112 * var(--u)); display: flex; align-items: center; background: #111939; padding: 0 calc(6 * var(--u)); } #records .flip { width: calc(18 * var(--u)); height: 100%; color: #a3b8ea; } #records .flip:disabled { color: #2a3a70; cursor: default; }
 #records .strip-row ul { flex: 1; display: grid; grid-template-columns: repeat(8, 1fr); gap: calc(3 * var(--u)); }

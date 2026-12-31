@@ -296,7 +296,7 @@ async function showReply(r) {
 
 /** 심문실에서는 AI 가 켜져 있으면 정해진 물음을 안 내놓는다. 직접 말하거나 증거를 들이민다. AI 가 없으면 전처럼 고른다 */
 function renderChoices(choices) {
-  if (current?.room && ai.state === 'ready') choices = [];
+  if (current?.room && ['ready', 'on'].includes(ai.state)) choices = [];
   choicesEl.replaceChildren(...choices.map((c) => chip(c.label, marks(c), () => ask({ choice: c.id }))));
 }
 /** 이미 들은 얘기(✓)와 새로 물을 수 있게 된 얘기(NEW) */
