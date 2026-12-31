@@ -25,12 +25,14 @@ function frame(t) {
   for (const m of motes) { m.a += m.v * 0.02; const pull = asking ? 0.985 : 1; m.r = m.r * pull < 30 ? 360 : m.r * pull; g.fillStyle = m.s > 0.7 ? '#5f93a5' : '#24465a'; g.fillRect(Math.round(CX + Math.cos(m.a) * m.r), Math.round(CY + Math.sin(m.a) * m.r * 0.6), 1, 1); }
   const k = Math.min(1, (t - born) / 700);
   const full = word || input.value; const pull = hit ? Math.min(1, (t - hit) / 900) : 0; glow(CX, CY, 56 + Math.min(40, full.length * 5) + pull * 60, (full ? 0.3 : 0.2) + 0.05 * Math.sin(t / 400) + pull * 0.6, pull > 0.5 ? '#5f93a5' : '#1b4655');
-  g.textBaseline = 'middle'; g.textAlign = 'center';
+  g.textBaseline = 'middle'; g.textAlign = 'center'; g.font = BIG; const wide = Math.max(g.measureText(full).width, g.measureText(input.placeholder).width * 2 / 3) / 2;      // 가운데 글의 반 폭. 안내 글은 15px 이다
   if (lights.length) lights.forEach((l, i) => {
-    const near = (1 - l.score) ** 0.75; const r = (64 + Math.max(0, full.length - 2) * 14 + near * FAR) * (1.6 - 0.6 * (1 - (1 - k) ** 3)) * (1 - pull ** 2); const x = CX + Math.cos(ANG[i]) * r; const y = CY + Math.sin(ANG[i]) * r * 0.55; const s = l.score;
+    const near = (1 - l.score) ** 0.75; g.font = `11.25px ${LANG.font}`; const size = 10 + Math.round(l.score * 22); const side = Math.max(size, g.measureText(l.name).width / 2) + 10;
+    const clear = Math.min((wide + side) / Math.abs(Math.cos(ANG[i])), (size + 48) / Math.abs(Math.sin(ANG[i]) * 0.55));      // 빛도 이름도 가운데 글에 안 닿는 거리
+    const r = Math.max(64 + near * FAR, clear) * (1.6 - 0.6 * (1 - (1 - k) ** 3)) * (1 - pull ** 2); const x = CX + Math.cos(ANG[i]) * r; const y = CY + Math.sin(ANG[i]) * r * 0.55; const s = l.score;
     for (let d = 14; d < r - 10; d += 6) { g.fillStyle = s > 0.52 ? '#4b8a8b' : '#1b3444'; g.fillRect(Math.round(CX + Math.cos(ANG[i]) * (d + 30)), Math.round(CY + Math.sin(ANG[i]) * (d + 30) * 0.55), 1, 1); }
     glow(x, y, 10 + Math.round(s * 22), 0.25 + s * 0.55, s > 0.52 ? '#ffdf94' : '#3f7285'); g.fillStyle = s > 0.52 ? '#fffdf6' : '#8fb7c4'; g.fillRect(Math.round(x) - 1, Math.round(y) - 1, 3, 3);
-    g.font = `11.25px ${LANG.font}`; g.fillStyle = s > 0.52 ? '#ffdf94' : '#7f9fae'; const half = g.measureText(l.name).width / 2 + 4; if (!hit) g.fillText(l.name, Math.round(Math.max(half, Math.min(W - half, x))), Math.round(y) + (s > 0.52 ? 20 + Math.round(s * 22) : 19));   // 밝은 빛에 이름이 묻히지 않게 빛 아래로 내린다
+    g.font = `11.25px ${LANG.font}`; g.fillStyle = s > 0.52 ? '#ffdf94' : '#7f9fae'; const half = g.measureText(l.name).width / 2 + 4; if (!hit) g.fillText(l.name, Math.round(Math.max(half, Math.min(W - half, x))), Math.round(y) + 20 + Math.round(s * 22));   // 빛에 이름이 묻히지 않게 빛 아래로 내린다
   });
   if (word && !gone) { g.font = BIG; g.fillStyle = '#fffdf6'; g.fillText(word, CX, CY); }
   if (gone) { const q = (t - gone) / 1300; if (q >= 1) { gone = 0; word = ''; root.classList.remove('spoke'); } else for (const b of bits) if (q < b.live) { g.fillStyle = q > b.live * 0.6 ? '#3f7285' : '#cfe3e8'; g.fillRect(Math.round(b.x + b.dx * q * q), Math.round(b.y + b.dy * q * q + q * 6), 1, 1); } }
