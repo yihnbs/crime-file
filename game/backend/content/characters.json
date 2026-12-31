@@ -96,6 +96,8 @@
       {"id": "boss_victim", "hear": "@", "topic": "victim", "reveal": {"always": true}, "text": "@", "again": "@"},
       {"id": "boss_fight", "hear": "@", "topic": "victim", "testimony": true, "reveal": {"always": true}, "text": "@", "again": "@"},
       {"id": "boss_beer", "hear": "@", "topic": "victim", "reveal": {"after_clue": "K2"}, "keywords": "@", "text": "@", "again": "@"},
+      {"id": "boss_diary", "hear": "@", "topic": "victim", "reveal": {"after_clue": "T4"}, "keywords": "@", "text": "@", "again": "@"},
+      {"id": "boss_finance", "hear": "@", "topic": "company", "testimony": true, "reveal": {"after_contradiction": "boss_home"}, "keywords": "@", "text": "@", "again": "@"},
       {"id": "boss_ipo", "hear": "@", "topic": "company", "reveal": {"always": true}, "text": "@", "again": "@"},
       {"id": "boss_doc", "hear": "@", "topic": "company", "testimony": true, "reveal": {"always": true}, "text": "@", "again": "@"},
       {"id": "boss_press", "hear": "@", "topic": "company", "reveal": {"always": true}, "text": "@", "again": "@"},

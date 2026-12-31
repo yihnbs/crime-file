@@ -516,6 +516,7 @@ export async function converse(c) {
       if (r.weave) { r = await trade(r, { id, name }, (reply) => c.send({ topic: got.topic, reply })); }
       if (r.contradiction) await strike(id);
       for (const l of r.lines) await speakLines(id, name, [l.text], l.face);
+      if (r.mine) await speakLines(id, name, [{ text: r.mine }], 0);
       c.after?.(r); event = r.event;
     }
   } finally {

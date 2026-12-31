@@ -24,6 +24,7 @@ from .content import Content
 from .lang import BASE, PerLang, again, fill, packed, tr
 from .hear import fits
 from .llm import Health
+from .suspect import says
 from .memory import Memory, cosine, grams, tag
 from .npc_agent import NpcAgent, Player
 from .rules import add_clue
@@ -353,6 +354,8 @@ class Witness:
             think.keep(r["line"])
             out["steps"] = think.steps
         face = {"normal": 0, "nervous": 1, "sad": 2}.get(r["emotion"], 3)
+        if text and re.search(r"보여|꺼내|내놔|show|hand (it|that)|let me see", text, re.I) and says("stowed", r["line"]):      # 보여 달라는 것을 치워 버렸다. 더 묻지 않기로 한다
+            out["mine"] = tr("w.put_away")
         return out | {"lines": [{"face": face, "text": r["line"]}], "panel": r["panel"]}
 
     def _spoken(self, s: GameState, npc: str, text: str) -> str | None:
