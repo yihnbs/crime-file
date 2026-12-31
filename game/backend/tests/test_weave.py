@@ -266,3 +266,12 @@ def test_no_later_words_on_the_first_day(c):
             if not t.get("unlock"):
                 mine = " ".join(l["text"] for l in ask(c, sid, npc, choice=t["id"])["weave"] or [] if l["who"] == "me")
                 assert mine and not FORBIDDEN.search(mine), f"{npc}.{t['id']}: {mine}"
+
+
+def test_what_goes_in_the_notebook_is_marked_on_the_last_line():
+    """수첩에 적었다는 알림은 그 말을 다 듣고 나서 뜬다"""
+    from app import extras
+    out = {"contradiction": False, "new_testimonies": ["x"]}
+    rows = [{"text": "가"}, {"text": "나"}]
+    extras._mark(rows, out)
+    assert "noted" not in rows[0] and rows[1]["noted"] == ["x"]

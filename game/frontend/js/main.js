@@ -262,7 +262,7 @@ async function phoneCall(lines, scene = '') {
   const [ringLine, ...rest] = lines;   // 효과음은 scenes.json 각 줄의 sfx
   let ringing = true;
   (async () => { while (ringing) { sfx.ring(); await wait(1500); } })();
-  await say([{ ...ringLine, portrait: null, auto: 3200 }], { keepOpen: true });   // 클릭하면 바로 받는다
+  await say([{ ...ringLine, portrait: null }], { keepOpen: true });
   ringing = false;
   if (skipped()) { await say(rest); return; }        // 도입부를 건너뛰는 중이면 받는 소리도 없이 지난 대화에만 남긴다
   sfx.pickup();

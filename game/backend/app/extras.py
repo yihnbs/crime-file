@@ -135,6 +135,12 @@ def talk(content: Content, s: GameState, npc: str, topic: str | None = None,
     return {"lines": lines, "face": face, "topics": topics(content, s, npc), "new_testimonies": new_t, "contradiction": contradiction, "then": follow}
 
 
+def _mark(rows: list[dict], out: dict) -> None:
+    """거짓말이 드러난 것은 첫마디에, 수첩에 적는 것은 다 듣고 난 끝마디에"""
+    rows[0]["clash"] = out["contradiction"]
+    rows[-1]["noted"] = out["new_testimonies"]
+
+
 def answer(content: Content, s: GameState, npc: str, topic: str) -> dict:
     """고른 화제: 내가 묻고 이 사람이 대답한다. 장면처럼 적힌 대답(then)은 내 질문이 그 앞에 온다"""
     row = next((t for t in content.extras[npc]["topics"] if t["id"] == topic), {})
@@ -143,7 +149,7 @@ def answer(content: Content, s: GameState, npc: str, topic: str) -> dict:
     if not out["lines"]:
         return out | {"then": [{"who": "me", "text": t} for t in mine[:1]] + days._all(out["then"])}
     rows = [{"who": npc, "text": t, "face": out["face"]} for t in out["lines"]]
-    rows[0] |= {"noted": out["new_testimonies"], "clash": out["contradiction"]}
+    _mark(rows, out)
     return out | {"lines": [], "weave": weave.between(mine, rows)}
 
 
@@ -157,8 +163,8 @@ def trade(content: Content, s: GameState, npc: str, topic: str, woven, reply: in
         out = talk(content, s, npc, topic)
         got.update({k: out[k] for k in got})
         rows = [{"who": npc, "text": t, "face": out["face"]} for t in out["lines"]]
-        for r in rows[:1]:
-            r |= {"noted": out["new_testimonies"], "clash": out["contradiction"]}
+        if rows:
+            _mark(rows, out)
         return rows
     rows, ask = woven.step(reply, do)
     if ask is None and topic not in _heard(s, npc):
