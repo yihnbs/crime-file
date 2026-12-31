@@ -517,3 +517,14 @@ def test_the_lie_shows_after_i_say_what_was_different(p):
     rows = p.post("/api/extra", npc="owner", topic="thu")["weave"]
     at = next(i for i, r in enumerate(rows) if r.get("clash"))
     assert "손을 10분" in rows[at - 2]["text"] and "평소랑 똑같았다고" in rows[at - 1]["text"] and "준호" in rows[at]["text"]
+
+
+def test_senior_says_when_the_envelope_is_full(p):
+    """칸마다 증거가 몇 개 필요한지 처음부터 보이고, 다 채우면 선배가 말해 준다. 이름이 틀려도 똑같이 말한다"""
+    p.until("d3_pm")
+    see(p, "g_stairs")
+    p.until("final_pick")
+    assert [x["count"] for x in p.s["beat"]["slots"]] == [1, 1, 2]
+    assert p.post("/api/final", do="name", name="boss")["done"] is None
+    said = [p.post("/api/final", do="put", slot=slot, clue=c)["done"] for slot, cs in NEED.items() for c in cs]
+    assert said[:-1] == [None] * 3 and "다 넣었네" in said[-1]

@@ -12,6 +12,7 @@ import { lookBack } from './ui/lookback.js';
 import { lapse } from './ui/lives.js';
 import { notebook } from './ui/notebook.js';
 import { offer } from './ui/offer.js';
+import { seal } from './ui/seal.js';
 import { laptop } from './ui/laptop.js';
 import { chatExtra, write } from './ui/dialog.js';
 import { dress } from './village/places.js';
@@ -121,21 +122,20 @@ async function envelope(b) {
     const f = now(); const who = f.suspects.find((p) => p.id === f.name);
     const pick = await answer({ id: null, name: '', text: f.text, stay: true, tools: true, options: [
       { id: 'name', text: tr('pick.name', who?.name ?? tr('pick.empty')) },
-      ...f.slots.map((x) => ({ id: x.id, text: tr('pick.slot', x.label, x.clues.map(nameOf).join(', ') || tr('pick.empty')) })), { id: 'close', text: tr('pick.close') }] });
+      ...f.slots.map((x) => ({ id: x.id, text: tr('pick.slot', x.label, x.clues.length ? (x.full ? x.clues.map(nameOf).join(', ') : tr('pick.more', x.clues.map(nameOf).join(', '))) : tr(x.count > 1 ? 'pick.two' : 'pick.empty')) })), { id: 'close', text: tr('pick.close') }] });
     if (pick === null) continue;
     if (pick === 'name') {
       closeDialog();
       const id = await choose({ cls: 'interro-pick', title: tr('pick.title'), lead: f.text, people: f.suspects.map((p) => ({ ...p, role: tr(`role.${p.id}`) })), skip: f.none, tools: [[tr('keys.book'), 'N', () => notebook.open()], [tr('keys.laptop'), 'L', () => laptop.open()]] });
-      const r = await api.final({ do: 'name', name: id }); if (r.line) await tell([{ id: null, text: r.line }]);
+      const r = await api.final({ do: 'name', name: id }); if (r.line) await tell([{ id: null, text: r.line }]); if (r.done) await senior(r.done);
       if (id) continue;                               // 아무도 안 골랐으면 빈 봉투를 닫을지 바로 묻는다
     } else if (pick !== 'close') {
-      const x = f.slots.find((v) => v.id === pick); let what = 'add';
-      if (x.clues.length) what = await answer({ id: null, name: '', text: x.label, stay: true, tools: true, options: [...(x.full ? [] : [{ id: 'add', text: tr('pick.add') }]), ...x.clues.map((c) => ({ id: `-${c}`, text: tr('pick.take', nameOf(c)) })), { id: 'back', text: tr('pick.again') }] });
-      if (what === 'add') { const clue = await evidence(); if (clue) { const r = await api.final({ do: 'put', slot: x.id, clue }); if (!r.ok) sfx.deny(); if (r.line) await senior(r.line); } }
-      else if (what?.startsWith('-')) await api.final({ do: 'take', slot: x.id, clue: what.slice(1) });
+      const x = f.slots.find((v) => v.id === pick); if (x.full) { await tell([{ id: null, text: tr('pick.full') }]); continue; }
+      const clue = await evidence(); if (clue) { const r = await api.final({ do: 'put', slot: x.id, clue }); if (!r.ok) sfx.deny(); if (r.line) await senior(r.line); if (r.done) await senior(r.done); }      // 안 맞는 증거는 안 들어간다. 그러니 뺄 것도 없다
       continue;
     }
     const g = now(); const gap = g.name && !g.slots.every((x) => x.full); const sure = await ask(g.closing, [...(gap && g.back ? [{ id: 'back', text: tr('pick.back') }] : []), { id: 'close', text: tr(gap ? 'pick.anyway' : 'pick.yes') }, { id: 'again', text: tr('pick.again') }]);
+    if (sure === 'close') { closeDialog(); await seal(!!g.name || g.slots.some((x) => x.clues.length)); }
     if (sure === 'close' || sure === 'back') await api.final({ do: sure });
   }
   closeDialog();

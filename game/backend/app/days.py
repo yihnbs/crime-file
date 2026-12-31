@@ -535,6 +535,11 @@ def _full(s: GameState, slot: dict) -> bool:
     return len(_filled(s, slot)) >= slot.get("need", 1)
 
 
+def _done(s: GameState, b: dict) -> str | None:
+    """이름도 칸도 다 찼으면 선배가 하는 말. 이름이 맞는지는 말하지 않는다"""
+    return b.get("done") if s.flags.get("accused") and all(_full(s, x) for x in b["slots"]) else None
+
+
 def final(content: Content, s: GameState, do: str, name=None, slot=None, clue=None) -> dict:
     """봉투. 증거가 칸에 맞는지는 이름과 상관없이 정한다. 그래야 돌려주는 말로 이름이 새지 않는다"""
     b = beat(content, s)
@@ -548,7 +553,7 @@ def final(content: Content, s: GameState, do: str, name=None, slot=None, clue=No
             s.flags.pop("accused", None)
         else:
             s.flags["accused"] = name
-        return {"ok": True, "line": _words(content, s, b["wrote"]) if first and b.get("wrote") else None}
+        return {"ok": True, "line": _words(content, s, b["wrote"]) if first and b.get("wrote") else None, "done": _done(s, b) if first else None}
     if do in ("put", "take"):
         x = next((x for x in b["slots"] if x["id"] == slot), None)
         if not x or clue not in s.clues:
@@ -560,9 +565,10 @@ def final(content: Content, s: GameState, do: str, name=None, slot=None, clue=No
         if clue not in x["ok"]:
             note(s, "show", clue, ok=False, beat=b["id"])
             return {"ok": False, "line": x["no"].get(clue, x["no"]["default"])}
-        if clue not in have:
+        new = clue not in have
+        if new:
             have.append(clue)
-        return {"ok": True, "line": b["fits"] if _full(s, x) else x.get("part", {}).get(clue, b["fits"])}
+        return {"ok": True, "line": b["fits"] if _full(s, x) else x.get("part", {}).get(clue, b["fits"]), "done": _done(s, b) if new else None}
     if do == "back":
         if not b.get("back") or s.flags.get("looked_back"):
             raise Stuck("back")
@@ -601,7 +607,7 @@ def public(content: Content, s: GameState) -> dict:
         part = any(_filled(s, x) and not _full(s, x) for x in b["slots"])      # 넣기는 했는데 모자란 칸
         who, known = s.flags.get("accused"), people(content)
         row |= {"text": b["text"], "none": b["none"], "suspects": [{"id": i, "name": known[i]["name"]} for i in b["suspects"]], "name": who,
-                "slots": [{"id": x["id"], "label": x["label"], "clues": _filled(s, x), "full": _full(s, x)} for x in b["slots"]],
+                "slots": [{"id": x["id"], "label": x["label"], "clues": _filled(s, x), "full": _full(s, x), "count": x.get("need", 1)} for x in b["slots"]],
                 "closing": b["blank"] if not who else b["short"].format(slots=", ".join(empty)) if empty else b.get("thin", b["blank"]) if part else b["full"],
                 "back": bool(b.get("back")) and not s.flags.get("looked_back")}
     return out | {"beat": row}

@@ -758,6 +758,7 @@
  "beats.final_pick.none": "I can't choose anyone",
  "beats.final_pick.wrote": "I write {accused}. The pen is printed with 'If in doubt, hang up'.",
  "beats.final_pick.fits": "Put it in.",
+ "beats.final_pick.done": "All right, the evidence is all in. Now seal the envelope.",
  "beats.final_pick.full": "This is how it goes in. No changing it after. Close it?",
  "beats.final_pick.short": "Still empty: {slots}. Like this, it's an accident.",
  "beats.final_pick.thin": "One isn't enough for this slot.",
