@@ -11,7 +11,7 @@ STAND = '똑바로 가만히 서 있고 두 팔은 몸 옆에 자연스럽게 �
 P = {
  'rookie': ('맹기우', '목격자', '이십대 중반 남자 신입 형사. 짧은 검은 머리, 정수리에서 한 가닥이 위로 뻗쳐 있다. 남색 정장 재킷, 흰 셔츠, 비뚤게 맨 노란 넥타이, 진한 남색 정장 바지. 가슴 주머니에 작은 수첩과 볼펜. 신발은 안 신고 끝이 젖은 회색 양말만 신었다.',
             '똑바로 서서 자기 검은 구두 한 켤레를 두 팔로 가슴 아래에 안고 있다. 팔꿈치는 몸 밖으로 벌어져서, 몸 너비가 두 번째 그림의 남자가 팔을 내린 너비와 똑같다. 어깨를 움츠리지 않는다. 뒷모습에서는 구두가 안 보인다.'),
- 'det': ('형사 (나)', '상장 전야', '삼십대 남자 형사. 헝클어진 짧은 검은 머리, 옅은 수염. 무릎까지 오는 베이지색 트렌치코트를 앞을 열고 입었다. 흰 셔츠, 짙은 빨간 넥타이, 검은 바지, 짙은 갈색 구두.', STAND),
+ 'det': ('형사 (나)', '상장 전야', '삼십대 남자 형사. 헝클어진 짧은 검은 머리. 무릎까지 오는 베이지색 트렌치코트를 앞을 열고 입었다. 흰 셔츠, 짙은 빨간 넥타이, 검은 바지, 짙은 갈색 구두.', STAND),
  'sua': ('백수아', '상장 전야', '27살 여자 회사원. 갈색 단발머리에 앞머리, 은색 머리핀. 크림색 카디건, 흰 셔츠, 파란 줄 사원증, 무릎 위까지 오는 남색 치마, 검은 구두.', STAND),
  'boss': ('강태오', '상장 전야', '사십대 남자 대표. 뒤로 넘긴 검은 머리에 흰머리가 조금 섞였다. 남색 정장 재킷, 검은 목폴라, 옷깃에 작은 금색 배지, 남색 정장 바지, 검은 구두.', STAND),
  'sunja': ('오순자', '상장 전야', '육십대 여자 미화원. 짧은 회색 파마머리. 하늘색 셔츠, 무릎까지 오는 초록색 앞치마, 남색 바지, 검은 신발.', STAND, True),
@@ -36,6 +36,7 @@ P = {
  'minsanghyeok': ('민상혁', '목격자, 새 얼굴', '38세 남자 형사. 옆을 바짝 깎은 아주 짧은 머리, 각진 턱, 넓은 어깨. 진한 와인색 목폴라 스웨터, 무릎까지 오는 회색 모직 코트, 검은 바지, 검은 구두.', STAND),
  'parkmallye': ('박말례', '목격자, 새 얼굴', '74세 할머니 환자. 곧은 새하얀 단발머리에 자주색 머리핀, 목에 건 돋보기안경. 연분홍 세로줄 환자복 윗옷과 바지, 진한 보라색 누빔 조끼. 자기 오른쪽 발목에 흰 붕대, 두 발에 회색 슬리퍼.', '똑바로 서 있고 등이 아주 조금 굽었다. 두 팔은 몸 옆에 내렸다. 지팡이는 없고 손에는 아무것도 없다.'),
 }
+MORE = {'det': '''이 사람은 얼굴만 초상화보다 잘생기게 다듬어 줘. 누구인지는 그대로 알아보여야 해. 눈을 조금 더 크고 또렷하게 뜨고, 눈매는 시원하고 차분하게. 정면의 두 눈동자에는 왼쪽 위 같은 자리에 하얀 빛 점을 도트 한 개씩 찍어. 옆모습의 눈동자에도 한 개 찍어. 눈썹은 너무 두껍지 않게 살짝 올라가고, 콧대는 곧고, 턱선은 갸름하고 깔끔하게. 다크서클, 눈 밑 그늘, 수염, 입가 주름은 그리지 마.'''}      # 유빈: 형사를 더 잘생기게, 안광도
 FACE = {'minsanghyeok', 'parkmallye'}          # 게임에 아직 없는 두 사람. 유빈이 뽑아 온 얼굴의 첫 칸을 초상화로 쓴다
 
 
@@ -53,7 +54,7 @@ def body(i, look, pose, pink):
 
 도트 크기가 제일 중요해. 두 번째 그림처럼 도트 하나하나가 크고 네모나게 보여야 해. 한 사람의 키는 도트 88개, 얼굴 너비는 도트 24개쯤이야. 초상화의 촘촘한 도트를 그대로 쓰지 말고, 이 큰 도트로 옮겨 그려. 모든 도트는 크기가 똑같고, 모눈종이처럼 반듯한 칸에 딱 맞아야 해. 도트 하나보다 가는 선, 흐린 색, 번진 색은 쓰지 마.
 
-얼굴은 작아도 누구인지 바로 알아보게 단순하고 또렷하게. 눈은 흰자와 검은 눈동자가 나뉘어 보이고, 정면에서는 두 눈의 높이와 크기와 도트 수가 똑같아. 눈썹과 입은 진한 색 한 줄로 분명하게 그려. 안경이 있으면 테가 끊기지 않게 진한 색 한 줄로 이어. 잔주름과 작은 점은 빼.
+얼굴은 작아도 누구인지 바로 알아보게 단순하고 또렷하게. 눈은 흰자와 검은 눈동자가 나뉘어 보이고, 정면에서는 두 눈의 높이와 크기와 도트 수가 똑같아. 눈썹과 입은 진한 색 한 줄로 분명하게 그려. 안경이 있으면 테가 끊기지 않게 진한 색 한 줄로 이어. 잔주름과 작은 점은 빼.{chr(10) * 2 + MORE[i] if i in MORE else ''}
 
 가로로 긴 3:2 한 장에 같은 사람을 셋 나란히. 왼쪽은 정면, 가운데는 오른쪽을 보는 옆모습, 오른쪽은 뒷모습. 셋 다 머리끝부터 발끝까지 보이고, 키와 발 높이가 같고, 서로 닿지 않아.
 
@@ -76,7 +77,7 @@ def pictures():
             out.paste(one, (208 + k * 416 - one.width // 2, 768 - one.height), one)
         out.save(PIC / ratio_of(i, pink))
     for i, p in P.items():
-        if i in FACE: im = Image.open(HERE / f'여기에_넣기/{i}_face.png').convert('RGB'); im.crop((24, 24, im.width // 2 - 24, im.height // 2 - 12)).resize((900, 900), Image.LANCZOS).save(PIC / f'얼굴_{i}.png'); continue
+        if i in FACE: im = Image.open(HERE / f'여기에_넣기/이전/{i}_face.png').convert('RGB'); im.crop((24, 24, im.width // 2 - 24, im.height // 2 - 12)).resize((900, 900), Image.LANCZOS).save(PIC / f'얼굴_{i}.png'); continue
         im = Image.open(ASSETS / f'bust_{i}.png').convert('RGBA'); w = META.get(i, [im.width // 4])[0]
         one = im.crop((0, 0, w, im.height)).resize((w * 4, im.height * 4), Image.NEAREST)
         out = Image.new('RGB', (900, 900), PINK if len(p) > 4 else GREEN); out.paste(one, ((900 - one.width) // 2, 900 - one.height), one); out.save(PIC / f'얼굴_{i}.png')
@@ -98,7 +99,7 @@ section>button{margin-top:14px}button{font:inherit;color:#12162a;background:#ffd
 pre{white-space:pre-wrap;font:inherit;font-size:15px;color:#c9d0e8;margin:14px 0 0;max-height:150px;overflow:auto;border-left:2px solid #333b60;padding-left:14px}
 </style><main><h1>전신 다시 그리기</h1>
 <p>한 사람마다 단추를 번호 순서대로 누르고, 누를 때마다 그림 만드는 곳에 붙여 넣는다. 초상화가 첫 번째, 도트 크기 그림이 두 번째다.</p>
-<p>받은 그림은 적힌 파일 이름으로 「여기에_넣기_2」 폴더에 넣는다. 자동으로 돌릴 때는 「프롬프트.json」과 「그림」 폴더를 쓴다.</p>
+<p>받은 그림은 적힌 파일 이름으로 「여기에_넣기」 폴더에 넣는다. 자동으로 돌릴 때는 「프롬프트.json」과 「그림」 폴더를 쓴다.</p>
 <nav>%NAV%</nav>%BODY%</main><script>
 const say=(b,t)=>{b.dataset.t??=b.textContent;b.textContent=t;clearTimeout(b.k);b.k=setTimeout(()=>b.textContent=b.dataset.t,1400)};
 document.addEventListener('click',async(e)=>{const b=e.target.closest('button');if(!b)return;const s=b.closest('section');try{
