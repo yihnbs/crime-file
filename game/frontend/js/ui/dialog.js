@@ -360,7 +360,7 @@ const TOOL = { KeyN: press1('.present'), KeyL: press1('.open-lt'), KeyP: () => p
 menu({
   on: () => isOpen() && !talkEl.classList.contains('hidden') && !notebook.isOpen() && !laptop.isOpen() && !document.querySelector('.modal:not(.hidden)'),
   items: () => [...talkEl.querySelectorAll('.choices button, .field, .row button')], input: freeInput,
-  first: () => (el.classList.contains('answer') ? choicesEl.firstElementChild : freeInput.disabled ? $('.bye') : freeInput),
+  first: () => (el.classList.contains('answer') || el.classList.contains('told') ? choicesEl.firstElementChild : freeInput.disabled ? $('.bye') : freeInput),
   blank: () => penned?.(''),                       // 빈칸만 치고 Enter
   empty: (e) => (penned ? (e.key === 'Enter' && penned(''), null) : null) ?? choicesEl.querySelector('.btn:not(.heard)') ?? choicesEl.firstElementChild,                                         // 할 말이 없으면 물어볼 이야기로
   esc(full) { if (full) freeInput.value = ''; else if (penned) return true; else if (el.classList.contains('stay')) return true; else if (current?.room) aim($('.bye')); else $('.bye').click(); return true; },   // 심문은 되돌릴 수 없으니 끝내기를 비추기만 한다
@@ -454,6 +454,7 @@ export async function chatExtra(id) {
     $('.bye span').textContent = tr('talk.bye');
     while (!event) {
       if (!r.after?.length) { nameEl.textContent = x.name; setPortrait(`${id}_f0`); }      // 뒤따르는 줄이 있었으면 그 줄이 그대로 남아 있다. 지문이 이 사람 말로 보이지 않게
+      el.classList.toggle('told', r.typed === false);      // 정해진 말만 할 수 있는 사람: 말 치는 칸을 안 내놓는다
       const pick = await topicMenu(r.topics);
       if (!pick) break;
       let ask;
@@ -483,7 +484,7 @@ export async function chatExtra(id) {
     toast(e.message, 'warn');
   } finally {
     extraPick = null; setBusy(false);
-    el.classList.remove('extra');
+    el.classList.remove('extra', 'told');
     sfx.close();
     close();
     mood.dayBgm();               // 모순 음악이 흐르고 있었으면 장소의 곡으로. 아니면 그대로 이어진다

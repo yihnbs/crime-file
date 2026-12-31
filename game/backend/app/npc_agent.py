@@ -30,6 +30,7 @@ from .state import GameState, Testimony
 class Player:
     """플레이어가 누구인지. 사건마다 다르다. 글은 server.json 의 player.<사건>.* 에 있다"""
     case: str = "ipo"
+    small: bool = False       # 아는 게 몇 줄뿐인 사람과 말한다: 마을 사람들, 상장 전야의 조연 (app/village_minds.py)
 
     def __getattr__(self, name: str) -> str:
         if name.startswith("_"):
@@ -91,7 +92,7 @@ def _list(rows) -> str:
 
 
 def build_system(ch: dict, player: Player = Player()) -> str:
-    return tr("npc.village.system" if player.case == "village" else "npc.system", game=player.game, me=player.me, me_ga=player.me_ga, who=player.who, natural=player.natural, name=ch["name"], role=ch["role"], persona=ch["persona"],
+    return tr("npc.village.system" if player.small else "npc.system", game=player.game, me=player.me, me_ga=player.me_ga, who=player.who, natural=player.natural, name=ch["name"], role=ch["role"], persona=ch["persona"],
               speech_style=ch["speech_style"], tells=_list(ch["tells"]), emotions=", ".join(ch["emotions"]), evade=ch.get("evade") or tr("npc.evade"),
               unknown=tr("npc.unknown", list=_list(ch["unknown"])) if ch.get("unknown") else "")
 
@@ -430,6 +431,12 @@ class NpcAgent:
             if f.get("testimony"):
                 add_testimony(fid, f["text"], f.get("lie_id"))
 
+        kept = None                             # 끝내 안 보여 준 물건. 처음 한 번만 화면에 알린다
+        if desk and t.get("ok") and desk.kept:
+            rows = s.flags.setdefault("put_away", {}).setdefault(npc, [])
+            if not any(plain(desk.kept) in plain(r) or plain(r) in plain(desk.kept) for r in rows):
+                rows.append(kept := desk.kept)
+
         contradiction = bool(t.get("present_result") and t["present_result"]["contradiction"])
         if contradiction:
             s.flags[f"{npc}_contradicted"] = True
@@ -457,7 +464,7 @@ class NpcAgent:
                  "engine": MockLLM.name if self._scripted(t) else getattr(self.llm, "name", "?") + (tr("npc.script_error") if llm_failed else ""),
                  "mind": mind_rows}
         return {"result": {"line": line, "emotion": emotion, "panel": panel, "new_testimonies": new_testimonies, "contradiction": contradiction,
-                           **({"steps": desk.steps, "free": free} if desk else {})}}
+                           **({"steps": desk.steps, "free": free} if desk else {}), **({"put_away": kept} if kept else {})}}
 
     def spent(self, s: GameState) -> bool:
         """이 판에서 쓸 AI 횟수를 다 썼나. 그 뒤로는 AI 가 꺼진 것처럼 대본으로 이어진다"""

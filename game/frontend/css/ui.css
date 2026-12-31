@@ -88,6 +88,7 @@ body.village #hud { --rail: #2a1c14e6; --rule: #7a5634; }
 #dialog .topic.heard::after { content: '✓'; } .btn.new::after, .new-tag { content: 'NEW'; font: var(--s) / 1 var(--font-small); color: var(--lamp); }
 #dialog.extra :is(.share, .open-lt, .left), #dialog .open-nb { display: none; } #dialog.answer.tools :is(.open-nb, .open-lt) { display: flex; }   /* tools: 고르는 동안 수첩과 노트북을 펴 볼 수 있다 (지목) */
 #dialog:not(.interro) .hint, #dialog.interro .bye kbd { display: none; }      /* 심문은 Esc 로 안 끝난다: 끝내기를 골라 Enter */
+#dialog.told .free { display: none; }
 #dialog.still .box { min-height: calc(92 * var(--u)); }
 #dialog.interro .name::after { content: 'REC'; font: var(--s) / 1 var(--font-small); color: var(--red); margin-left: calc(9 * var(--u)); padding-left: calc(9 * var(--u)); background: linear-gradient(var(--red) 0 0) 0 50% / calc(5 * var(--u)) calc(5 * var(--u)) no-repeat; animation: rec 1.6s steps(1) infinite; }
 @keyframes rec { 60% { background-size: 0 0; } }

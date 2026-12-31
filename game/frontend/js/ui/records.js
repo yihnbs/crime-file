@@ -64,7 +64,7 @@ const PAGE = {
   person(x) {
     const n = store.state.pages?.people?.[x.id] ?? {}; const said = saidBy(x.id);
     return [tag('main', '', tag('div', 'pic', face(x.id)), tag('div', 'txt', tag('h2', '', x.name), rows([['book.job', x.role], ['book.age', n.age ? tr('book.years', n.age) : ''], ['book.met', n.at]]), n.about ? tag('p', '', n.about) : null,
-      said.length ? tag('div', 'heard', tag('small', '', tr('book.said_n', said.length)), ...said.map((t) => tag('p', t.broken ? 'cut' : '', quote(t.text)))) : null, said.length ? act(tr('book.say_closer'), 'J', grow) : null)), strip((p) => face(p.id))];
+      said.length ? tag('div', 'heard', tag('small', '', tr('book.said_n', said.length)), ...said.map((t) => tag('p', t.broken ? 'cut' : '', quote(t.text)))) : null, n.kept?.length ? tag('p', 'kept', tr('book.kept', n.kept.join(', '))) : null, said.length ? act(tr('book.say_closer'), 'J', grow) : null)), strip((p) => face(p.id))];
   },
 };
 const job = (id, p) => { const n = store.state.pages?.people?.[id]?.age; return [p?.role ?? '', n ? tr('book.years', n) : ''].filter(Boolean).join(' · '); };

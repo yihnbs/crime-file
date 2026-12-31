@@ -697,3 +697,43 @@ def test_quotes_in_the_lookback_were_really_said():
     data = json.dumps([{k: v for k, v in V.days.items() if k != "lookback"}, V.extras, V.objects], ensure_ascii=False)
     quotes = [q for m in V.days["lookback"]["moments"] for l in m["lines"] for q in re.findall(r"에게 「([^」{]+)」", l["text"])]
     assert quotes and not [q for q in quotes if q not in data]
+
+
+# ------------------------------------------------------------------ 상장 전야의 조연도 아는 만큼은 스스로 답한다 (content/extra_minds.json)
+def aide_game(tmp_path, *turns):
+    from app.content import load_content as ipo
+    llm, store = Fake(*turns), Store(tmp_path / "ipo.db")
+    web = TestClient(create_app(content=ipo(), store=store, memory=Memory(days.shelf(ipo()), FakeEmbedder()), llm=llm))
+    sid = web.post("/api/new", json={}).json()["sid"]
+    return NS(llm=llm, store=store, sid=sid, tell=lambda npc, lang="ko", **kw: web.post("/api/extra", json={"sid": sid, "npc": npc, **kw}, headers={"X-Lang": lang}).json())
+
+
+def test_the_guard_answers_typed_words_from_what_is_open_only(tmp_path):
+    g = aide_game(tmp_path, [look()], reply("볼펜 아직 잘 나와요."))
+    assert g.tell("guard")["typed"] is True and g.tell("guard", lang="en")["typed"] is False
+    r = g.tell("guard", text=ODD)
+    assert r["lines"] == ["볼펜 아직 잘 나와요."] and r["new_testimonies"] == []
+    sent = str([g.llm.kw["system"], *g.llm.sent])
+    assert "밤새 자리 안 비웠습니다" in sent and "형사" in sent and "마을" not in sent
+    assert "10시쯤에 30분" not in sent and "임원 카드" not in sent      # 안 깨진 거짓말, 아직 안 열린 화제는 안 간다
+
+
+def test_after_the_lie_breaks_the_guard_knows_he_was_caught(tmp_path):
+    g = aide_game(tmp_path, [look()], reply("네."))
+    s = g.store.load(g.sid)
+    s.flags["xbroken"] = {"guard": ["guard_desk"]}
+    g.store.save(s)
+    g.tell("guard", text=ODD)
+    sent = str(g.llm.sent)
+    assert "10시쯤에 30분" in sent and "밤새 자리 안 비웠습니다" not in sent
+
+
+def test_an_aide_who_puts_something_away_makes_me_stop_asking(tmp_path):
+    g = aide_game(tmp_path, reply("벌써 집어넣었어요.", put_away="순찰 일지"))
+    r = g.tell("guard", text="그 종이 좀 보여 주세요 " + ODD)
+    assert r["after"][-1]["id"] == "me" and "순찰 일지" in r["after"][-1]["text"] and r["state"]["pages"]["people"]["guard"]["kept"] == ["순찰 일지"]
+
+
+def test_without_ai_there_is_no_box_to_type_in(tmp_path):
+    p = Play(tmp_path)
+    assert p.post("/api/extra", npc="chunho")["typed"] is False

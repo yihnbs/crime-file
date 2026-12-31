@@ -291,6 +291,7 @@
   "9. Do not write actions or expressions in parentheses or asterisks.",
   "10. Do not add things {me} did not ask about this time. Do not tell everything you found. Say only what answers this question, in one or two sentences, and stop there.",
   "11. Keep the way of speaking in [Who you are] to the end.",
+  "12. When asked to show or hand over a thing and you do not show it, do not promise to show it now or later. Say flatly that you have just hurriedly put it away, tucked it in or shut it up, and write the name of the thing in put_away. Say you threw it out only for trifles such as tissues or empty cups. This does not count as making things up. Otherwise put_away is an empty string.",
   "",
   "[What you would never do]",
   "{never}",
@@ -392,5 +393,18 @@
  "hint.room.show": "Try putting \"{clue}\" up against that.",
  "hint.room.ask": "There is something I haven't asked yet: \"{what}\".",
  "hint.room.any": "There's evidence they haven't seen. Show it piece by piece and watch their face.",
- "hint.room.done": "I won't get more out of them with what I have. I can end it here."
+ "hint.room.done": "I won't get more out of them with what I have. I can end it here.",
+ "put_away.me": "{thing}. Asking again won't get me a look. I'll write it down and let it go.",
+ "npc.put_away": "[Things you have already put away] {list} — if asked again, just say briefly that you put it away. Do not show it.",
+ "npc.fix.promise": "You promised to show something. You cannot show it here. Say you have already put it away, write its name in put_away, and call reply again.",
+ "guard.promise": "^(?!.*(\\?|n't|not|never)).*\\b(I'll|I will|let me) (show|get|fetch|bring|find) (it|you|them|that)\\b",
+ "npc.aide.day1": "It is Friday. Last night CFO Yoon Jaekyung died in this company and was found this morning. The company goes public on Monday.",
+ "npc.aide.day2": "It is Saturday. CFO Yoon Jaekyung died in this company on Thursday night and was found on Friday morning. The company goes public on Monday.",
+ "npc.aide.day3": "It is Sunday. CFO Yoon Jaekyung died in this company on Thursday night and was found on Friday morning. The company goes public tomorrow.",
+ "player.ipo.here": "neighborhood",
+ "player.ipo.odd": "like celebrities or sports, nothing to do with this case",
+ "player.village.here": "village",
+ "player.village.odd": "like news or stocks, nothing to do with this village",
+ "guard.stowed": "\\b(put (it|that|them)? ?\\w* ?away|tucked|shut|closed|locked|threw|stuffed|away)\\b",
+ "npc.fix.stowed": "You only refused. Say what you have just done with the thing (hurriedly put it away, tucked it in) and call reply again."
 }

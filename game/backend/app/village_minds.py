@@ -1,4 +1,5 @@
-"""「수상한 마을」의 아홉 명이 직접 친 말에 AI 로 답한다. 인물 칸은 content/village/minds.json (대본/수상한마을_AI_인물_설정.md).
+"""「수상한 마을」의 아홉 명과 「상장 전야」의 조연 셋이 직접 친 말에 AI 로 답한다.
+인물 칸은 content/village/minds.json (대본/수상한마을_AI_인물_설정.md) 과 content/extra_minds.json.
 
 용의자와 같은 루프와 도구(app/npc_agent.py, app/suspect.py)를 쓴다. 다른 것은 셋이다.
 - 그때 알아도 되는 것만 골라 그 사람의 칸을 만든다. 아직 닫힌 사실은 AI 에게 안 간다
@@ -7,9 +8,9 @@
 """
 import re
 
-from . import days
+from . import days, extras
 from .content import Content
-from .lang import read
+from .lang import BASE, now, read, tr
 from .npc_agent import NpcAgent
 from .state import GameState, NpcState
 from .suspect import TOOLS, Suspect
@@ -64,6 +65,26 @@ def character(data: dict, s: GameState, npc: str) -> dict:
             "memories": [{"text": m["text"].replace("{nick}", nick or ""), "importance": 2, "belief_align": 0} for m in open_(p["memories"]) if nick or "{nick}" not in m["text"]]}
 
 
+def aide(data: dict, content: Content, s: GameState, npc: str) -> dict:
+    """상장 전야의 조연. 아는 사실은 지금 열려 있는 화제의 대사뿐이다. 증거로 깨진 말은 빼고, 들통났을 때 한 말을 넣는다"""
+    p, x, broken = data[npc], content.extras[npc], s.flags.get("xbroken", {}).get(npc, [])
+    said = lambda rows: " ".join(r for r in rows if isinstance(r, str))      # noqa: E731
+    rows = [(t["id"], said(t["lines"])) for t in x["topics"] if extras._open(t, s, npc) and (t.get("testimony") or {}).get("lie_id") not in (broken or [""])]
+    rows += [(l["id"], said(l["react"])) for l in x.get("lies", []) if l["id"] in broken]
+    touchy = [r["text"] for r in p["touchy"] if days.holds(r["when"], s)]
+    day = tr(f"npc.aide.day{min(s.day, 3)}")
+    return {**{k: p[k] for k in ("speech_style", "tells", "evade", "unknown", "press", "motifs")}, "id": npc, "name": x["name"], "role": x["role"],
+            "persona": "\n".join([day, *p["persona"], *touchy]), "emotions": ["normal"], "belief_weight": 0,
+            "facts": [{"id": i, "text": text, "reveal": {"always": True}} for i, text in rows if text] + [{"id": "hidden", "text": "", "keywords": [], "reveal": {"never": True}}],
+            "lies": [], "topics": [], "broken": [], "offtopic": [p["offtopic"]], "deflects": x["blank"], "scripted": {"greeting": said(x["greet"]), "night": said(x["greet"]), "fallback": x["blank"][0], "deflect": x["blank"][-1]},
+            "memories": [{"text": m, "importance": 2, "belief_align": 0} for m in p["memories"]]}
+
+
+def able(s: GameState, npc: str) -> bool:
+    """이 사람이 스스로 답할 수 있나 (한국어만)"""
+    return now.get() == BASE and (s.flags.get("case") == "village" or npc in read("extra_minds"))
+
+
 class _Memory:
     """이 사람의 기억은 몇 줄뿐이라 서랍(VectorDB)에 안 넣는다. 가까운 순으로 고르기만 하고, 새로 적지 않는다 (대화 기록이면 된다)"""
 
@@ -84,16 +105,17 @@ class VillageAgent(NpcAgent):
 
 def answer(content: Content, s: GameState, npc: str, text: str, memory, llm, player, health, trace) -> dict | None:
     """직접 친 말에 답한다. extras.talk 와 같은 모양으로. 답을 못 했으면 None (부르는 쪽이 늘 하던 말로 받는다)"""
-    data = read("village/minds")
+    village = s.flags.get("case") == "village"
+    data = read("village/minds" if village else "extra_minds")
     out = {"lines": [], "face": 0, "new_testimonies": [], "contradiction": False, "then": []}
-    if held := gate(data, s, npc, text):
+    if held := village and gate(data, s, npc, text):
         return out | ({"then": held} if isinstance(held[0], dict) else {"lines": held})
-    ch = character(data, s, npc)
+    ch = character(data, s, npc) if village else aide(data, content, s, npc)
     was = s.flags.get("ai_talk", {}).get(npc, {})
     hidden = ch["facts"][-1]["keywords"]
-    copy = GameState(sid=s.sid, day=s.day, beat=s.beat, flags={"ai_calls": s.flags.get("ai_calls", 0)},
+    copy = GameState(sid=s.sid, day=s.day, beat=s.beat, flags={"ai_calls": s.flags.get("ai_calls", 0), "put_away": s.flags.get("put_away", {})},
                      npc={npc: NpcState(trust=50, suspicion=0, history=list(was.get("history", [])), contradicted=ch["broken"], revealed=list(was.get("revealed", [])), psych={"press": was.get("press", 0)})},
-                     testimonies=[t.model_copy(update={"lie_id": None, "text": t.text if s.day == 1 else t.text.replace("오늘 아침", "금요일 아침")}) for t in days.noted(content, s) if t.npc == npc and not _says(hidden, t.text)])
+                     testimonies=[t.model_copy(update={"lie_id": None, "text": t.text if s.day == 1 or not village else t.text.replace("오늘 아침", "금요일 아침")}) for t in days.noted(content, s) if t.npc == npc and not _says(hidden, t.text)])
     agent = VillageAgent(Content(characters={npc: ch}, clues={}, objects={}, docs=[], scenes={}, extras=content.extras), _Memory(memory), llm, player, health=health, desk=Suspect, trace=trace)
     try:
         res = agent.run(copy, npc, player_text=text)
@@ -107,4 +129,6 @@ def answer(content: Content, s: GameState, npc: str, text: str, memory, llm, pla
         return None
     ns = copy.npc[npc]
     s.flags.setdefault("ai_talk", {})[npc] = {"history": ns.history, "revealed": ns.revealed, "press": ns.psych["press"] if ns.psych.get("press", 0) > was.get("press", 0) else 0}      # 잇달아 피할 때만 쌓인다
-    return out | {"lines": [res["line"]]}
+    if res.get("put_away"):
+        s.flags["put_away"] = copy.flags["put_away"]
+    return out | {"lines": [res["line"]], "put_away": res.get("put_away")}

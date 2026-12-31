@@ -371,3 +371,10 @@ def test_shown_evidence_is_kept_per_person(http):
 
 def test_default_model_is_the_cheap_one():
     assert DEFAULT_MODEL == "claude-haiku-5-5" and every("npc.agent")
+
+
+def test_a_thing_not_shown_is_put_away_once_and_never_promised(play):
+    r = play([say("보여 드릴게요.")], [say("방금 집어넣었어요. 개인 거예요.", put_away="서랍 속 봉투")], text="서랍 안에 있는 거 보여 주세요")
+    assert r.out["line"].startswith("방금 집어넣었어요") and r.out["put_away"] == "서랍 속 봉투" and r.row["caught"][0]["why"] == ["promise"]
+    r = play([say("치웠다니까요.", put_away="봉투")], text="봉투 좀 보여 주세요", state=r.s)
+    assert "put_away" not in r.out and "서랍 속 봉투" in str(r.llm.sent) and r.s.flags["put_away"] == {"sua": ["서랍 속 봉투"]}

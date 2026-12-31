@@ -25,7 +25,7 @@ from .psych import limit_sentences
 
 LOOKS, TRIES = 3, 5                # 한 답에 조사 몇 번, AI 몇 번까지
 SLOW, DEADLINE = 12, 25            # 몇 초가 지나면 그만 찾나, 몇 초 안에 답이 나와야 하나
-SOFT = {REPEAT, "long", "stage"}   # 두 번 걸리면 코드가 다듬어서 쓰는 것. 나머지는 정해 둔 대사로 바꾼다
+SOFT = {REPEAT, "long", "stage", "stowed"}   # 두 번 걸리면 코드가 다듬어서 쓰는 것. 나머지는 정해 둔 대사로 바꾼다
 STAGE = re.compile(r"\([^)]*\)|（[^）]*）|\*[^*]+\*|\[[^\]]*\]")
 
 # 자료에 금지로 적힌 말끝 (characters.json 의 speech_style). 글로만 막으면 가끔 샌다. 따옴표 안의 남의 말은 안 건드린다
@@ -48,7 +48,8 @@ TOOLS = [
           {"action": {"type": "string", "enum": ["answer", "deflect", "lie", "admit", "silent"]}, "line": _text, "emotion": _text, "trust_delta": _int, "suspicion_delta": _int,
            "reveals": {"type": "array", "items": _text}, "lie_id": {"type": "string", "description": "Id of the prepared lie you are telling, or an empty string."},
            "sources": {"type": "array", "items": {"type": "object", "properties": {"claim": _text, "from": _text}, "required": ["claim", "from"], "additionalProperties": False},
-                       "description": "One entry for every concrete fact in line: the words, and the id it comes from. Empty if there is none."}, "thought": _text, "goal_note": _text, "off_topic": {"type": "boolean"}}),
+                       "description": "One entry for every concrete fact in line: the words, and the id it comes from. Empty if there is none."}, "put_away": {"type": "string", "description": "If you are asked to show or hand over a thing and you do not show it: the name of that thing in two or three words. Otherwise an empty string."},
+           "thought": _text, "goal_note": _text, "off_topic": {"type": "boolean"}}),
 ]
 
 # ------------------------------------------------------------------ 말에서 시각, 숫자, 사람을 찾는다
@@ -125,6 +126,7 @@ class Suspect:
             if x:
                 self.ids[x["id"]] = "거짓말" if x is t.get("must_claim") else "근거"
         self.heads: dict[str, str] = {}    # 자료 묶음의 이름으로 출처를 댔을 때. 정말 받은 묶음만
+        self.kept = ""                     # 보여 달라는데 치워 버린 물건
         self.lie, self.sources = None, []                                                # 이번에 한 거짓말의 id, 받아들인 출처
         self.known, self.asked = "", set()
         self.tags: dict[str, str] = {}
@@ -138,8 +140,8 @@ class Suspect:
     # ---------------- 글
     def rules(self) -> str:
         me, me_ga = self.agent.player.me, self.agent.player.me_ga
-        if self.agent.player.case == "village":
-            return tr("npc.village.agent", me=me, me_ga=me_ga, looks=LOOKS)
+        if self.agent.player.small:
+            return tr("npc.village.agent", me=me, me_ga=me_ga, looks=LOOKS, here=self.agent.player.here, odd=self.agent.player.odd)
         a = self.ch["agent"]
         return tr("npc.agent", me=me, me_ga=me_ga, looks=LOOKS, goal=a["goal"], fear=a["fear"], toward=a["toward"], habit=a["habit"], never="\n".join(f"- {x}" for x in a["never"]))
 
@@ -147,6 +149,8 @@ class Suspect:
     def __call__(self, spec: TurnSpec) -> NpcReply:
         older = len(self.said()) - sum(h["who"] not in self.agent.player.names() for h in self.ns.history[-BRIEF:])
         brief = (tr("npc.older", n=older) + "\n\n" if older > 0 else "") + spec.prompt
+        if away := self.s.flags.get("put_away", {}).get(self.npc):
+            brief = tr("npc.put_away", list=", ".join(away)) + "\n\n" + brief
         self.known = "\n".join([spec.system, brief, *(h["text"] for h in self.ns.history), *(x.get("asked", "") for x in self.s.log), *(c["name"] for c in (self.t["content"].characters | (self.t["content"].extras or {})).values())])
         head = lambda text: re.search(r"^\[([^\]]+)\]", text, re.M)[1]      # noqa: E731
         self.heads = {head(spec.system): "me", head(tr("npc.now")): "given", self.agent.player.me: "asked"} | ({head(tr("npc.history")): "given"} if self.ns.history else {})
@@ -253,7 +257,7 @@ class Suspect:
         m = re.match(rf"[(\[\s]*({names + '|' if names else ''}\w+)\s*(?:[)\]:,.—-]|$)", raw)
         return self.heads.get(m[1], m[1]) if m else raw.strip()
 
-    def _reply(self, action: str, line: str, off_topic: bool = False, goal_note: str = "", lie_id: str = "", sources: list[dict] = (), **say) -> tuple[str, bool]:
+    def _reply(self, action: str, line: str, off_topic: bool = False, goal_note: str = "", lie_id: str = "", sources: list[dict] = (), put_away: str = "", **say) -> tuple[str, bool]:
         t, line = self.t, tidy(self.npc, line.strip())
         if self.mixed:
             return tr("npc.look_first"), True
@@ -273,6 +277,8 @@ class Suspect:
         ok = {f["id"] for f in t["allowed"]}
         reveals = [i for i in say.pop("reveals") if i in self.ids and i in ok]
         bad = self.check(line, reveals)
+        if put_away.strip() and not says("stowed", line):      # 안 보여 준다고만 하지 말고 어떻게 해 버렸는지 말한다
+            bad.append("stowed")
         if (lie_id or action == "lie") and self.ids.get(lie_id) != "거짓말":
             bad.append("lie")
         lost = [x["from"] for x in sources if x["from"] not in self.ids]
@@ -294,7 +300,7 @@ class Suspect:
             line = limit_sentences(" ".join(STAGE.sub(" ", line).split()), self.agent.sentences)      # 되풀이는 NpcAgent._fresh 가 다른 대사로 바꾼다
         if action == "admit" and not t.get("must_admit") and not self.ns.contradicted:
             action = "answer"              # 증거 없이 인정한 것으로 치지 않는다
-        self.note, self.lie, self.sources = goal_note, lie_id or None, sources
+        self.note, self.lie, self.sources, self.kept = goal_note, lie_id or None, sources, put_away.strip()[:20]
         self.out = NpcReply(**say, action=action, line=line, reveals=reveals)
         return "ok", False
 
@@ -310,7 +316,7 @@ class Suspect:
         quoted = any(SequenceMatcher(None, plain(asked), plain(m), autojunk=False).find_longest_match().size >= (8 if packed() else 16) for m in mine)
         old = [x for l in self.ch["lies"] if l["id"] in self.ns.contradicted for x in (l["statement"], l.get("again")) if x]
         found = {"empty": not line, "secret": bool(contains_secret(line, t["hidden"])), "others": bool(contains_secret(line, others)),
-                 "blame": says("blame", line), "confess": says("confess", line), "meta": says("meta", line), "made_up": bool(made_up(line, self.known)),
+                 "blame": says("blame", line), "promise": says("promise", line), "confess": says("confess", line), "meta": says("meta", line), "made_up": bool(made_up(line, self.known)),
                  "broken": bool(old) and said_before(line, old), "denied": quoted and says("deny", line), "unsaid": not mine and says("again", line),
                  "stage": bool(STAGE.search(line)), "long": limit_sentences(line, self.agent.sentences) != line, REPEAT: self.agent.stale(t, line, reveals)}
         return [k for k, v in found.items() if v]

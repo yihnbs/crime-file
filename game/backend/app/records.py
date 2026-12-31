@@ -72,7 +72,7 @@ def public(content: Content, s: GameState) -> dict:
     def person(p: str) -> dict:
         n, role = notes["people"].get(p, {}), (content.characters.get(p) or (content.extras or {}).get(p) or {}).get("role", "")
         age = re.search(r"\((\d+)\)", role)
-        return {"at": words(n.get("at", {})), "about": words(n.get("about", {})), "age": age and int(age[1])}
+        return {"at": words(n.get("at", {})), "about": words(n.get("about", {})), "age": age and int(age[1]), "kept": s.flags.get("put_away", {}).get(p, [])}
 
     return {
         "clues": {c: clue(c) for c in s.clues},

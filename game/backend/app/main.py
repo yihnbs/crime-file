@@ -173,6 +173,11 @@ def enough(content: Content, s: GameState) -> str:
     return "all" if all(t["heard"] for t in asks) and all(o["clue"] in s.clues for o in things) else "ready"
 
 
+def let_go(thing: str | None) -> list[dict]:
+    """보여 달라는 것을 치워 버렸다. 수첩에 남고 (records.py), 형사는 더 묻지 않기로 한다"""
+    return [{"id": "me", "who": tr("player.ipo.me"), "text": tr("put_away.me", thing=thing)}] if thing else []
+
+
 def room_hint(content: Content, s: GameState) -> str:
     """심문실에서 힌트를 눌렀다. 이 사람이 한 말 가운데 걸리는 것 → 그 말에 들이밀 증거 → 아직 안 물은 것 차례로, 한 번에 하나"""
     npc, told = s.interro["npc"], s.flags.setdefault("hinted", {})
@@ -411,7 +416,7 @@ def create_app(content: Content | None = None, store: Store | None = None, memor
                 out["line"] = None
             follow = follow.get(req.present["clue"], follow.get("default"))
         records.asked(s, out.get("weave") or [{"noted": out["new_testimonies"]}], text)
-        after = days.run(content, s, follow, name=req.npc)
+        after = days.run(content, s, follow, name=req.npc) + let_go(out.pop("put_away", None))
         content = now(s)
         event = day_event(s)
         store.save(s)
@@ -462,33 +467,35 @@ def create_app(content: Content | None = None, store: Store | None = None, memor
         woven = weave.Talk(weave.shelf(s), s, req.npc, req.topic, lambda w: days.holds(w, s)) if req.topic else None
         if req.reply is not None and not (woven and woven.waits(req.reply)):
             stuck()
-        own = bool(desk and text and s.flags.get("case") == "village" and lang_now.get() == BASE and s.flags.get("ai_calls", 0) < GAME_CALLS)      # 스스로 답할 수 있으면 비슷한 화제로 넘겨짚지 않는다
+        own = bool(desk and text and village_minds.able(s, req.npc) and s.flags.get("ai_calls", 0) < GAME_CALLS)      # 스스로 답할 수 있으면 비슷한 화제로 넘겨짚지 않는다
         topic = req.topic or (extras.guess(content, s, req.npc, text, None if own else witness.memory) if text else None)
         aimed = next((l for l in content.extras[req.npc].get("lies", []) if req.present and l["id"] == req.present.get("lie_id")), None)
         broke = aimed and aimed["id"] in s.flags.get("xbroken", {}).get(req.npc, [])
-        said, tried = None, False      # 아는 화제가 아닌, 직접 친 말: AI 가 켜져 있으면 그 사람이 스스로 답한다 (app/village_minds.py). 마을은 한국어만
+        who = Player("village" if s.flags.get("case") == "village" else "ipo", small=True)
+        said, tried = None, False      # 아는 화제가 아닌, 직접 친 말: AI 가 켜져 있으면 그 사람이 스스로 답한다 (app/village_minds.py). 한국어만
         if own and not topic and not req.present:
             tried = True
-            said = village_minds.answer(content, s, req.npc, text, first, llm, Player("village"), health, trace)
+            said = village_minds.answer(content, s, req.npc, text, first, llm, who, health, trace)
             topic = None if said else extras.guess(content, s, req.npc, text, witness.memory)
         try:
             out = said or (extras.trade(content, s, req.npc, topic, woven, req.reply) if woven else extras.answer(content, s, req.npc, topic) if req.topic
                            else extras.talk(content, s, req.npc, topic=topic, present=req.present, text=text))
         except KeyError:
             raise HTTPException(400, tr("err.no_topic"))
-        if desk and s.flags.get("case") == "village" and topic and not said:
-            village_minds.heard(s, req.npc, content.extras[req.npc]["name"], Player("village").me, text or None, out.get("weave") or out["lines"] or out["then"][:1])
+        if desk and village_minds.able(s, req.npc) and topic and not said:
+            village_minds.heard(s, req.npc, content.extras[req.npc]["name"], who.me, text or None, out.get("weave") or out["lines"] or out["then"][:1])
         if aimed and not broke and not out["contradiction"] and not out["new_testimonies"] and not out["then"] and "enter" not in out:      # 거짓말에 맞대 봤는데 안 맞는다
             lives.lose(s)
         records.asked(s, out.get("weave") or [{"noted": out["new_testimonies"]}], text)
-        after = days.run(content, s, out.pop("then"), name=req.npc)
+        after = days.run(content, s, out.pop("then"), name=req.npc) + let_go(out.pop("put_away", None))
         go = out.pop("enter", None)
         if go:
             days.enter(book(s), s, go)
         content = now(s)
         event = {"type": "scene"} if go else day_event(s)
         store.save(s)
-        return {**out, "topics": extras.topics(content, s, req.npc), "after": after, "event": event, "state": public_state(content, s), **({"ai": health.public()} if tried else {})}
+        return {**out, "topics": extras.topics(content, s, req.npc), "after": after, "event": event, "state": public_state(content, s), **({"ai": health.public()} if tried else {}),
+                "typed": bool(desk and health.on and village_minds.able(s, req.npc) and s.flags.get("ai_calls", 0) < GAME_CALLS)}      # 정해진 말만 할 수 있으면 화면이 말 치는 칸을 안 내놓는다
 
     @app.post("/api/interrogate")
     def interrogate(req: InterroReq):
