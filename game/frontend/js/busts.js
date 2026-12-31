@@ -4,6 +4,8 @@ export const BUST = { sua: [169, 200], boss: [206, 199], sunja: [168, 194], jiho
   guard: [212, 195], kim: [213, 197], owner: [211, 196],
   yeoreum: [212, 197], dain: [213, 199], doyun: [212, 199], sera: [212, 198], mansu: [212, 199], rookie: [213, 203],
   sodam: [212, 196], hyesuk: [210, 196], eunchan: [212, 196], boksun: [177, 187], jeongsik: [198, 195], gapsu: [205, 197], suncheol: [205, 196], malsuk: [212, 198], chunho: [205, 190], tak: [205, 195] };
+// 대화창 초상화 (assets/bust_<id>_s.png): 머리 크기와 눈 높이를 모두 맞춘 시트. 칸 크기가 다 같다. design/art_v2/bust_small.py 로 만든다.
+export const MUG = [126, 134];
 export const FACE = {
   normal: 0, nervous: 1, worried: 1, cold: 1, annoyed: 1, think: 1,
   sweat: 2, sad: 2, surprise: 2,

@@ -6,7 +6,7 @@ import { settings } from '../settings.js';
 import { speakAs, voice } from '../voice.js';
 import * as mood from '../mood.js';
 import { toast, tellClues, clash } from './fx.js';
-import { BUST, FACE } from '../busts.js';
+import { BUST, FACE, MUG } from '../busts.js';
 import { panel } from './panel.js';
 import { notebook } from './notebook.js';
 import { laptop } from './laptop.js';
@@ -43,7 +43,7 @@ const wait = (ms) => new Promise((r) => { setTimeout(r, ms); });
 let advance = null;     // 대사 넘김 대기 중일 때의 resolve
 let typing = null;      // 타자 중일 때 즉시 완성 함수
 
-/** 얼굴: 심문실과 같은 도트 흉상 시트(표정 4칸)에서 한 칸. key = '<인물>_<표정>' */
+/** 얼굴: 대화창 전용 흉상 시트(표정 4칸, js/busts.js MUG)에서 한 칸. key = '<인물>_<표정>' */
 function setPortrait(key) {
   const [who, ...rest] = (key || '').split('_');
   if (!key || !BUST[who]) { portrait.classList.add('hidden'); el.classList.remove('with-portrait'); portrait.dataset.who = ''; return; }
@@ -51,7 +51,7 @@ function setPortrait(key) {
   const f = /^f\d$/.test(e) ? Number(e[1]) : (FACE[e] ?? 0);   // 'f2' 처럼 칸 번호로도
   if (portrait.dataset.who !== who) {          // 사람이 바뀔 때만 톡 튀어나온다
     portrait.dataset.who = who;
-    portrait.style.setProperty('--bust', `url(${new URL(`assets/bust_${who}.png`, document.baseURI)})`); portrait.style.setProperty('--bw', BUST[who][0]); portrait.style.setProperty('--bh', BUST[who][1]);
+    portrait.style.setProperty('--bust', `url(${new URL(`assets/bust_${who}_s.png`, document.baseURI)})`); portrait.style.setProperty('--bw', MUG[0]); portrait.style.setProperty('--bh', MUG[1]);
     portrait.style.animation = 'none'; void portrait.offsetWidth; portrait.style.animation = '';
   }
   portrait.style.setProperty('--f', f);

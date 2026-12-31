@@ -87,8 +87,12 @@ export const wreathFace = (key, cols) => P(`wreath_${key}`, (g, w, h, r) => {
   const ring = (q, n, s, off) => { for (let i = 0; i < n; i++) { const a = (i / n) * 6.283 + off; bloom(Math.round(w / 2 + Math.cos(a) * q * w / 2), Math.round(h / 2 + Math.sin(a) * q * h / 2), cols[i % cols.length], s); } };
   ring(0.7, 11, 2, 0.2); ring(0.36, 6, 2, 0.7); bloom(w >> 1, h >> 1, cols[0], 2);
 });
-/** 화환 리본: 세로 글씨 */
-export const ribbon = (str, c = '#f3eee2', ink = '#b8323c') => P(`ribbon_${str}_${c}`, (g, w, h) => { g.r(0, 0, w, h, c); g.r(0, 0, 1, h, shade(c, -0.25)); g.r(w - 1, 0, 1, h, shade(c, -0.25)); if (w >= 11) down(g, str, w / 2, 3, ink, 'small', 0); else for (let y = 3; y < h - 3; y += 4) g.r(2, y, w - 4, 2, ink); g.r(0, h - 2, w >> 1, 2, shade(c, -0.6)); });
+/** 화환 리본: 큰 도트 글씨를 세로로. 아래 끝은 제비꼬리 */
+export const ribbon = (str, c = '#f3eee2', ink = '#b8323c') => P(`ribbon_${str}_${c}`, (g, w, h) => {
+  g.r(0, 0, w, h, c); g.r(0, 0, 1, h, shade(c, -0.3)); g.r(w - 1, 0, 1, h, shade(c, -0.3)); g.r(0, 0, w, 1, '#d9b964');
+  const n = [...str].length; down(g, str, w / 2, Math.max(2, (h - 2 - (n * 12 - 1)) >> 1), ink, 'mid', 1);
+  for (let i = 0; i < 2; i++) g.r((w >> 1) - 1 - i * 2, h - 2 + i, 2 + i * 4, 1, shade(c, -0.55));
+});
 /** 불 켜진 입간판: 윗줄은 작은 글씨, 아랫줄은 큰 글씨 */
 export const lightbox = (a, b, { bg = '#f4ead2', ink = '#2a2338', hot = '#c9404a' } = {}) => P(`lightbox_${a}_${b}`, (g, w, h) => {
   g.r(0, 0, w, h, '#2a3046'); g.r(1, 1, w - 2, h - 2, bg); g.r(1, 1, w - 2, 1, '#ffffff'); const t = glyphs(a, 'mid'); write(g, a, (w - t.w) >> 1, 5, ink, 'mid');
