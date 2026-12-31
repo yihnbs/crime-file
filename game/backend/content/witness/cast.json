@@ -64,7 +64,7 @@
     "speech_style": "@",
     "tells": ["@", "@", "@"],
     "evade": "@",
-    "unknown": ["@", "@", "@"],
+    "unknown": ["@", "@", "@", "@"],
     "press": ["@", "@", "@"],
     "motifs": "@",
     "deflects": ["@", "@", "@"],
@@ -216,6 +216,7 @@
     ],
     "facts": [
       {"id": "ser_f1", "topic": "side", "reveal": {"always": true}, "text": "@"},
+      {"id": "ser_f2", "topic": "night", "reveal": {"always": true}, "text": "@"},
       {"id": "ser_s1", "topic": "night", "reveal": {"after_contradiction": "sera_sleep"}, "text": "@", "keywords": "@"},
       {"id": "ser_hold", "topic": "hold", "reveal": {"after_flag": "wc2_hold"}, "text": "@"}
     ],

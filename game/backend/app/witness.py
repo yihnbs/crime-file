@@ -84,6 +84,8 @@ class SettleReq(Sid):
 class WitnessMemory(Memory):
     """상장 전야와 같은 DB, 다른 서랍. 임베딩 모델은 짧은 낱말에 강한 것으로 따로 쓴다."""
 
+    guests = ()
+
     def __init__(self, base: Memory, content: Content, mine: dict, scraps: list, embedder):
         self.content, self.embedder, self.client = content, embedder, base.client
         self.cues = [(k, c) for k, m in mine.items() for c in m["cues"]] + [(s["id"], c) for s in scraps for c in s["cues"]]
@@ -320,6 +322,11 @@ class Witness:
             self._count(s, "shown")
         if present:
             script = ch["present"].get(present)
+            shown = s.flags.setdefault("showed", {}).setdefault(npc, [])
+            if present in shown and self.agent.health.on and script and script.get("breaks") in (None, *s.npc[npc].contradicted):
+                script = None                              # 같은 것을 또 내밀면 같은 말을 되풀이하지 않고 AI 가 이어서 답한다
+            elif present not in shown:
+                shown.append(present)
         if script and (lie := script.get("breaks")) and lie not in s.npc[npc].contradicted:
             s.npc[npc].contradicted.append(lie)
             s.npc[npc].psych["press"] = 0

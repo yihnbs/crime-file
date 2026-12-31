@@ -498,6 +498,8 @@ def create_app(content: Content | None = None, store: Store | None = None, memor
             stuck()
         own = bool(desk and text and village_minds.able(s, req.npc) and s.flags.get("ai_calls", 0) < GAME_CALLS)      # 스스로 답할 수 있으면 비슷한 화제로 넘겨짚지 않는다
         topic = req.topic or (extras.guess(content, s, req.npc, text, None if own else witness.memory) if text else None)
+        if own and not req.topic and topic in s.flags.get("heard", {}).get(req.npc, []):      # 이미 들려준 얘기를 통째로 또 하지 않는다. 그 얘기를 아는 AI 가 물은 것에만 답한다
+            topic = None
         aimed = next((l for l in content.extras[req.npc].get("lies", []) if req.present and l["id"] == req.present.get("lie_id")), None)
         broke = aimed and aimed["id"] in s.flags.get("xbroken", {}).get(req.npc, [])
         who = Player("village" if s.flags.get("case") == "village" else "ipo", small=True)
@@ -507,16 +509,18 @@ def create_app(content: Content | None = None, store: Store | None = None, memor
             said = village_minds.answer(content, s, req.npc, text, first, llm, who, health, trace)
             topic = None if said else extras.guess(content, s, req.npc, text, witness.memory)
         clue = (req.present or {}).get("clue")
-        if desk and clue and not aimed and clue not in content.extras[req.npc]["present"] and village_minds.able(s, req.npc) and s.flags.get("ai_calls", 0) < GAME_CALLS:      # 정해 둔 대답이 없는 증거: 잘 모르겠다고 하지 않고, 제가 아는 것을 뒤져 보고 답한다
+        if desk and clue and (not aimed or broke) and (clue not in content.extras[req.npc]["present"] or clue in s.flags.get("showed", {}).get(req.npc, [])) and village_minds.able(s, req.npc) and s.flags.get("ai_calls", 0) < GAME_CALLS:      # 정해 둔 대답이 없는 증거: 잘 모르겠다고 하지 않고, 제가 아는 것을 뒤져 보고 답한다
             tried, seen = True, days.clue_text(content, s, clue)
-            said = village_minds.answer(content, s, req.npc, tr("npc.shown", name=seen["name"], text=seen["text"]), witness.memory, llm, who, health, trace)
+            said = village_minds.answer(content, s, req.npc, tr("npc.line.shown", name=seen["name"], text=seen["text"]), first, llm, who, health, trace)
         try:
             out = said or (extras.trade(content, s, req.npc, topic, woven, req.reply) if woven else extras.answer(content, s, req.npc, topic) if req.topic
                            else extras.talk(content, s, req.npc, topic=topic, present=req.present, text=text))
         except KeyError:
             raise HTTPException(400, tr("err.no_topic"))
-        if desk and village_minds.able(s, req.npc) and topic and not said:
-            village_minds.heard(s, req.npc, content.extras[req.npc]["name"], who.me, text or None, out.get("weave") or out["lines"] or out["then"][:1])
+        if desk and village_minds.able(s, req.npc) and (topic or clue) and not said:
+            village_minds.heard(s, req.npc, content.extras[req.npc]["name"], who.me, text or (tr("w.showed", name=days.clue_text(content, s, clue)["name"]) if clue else None), out.get("weave") or out["lines"] or out["then"][:1])
+        if clue and out["lines"] and clue not in (shown := s.flags.setdefault("showed", {}).setdefault(req.npc, [])):      # 같은 것을 또 내밀면 같은 말을 되풀이하지 않고 AI 가 이어서 답한다
+            shown.append(clue)
         if aimed and not broke and not out["contradiction"] and not out["new_testimonies"] and not out["then"] and "enter" not in out:      # 거짓말에 맞대 봤는데 안 맞는다
             lives.lose(s)
         records.asked(s, out.get("weave") or [{"noted": out["new_testimonies"]}], text)

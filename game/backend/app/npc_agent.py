@@ -20,7 +20,7 @@ from langgraph.graph import END, START, StateGraph
 from . import psych, rules
 from .content import Content
 from .days import at
-from .lang import CJK, every, now, packed, tr, using
+from .lang import CJK, HAN, every, now, packed, tr, using
 from .llm import Health, LLMError, MockLLM, NpcReply, TurnSpec
 from .memory import Memory
 from .state import GameState, Testimony
@@ -261,7 +261,7 @@ class NpcAgent:
         pr = t.get("present_result")
         if t.get("present"):
             clue = t["content"].clues[t["present"]["clue"]]
-            lines.append(tr("npc.held_out", me_ga=me_ga, name=clue["name"]) if desk else tr("npc.shown", me_ga=me_ga, name=clue["name"], text=clue["text"]))
+            lines.append(tr("npc.held_out", me_ga=me_ga, name=clue["name"]) if desk else tr("npc.shown", me=me, me_ga=me_ga, name=clue["name"], text=clue["text"]))
             if pr and not pr["contradiction"] and not desk:
                 lines.append(tr("npc.harmless"))
         if ns.history:                            # 이름은 지금 언어의 것으로. 하던 말은 그때 한 그대로다
@@ -334,6 +334,8 @@ class NpcAgent:
         leaked = contains_secret(reply.line, t["hidden"])
         if leaked:
             return {"ok": False, "errors": t.get("errors", []) + [leaked]}
+        if HAN.search(reply.line):
+            return {"ok": False, "errors": t.get("errors", []) + ["foreign"]}
         allowed_ids = {f["id"] for f in t["allowed"]}
         if any(r not in allowed_ids for r in reply.reveals):
             return {"ok": False, "errors": t.get("errors", []) + ["reveals-outside-allowed"]}

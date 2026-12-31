@@ -19,7 +19,7 @@ import time
 from difflib import SequenceMatcher
 
 from . import slips
-from .lang import LANGS, again, packed, tr
+from .lang import HAN, LANGS, again, packed, tr
 from .llm import KINDS, PRICES, LLMError, NpcReply, TurnSpec
 from .npc_agent import BRIEF, REPEAT, Fixed, contains_secret, plain, said_before
 from .psych import limit_sentences
@@ -253,10 +253,10 @@ class Suspect:
         old = [c for c in self.s.flags.get("shown", {}).get(self.npc, []) if c != now and c in clues]
         old = self.agent.memory.near(query, old, lambda c: f"{clues[c]['name']} {clues[c]['text']}", 2)
         self.ids |= dict.fromkeys([*old, *([now] if now else [])], "근거")
-        rows = [f"({now}) " + tr("npc.shown", me_ga=me_ga, name=clues[now]["name"], text=clues[now]["text"])] if now else []
+        rows = [f"({now}) " + tr("npc.shown", me=self.agent.player.me, me_ga=me_ga, name=clues[now]["name"], text=clues[now]["text"])] if now else []
         if (t.get("present_result") or {}).get("contradiction") is False:
             rows.append(tr("npc.harmless"))
-        rows += [f"({c}) " + tr("npc.shown_before", name=clues[c]["name"], text=clues[c]["text"]) for c in old]
+        rows += [f"({c}) " + tr("npc.shown_before", me=self.agent.player.me, name=clues[c]["name"], text=clues[c]["text"]) for c in old]
         return "\n".join(rows) or tr("npc.not_shown", me_ga=me_ga)
 
     def said(self) -> list[str]:
@@ -277,7 +277,7 @@ class Suspect:
         return self.heads.get(m[1], m[1]) if m else raw.strip()
 
     def _reply(self, action: str, line: str, off_topic: bool = False, goal_note: str = "", lie_id: str = "", sources: list[dict] = (), put_away: str = "", slip: str = "", **say) -> tuple[str, bool]:
-        t, line = self.t, tidy(self.npc, line.strip())
+        t, line, put_away = self.t, tidy(self.npc, line.strip()), put_away.strip(" \"'“”‘’「」.")      # 빈칸 대신 따옴표만 적어 보내기도 한다
         if self.slip and (self._from(slip) == self.slip["id"] or said_before(line, [self.slip["line"]])):      # 말이 샜다. 사람이 쓴 글 그대로 나간다
             self.slipped, self.note = self.slip, goal_note
             self.out = NpcReply(**say | {"reveals": []}, action="answer", line=self.slip["line"])
@@ -343,7 +343,7 @@ class Suspect:
         mine = self.said()
         quoted = any(SequenceMatcher(None, plain(asked), plain(m), autojunk=False).find_longest_match().size >= (8 if packed() else 16) for m in mine)
         old = [x for l in self.ch["lies"] if l["id"] in self.ns.contradicted for x in (l["statement"], l.get("again")) if x]
-        found = {"empty": not line, "secret": bool(contains_secret(line, t["hidden"])), "others": bool(contains_secret(line, others)),
+        found = {"empty": not line, "foreign": bool(HAN.search(line)), "secret": bool(contains_secret(line, t["hidden"])), "others": bool(contains_secret(line, others)),
                  "blame": says("blame", line), "promise": says("promise", line), "confess": says("confess", line), "meta": says("meta", line), "made_up": bool(made_up(line, self.known)),
                  "broken": bool(old) and said_before(line, old), "denied": quoted and says("deny", line), "unsaid": not mine and says("again", line),
                  "stage": bool(STAGE.search(line)), "long": limit_sentences(line, self.agent.sentences) != line, REPEAT: self.agent.stale(t, line, reveals)}
