@@ -24,7 +24,7 @@ const ROWS = [
 ];
 const KEYS = [
   [tr('help.all'), [[tr('help.arrows'), tr('help.walk')], [tr('help.mouse'), tr('help.mouse_do')], ['Space · Enter', tr('help.space')], ['N', tr('keys.book')], ['P', tr('pause.ai')], ['⌘S · Ctrl+S', tr('help.save')], ['Esc', tr('help.esc')]]],
-  [tr('case.ipo'), [['L', tr('help.laptop')], [tr('help.zoom'), tr('help.zoom_do')], [tr('help.tie'), tr('board.tie')], [tr('help.beside'), tr('help.beside_do')]]],
+  [tr('case.ipo'), [['L', tr('help.laptop')], [tr('help.zoom'), tr('help.zoom_do')], [tr('help.tie'), tr('board.tie')]]],
   [tr('case.witness'), [['R', tr('keys.recall')], [tr('help.beside'), tr('help.beside_do')]]],
 ];
 

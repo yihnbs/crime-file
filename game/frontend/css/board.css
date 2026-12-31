@@ -35,10 +35,8 @@
 #notebook.mid .board { --b: calc(15 * var(--u)); --s: calc(12 * var(--u)); } #notebook.mid .card { line-height: 1.1; } #notebook.mid .card:is(.say, .file, .memo, .print) :is(p, b) { clip-path: inset(-1em 0 .12em); } #notebook.mid .card.say p { -webkit-line-clamp: 3; } #notebook.mid .card.file b { -webkit-line-clamp: 2; } #notebook.mid .card.face { padding: calc(var(--h) * var(--u) - 21 * var(--u)) 0 0; } #notebook.mid .card.face p { display: none; } #notebook.mid .card.photo { padding-inline: 0; } #notebook.mid .card.print { padding-inline: calc(9 * var(--u)); } #notebook.mid .card.memo { padding-left: calc(13 * var(--u)); }
 /* 이름이 긴 언어: 사진 밑 이름은 작은 글씨로 한 줄, 직함은 칸을 넘으면 … */
 html:not([lang=ko]) #notebook .card.face { padding-inline: 0; } html:not([lang=ko]) #notebook .card.face b { font: var(--s) / 1.15 var(--font-small); white-space: nowrap; overflow: visible; display: block; } html:not([lang=ko]) #notebook .card.face p { overflow: hidden; text-overflow: ellipsis; padding: 0 calc(3 * var(--u)); } html:not([lang=ko]) #notebook.wide .card.face p { display: none; }
-/* 아직 안 읽은 카드 · 실에 적어 둔 말 */
+/* 아직 안 읽은 카드 */
 #notebook .card.fresh::before { content: 'NEW'; position: absolute; z-index: 1; right: calc(-9 * var(--u)); top: calc(-7 * var(--u)); padding: calc(2 * var(--u)) calc(3 * var(--u)) calc(1 * var(--u)); background: var(--lamp); color: var(--ink); font: calc(9 * var(--u) / var(--zoom)) / 1 var(--font-small); }
-#notebook .words li { position: absolute; left: calc(var(--x) * var(--u)); top: calc(var(--y) * var(--u)); transform: translate(-50%, -20%); padding: calc(3 * var(--u)) calc(5 * var(--u)) calc(2 * var(--u)); background: #f6e3a4; color: var(--ink); font: calc(9 * var(--u) / var(--zoom)) / 1.1 var(--font-small); white-space: nowrap; cursor: pointer; }
-#notebook .jot { position: absolute; left: calc(8 * var(--u)); right: calc(8 * var(--u)); bottom: 0; padding: calc(3 * var(--u)) calc(6 * var(--u)); display: flex; align-items: center; gap: calc(8 * var(--u)); background: var(--navy); color: var(--ivory); font: var(--s) / 1 var(--font-small); } #notebook .jot .field { flex: 1; }
 /* 고른 카드: 네 귀퉁이 꺾쇠 */
 #notebook .card.sel::after {
   --c: #fffdf6; --t: calc(2 * var(--u)); --l: calc(9 * var(--u)); content: ''; position: absolute; inset: calc(-4 * var(--u)); pointer-events: none;
@@ -72,7 +70,7 @@ html:not([lang=ko]) #notebook .card.face { padding-inline: 0; } html:not([lang=k
 @keyframes lift { from { transform: translateY(calc(12 * var(--u))) scale(.8); } }
 #notebook .page canvas { width: calc((var(--pw) + 3) * var(--u)); height: calc((var(--h) + 4) * var(--u)); }
 #notebook .in { position: relative; max-height: calc(270 * var(--u)); overflow-y: auto; scrollbar-width: none; padding: calc(22 * var(--u)) calc(24 * var(--u)) calc(24 * var(--u)); line-height: 1.5; }
-#notebook .with-pic .in { padding-left: calc(120 * var(--u)); } #notebook .two .in { padding-inline: calc(17 * var(--u)); } #notebook .two .with-pic .in { padding: calc(102 * var(--u)) calc(17 * var(--u)) calc(20 * var(--u)); } #notebook .two .tie { display: none; }
+#notebook .with-pic .in { padding-left: calc(120 * var(--u)); }
 #notebook .in h4 { margin: 0 0 calc(7 * var(--u)); font-size: inherit; } #notebook .in p { margin: 0 0 calc(6 * var(--u)); word-break: keep-all; white-space: pre-wrap; }
 #notebook .in .sub { color: #5a5f78; font: var(--s) / 1.5 var(--font-small); } #notebook .in .lie { text-decoration: line-through; color: #5a6690; }
 #notebook .reader .acts { display: flex; gap: calc(14 * var(--u)); background: var(--night); padding: 0 calc(8 * var(--u)); }
