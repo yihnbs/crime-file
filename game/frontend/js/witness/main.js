@@ -8,6 +8,7 @@ import { bgm, sfx, stopBgm } from '../audio.js';
 import { PLACES } from '../places.js';
 import { answer, closeDialog, converse, intro, isOpen as talking, playAs, press, say } from '../ui/dialog.js';
 import { closeUp } from '../ui/closeup.js';
+import { offer } from '../ui/offer.js';
 import { INTO, fadeOut, fadeIn, shake, toast } from '../ui/fx.js';
 import { dayEnd } from '../ui/night.js';
 import { lapse, showLives } from '../ui/lives.js';
@@ -93,12 +94,18 @@ async function interact() {
   });
 }
 
+/** 보여 줄 것을 상장 전야처럼 대화창 안에서 고른다. {id, name} 또는 null */
+async function show(id) {
+  const r = await offer(id, 'clue', { picture, memo: (c) => c.text.split('\n'), ask: tr('final.show', cast()[id].name) });
+  return r && { id: r.clue, name: store.state.clues.find((c) => c.id === r.clue).name };
+}
+
 function talk(id) {
   const p = cast()[id]; const last = id === 'det' && store.state.final;
   return converse({
     id, name: p.name, greeting: p.greeting,
     topics: () => [...cast()[id].topics, ...(last ? [{ id: 'final', label: tr('final.open'), new: true }] : [])],
-    picture, pick: () => book.pick({ head: tr('final.show', p.name) }),
+    picture, pick: () => show(id),
     send: async (ask) => (ask.topic === 'final' ? { lines: [], event: { type: 'final' } } : witness.talk(id, ask)),
     after(r) { panel.show(r.panel); got(r); if (r.contradiction) setTimeout(tune, 2500); },
   });
@@ -123,7 +130,7 @@ async function confront() {
   const p = cast().det; let told = false;
   store.busy = true; sfx.steps(); await view().world.approach('det'); view().face('det'); await wait(250);
   const r = await converse({
-    id: 'det', name: p.name, says: true, greeting: store.state.detective.ask, picture, pick: () => book.pick({ head: tr('final.show', p.name) }),
+    id: 'det', name: p.name, says: true, greeting: store.state.detective.ask, picture, pick: () => show('det'),
     topics: () => ['fix', 'stand'].map((id) => ({ id, label: tr(`det.${id}`), heard: false })),
     send: async (ask) => { const a = await (ask.topic ? witness.settle(ask.topic) : witness.talk('det', ask)); if (!a.failed) { told = true; a.event ??= { type: 'settled' }; } return a; },
     after(a) { panel.show(a.panel); got(a); },
