@@ -54,8 +54,8 @@ export const loadFrom = (n) => call(`/${n}/load`, 'POST', '{}');
 export function resume(d) { spot = d.spot && { ...d.spot, sid: d.sid }; store.seen = new Set(d.seen); api.resume(d.sid, d.state); }
 
 export const CASE = { ipo: tr('case.ipo'), witness: tr('case.witness'), village: tr('case.village') };
-/** 첫 화면의 「이어하기」 옆: 며칠째인지만 */
-export function dayOf({ state: s }) { return s.case === 'village' ? tr(`village.day.${s.day}`) : tr('save.only_day', s.case === 'witness' ? s.chapter ?? 1 : s.day); }
+/** 첫 화면의 「이어하기」 옆: 사건 이름과 며칠째인지 (상장 전야 2일차) */
+export function dayOf({ state: s }) { return `${CASE[s.case] ?? CASE.ipo} ${tr('save.only_day', s.case === 'witness' ? s.chapter ?? 1 : s.day)}`; }
 /** 어디까지 했나: 1일차 낮 · 증거 5 */
 export function about({ state: s }) {
   if (s.case === 'witness') return tr('save.witness', s.clues.filter((c) => c.kind === 'memory').length);
