@@ -36,49 +36,34 @@ P = {
  'minsanghyeok': ('민상혁', '목격자, 새 얼굴', '38세 남자 형사. 옆을 바짝 깎은 아주 짧은 머리, 각진 턱, 넓은 어깨. 진한 와인색 목폴라 스웨터, 무릎까지 오는 회색 모직 코트, 검은 바지, 검은 구두.', STAND),
  'parkmallye': ('박말례', '목격자, 새 얼굴', '74세 할머니 환자. 곧은 새하얀 단발머리에 자주색 머리핀, 목에 건 돋보기안경. 연분홍 세로줄 환자복 윗옷과 바지, 진한 보라색 누빔 조끼. 자기 오른쪽 발목에 흰 붕대, 두 발에 회색 슬리퍼.', '똑바로 서 있고 등이 아주 조금 굽었다. 두 팔은 몸 옆에 내렸다. 지팡이는 없고 손에는 아무것도 없다.'),
 }
-OWN = {'det', 'sua', 'boss', 'sunja', 'jiho', 'guard', 'owner', 'kim'}          # 상장 전야. 자기 전신이 비율 본보기다
-WOMEN = {'yeoreum', 'sera', 'sodam', 'hyesuk', 'boksun', 'malsuk', 'parkmallye'}   # 나머지 여자는 김다은, 남자는 마동철이 본보기
-FACE = {
- 'minsanghyeok': '38세 한국 남자, 강력팀 형사. 옆과 뒤를 바짝 깎은 아주 짧은 스포츠머리이고 관자놀이에 흰머리가 조금 섞였다. 각진 턱, 넓은 어깨, 굵은 일자 눈썹, 쌍꺼풀 없는 가는 눈. 한쪽 눈썹 끝에 오래된 작은 흉터가 있다. 수염과 안경은 없다. 진한 와인색 목폴라 스웨터 위에 회색 모직 코트를 입었다. 넥타이와 트렌치코트는 없다. 피곤하지만 차분하고 쉽게 안 속는 얼굴.\n\n표정:\n왼쪽 위: 보통. 입을 다물고 앞을 담담하게 본다.\n오른쪽 위: 의심. 눈을 가늘게 뜨고 옆을 본다. 한쪽 눈썹이 조금 올라갔다.\n왼쪽 아래: 난처함. 눈썹이 처지고 눈을 내리깔았다. 이마에 땀이 한 방울 있다.\n오른쪽 아래: 엄함. 눈썹을 세게 모으고 앞을 똑바로 노려본다.',
- 'parkmallye': '74세 한국 할머니, 병원에 입원한 환자. 귀 밑까지 오는 곧은 새하얀 단발머리를 한쪽만 자주색 머리핀으로 넘겼다. 파마머리나 쪽 찐 머리가 아니다. 얼굴이 갸름하고 볕에 그을렸고, 눈가에 웃음 주름이 깊다. 목에 줄 달린 돋보기안경을 걸고 있고 얼굴에는 안 썼다. 연분홍 세로줄 환자복 위에 진한 보라색 누빔 조끼를 입었다. 앞치마는 없다. 정 많고 할 말은 하는 얼굴.\n\n표정:\n왼쪽 위: 보통. 입을 다물고 푸근하게 본다.\n오른쪽 위: 불안함. 눈은 옆을 보고 입을 꾹 다물었다.\n왼쪽 아래: 슬픔. 눈썹이 처지고 눈가가 촉촉하다.\n오른쪽 아래: 놀람. 눈을 크게 뜨고 입을 조금 벌렸다.',
-}
+FACE = {'minsanghyeok', 'parkmallye'}          # 게임에 아직 없는 두 사람. 유빈이 뽑아 온 얼굴의 첫 칸을 초상화로 쓴다
 
 
 def back(pink): return ('선명한 분홍색(#FF00FF)', '분홍색') if pink else ('선명한 초록색(#00FF00)', '초록색')
 
 
-def model(i): return i if i in OWN else 'kim' if i in WOMEN else 'guard'
+def model(i): return {'minsanghyeok': 'guard', 'parkmallye': 'kim'}.get(i, i)      # 새 두 사람만 남의 전신을 본보기로 쓴다
 
 
 def body(i, look, pose, pink):
-    color, name = back(pink)
-    keep = '두 번째 그림은 이 사람의 지금 전신이야. 몸 비율, 옷, 배치를 그대로 지켜 줘.' if i in OWN else '두 번째 그림의 사람, 머리 모양, 옷은 옮기지 마.'
-    return f'''첫 번째 그림은 이 사람의 얼굴이고, 두 번째 그림은 몸 비율과 배치의 본보기야. 얼굴, 머리 모양, 옷 색은 첫 번째 그림 그대로, 비율과 배치는 두 번째 그림 그대로 그려 줘. {keep}
+    color, name = back(pink); other = ' 두 번째 그림의 사람, 머리 모양, 옷은 옮기지 마.' if model(i) != i else ''
+    return f'''첫 번째 그림의 초상화를 기반으로, 이 사람을 그대로 전신으로 그려 줘. 얼굴 생김새, 표정, 머리 모양, 옷, 색을 바꾸지 마. 초상화에 안 보이는 아래쪽만 이어서 그려.
 
-한국 추리게임에 쓸 도트 인물 전신 그림. 가로로 긴 3:2 한 장에 같은 사람의 전신을 셋 나란히 그린다. 왼쪽은 정면, 가운데는 오른쪽을 보는 옆모습, 오른쪽은 뒷모습.
+두 번째 그림에서는 도트 크기, 몸 비율, 세 사람의 자리만 똑같이 따라 해.{other}
 
-비율: 2.5등신. 정수리에서 턱까지가 전체 키의 40%, 턱에서 발끝까지가 60%다. 머리를 이보다 크게 그리지 않는다. 어깨 너비, 팔 길이, 다리 길이는 두 번째 그림과 같다. 셋 다 머리끝부터 발끝까지 다 보이고, 키와 발 높이가 똑같고, 서로 닿지 않는다.
+도트 크기가 제일 중요해. 두 번째 그림처럼 도트 하나하나가 크고 네모나게 보여야 해. 한 사람의 키는 도트 88개, 얼굴 너비는 도트 24개쯤이야. 초상화의 촘촘한 도트를 그대로 쓰지 말고, 이 큰 도트로 옮겨 그려. 도트 하나보다 가는 선, 흐린 색, 번진 색은 쓰지 마.
 
-사람: 첫 번째 그림과 같은 얼굴의 한국 사람. {look} 표정은 첫 번째 그림과 같다.
+얼굴은 작아도 누구인지 바로 알아보게 단순하고 또렷하게. 눈은 흰자와 검은 눈동자가 나뉘어 보이고, 눈썹과 입은 진한 색 한 줄로 분명하게 그려. 안경이 있으면 테가 끊기지 않게 진한 색 한 줄로 이어. 잔주름과 작은 점은 빼.
 
-자세: {pose}
-
-그림체: 첫 번째 그림처럼 촘촘한 도트, 같은 외곽선과 칠하는 방식. 두 번째 그림의 큰 도트는 따라 하지 않는다. 눈, 코, 입, 안경이 또렷하고 흐린 곳이 없다.
-
-배경은 무늬도 그림자도 없는 {color}. 사람과 옷, 물건에는 {name}을 쓰지 않는다. 바닥, 글자, 숫자, 로고는 넣지 않는다.'''
-
-
-def face(look):
-    return f'''올린 그림에서 도트 크기, 외곽선 굵기, 칠하는 방식, 네 칸 배치, 몸 크기와 자세만 똑같이 따라 하고, 사람은 아래 글대로 새로 그려 줘. 올린 그림의 사람과 옷은 옮기지 마.
-
-한국 추리게임에 쓸 도트 인물 그림. 정사각형 한 장을 위아래 두 칸, 좌우 두 칸으로 똑같이 나눠 같은 사람의 가슴 위 정면 모습을 네 개 그린다.
+가로로 긴 3:2 한 장에 같은 사람을 셋 나란히. 왼쪽은 정면, 가운데는 오른쪽을 보는 옆모습, 오른쪽은 뒷모습. 셋 다 머리끝부터 발끝까지 보이고, 키와 발 높이가 같고, 서로 닿지 않아.
 
 사람: {look}
+자세: {pose}
 
-네 칸의 몸 위치, 크기, 옷, 머리 모양은 완전히 똑같고 표정만 다르다. 손은 안 보인다. 배경은 무늬도 그림자도 없는 선명한 초록색(#00FF00). 사람과 옷에는 초록색을 쓰지 않는다. 칸을 나누는 선, 글자, 숫자, 로고는 넣지 않는다.'''
+배경은 무늬도 그림자도 없는 {color} 한 가지. 사람과 옷에는 {name}을 쓰지 마. 바닥, 글자, 로고는 넣지 마.'''
 
 
-def ratio_of(i, pink): return f'비율_{model(i)}{"_분홍" if pink else ""}.png'
+def ratio_of(i, pink): return f'도트_{model(i)}{"_분홍" if pink else ""}.png'
 
 
 def pictures():
@@ -90,9 +75,8 @@ def pictures():
             one = sheet.crop((0, k * 93, 60, k * 93 + 93)); one = one.crop(one.getbbox()); one = one.resize((one.width * 8, one.height * 8), Image.NEAREST)
             out.paste(one, (208 + k * 416 - one.width // 2, 768 - one.height), one)
         out.save(PIC / ratio_of(i, pink))
-    Image.open(ROOT / '그림_부탁/목격자_새얼굴/예시/1_얼굴_네칸_배치.png').convert('RGB').save(PIC / '얼굴_배치.png')
     for i, p in P.items():
-        if i in FACE: continue
+        if i in FACE: im = Image.open(HERE / f'여기에_넣기/{i}_face.png').convert('RGB'); im.crop((24, 24, im.width // 2 - 24, im.height // 2 - 12)).resize((900, 900), Image.LANCZOS).save(PIC / f'얼굴_{i}.png'); continue
         im = Image.open(ASSETS / f'bust_{i}.png').convert('RGBA'); w = META.get(i, [im.width // 4])[0]
         one = im.crop((0, 0, w, im.height)).resize((w * 4, im.height * 4), Image.NEAREST)
         out = Image.new('RGB', (900, 900), PINK if len(p) > 4 else GREEN); out.paste(one, ((900 - one.width) // 2, 900 - one.height), one); out.save(PIC / f'얼굴_{i}.png')
@@ -102,9 +86,7 @@ def items():
     out = []
     for i, p in P.items():
         pink = len(p) > 4; ratio = ratio_of(i, pink)
-        if i in FACE: out.append(dict(id=i + '_face', name=p[0] + ' 얼굴', where=p[1], ratio='1:1', images=['얼굴_배치.png'], labels=['배치 그림'], prompt=face(FACE[i])))
-        out.append(dict(id=i, name=p[0] + (' 전신' if i in FACE else ''), where=p[1], ratio='3:2', images=[ratio] if i in FACE else [f'얼굴_{i}.png', ratio], labels=['비율 그림'] if i in FACE else ['얼굴 그림', '비율 그림'],
-                        first='먼저 방금 만든 얼굴 그림을 첫 번째로 올린다' if i in FACE else '', prompt=body(i, p[2], p[3], pink)))
+        out.append(dict(id=i, name=p[0], where=p[1], ratio='3:2', images=[f'얼굴_{i}.png', ratio], labels=['초상화', '도트 크기 그림'], first='', prompt=body(i, p[2], p[3], pink)))
     return out
 
 
@@ -115,8 +97,8 @@ section{border-top:1px solid #333b60;padding:28px 0;margin-top:28px;scroll-margi
 section>button{margin-top:14px}button{font:inherit;color:#12162a;background:#ffd98a;border:0;padding:8px 16px;cursor:pointer}button:hover{background:#ffe7b5}button:focus-visible{outline:2px solid #fff;outline-offset:2px}
 pre{white-space:pre-wrap;font:inherit;font-size:15px;color:#c9d0e8;margin:14px 0 0;max-height:150px;overflow:auto;border-left:2px solid #333b60;padding-left:14px}
 </style><main><h1>전신 다시 그리기</h1>
-<p>한 사람마다 단추를 번호 순서대로 누르고, 누를 때마다 그림 만드는 곳에 붙여 넣는다. 얼굴 그림이 첫 번째, 비율 그림이 두 번째다.</p>
-<p>받은 그림은 적힌 파일 이름으로 「여기에_넣기」 폴더에 넣는다. 자동으로 돌릴 때는 「프롬프트.json」과 「그림」 폴더를 쓴다.</p>
+<p>한 사람마다 단추를 번호 순서대로 누르고, 누를 때마다 그림 만드는 곳에 붙여 넣는다. 초상화가 첫 번째, 도트 크기 그림이 두 번째다.</p>
+<p>받은 그림은 적힌 파일 이름으로 「여기에_넣기_2」 폴더에 넣는다. 자동으로 돌릴 때는 「프롬프트.json」과 「그림」 폴더를 쓴다.</p>
 <nav>%NAV%</nav>%BODY%</main><script>
 const say=(b,t)=>{b.dataset.t??=b.textContent;b.textContent=t;clearTimeout(b.k);b.k=setTimeout(()=>b.textContent=b.dataset.t,1400)};
 document.addEventListener('click',async(e)=>{const b=e.target.closest('button');if(!b)return;const s=b.closest('section');try{
