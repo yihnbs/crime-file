@@ -330,3 +330,15 @@ def test_rules_given_to_the_ai_are_not_spoken():
     assert whole("그런 장부는 나는 몰라. … 아, 미안, 그건 쓰면 안 되는 말이었지.").startswith("그런 장부는 나는 몰라.")
     assert "쓰면" not in whole("그런 장부 얘기는 나 같은 사람이 아는 게 아니여… 아, 미안, 그건 쓰면 안 되는 말이었지.")
     assert whole("이거 하면 안 되는 말인데.") == "이거 하면 안 되는 말인데."
+
+
+def test_a_badly_shaped_answer_is_asked_for_once_more(monkeypatch):
+    from types import SimpleNamespace as N
+
+    from app.llm import ClaudeLLM
+    monkeypatch.setenv("ANTHROPIC_API_KEY", "test")
+    ends, sent = ["schema_enforcement_failed", "end_turn"], []
+    def send(**kw):
+        sent.append(kw["model"])
+        return N(stop_reason=ends[len(sent) - 1])
+    assert ClaudeLLM("claude-sonnet-5-6")._call(send).stop_reason == "end_turn" and len(sent) == 2

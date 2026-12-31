@@ -11,7 +11,7 @@ from .lang import tr
 
 DEFAULT_MODEL = "claude-haiku-5-5"
 KINDS = ("input_tokens", "output_tokens", "cache_creation_input_tokens", "cache_read_input_tokens")      # 입력 · 출력 · 캐시 쓰기(5분) · 캐시 읽기
-PRICES = {"claude-opus-5-5": (4, 20, 5, 0.2), "claude-haiku-5-5": (0.1, 0.5, 0.125, 0.01)}               # Anthropic 공개 단가, $/100만 토큰. Haiku 는 프롬프트 10만 토큰 이하
+PRICES = {"claude-opus-5-5": (4, 20, 5, 0.2), "claude-sonnet-5-6": (2, 10, 2.5, 0.1), "claude-haiku-5-5": (0.1, 0.5, 0.125, 0.01)}               # Anthropic 공개 단가, $/100만 토큰. Haiku 는 프롬프트 10만 토큰 이하
 
 
 class NpcReply(BaseModel):
@@ -83,7 +83,10 @@ class ClaudeLLM:
         if not model.startswith("claude-haiku"):
             kw |= {"betas": ["server-side-fallback-2026-07-01"], "fallbacks": "default"}
         try:
-            resp = send(model=model, output_config={"effort": "low"}, **kw)
+            for _ in range(2):
+                resp = send(model=model, output_config={"effort": "low"}, **kw)
+                if resp.stop_reason != "schema_enforcement_failed":      # 답의 틀이 어긋났다. 한 번만 다시 부른다
+                    break
         except anthropic.APITimeoutError as e:
             raise Slow(f"network: {e}") from e
         except anthropic.APIConnectionError as e:

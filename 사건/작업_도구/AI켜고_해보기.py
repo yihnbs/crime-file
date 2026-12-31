@@ -11,6 +11,7 @@ OLD = Path.home() / "whiteout" / "game"
 sys.path.insert(0, str(HERE))
 from dotenv import load_dotenv  # noqa: E402
 
+os.environ.setdefault("WHITEOUT_MODEL", "claude-sonnet-5-6")      # 발표용은 Sonnet. 답 100번에 1.8달러쯤. 공개 게임은 대본이라 상관없다
 load_dotenv(OLD / ".env")
 os.environ["LLM_MODE"] = "claude"
 import uvicorn  # noqa: E402
@@ -24,6 +25,7 @@ from app.state import Store  # noqa: E402
 data = HERE / "data" / "play"
 data.mkdir(parents=True, exist_ok=True)
 c = main.load_content()
+print("AI:", os.environ["WHITEOUT_MODEL"], flush=True)
 app = main.create_app(content=c, store=Store(data / "game.db"), memory=mm.Memory(days.shelf(c), mm.FastEmbedder(), path=str(data / "chroma")), words=mm.FastEmbedder(witness.WORD_MODEL))
 print("http://localhost:8750", flush=True)
 uvicorn.run(app, host="127.0.0.1", port=8750, log_level="warning")
