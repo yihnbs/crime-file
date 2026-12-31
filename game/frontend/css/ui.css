@@ -20,7 +20,7 @@ body.village #hud { --rail: #2a1c14e6; --rule: #7a5634; }
 #lives { position: absolute; z-index: 31; left: calc(6 * var(--u)); top: calc(5 * var(--u)); height: calc(18 * var(--u)); padding: 0 calc(8 * var(--u)); display: flex; align-items: center; gap: calc(3 * var(--u)); background: var(--haze); font: var(--s) / 1 var(--font-small); color: var(--pale); white-space: nowrap; pointer-events: none; }
 #lives.hidden, #stage:has(#hud:not(.hidden)) #lives, #stage:has(:is(.modal:not(#recall), #film):not(.hidden)) #lives, #stage:has(.end) #lives { display: none; }
 #stage:has(#whud:not(.hidden)) #lives { left: 0; top: 0; height: calc(20 * var(--u)); background: none; }
-:is(.lives, #lives) > span { margin-right: calc(2 * var(--u)); }
+.lives > span { margin-right: calc(2 * var(--u)); } #lives .lives { display: flex; align-items: center; gap: calc(3 * var(--u)); } #lives .date { margin-right: calc(8 * var(--u)); } #lives .date:empty { display: none; }
 :is(.lives, #lives) .ico.gone { animation: burnout .75s steps(1) both; }                        /* 한 칸 줄면 전구 하나가 깜빡이다 나간다 */
 @keyframes burnout { 0%, 24%, 44% { background-image: var(--lit); filter: brightness(1.5); } 12%, 34%, 56% { background-image: var(--art); filter: none; } 60% { background-image: var(--lit); filter: brightness(.7); } 70% { background-image: var(--art); filter: none; } }
 
@@ -128,11 +128,10 @@ body.village #hud { --rail: #2a1c14e6; --rule: #7a5634; }
 /* 들어 올린 증거 (js/ui/closeup.js): 얻었을 때와 내밀 때 */
 #closeup { position: absolute; left: 0; right: 0; top: calc(24 * var(--u)); z-index: 24; display: grid; justify-items: center; pointer-events: none; }
 #closeup :is(canvas, img) { display: block; width: calc(var(--cw, 174) * var(--u)); image-rendering: pixelated; }
-#closeup :is(small, b) { background: var(--night); white-space: nowrap; } #closeup small { font: var(--s) / 1 var(--font-small); color: var(--lamp); padding: calc(6 * var(--u)) calc(10 * var(--u)) 0; margin-top: calc(4 * var(--u)); } #closeup small:empty { display: none; }
+#closeup :is(small, b) { background: var(--night); white-space: nowrap; } #closeup small { font: var(--s) / 1 var(--font-small); color: var(--lamp); padding: calc(6 * var(--u)) calc(10 * var(--u)) 0; } #closeup small:empty { display: none; }
 #closeup b { font: var(--T) / 1 var(--font-title); color: var(--light); padding: calc(5 * var(--u)) calc(12 * var(--u)) calc(4 * var(--u)); }
-#closeup.in { animation: raise .22s steps(5) both; } #closeup.book { animation: stow .26s steps(6) both; } #closeup.them { animation: hand-over .26s steps(5) both; }
+#closeup.in { animation: raise .22s steps(5) both; } #closeup.book :is(small, b) { visibility: hidden; } #closeup.them { animation: hand-over .26s steps(5) both; }
 @keyframes raise { from { transform: translateY(calc(70 * var(--u))) scale(.55); opacity: 0; } 60% { transform: translateY(calc(-3 * var(--u))) scale(1.03); opacity: 1; } }
-@keyframes stow { to { transform: translate(calc(190 * var(--u)), calc(-100 * var(--u))) scale(.12); opacity: .3; } }
 @keyframes hand-over { to { transform: translateY(calc(-12 * var(--u))) scale(.8); opacity: 0; } }
 
 /* 한 사람 고르기 · 하루의 끝 (js/ui/night.js) */

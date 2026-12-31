@@ -4,6 +4,7 @@
 import { SPEAK, tr } from './i18n.js';
 import { api, bus, store } from './api.js';
 import { view } from './stage.js';
+import { dayNo } from './ui/day.js';
 
 const OLD = 'whiteout.save';     // 예전에는 브라우저에 한 칸만 남겼다. 있으면 한 번 옮겨 온다
 let spot = null;                 // 낮에 마지막으로 서 있던 곳. 심문실에 있는 동안에도 기억한다
@@ -55,7 +56,7 @@ export function resume(d) { spot = d.spot && { ...d.spot, sid: d.sid }; store.se
 
 export const CASE = { ipo: tr('case.ipo'), witness: tr('case.witness'), village: tr('case.village') };
 /** 첫 화면의 「이어하기」 옆: 사건 이름과 며칠째인지 (상장 전야 2일차) */
-export function dayOf({ state: s }) { return `${CASE[s.case] ?? CASE.ipo} ${tr('save.only_day', s.case === 'witness' ? s.chapter ?? 1 : s.day)}`; }
+export function dayOf({ state: s }) { return `${CASE[s.case] ?? CASE.ipo} ${tr('save.only_day', dayNo(s))}`; }
 /** 어디까지 했나: 1일차 낮 · 증거 5 */
 export function about({ state: s }) {
   if (s.case === 'witness') return tr('save.witness', s.clues.filter((c) => c.kind === 'memory').length);

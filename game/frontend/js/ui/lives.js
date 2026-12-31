@@ -9,6 +9,7 @@ import { rest } from '../stage.js';
 import { witness } from '../witness/api.js';
 import * as mood from '../mood.js';
 import { closeDialog, say } from './dialog.js';
+import { dayLine } from './day.js';
 import { fadeOut } from './fx.js';
 import { ico } from './kit.js';
 import { dayEnd } from './night.js';
@@ -18,15 +19,16 @@ import { pickSlot } from './slots.js';
 const FULL = 5; const HEART = 2400;      // 심장 소리 사이 (ms)
 const wait = (ms) => new Promise((r) => { setTimeout(r, ms); });
 const own = document.createElement('div'); own.id = 'lives'; own.className = 'hidden'; document.getElementById('hud').after(own);      // 위쪽 표시가 없는 화면(심문, 장면, 목격자)에서 같은 자리에
+const day = document.createElement('span'); day.className = 'date ticket'; const bulbs = document.createElement('span'); bulbs.className = 'lives'; own.append(day, bulbs);      // 며칠째인지는 목격자만 여기 적는다. 다른 사건은 #hud 에 있다
 let lit = null; let pulse = 0;
 
 const kind = () => (['witness', 'village'].includes(store.state.case) ? store.state.case : 'ipo');
 function paint(n, was = n) {
   const html = `<span>${tr(`lives.${kind()}`)}</span>${Array.from({ length: FULL }, (_, i) => ico(i < n ? 'bulb' : i < was ? 'dead gone' : 'dead')).join('')}`;
-  for (const el of [own, document.querySelector('.hud-left .lives')]) { el.innerHTML = html; el.setAttribute('aria-label', tr('lives.left', n)); }
+  for (const el of [bulbs, document.querySelector('.hud-left .lives')]) { el.innerHTML = html; el.setAttribute('aria-label', tr('lives.left', n)); }
   lit = n; clearInterval(pulse); pulse = n === 1 ? setInterval(() => { if (!document.hidden && !store.over) sfx.heart(0.45); }, HEART) : 0;
 }
-const onState = ({ detail: s }) => { if (s.lives !== undefined && (lit === null || s.lives > lit)) paint(s.lives); };
+const onState = ({ detail: s }) => { day.textContent = s.case === 'witness' ? dayLine(s) : ''; if (s.lives !== undefined && (lit === null || s.lives > lit)) paint(s.lives); };
 bus.addEventListener('state', onState); bus.addEventListener('witness', onState);
 
 /** 이제부터 보인다 · 치운다 */
