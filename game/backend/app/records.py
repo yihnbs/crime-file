@@ -18,6 +18,12 @@ def book(village: bool) -> dict:
     return json.loads((CONTENT_DIR / ("village/notes.json" if village else "notes.json")).read_text(encoding="utf-8"))
 
 
+@lru_cache(maxsize=None)
+def calls() -> dict:
+    """전화 녹취: 언제 누구에게서 걸려 왔나, 누가 무슨 말을 했나 (상장 전야)"""
+    return json.loads((CONTENT_DIR / "calls.json").read_text(encoding="utf-8"))
+
+
 def asked(s: GameState, rows: list[dict], typed: str = "") -> None:
     """새로 적힌 증언마다, 바로 앞에 내가 한 말을 같이 적어 둔다"""
     mine = typed
@@ -52,11 +58,16 @@ def public(content: Content, s: GameState) -> dict:
         lang, text = s.flags.get("asks", {}).get(tid, ("", ""))
         return text if lang == now.get() else ""          # 말을 바꿔서 하는 중이면 예전 말로 한 질문은 빼 둔다
 
+    def call(c: str) -> dict | None:
+        if s.flags.get("case") == "village" or not (n := calls().get(c)):
+            return None
+        return {"title": words(n["title"]), "brief": words(n["brief"]), "rows": [words(r) for r in n["rows"]], "lines": [{"who": l["who"], "text": words(l)} for l in n["lines"]]}
+
     def clue(c: str) -> dict:
         n = notes["clues"].get(c, {})
         paper = next((d for d in content.docs if d.get("clue") == c), None)
         return {"kind": words(n.get("kind", {})), "from": words(n.get("from", {})), "got": words(n["when"]) if "when" in n else at(f"c:{c}"),
-                "paper": paper and {"title": paper["title"], "body": paper["body"]}}
+                "call": call(c), "paper": paper and {"title": paper["title"], "body": paper["body"]}}
 
     def person(p: str) -> dict:
         n, role = notes["people"].get(p, {}), (content.characters.get(p) or (content.extras or {}).get(p) or {}).get("role", "")

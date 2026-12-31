@@ -141,6 +141,7 @@ async function interact() {
   } finally {
     interacting = false;
   }
+  await wrapDay();
 }
 
 /** 2일차부터 결말까지는 js/days.js 가 끌고 간다. from: 지금 보이는 화면 */
@@ -160,10 +161,23 @@ $('[data-back]').addEventListener('click', async () => {
   leaving = true;
   const b = store.state.beat;
   try {
-    const r = await days.goBack(leaveWord(store.state), () => (b ? api.next(b.id) : api.endDay()), api.hint);
+    const r = await days.goBack(leaveWord(store.state), () => (b ? api.next(b.id) : api.endDay()), api.hint, store.state.enough === '' && store.state.case !== 'village' ? '' : undefined);
     if (r && b) { phase = 'cutscene'; await goDays('world'); } else if (r?.event) await handleEvent(r.event);
   } catch (e) { sfx.deny(); toast(e.message, 'warn'); } finally { leaving = false; }
 });
+
+/** 상장 전야: 꼭 볼 것을 다 봤으면 한 번 묻는다. 더 볼 것이 하나도 없으면 묻지 않고 돌아간다. 그 전에는 아무 말도 안 한다 */
+let offered = '';
+async function wrapDay() {
+  const s = store.state; if (leaving || store.busy || phase !== 'play' || !s?.enough || !s.leave || s.interro || !calm()) return;
+  const b = s.beat; const all = s.enough === 'all'; const key = `${s.sid}:${b?.id ?? 'day1'}`; if (!all && offered === key) return;
+  leaving = true; offered = key; const go = () => (b ? api.next(b.id) : api.endDay());
+  try {
+    let r;
+    if (all) { await say([{ who: tr('me'), text: tr('day.all_done') }]); r = await go(); } else r = await days.goBack(leaveWord(s), go, api.hint, tr('day.back_now'));
+    if (r && b) { phase = 'cutscene'; await goDays('world'); } else if (r?.event) await handleEvent(r.event);
+  } catch (e) { sfx.deny(); toast(e.message, 'warn'); } finally { leaving = false; }
+}
 
 async function handleEvent(ev) {
   if (ev.type === 'scene') { phase = 'cutscene'; await goDays('world'); return; }

@@ -19,7 +19,6 @@ from .content import Content
 from .lang import again
 from .state import GameState, Testimony, stamp
 
-SEARCHES = 10                              # 새날에 다시 차는 노트북 검색 횟수 (state.py 의 처음 값과 같다)
 KINDS = {"scene": "scene", "free": "day", "night": "evening", "final": "scene", "close": "scene", "end": "end"}      # 토막 → state.phase
 
 
@@ -251,7 +250,7 @@ def enter(content: Content, s: GameState, bid: str) -> None:
                 if b.get("once"):                        # 한 가지만 할 수 있다 (rules.once)
                     s.flags["once"] = ""
             if b.get("day", s.day) != s.day:
-                s.day, s.searches_left = b["day"], SEARCHES
+                s.day = b["day"]
                 lives.morning(s)
             if b.get("mark"):
                 s.mark = lives.shot(s)

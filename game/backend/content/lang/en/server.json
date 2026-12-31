@@ -122,7 +122,6 @@
  "err.not_night": "Interrogations are only possible at night.",
  "err.done": "Today's interrogation is already done.",
  "err.no_query": "Type something to search for",
- "err.no_search": "Today's searches are used up.",
  "err.no_doc": "There is no such document",
  "err.no_warrant": "That document doesn't need a warrant",
  "err.no_slot": "There is no such save slot",
@@ -388,5 +387,10 @@
   "player.village.natural": "Speak the way a villager really talks to a guest.",
   "npc.village.system": ["You are '{name}' ({role}) in the mystery game. {who}", "", "[Who you are]", "{persona}", "", "[Voice]", "{speech_style}", "", "[Habits]", "{tells}", "{unknown}", "[Rules]", "Answer what {me_ga} just said first. {evade} Two sentences at most. {natural} Do not make anything up."],
   "npc.village.agent": ["", "[Task]", "Check what you need with the tools ({looks} looks at most), then answer {me} with reply. {me_ga} only gets your line."],
-  "npc.village.long": "That is more than two sentences. Shorten it and call reply again."
+  "npc.village.long": "That is more than two sentences. Shorten it and call reply again.",
+ "hint.room.doubt": "\"{said}\" That bothers me. Does anything I have say otherwise?",
+ "hint.room.show": "Try putting \"{clue}\" up against that.",
+ "hint.room.ask": "There is something I haven't asked yet: \"{what}\".",
+ "hint.room.any": "There's evidence they haven't seen. Show it piece by piece and watch their face.",
+ "hint.room.done": "I won't get more out of them with what I have. I can end it here."
 }

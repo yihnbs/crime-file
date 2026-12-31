@@ -12,7 +12,7 @@
  "patches.5.characters.boss.facts.boss_953.hear": "^(?!.*\\b(yoon|director|body|papers?|morning|why)\\b).*((last night|yesterday|that night|thursday|\\d+:\\d\\d|\\d+ ?[ap]\\.?m|what time|when).*(where|what (did|were) you|who were you with|leave|left|get off|go|went|eat)|(where|what (did|were) you|who were you with|leave|left|get off|go|went|eat).*(last night|yesterday|that night|thursday|\\d+:\\d\\d|\\d+ ?[ap]\\.?m|what time|when)|where (were|did) you|what were you doing|alibi|12th floor|9:53|report|go up|went up)",
  "patches.11.characters.sunja.lies.sunja_mix.hear": "voice|shout|yell|loud|(hear|heard).*(sound|anything|something|noise)|sound|fight|fought|argu",
  "patches.11.characters.sunja.facts.sunja_true.hear": "voice|shout|yell|loud|(hear|heard).*(sound|anything|something|noise)|sound|fight|fought|argu",
- "no": "It wouldn't sit right to go back now. A little longer.",
+ "no": "It's too soon to go back. There's still something to check.",
  "day1.must.body.hint": "The 12th floor. I haven't really looked at Director Yoon yet.",
  "day1.must.trophy.hint": "The 12th floor. There is more to see in Director Yoon's room.",
  "day1.must.server.hint": "The 12th floor. I haven't been to the server room yet.",

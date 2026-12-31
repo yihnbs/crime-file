@@ -30,7 +30,6 @@ class Testimony(BaseModel):
 class GameState(BaseModel):
     sid: str
     day: int = 1
-    searches_left: int = 10
     phase: str = "opening"  # opening | day | evening | end
     clues: list[str] = Field(default_factory=list)
     testimonies: list[Testimony] = Field(default_factory=list)

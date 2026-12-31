@@ -294,7 +294,9 @@ async function showReply(r) {
   refreshLeft();
 }
 
+/** 심문실에서는 AI 가 켜져 있으면 정해진 물음을 안 내놓는다. 직접 말하거나 증거를 들이민다. AI 가 없으면 전처럼 고른다 */
 function renderChoices(choices) {
+  if (current?.room && ai.state === 'ready') choices = [];
   choicesEl.replaceChildren(...choices.map((c) => chip(c.label, marks(c), () => ask({ choice: c.id }))));
 }
 /** 이미 들은 얘기(✓)와 새로 물을 수 있게 된 얘기(NEW) */
@@ -332,6 +334,13 @@ $('.share').addEventListener('click', async () => {
   const clue = store.state.clues.find((c) => c.id === pick.clue);
   ask({ share: pick }, tr('talk.share', clue?.name ?? ''));
 });
+// 심문실의 힌트: 누를 때만, 한 번에 하나씩 (backend 의 room_hint). 질문 수는 안 준다
+$('.hint').addEventListener('click', async () => {
+  if (!current?.room) return; let text; setBusy(true);
+  try { ({ text } = await api.hint()); } catch (e) { sfx.deny(); toast(e.message, 'warn'); }
+  setBusy(false); if (text) { talkEl.classList.add('hidden'); nameEl.textContent = ''; await type(text, 'me'); talkEl.classList.remove('hidden'); nextEl.classList.add('hidden'); }
+  refreshLeft();
+});
 $('.bye').addEventListener('click', () => (extraPick ? extraPick(null) : endTalk()));
 $('.ask-open').addEventListener('click', () => { aim(freeInput, true); freeInput.focus({ preventScroll: true }); });
 $('.open-lt').addEventListener('click', () => laptop.open());
@@ -347,7 +356,7 @@ laptop.onClose(refocus);
 
 // 글 치는 칸은 메뉴가 떠 있는 내내 초점을 갖는다 → 바로 치면 들어가고 Enter 로 묻는다. 비어 있는 동안에만 방향키·Space 로 고르고 N·L·P 가 먹는다
 const press1 = (sel) => () => { const b = $(sel); if (b.getClientRects().length && !b.disabled) b.click(); };
-const TOOL = { KeyN: press1('.present'), KeyL: press1('.open-lt'), KeyP: () => panel.toggle() };
+const TOOL = { KeyN: press1('.present'), KeyL: press1('.open-lt'), KeyP: () => panel.toggle(), KeyH: press1('.hint') };
 menu({
   on: () => isOpen() && !talkEl.classList.contains('hidden') && !notebook.isOpen() && !laptop.isOpen() && !document.querySelector('.modal:not(.hidden)'),
   items: () => [...talkEl.querySelectorAll('.choices button, .field, .row button')], input: freeInput,
@@ -402,6 +411,7 @@ export function talk(npc, { room = null } = {}) {
     // 말을 걸면 짧게 인사만 하고 메뉴를 띄운다. 무엇을 물을지는 형사가 고른다.
     const sp = store.state.suspects[npc];
     await type(sp.greeting, npc); await waitAdvance();
+    if (room) { nameEl.textContent = ''; await type(tr('night.guide'), 'me'); await waitAdvance(); nameEl.textContent = NPCS[npc].name; textEl.textContent = ''; }
     renderChoices(sp.topics);
     talkEl.classList.remove('hidden');
     refreshLeft();
@@ -515,12 +525,12 @@ export async function converse(c) {
 
 /** 한 마디 듣고 대답 하나를 고른다. options: [{id, text, dim}]. 고른 것의 id. stay = 그만둘 수 없는 물음 */
 const cell = (face) => (/^f\d$/.test(face) ? Number(face[1]) : typeof face === 'number' ? face : FACE[face] ?? 0);      // 표정: 칸 번호, 'f2', 'sad'
-export async function answer({ id, name, face: mood = 0, text, options, stay = false, tools = false }) {
+export async function answer({ id, name, face: mood = 0, text, options, stay = false, tools = false, still = false }) {
   const face = cell(mood);
-  open(); el.classList.add('plain', 'answer'); el.classList.toggle('tools', tools); el.classList.toggle('stay', stay);
+  open(); el.classList.add('plain', 'answer'); el.classList.toggle('tools', tools); el.classList.toggle('stay', stay); el.classList.toggle('still', still);      // still: 고를 말이 몇 개든 창의 크기와 자리가 그대로다
   nameEl.textContent = name; setPortrait(id ? `${id}_f${face}` : null); talkEl.classList.add('hidden'); if (id) look(id); await type(text, id, `f${face}`);
   const got = await topicMenu(options.map((o) => ({ id: o.id, label: o.text, heard: !!o.heard, cls: o.dim ? 'dim' : '' })));
-  el.classList.remove('plain', 'answer', 'stay', 'tools'); talkEl.classList.add('hidden');
+  el.classList.remove('plain', 'answer', 'stay', 'tools', 'still'); talkEl.classList.add('hidden');
   return got?.topic ?? null;
 }
 /** 직접 쓰기: 물음 아래에 글자 칸 하나. 비워 둬도 된다. 친 글은 서버가 그대로 적어 둔다 */

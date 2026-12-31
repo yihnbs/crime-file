@@ -88,28 +88,14 @@ def test_drawer_topic_opens_after_seeing_the_desk(client, sid):
     assert not r["event"] and r["state"]["phase"] == "day"                  # 대표 거짓말이 아니면 하루가 안 끝난다
 
 
-def test_search_limit(client, sid):
+def test_search_has_no_limit(client, sid):
     def find(q):
         return client.post("/api/search", json={"sid": sid, "query": q})
     words = ["출입", "주차", "난방", "퇴근", "커피", "구두", "통화", "엘리베이터", "국밥"]
-    left = 10
-    for q in words:                              # 문서 속 밑줄 낱말은 공짜, 나머지는 한 번씩
-        r = find(q).json()
-        left -= not r["free"]
-        assert r["results"] and r["state"]["searches_left"] == left, q
-    assert left < 10
-    assert find("커피").json()["free"] and find("커피").json()["state"]["searches_left"] == left     # 찾아본 말은 또 찾아도 된다
-    none = find("ㅋㅋㅋ").json()
-    assert none["results"] == [] and none["state"]["searches_left"] == left                         # 못 찾으면 안 줄어든다
+    for q in words * 2:                          # 몇 번이든 찾는다
+        assert find(q).json()["results"], q
+    assert find("ㅋㅋㅋ").json()["results"] == []
     assert find("츨입").json()["meant"] == "출입"
-
-
-def test_search_stops_at_the_limit(client, sid, tmp_path):
-    store = Store(tmp_path / "t.db")
-    s = store.load(sid)
-    s.searches_left = 0
-    store.save(s)
-    assert client.post("/api/search", json={"sid": sid, "query": "커피"}).status_code == 409
 
 
 def test_typed_words_reach_the_script_without_ai(client, sid):
@@ -224,13 +210,7 @@ def test_interrogation_once_per_night(client, sid):
     assert client.post("/api/interrogate", json={"sid": sid, "npc": "boss"}).status_code == 409
 
 
-def test_link_search_is_free_and_deep_docs_need_links(client, sid):
-    # 문서 속 링크 낱말 검색은 횟수를 안 쓴다
-    r = client.post("/api/search", json={"sid": sid, "query": "국밥집"}).json()
-    assert r["free"] and r["state"]["searches_left"] == 10
-    # 직접 친 검색은 1 쓴다
-    r = client.post("/api/search", json={"sid": sid, "query": "국밥 먹은 사람"}).json()
-    assert not r["free"] and r["state"]["searches_left"] == 9
+def test_deep_docs_need_links(client, sid):
     # 깊은 문서(재경의 답장)는 검색에 안 뜨고, 실사 메일의 관련 문서로만 이어진다
     for q in ["실사 보완 요청", "312건 목요일 밤까지 정리", "윤재경 주관사 책임자"]:
         ids = [x["id"] for x in client.post("/api/search", json={"sid": sid, "query": q}).json()["results"]]
@@ -376,10 +356,10 @@ def test_search_finds_what_was_said(client, sid):
 
 
 def test_the_laptop_remembers_what_i_looked_up(client, sid):
-    """찾아본 말과 본 문서는 저장에 남고, 새것이 뒤에 온다. 못 찾은 말은 안 남고, 다시 찾으면 횟수가 안 준다"""
+    """찾아본 말과 본 문서는 저장에 남고, 새것이 뒤에 온다. 못 찾은 말은 안 남는다"""
     go = lambda q: client.post("/api/search", json={"sid": sid, "query": q}).json()      # noqa: E731
-    left = [go(q)["state"]["searches_left"] for q in ("강태오", "문지호", "강태오")]
-    assert left[1] == left[2] and left[0] - left[1] in (0, 1)
+    for q in ("강태오", "문지호", "강태오"):
+        go(q)
     for d in ("d_access", "d_news1", "d_access", "d_member_raw"):                        # 마지막 것은 잠겨 있다
         s = client.post("/api/open_doc", json={"sid": sid, "doc": d}).json()["state"]
     assert s["searched"] == ["문지호", "강태오"] and [d["id"] for d in s["read"]] == ["d_news1", "d_access"] and all(d["title"] and "body" not in d for d in s["read"])

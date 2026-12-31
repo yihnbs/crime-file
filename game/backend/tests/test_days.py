@@ -187,12 +187,11 @@ def test_day_two_refills_and_changes(tmp_path):
     p.post("/api/investigate", object="phone")            # 1일차에 이미 본 물건들
     p.post("/api/investigate", object="body")
     p.end_day1()
-    p.edit(searches_left=0)
     p.next()
     assert p.beat == "t2_call" and p.s["day"] == 2 and p.s["phase"] == "scene"
     assert {"K2", "T1"} <= set(p.clues)                   # 심문을 건너뛰어도 부검 결과는 있다
     p.scene()
-    assert p.beat == "t2_day" and p.s["phase"] == "day" and p.s["searches_left"] == 10 and "Z1" in p.clues
+    assert p.beat == "t2_day" and p.s["phase"] == "day" and "Z1" in p.clues
     assert "첫날 밤에 백수아를 불렀다." not in p.heard
     assert p.s["lead"] == "시험. 휴대폰을 본다."
     assert p.s["suspects"]["boss"]["greeting"].startswith("시험.")
@@ -225,7 +224,7 @@ def test_the_button_is_always_there_and_the_server_says_no(p):
     before = p.s
     r = p.post("/api/investigate", object="copier")
     assert r["event"] is None and p.s["leave"] and not p.s["beat"]["due"] and p.beat == "t3_am"
-    assert {k for k in before if before[k] != p.s[k]} == {"clues", "fresh", "pages"}      # 다 했다고도 알려 주지 않는다
+    assert {k for k in before if before[k] != p.s[k]} == {"clues", "enough", "fresh", "pages"}      # 다 했다는 것만 안다. 무엇을 했는지는 모른다
     assert p.post("/api/hint") == {"text": ""}
     p.post("/api/investigate", object="phone")            # 더 볼 수도 있다
     p.next()

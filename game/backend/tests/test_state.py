@@ -5,7 +5,6 @@ from app.state import GameState, Store, new_state
 def test_new_state_defaults():
     s = new_state(load_content())
     assert s.lives == 5 and s.day == 1 and s.phase == "opening"
-    assert s.searches_left == 10
     assert s.npc["sua"].trust == 55 and s.npc["boss"].trust == 40 and s.npc["sunja"].trust == 30
     assert not hasattr(s, "ap")
     assert "CALL" in s.clues  # 오프닝 통화는 처음부터 수첩에 있다

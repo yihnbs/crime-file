@@ -1,9 +1,10 @@
 // 게임 속 노트북 = 인터넷 창. 사내 문서와 지금까지 들은 말을 의미 검색(VectorDB)하고, 문서 속 링크를 따라 파고든다.
 // - 들은 말은 친 말과 뜻이 가까운 것만 그대로 보여 준다. 어긋나는지는 알려 주지 않는다
 // - 첫 탭은 통합조회(찾기, 결과, 지난 기록)이고, 문서는 저마다 새 탭으로 열린다. ◀ ▶ 는 지나온 화면을 오간다
-// - 문서 속 밑줄 낱말: 누르면 검색창에 자동으로 타자가 쳐지고 검색된다 (무료)
+// - 문서 속 밑줄 낱말: 누르면 검색창에 자동으로 타자가 쳐지고 검색된다
 // - 관련 문서: 바로 연다. 어떤 문서는 검색에 안 뜨고 여기서만 이어진다
-// - 지난 기록: 찾아본 말과 본 문서가 저장과 함께 남는다. 다시 봐도 횟수를 쓰지 않는다. 본 문서는 보라색
+// - 지난 기록: 찾아본 말과 본 문서가 저장과 함께 남는다. 본 문서는 보라색
+// - 첫 화면에는 내 수첩에 이미 적힌 이름과 낱말을 늘어놓는다. 무엇을 쳐야 할지 몰라도 누르면 찾아진다. 수첩에 없는 말은 내놓지 않는다
 import { LANG, tr } from '../i18n.js';
 import { api, store } from '../api.js';
 import { sfx } from '../audio.js';
@@ -41,7 +42,13 @@ const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&l
 const SENDER = new RegExp(`^(\\d\\d:\\d\\d)\\s+(?:([^:(]{1,${Math.round(8 * LANG.stretch)}}):\\s*)?(.*)$`); const LABEL = new RegExp(`^([^:0-9]{1,${Math.round(10 * LANG.stretch)}}):\\s+(.*)$`);   // 메신저의 보낸 사람, 기록의 칸 이름
 const linkify = (text) => (termRe ? esc(text).replace(termRe, (w) => `<a class="kw" data-word="${esc(terms.find((v) => v.term === w)?.q ?? w)}">${w}</a>`) : esc(text));
 const plain = (title) => title.replace(/^\[[^\]]+\]\s*/, '');                   // 앞에 붙은 [메일], [사내공지]. 어디서 온 글인지는 화면이 말해 준다
-const date = (d) => { const n = /^D-(\d+)$/.exec(d ?? ''); return n ? tr('laptop.before', n[1]) : d ?? ''; };
+const date = (d) => { const n = +(/^D-(\d+)$/.exec(d ?? '')?.[1] ?? NaN); return Number.isNaN(n) ? d ?? '' : n > 4 ? tr('laptop.before', n - 4) : tr(`laptop.d${n}`); };      // 상장(월요일)까지 며칠이 아니라, 사건이 난 목요일을 기준으로 말한다
+/** 내 수첩에 이미 적힌 낱말 가운데 찾아볼 수 있는 것. 아직 안 찾은 것부터 */
+function known() {
+  if (!termRe) return []; const s = store.state; const done = s.searched ?? [];
+  const text = [...s.clues.flatMap((c) => [c.name, c.text]), ...s.testimonies.map((t) => t.text), ...(s.met ?? []).map((id) => s.suspects[id]?.name ?? s.extras[id]?.name ?? '')].join('\n');
+  const words = [...new Set((text.match(termRe) ?? []).map((w) => terms.find((v) => v.term === w).q))]; return [...words.filter((q) => !done.includes(q)), ...words.filter((q) => done.includes(q))];
+}
 
 // ---------------------------------------------------------------- 창틀: 탭, 앞뒤로, 주소
 const NAME = { home: () => tr('laptop.new_tab'), past: () => tr('laptop.past'), search: (p) => tr('laptop.tab', p.q), doc: (p) => plain(p.title) };
@@ -50,7 +57,6 @@ function chrome() {
   $('.tabs ul').innerHTML = tabs.map((t, i) => `<li class="${t === p ? 'on' : ''}" data-tab="${i}"><span>${esc(NAME[t.kind](t))}</span>${i ? `<i data-shut="${i}">×</i>` : ''}</li>`).join('');
   $('.prev').disabled = at <= 0; $('.next').disabled = at >= hist.length - 1;
   $('.url').textContent = p.kind === 'doc' ? SITE(p.type) : [tr('laptop.site'), p.kind === 'past' ? tr('laptop.past') : p.kind === 'search' ? p.q : ''].filter(Boolean).join(' › ');
-  $('.left').textContent = tr('laptop.left', store.state?.searches_left ?? '-');
   el.dataset.page = p.kind;
 }
 /** 화면 하나를 연다. keep: 지나온 길에 새로 적지 않는다 (앞뒤로 오갈 때) */
@@ -77,6 +83,7 @@ const PAGE = {
   home() {
     const words = [...store.state.searched ?? []].reverse().slice(0, 5); const docs = [...store.state.read ?? []].reverse().slice(0, 5);
     return `<div class="start">${words.length ? `<ul class="words"><li class="h">${tr('laptop.past_words')}</li>${words.map((q) => `<li data-again="${esc(q)}"><span>${esc(q)}</span><time>${lookedOn(`q:${q}`)}</time></li>`).join('')}</ul>` : `<p class="intro">${tr('laptop.intro')}</p>`}
+      ${known().length ? `<section class="known"><h3>${tr('laptop.known')}</h3><p>${known().map((q) => `<a class="kw${(store.state.searched ?? []).includes(q) ? ' seen' : ''}" data-word="${esc(q)}">${esc(q)}</a>`).join('')}</p></section>` : ''}
       ${docs.length ? `<section class="recent"><h3>${tr('laptop.past_docs')}</h3>${docs.map((d) => row(d)).join('')}</section>` : ''}</div>`;
   },
   search(p) {
@@ -84,13 +91,13 @@ const PAGE = {
     const have = ['all', ...['news', 'mail', 'log'].filter((g) => p.results.some((r) => (GROUP[r.type] ?? 'log') === g)), ...(said ? ['said'] : [])];
     const hits = p.results.filter(in_).map((r) => `<li class="${seen(r.id) ? 'seen' : ''}" data-doc="${r.id}"><small>${SITE(r.type)}</small><div><b>${esc(plain(r.title))}</b><time>${date(r.date)}</time>${seen(r.id) ? `<em>${[tr('laptop.seen'), lookedOn(`d:${r.id}`)].filter(Boolean).join(' · ')}</em>` : ''}${r.kept ? `<em class="kept">${tr('laptop.kept')}</em>` : ''}</div>
       <p class="${r.locked ? 'lk' : ''}">${esc(r.locked ? LOCK[r.unlock] ?? tr('laptop.closed') : r.snippet)}</p></li>`).join('');
-    const none = p.results.length ? '' : `<p class="nothing">${tr('laptop.none', esc(p.q))}${said ? '' : tr('laptop.not_cost')}${p.meant ? '' : tr('laptop.try')}</p>${p.meant ? `<p>${tr('laptop.meant', `<a class="kw" data-word="${esc(p.meant)}">${esc(p.meant)}</a>`)}</p>` : ''}`;
-    return `<nav>${have.map((g) => `<a class="${g === f ? 'on' : ''}" data-f="${g}">${tr(`laptop.f_${g}`)}</a>`).join('')}${p.free ? `<small>${tr('laptop.hint_free')}</small>` : ''}</nav>
+    const none = p.results.length ? '' : `<p class="nothing">${tr('laptop.none', esc(p.q))}${p.meant ? '' : tr('laptop.try')}</p>${p.meant ? `<p>${tr('laptop.meant', `<a class="kw" data-word="${esc(p.meant)}">${esc(p.meant)}</a>`)}</p>` : ''}`;
+    return `<nav>${have.map((g) => `<a class="${g === f ? 'on' : ''}" data-f="${g}">${tr(`laptop.f_${g}`)}</a>`).join('')}</nav>
       <div class="cols">${f === 'said' ? `<div class="hits">${said}</div>` : `<div class="hits">${none}<ul>${hits}</ul></div>${said && f === 'all' ? `<aside><h3>${tr('laptop.said')}</h3>${said}</aside>` : ''}`}</div>`;
   },
   past() {
     const group = (list, key, line) => { let last = null; return [...list].reverse().map((x) => { const d = lookedOn(key(x)); const h = d && d !== last ? `<h4>${d}</h4>` : ''; last = d; return h + line(x); }).join('') || `<p class="nothing">${tr('laptop.empty')}</p>`; };
-    return `<div class="past"><h2>${tr('laptop.past')}</h2><p>${tr('laptop.past_free')}</p><div class="cols"><section><h3>${tr('laptop.words')}</h3>${group(store.state.searched ?? [], (q) => `q:${q}`, (q) => `<a data-again="${esc(q)}"><span>${esc(q)}</span></a>`)}</section>
+    return `<div class="past"><h2>${tr('laptop.past')}</h2><div class="cols"><section><h3>${tr('laptop.words')}</h3>${group(store.state.searched ?? [], (q) => `q:${q}`, (q) => `<a data-again="${esc(q)}"><span>${esc(q)}</span></a>`)}</section>
       <section><h3>${tr('laptop.past_docs')}</h3>${group(store.state.read ?? [], (d) => `d:${d.id}`, (d) => row(d))}</section></div></div>`;
   },
   doc(p) {
@@ -108,7 +115,7 @@ function lines(d) {
   const all = d.body.split('\n'); const cell = (k, v, cls = '') => `<div class="ln ${cls}"><span>${esc(k)}</span><span>${linkify(v)}</span></div>`;
   if (d.type === 'chat') return all.map((l) => { const m = l.match(SENDER); return m ? `<div class="ln msg"><span>${m[1]}</span><b>${esc(m[2] ?? '')}</b><span>${linkify(m[3])}</span></div>` : cell('', l); }).join('');
   if (['log', 'record', 'hr'].includes(d.type)) return all.map((l) => {
-    if (l.startsWith('※')) return cell('※', l.slice(1).trim(), 'aside'); const t = l.match(/^((?:D-\d+\s+)?\d{1,2}:\d\d(?:~\d{1,2}:\d\d)?)\s+(.*)$/); if (t) return cell(t[1], t[2], 'row');
+    if (l.startsWith('※')) return cell('※', l.slice(1).trim(), 'aside'); const t = l.match(/^((?:(?:D-\d+|[월화수목금토일]요일|(?:Mon|Tues|Wednes|Thurs|Fri|Satur|Sun)day),?\s+)?\d{1,2}:\d\d(?:~\d{1,2}:\d\d)?)\s+(.*)$/); if (t) return cell(t[1], t[2], 'row');
     const k = l.match(LABEL); return k ? cell(k[1], k[2], 'row') : `<div class="ln head">${linkify(l)}</div>`;
   }).join('');
   return `<pre>${linkify(d.body)}</pre>`;
@@ -117,7 +124,7 @@ function lines(d) {
 // ---------------------------------------------------------------- 찾기
 async function find(q) {
   el.dataset.page = 'search'; body.innerHTML = `<p class="nothing busy">${tr('laptop.busy')}</p>`; input.value = q;
-  try { const r = await api.search(q); await go({ kind: 'search', q, results: r.results, said: r.said, free: r.free, meant: r.meant }); } catch (err) { sfx.deny(); toast(err.message, 'warn'); draw(); input.value = q; }
+  try { const r = await api.search(q); await go({ kind: 'search', q, results: r.results, said: r.said, meant: r.meant }); } catch (err) { sfx.deny(); toast(err.message, 'warn'); draw(); input.value = q; }
 }
 /** 검색창에 한 글자씩 타닥타닥 쳐 넣고 엔터 */
 async function type(q) {

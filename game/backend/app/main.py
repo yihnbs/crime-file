@@ -18,7 +18,7 @@ from .llm import Health, MockLLM, get_llm
 from .memory import FastEmbedder, Memory
 from .npc_agent import GAME_CALLS, NpcAgent, Player
 from .remark import remark
-from .search import Near, Said, is_free, is_open, related, search
+from .search import Near, Said, is_open, related, search
 from .slots import slot_routes
 from .state import GameState, Store, new_state
 from .suspect import Suspect
@@ -153,12 +153,51 @@ def can_interrogate(s: GameState) -> bool:
     return s.phase == "evening" and str(s.day) not in s.interrogated
 
 
+def enough(content: Content, s: GameState) -> str:
+    """상장 전야의 낮에 얼마나 했나. '' 꼭 할 것이 남았다 · 'ready' 꼭 할 것은 다 했다 · 'all' 물을 것과 얻을 것까지 다 했다.
+    'all' 에는 아무것도 안 나오는 물건과 노트북은 안 친다. 무엇이 남았는지는 화면에 안 보낸다"""
+    if s.flags.get("case") == "village" or not days.ready(content, s):
+        return ""
+    b = days.beat(content, s) or {}
+    stand = {**{n: "office" for n in content.characters}, **{n: x["place"] for n, x in content.extras.items()}}
+    for place, m in (content.stage or {}).items():                    # 날마다 달라지는 자리
+        for p in m.get("npcs", []) + m.get("extras", []):
+            if p.get("gone"):
+                stand.pop(p["id"], None) if stand.get(p["id"]) == place else None
+            elif "x" in p:
+                stand[p["id"]] = place
+    open_ = lambda place: not b.get("places") or place in b["places"]      # noqa: E731
+    asks = [t for n, place in stand.items() if n != "jiho" and open_(place)      # 문지호는 서버실에서 정해진 대화만 한다
+            for t in (open_topics(content.characters[n], s) if n in content.characters else extras.topics(content, s, n))]
+    things = [o for o in content.objects.values() if o.get("clue") and open_(o.get("place"))]
+    return "all" if all(t["heard"] for t in asks) and all(o["clue"] in s.clues for o in things) else "ready"
+
+
+def room_hint(content: Content, s: GameState) -> str:
+    """심문실에서 힌트를 눌렀다. 이 사람이 한 말 가운데 걸리는 것 → 그 말에 들이밀 증거 → 아직 안 물은 것 차례로, 한 번에 하나"""
+    npc, told = s.interro["npc"], s.flags.setdefault("hinted", {})
+    for t in days.noted(content, s):
+        lie = content.lie(npc, t.lie_id) if t.npc == npc and t.lie_id else None
+        if not lie or t.lie_id in s.npc[npc].contradicted or not rules.lie_open(lie, s, npc):
+            continue
+        have = next((c for c in lie["contradicted_by"] if c in s.clues), None)
+        n = told.get(t.lie_id, 0)
+        if n and not have:                                       # 깰 증거가 없는 말은 한 번만 짚는다
+            continue
+        told[t.lie_id] = n + 1
+        return tr("hint.room.show", clue=days.clue_text(content, s, have)["name"]) if n else tr("hint.room.doubt", said=t.text)
+    ask = next((t["label"] for t in open_topics(content.characters[npc], s) if not t["heard"]), None)
+    if ask:
+        return tr("hint.room.ask", what=ask)
+    return tr("hint.room.any" if set(s.clues) - set(s.flags.get("shown", {}).get(npc, [])) else "hint.room.done")
+
+
 def public_state(content: Content, s: GameState) -> dict:
     """화면에 보내는 상태. 인물의 비밀, 생각 로그, 어느 증언이 거짓말인지는 빼고 보낸다."""
     days.heal(content, s)
     content = days.at(content, s)
     return {
-        "sid": s.sid, "day": s.day, "searches_left": s.searches_left, "phase": s.phase,
+        "sid": s.sid, "day": s.day, "phase": s.phase,
         "searched": s.flags.get("searched", []), "read": [{k: d[k] for k in ("id", "title", "type")} for d in map(content.doc, s.flags.get("read", [])) if d],      # 노트북의 지난 기록. 뒤가 새것이다
         "clues": [{"id": c, **days.clue_text(content, s, c)} for c in s.clues],
         "testimonies": public_testimonies(content, s),
@@ -170,7 +209,7 @@ def public_state(content: Content, s: GameState) -> dict:
         "suspects": {nid: {"greeting": ch["scripted"]["night" if s.phase == "evening" else "greeting"],
                            "topics": open_topics(ch, s)}
                      for nid, ch in content.characters.items()},
-        "met": met(content, s), "lead": lead(content, s),
+        "met": met(content, s), "lead": lead(content, s), "enough": enough(content, s),
         "interro": s.interro, "can_interrogate": can_interrogate(s), "pages": records.public(content, s),
         **days.public(content, s), "lives": s.lives, **(village_people(content) if s.flags.get("case") == "village" else {}),
     }
@@ -483,15 +522,11 @@ def create_app(content: Content | None = None, store: Store | None = None, memor
         q = req.query.strip()
         if not q:
             raise HTTPException(400, tr("err.no_query"))
-        free = is_free(content, s, q)
-        if not free and s.searches_left <= 0:
-            raise HTTPException(409, {"error": "no_search", "message": tr("err.no_search")})
         found, heard = search(content, memory, s, q, near), said.find(s.model_copy(update={"testimonies": days.noted(content, s)}), q)
-        if found or heard:                            # 하나도 못 찾은 검색에는 횟수를 쓰지 않고, 기록도 안 남긴다
-            s.searches_left -= not free
+        if found or heard:                            # 하나도 못 찾은 검색은 기록에 안 남긴다
             s.flags["searched"] = [w for w in s.flags.get("searched", []) if w != q] + [q]
         store.save(s)
-        return {"results": found, "said": heard, "free": free, "meant": None if found else near.meant(q), "state": public_state(content, s)}
+        return {"results": found, "said": heard, "meant": None if found else near.meant(q), "state": public_state(content, s)}
 
     @app.post("/api/open_doc")
     def open_doc(req: DocReq):
@@ -611,6 +646,10 @@ def create_app(content: Content | None = None, store: Store | None = None, memor
     def hint(req: SidReq):
         """막힌 자리에서 「힌트를 본다」를 눌렀다. 남은 것 하나를 장소나 사람 이름까지만. 저절로는 안 나간다"""
         s = load(req.sid)
+        if s.interro:
+            text = room_hint(now(s), s)
+            store.save(s)
+            return {"text": text}
         return {"text": days.hint(now(s), s)}
 
     @app.post("/api/beat")

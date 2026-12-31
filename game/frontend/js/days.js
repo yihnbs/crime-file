@@ -164,14 +164,14 @@ export async function follow({ busy, play, night, home, ended, save }) {
   }
 }
 
-/** 넘어가는 단추를 눌렀다. 한 번 묻고, go 로 넘어가 본다. 덜 했으면 서버가 막는다 (backend 의 must): 주인공이 한마디 하고, 힌트를 볼지 고른다.
+/** 넘어가는 단추를 눌렀다. ask 로 한 번 묻고 (빈 말이면 안 묻고 바로), go 로 넘어가 본다. 덜 했으면 서버가 막는다 (backend 의 must): 주인공이 한마디 하고, 힌트를 볼지 고른다.
  *  무엇이 남았는지는 힌트를 골랐을 때만, 하나씩 나온다. label = 넘어가는 말. 돌려주는 것: 넘어갔으면 서버의 답, 아니면 null */
-export async function goBack(label, go, hint) {
-  const pick = (text, options) => answer({ id: null, name: '', text, options: [...options, { id: 'no', text: tr('day.stay') }], stay: true });
-  if (await pick(tr('day.back_ask'), [{ id: 'yes', text: label }]) !== 'yes') { closeDialog(); return null; }
+export async function goBack(label, go, hint, ask = tr('day.back_ask')) {
+  const pick = (text, options) => answer({ id: null, name: '', text, options: [...options, { id: 'no', text: tr('day.stay') }], stay: true, still: true });      // 묻는 말, 막는 말, 힌트가 모두 같은 자리에 뜬다
+  if (ask && await pick(ask, [{ id: 'yes', text: label }]) !== 'yes') { closeDialog(); return null; }
   try { const r = await go(); closeDialog(); return r; } catch (e) {
     if (e.code !== 'stuck') { closeDialog(); throw e; }
-    if (await pick(e.message, [{ id: 'hint', text: tr('day.hint') }]) === 'hint') { const { text } = await hint(); if (text) await say([{ who: '', text }]); }
+    if (await pick(e.message, [{ id: 'hint', text: tr('day.hint') }]) === 'hint') { const { text } = await hint(); if (text) await pick(text, []); }
     closeDialog(); return null;
   }
 }

@@ -159,3 +159,44 @@ def test_the_witness_refuses_until_everything_is_done(play):      # noqa: F811
     assert store["leave"] is False
     assert c.post("/api/w/next", json={"sid": sid, "n": 4}).status_code == 409
 
+
+
+def everything(p):
+    """물을 것과 얻을 것을 하나도 안 남기고 다 한다"""
+    for _ in range(30):
+        s = p.s
+        if s["enough"] == "all":
+            return
+        for n in p.now.characters:
+            for t in [t["id"] for t in p.s["suspects"][n]["topics"] if not t["heard"]]:
+                p.hear(n, t)
+        for n in p.now.extras:
+            if n != "jiho":
+                for t in [t["id"] for t in p.post("/api/extra", npc=n)["topics"] if not t["heard"]]:
+                    p.hear(n, t)
+        for o, x in p.now.objects.items():
+            if x.get("clue") and x["clue"] not in p.clues:
+                p.see(o)
+    raise AssertionError("아무리 해도 all 이 안 된다")
+
+
+def test_day1_offers_to_leave_when_the_musts_are_done_and_leaves_by_itself_when_nothing_is_left(tmp_path):
+    p = Play(tmp_path, REAL)
+    p.idle(skip="kim")
+    assert p.s["enough"] == ""
+    p.idle()
+    assert p.s["enough"] == "ready"                      # 아직 물을 것이 남았다
+    everything(p)
+    p.end_day1()
+    assert p.s["enough"] == ""                           # 밤에는 안 묻는다
+
+
+def test_room_hint_points_at_the_line_then_the_evidence_and_costs_no_question(tmp_path):
+    p = Play(tmp_path, REAL)
+    p.end_day1()
+    p.post("/api/interrogate", npc="boss")
+    said = next(t["text"] for t in p.s["testimonies"] if t["npc"] == "boss")
+    assert said in p.post("/api/hint")["text"]
+    clue = next(c["name"] for c in p.s["clues"] if c["id"] in REAL.lie("boss", "boss_home")["contradicted_by"])
+    assert clue in p.post("/api/hint")["text"]
+    assert p.post("/api/talk", npc="boss", room="interrogation", text="네?")["state"]["interro"]["left"] == 4
