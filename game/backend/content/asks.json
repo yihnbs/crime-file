@@ -7,10 +7,10 @@
   "sua_last_seen": {"ko": ["윤 이사님을 마지막으로 본 게 언제예요?"], "en": ["When did you last see Director Yoon?"]},
   "sua_can": {"ko": ["윤 이사님이 잘해 주셨어요?"], "en": ["Was Director Yoon good to you?"]},
   "company": {"ko": ["요즘 회사 분위기는 어때요?"], "en": ["What's it been like at the office lately?"]},
-  "drawer": {"ko": ["급히 닫으신 서랍, 안에 뭐가 들었어요?"], "en": ["The drawer you shut in a hurry. What's in it?"]},
+  "drawer": {"think": {"ko": "백수아가 서랍을 급히 닫는 걸 봤다. 안에 뭐가 있는지 물어봐야겠다.", "en": "I saw Baek Sua shut the drawer in a hurry. I should ask what is in it."}, "ko": ["급히 닫으신 서랍, 안에 뭐가 들었어요?"], "en": ["The drawer you shut in a hurry. What's in it?"]},
   "sua_list": {"ko": ["누가 냈는지도 적어 두셨어요?"], "en": ["Did you write down who gave?"]},
   "photo": {"ko": ["모니터에 띄워 둔 사진은 뭐예요?"], "en": ["What are those photos on your monitor?"]},
-  "order": {"ko": ["누가 올리라고 시켰어요?"], "en": ["Who told you to post them?"]},
+  "order": {"think": {"ko": "가짜 매출 312건의 결재가 전부 백수아 이름이었다. 누가 올리라고 시켰는지 물어봐야겠다.", "en": "All 312 fake sales had Baek Sua's approval on them. I should ask who gave the order."}, "ko": ["누가 올리라고 시켰어요?"], "en": ["Who told you to post them?"]},
   "tomorrow": {"ko": ["내일은 어떻게 하실 거예요?"], "en": ["What will you do tomorrow?"]}
  },
  "boss": {
@@ -30,10 +30,10 @@
   "boss_press": {"ko": ["기자들한테는 뭐라고 하실 겁니까?"], "en": ["What will you tell the press?"]},
   "boss_people": {"ko": ["사람이 죽었는데, 상장을 미룰 생각은 없으십니까?"], "en": ["Someone is dead. You won't consider postponing the IPO?"]},
   "boss_doc3": {"ko": ["월요일에 낼 서류는 어떻게 됩니까?"], "en": ["What happens to the documents due on Monday?"]},
-  "call905": {"ko": ["9시 5분 통화, 무슨 얘기였습니까?"], "en": ["The call at 9:05. What was it about?"]},
+  "call905": {"think": {"ko": "윤 이사 휴대폰에 목요일 밤 9시 5분 통화가 남아 있었다. 상대는 강태오. 무슨 얘기였는지 물어봐야겠다.", "en": "Director Yoon's phone showed a call at 9:05 on Thursday night, with Kang Taeo. I should ask what it was about."}, "ko": ["9시 5분 통화, 무슨 얘기였습니까?"], "en": ["The call at 9:05. What was it about?"]},
   "rest": {"ko": ["오순자 씨가 안 보이시던데요."], "en": ["I haven't seen Oh Sunja around."]},
   "cctv": {"ko": ["CCTV는 언제 볼 수 있습니까?"], "en": ["When can I see the CCTV footage?"]},
-  "cabinet": {"ko": ["재무팀 캐비닛, 안을 봤습니다."], "en": ["I've looked inside the finance team's cabinet."]}
+  "cabinet": {"think": {"ko": "재무팀 캐비닛에 매출 312건의 결재 서류가 있었다. 강태오가 아는 일인지 물어봐야겠다.", "en": "The finance cabinet held the approval papers for 312 sales. I should ask Kang Taeo about them."}, "ko": ["재무팀 캐비닛, 안을 봤습니다."], "en": ["I've looked inside the finance team's cabinet."]}
  },
  "sunja": {
   "again": {"ko": ["아까 그 얘기, 한 번만 더 해 주시겠어요?"], "en": ["Could you tell me that one more time?"]},
@@ -48,9 +48,9 @@
   "victim": {"ko": ["윤 이사님은 어떤 분이었어요?"], "en": ["What was Director Yoon like?"]},
   "sunja_socks": {"ko": ["윤 이사님하고 가까우셨어요?"], "en": ["Were you close with Director Yoon?"]},
   "sunja_face": {"ko": ["윤 이사님 얼굴을 보셨어요?"], "en": ["Did you see Director Yoon's face?"]},
-  "rest": {"ko": ["누가 쉬라고 했어요?"], "en": ["Who told you to stay home?"]},
-  "loud": {"ko": ["9시 넘어서 들으신 큰소리, 누구였어요?"], "en": ["The shouting you heard after 9. Who was it?"]},
-  "bell": {"ko": ["그날 밤 벨이요. 정말 못 들으셨어요?"], "en": ["The ringing that night. You really didn't hear it?"]}
+  "rest": {"think": {"ko": "오순자는 어제 회사에 안 나왔다. 누가 쉬라고 했는지 물어봐야겠다.", "en": "Oh Sunja didn't come in yesterday. I should ask who said to stay home."}, "ko": ["누가 쉬라고 했어요?"], "en": ["Who told you to stay home?"]},
+  "loud": {"think": {"ko": "오순자는 목요일 밤 9시 넘어서 큰소리를 들었다고 했다. 누구 목소리였는지 물어봐야겠다.", "en": "Oh Sunja said there was shouting after 9 on Thursday night. I should ask whose voice it was."}, "ko": ["9시 넘어서 들으신 큰소리, 누구였어요?"], "en": ["The shouting you heard after 9. Who was it?"]},
+  "bell": {"think": {"ko": "목요일 밤 11시 40분, 전화가 끊기고 내가 바로 다시 걸었다. 그 벨 소리를 들었는지 물어봐야겠다.", "en": "Thursday, 11:40 p.m. The call cut off and I called right back. I should ask whether that ring was heard."}, "ko": ["목요일 밤 11시 40분에 이사실에서 벨 소리 들으셨어요?"], "en": ["Did you hear a phone ring in the director's office at 11:40 on Thursday night?"]}
  },
  "guard": {
   "night": [{"when": {"broken": "guard_all"}, "ko": ["그날 밤 일, 더 하실 말씀은 없어요?"], "en": ["Is there anything else about that night?"]}, {"ko": ["밤새 여기 계셨어요?", "나간 사람은요?", "다른 사람은 못 보셨고요?"], "en": ["Were you here all night?", "Who went out?", "You didn't see anyone else?"]}],
@@ -60,16 +60,16 @@
   "gap": {"ko": ["언제 자리를 비우셨어요?", "그 사이에 누가 들어왔을 수도 있겠네요."], "en": ["When were you away from the desk?", "So someone could have come in meanwhile."]},
   "sunja": {"ko": ["오순자 씨가 안 보이시네요.", "자주 쉬시는 편이에요?"], "en": ["I don't see Oh Sunja today.", "Does she take days off often?"]},
   "friday": {"ko": ["어제 아침에는 누가 먼저 왔어요?", "대표님은 뭐라고 하시던가요?"], "en": ["Who got here first yesterday morning?", "What did Mr. Kang say?"]},
-  "two": {"ko": ["2층에서 엘리베이터를 타는 사람들, 알고 계셨어요?", "왜 말씀 안 하셨어요?", "또 빼놓으신 얘기는 없어요?"], "en": ["The people who get on at the 2nd floor. Did you know about them?", "Why didn't you say so?", "Is there anything else you left out?"]},
-  "above": {"ko": ["기자가 오면 뭐라고 하기로 하셨어요?", "그 서류는 보신 적 있어요?"], "en": ["What are you supposed to say if a reporter comes?", "Have you ever seen those documents?"], "again": {"ko": "월요일에 뭐라고 하신다고요?", "en": "What were you going to say on Monday?"}}
+  "two": [{"when": {"told": {"guard": "night"}}, "think": {"ko": "CCTV 속 사람은 1층이 아니라 2층에서 탔다. 마동철이 아는 일인지 물어봐야겠다.", "en": "The person on the CCTV got on at the 2nd floor, not the 1st. I should ask Ma Dongcheol about that."}, "ko": ["2층에서 엘리베이터를 타는 사람들, 알고 계셨어요?", "재무팀 넷은 9시 2분에 나간 게 다라고 하셨잖아요. 왜 말씀 안 하셨어요?", "또 빼놓으신 얘기는 없어요?"], "en": ["The people who get on at the 2nd floor. Did you know about them?", "You told me the four from finance left at 9:02, and that was all. Why didn't you say so?", "Is there anything else you left out?"]}, {"think": {"ko": "CCTV 속 사람은 1층이 아니라 2층에서 탔다. 마동철이 아는 일인지 물어봐야겠다.", "en": "The person on the CCTV got on at the 2nd floor, not the 1st. I should ask Ma Dongcheol about that."}, "ko": ["2층에서 엘리베이터를 타는 사람들, 알고 계셨어요?", "왜 말씀 안 하셨어요?", "또 빼놓으신 얘기는 없어요?"], "en": ["The people who get on at the 2nd floor. Did you know about them?", "Why didn't you say so?", "Is there anything else you left out?"]}],
+  "above": {"think": {"ko": "월요일이면 기자들이 온다. 뭐라고 답하기로 했는지 물어봐야겠다.", "en": "Reporters will be here on Monday. I should ask what the answer is supposed to be."}, "ko": ["기자가 오면 뭐라고 하기로 하셨어요?", "그 서류는 보신 적 있어요?"], "en": ["What are you supposed to say if a reporter comes?", "Have you ever seen those documents?"], "again": {"ko": "월요일에 뭐라고 하신다고요?", "en": "What were you going to say on Monday?"}}
  },
  "owner": {
   "guests": [{"when": {"broken": "owner_same"}, "ko": ["목요일 밤 손님이요. 더 기억나는 건 없으세요?"], "en": ["Thursday night's customers. Do you remember anything else?"]}, {"ko": ["재무팀 사람들도 여기 와요?", ""], "en": ["Do the finance people come here?", ""]}],
   "people": {"ko": ["다른 회사 사람들도 와요?", "재무팀은 어때요?", "대표님도 오세요?"], "en": ["Does anyone else from the company come?", "What about finance?", "Does the CEO come, too?"]},
   "jaekyung": {"ko": ["윤재경 이사님도 여기 오셨어요?", ""], "en": ["Did Director Yoon come here, too?", ""]},
-  "shop": {"ko": ["달력에 동그라미는 뭐예요?", "얼마나 샀는데요?"], "en": ["What's the circle on the calendar?", "How much did he buy?"]},
+  "shop": {"think": {"ko": "달력에 동그라미 친 날이 있었다. 무슨 날인지 물어봐야겠다.", "en": "One day on the calendar was circled. I should ask what it is."}, "ko": ["달력에 동그라미는 뭐예요?", "얼마나 샀는데요?"], "en": ["What's the circle on the calendar?", "How much did he buy?"]},
   "years": {"ko": ["여기서 장사하신 지 오래되셨어요?", "그동안 문 닫은 회사도 있었겠네요."], "en": ["Have you been in business here long?", "Some of those companies must have closed."]},
-  "thu": {"ko": ["목요일 밤 얘기, 빼놓으신 게 있죠.", "그날 뭘 보셨어요?", "같이 먹지는 않고요?", "그다음엔요?"], "en": ["You left something out about Thursday night.", "What did you see?", "Didn't they all eat together?", "And after that?"]},
+  "thu": [{"when": {"told": {"owner": "guests"}}, "think": {"ko": "탁만수는 목요일 밤에 재무팀이 평소랑 똑같이 먹고 갔다고 했다. 정말 그게 다인지 물어봐야겠다.", "en": "Tak Mansu said the finance team ate here on Thursday night, same as always. I should ask if that was really all."}, "ko": ["목요일 밤에 재무팀한테 평소랑 다른 건 없었어요?", "평소랑 똑같았다고 하셨잖아요. 왜 말씀 안 하셨어요?", "같이 먹지는 않고요?", "그다음엔요?"], "en": ["Was anything different about the finance team on Thursday night?", "You told me it was the same as always. Why didn't you say so?", "Didn't they all eat together?", "And after that?"]}, {"think": {"ko": "재무팀은 목요일 밤에 여기서 국밥을 먹었다. 탁만수가 더 본 게 없는지 물어봐야겠다.", "en": "The finance team ate here on Thursday night. I should ask Tak Mansu what else there was to see."}, "ko": ["목요일 밤 얘기, 저한테 빼놓으신 게 있죠.", "왜 말씀 안 하셨어요?", "같이 먹지는 않고요?", "그다음엔요?"], "en": ["You left something out about Thursday night.", "Why didn't you say so?", "Didn't they all eat together?", "And after that?"]}],
   "above": {"ko": ["월요일 얘기, 들으셨어요?", "정말 몰랐을까요?"], "en": ["Have you heard about Monday?", "Do you think they really didn't know?"], "again": {"ko": "위에서는 몰랐다는데요.", "en": "They say no one above knew."}}
  },
  "kim": {
@@ -78,8 +78,8 @@
   "jaekyung": {"ko": ["윤 이사님은 어떤 상사였어요?", ""], "en": ["What was Director Yoon like as a boss?", ""]},
   "people": {"ko": ["요즘 회사에서 눈에 띄는 일은 없었어요?", "대표님은 어떤 분이에요?"], "en": ["Has anything at work stood out lately?", "What's the CEO like?"]},
   "monday": {"ko": ["월요일에 상장하면 뭐 할 거예요?", "떡볶이요?"], "en": ["What will you do when the company goes public on Monday?", "Tteokbokki?"]},
-  "n931": {"ko": []},
-  "chat": {"ko": ["그날 단톡방에는 뭐라고 올라왔어요?", "답은 왔어요?", "대리님이 회식을 좋아하세요?"], "en": ["What was posted in the group chat that night?", "Was there a reply?", "Does Ms. Baek like team dinners?"]},
-  "above": {"ko": ["월요일에 기자가 물으면 뭐라고 하기로 했어요?", "누가 쓴 공지예요?"], "en": ["What are you supposed to say if a reporter asks on Monday?", "Who wrote the notice?"], "again": {"ko": "월요일에 뭐라고 한다고요?", "en": "What were you going to say on Monday?"}}
+  "n931": {"think": {"ko": "윤 이사의 심장은 목요일 밤 9시 31분에 멎었다. 그때 네 사람이 다 카페에 있었는지 물어봐야겠다.", "en": "Director Yoon's heart stopped at 9:31 on Thursday night. I should ask whether all four of them were at the cafe then."}, "ko": []},
+  "chat": {"think": {"ko": "백수아는 그날 밤 카페에 안 왔다. 재무팀끼리 주고받은 말이 있는지 물어봐야겠다.", "en": "Baek Sua never came to the cafe that night. I should ask what the finance team wrote to each other."}, "ko": ["그날 단톡방에는 뭐라고 올라왔어요?", "답은 왔어요?", "대리님이 회식을 좋아하세요?"], "en": ["What was posted in the group chat that night?", "Was there a reply?", "Does Ms. Baek like team dinners?"]},
+  "above": {"think": {"ko": "월요일이면 기자들이 온다. 뭐라고 답하기로 했는지 물어봐야겠다.", "en": "Reporters will be here on Monday. I should ask what the answer is supposed to be."}, "ko": ["월요일에 기자가 물으면 뭐라고 하기로 했어요?", "누가 쓴 공지예요?"], "en": ["What are you supposed to say if a reporter asks on Monday?", "Who wrote the notice?"], "again": {"ko": "월요일에 뭐라고 한다고요?", "en": "What were you going to say on Monday?"}}
  }
 }

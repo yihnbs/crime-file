@@ -44,6 +44,12 @@ def asked(name: str, s: GameState, npc: str, keys: list[str], holds, old: bool =
     return []
 
 
+def recall(name: str, s: GameState, npc: str, topic: str, holds) -> list[dict]:
+    """묻기 전에 내가 속으로 떠올리는 한 줄 (think). 앞에서 보거나 들은 것과, 그래서 무엇을 물을지. 처음 물을 때만 나온다"""
+    t = next((t for t in book(name).get(npc, {}).get(topic, []) if holds(t.get("when"))), {})
+    return [{"who": "", "text": words(t["think"])}] if "think" in t else []
+
+
 def between(mine: list[str], rows: list[dict]) -> list[dict]:
     """내 말과 대답을 번갈아"""
     out = []
