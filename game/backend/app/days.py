@@ -177,7 +177,7 @@ def _line(content: Content, s: GameState, l: dict) -> dict:
     known = people(content)
     return {"id": who if who in known or who in ("me", "senior") else None, "who": known[who]["name"] if who in known else who or "", "text": _words(content, s, l.get("text", "")),
             **{k: l[k] for k in ("sfx", "face", "show", "pic", "wait", "paper", "clash", "up") if k in l},
-            **({"come": {n: xy for n, xy in l["come"].items() if not s.flags.get("rise") or n in s.flags["stand"]}} if "come" in l else {})}      # 저녁상에서 일어선 사람만 온다
+            **({"come": dict(zip(s.flags["stand"], l["come"].values())) if s.flags.get("rise") else l["come"]} if "come" in l else {})}      # 저녁상에서 일어선 사람만, 돌에 가까운 자리부터 온다
 
 
 def run(content: Content, s: GameState, lines, name: str | None = None) -> list[dict]:

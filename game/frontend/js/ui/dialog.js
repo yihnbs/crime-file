@@ -322,6 +322,8 @@ function renderChoices(choices) {
   if (current?.room && ['ready', 'on'].includes(ai.state)) choices = [];
   choicesEl.replaceChildren(...choices.map((c) => chip(c.label, marks(c), () => ask({ choice: c.id }))));
 }
+/** 줄을 넘기려고 연달아 누르던 키가, 막 뜬 선택지를 읽기도 전에 고르지 않게 잠깐은 안 받는다 */
+const READ = 350;
 /** 이미 들은 얘기(✓)와 새로 물을 수 있게 된 얘기(NEW) */
 const marks = (c) => `topic${c.heard ? ' heard' : ''}${c.new ? ' new' : ''} ${c.cls ?? ''}`;
 /** 물어볼 거리 하나. 누르면 할 말은 서버가 대답과 같이 준다 (content/asks.json) */
@@ -450,7 +452,7 @@ function topicMenu(topics, mind) {
   nextEl.classList.add('hidden'); const on = document.createElement('p'); on.className = 'mind'; on.textContent = mind?.[0] ?? ''; if (mind) freeInput.placeholder = mind[1];
   choicesEl.replaceChildren(...(mind ? [on] : []), ...topics.map((t) => chip(t.label, marks(t), () => extraPick?.({ topic: t.id, label: t.label }))));
   talkEl.classList.remove('hidden');
-  return new Promise((r) => { extraPick = (v) => { extraPick = null; r(v); }; });
+  const born = performance.now(); return new Promise((r) => { extraPick = (v) => { if (v.topic && performance.now() - born < READ) return; extraPick = null; r(v); }; });
 }
 
 async function speakLines(id, name, lines, face) {

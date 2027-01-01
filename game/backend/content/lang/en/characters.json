@@ -179,7 +179,7 @@
  "boss.scripted.greeting": "Good timing, Detective. I hear Director Yoon called you last night. ...What did he say?",
  "boss.scripted.again": "Yes. Go ahead.",
  "boss.scripted.night": "Hard chair. ...This won't take until Monday, I trust.",
- "boss.scripted.fallback": "Keep the question short, please. I'm out of time until Monday.",
+ "boss.scripted.fallback": "I'm not sure what you mean. Are you asking about last night?",
  "boss.scripted.deflect": "I'll tell you after Monday.",
  "boss.psych.lie_tell.note": "Impression management: when telling this lie, smile more easily than usual and say it smoothly, like something prepared. Do not steer to the IPO or the company's numbers; stay within what was asked.",
  "boss.psych.interrogation.note": "Interrogation room: this is a police station, not my company. A CEO's authority means nothing here. It is hard to keep looking relaxed.",

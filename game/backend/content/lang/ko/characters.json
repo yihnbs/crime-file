@@ -241,7 +241,7 @@
  "boss.scripted.greeting": "마침 잘 오셨습니다. 어젯밤에 윤 이사가 형사님한테 전화를 했다면서요. …뭐라고 했습니까.",
  "boss.scripted.again": "네, 말씀하시죠.",
  "boss.scripted.night": "의자가 딱딱하네요. …월요일까지는 안 걸리겠죠.",
- "boss.scripted.fallback": "질문을 짧게 해 주시죠. 월요일까지 시간이 없습니다.",
+ "boss.scripted.fallback": "무슨 말씀인지 모르겠습니다. 어젯밤 일을 물어보시는 겁니까.",
  "boss.scripted.deflect": "그건 월요일 지나고 말씀드리죠.",
  "boss.psych.lie_tell.note": "인상 관리: 이 거짓말을 할 때는 평소보다 더 여유 있게 웃고, 준비한 말처럼 매끄럽게 말한다. 상장이나 회사 숫자로 화제를 돌리지 않고, 물은 것 안에서 끝낸다.",
  "boss.psych.interrogation.note": "심문실: 내 회사가 아니라 경찰서다. 대표 자리의 권위가 여기선 통하지 않는다. 여유 있는 척하기가 힘들다.",
