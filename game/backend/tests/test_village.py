@@ -243,7 +243,8 @@ def test_the_first_evening_is_free(tmp_path):
     p.scene()
     p.next()
     assert p.beat == "v1_walk" and "주운 장기말" in str(p.post("/api/extra", npc="suncheol")["topics"])
-    assert p.post("/api/extra", npc="hyesuk", topic="room")["event"] == {"type": "beat"}
+    assert p.post("/api/extra", npc="hyesuk", topic="room").get("event") is None and not p.s["beat"]["due"]      # 방만 물어서는 안 넘어간다
+    assert p.post("/api/extra", npc="hyesuk", topic="enter")["event"] == {"type": "beat"}
 
 
 def test_nothing_on_the_first_evening_leads_to_another_day(tmp_path):
