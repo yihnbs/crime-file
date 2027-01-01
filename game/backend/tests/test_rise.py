@@ -28,10 +28,18 @@ class Six:
         if "choice" not in shape["properties"]:
             who = next(n for n in SIX if f"\n\n{NAMES[n]}. " in prompt)
             return json.dumps({"line": f"{NAMES[who]}의 아침 인사."}, ensure_ascii=False)
+
+    def investigate(self, system, brief, tools, use, done, turns, last, nudge=None, until=None, watch=None):
+        if self.down:
+            raise LLMError("network: x")
         npc = next(n for n in SIX if system.startswith(f"너는 시골 마을 사람 {NAMES[n]}이다"))
         k = self.seen[npc] = self.seen.get(npc, 0) + 1
         self.asked += 1
-        return json.dumps({"why": "속마음", "choice": "일어선다" if npc in self.ups[k - 1] else "망설인다", "line": self.line}, ensure_ascii=False)
+        for _ in range(turns):
+            use("decide", {"why": "속마음", "choice": "일어선다" if npc in self.ups[k - 1] else "망설인다", "line": self.line})
+            if done():
+                return
+        raise LLMError("no decision")
 
 
 def table(llm, on=True):
@@ -101,10 +109,10 @@ def test_without_ai_the_old_night_goes_on():
 
 def test_one_silent_person_does_not_stop_the_table():
     class Shy(Six):
-        def judge(self, system, prompt, shape, wait):
+        def investigate(self, system, *a, **kw):
             if system.startswith("너는 시골 마을 사람 순철"):
                 raise LLMError("network: x")
-            return super().judge(system, prompt, shape, wait)
+            return super().investigate(system, *a, **kw)
     llm = Shy(["gapsu"], [], [])
     s, health = table(llm)
     said, _ = play(s, llm, health)
@@ -125,7 +133,22 @@ def test_each_one_hears_only_their_own_story():
     for n in SIX:
         text = rise._system(s, n)
         assert BOOK["people"][n]["stuck"] in text and not any(BOOK["people"][m]["stuck"] in text for m in SIX if m != n)
-        assert ("감자 많아요?" in text) == (n == "gapsu")
+        assert "감자 많아요?" not in text and ("감자 많아요?" in rise._talk(s, n)) == (n == "gapsu")      # 나눈 말은 스스로 되짚어야 나온다
+
+
+def test_each_one_looks_before_deciding_and_only_so_far():
+    class Looks(Six):
+        def investigate(self, system, brief, tools, use, done, turns, last, nudge=None, until=None, watch=None):
+            assert [t["name"] for t in tools] == ["recall", "our_talk", "look_around", "decide"]
+            self.got = [use("look_around", {"why": "x"}), use("our_talk", {"query": "감자", "why": "x"}), use("recall", {"query": "감자", "why": "x"})]
+            super().investigate(system, brief, tools, use, done, turns, last)
+    s, _ = table(Six([]))
+    s.flags |= {"stand": ["malsuk"], "rise_log": [{"text": "가요", "said": {n: {"mood": "wait", "line": f"{n} 말"} for n in SIX}}]}
+    llm = Looks(["gapsu"])
+    got = rise._decide(s, "gapsu", "감자 드리러 가요", llm, None)
+    seen = llm.got[0][0]
+    assert "말숙: 일어서 있다" in seen and "malsuk 말" in seen and "gapsu 말" not in seen and "속마음" not in seen
+    assert [w for _, w in llm.got] == [False, False, True] and got["mood"] == "up" and [x["tool"] for x in got["steps"]] == ["look_around", "our_talk", "recall", "decide"]
 
 
 def test_only_those_who_stood_come_to_the_stone():
