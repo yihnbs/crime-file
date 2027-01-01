@@ -3,7 +3,7 @@
 이 `vercel` 브랜치가 올리는 판이다. 공개 주소에서 돌던 게임(`village` + `detective-mind`)과 같고, 저장하는 곳만 다르다.
 
 1. vercel.com 에 깃허브 계정으로 로그인한다.
-2. Add New → Project → `crime-file` 을 고른다. **Root Directory 를 `game` 으로** 바꾼다.
+2. Add New → Project → `wholied-game` 을 고른다. **Root Directory 를 `game` 으로** 바꾼다.
 3. 프로젝트의 Storage 에서 Neon(Postgres)을 만들어 붙인다. 지역은 싱가포르. `DATABASE_URL` 이 저절로 생긴다. 없으면 서버가 안 켜진다.
 4. Settings → Git 에서 Production Branch 를 `vercel` 로 바꾸고 다시 배포한다. 그 뒤로는 이 브랜치에 push 하면 저절로 올라간다.
 

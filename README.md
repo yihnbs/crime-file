@@ -107,8 +107,8 @@ flowchart LR
 Python 3.10 이상이 필요하다.
 
 ```bash
-git clone https://github.com/yihnbs/crime-file.git
-cd crime-file/game/backend
+git clone https://github.com/yihnbs/wholied-game.git
+cd wholied-game/game/backend
 pip install -r requirements.txt
 cp ../.env.example ../.env
 uvicorn app.main:app --port 8731
