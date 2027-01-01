@@ -79,6 +79,20 @@ def test_secrets_never_walk_over():
                 assert moves._bad(moves.side(C, asked()), n, f"{f['keywords'][0]} 얘기 들으셨어요?", "")
 
 
+def test_the_boss_does_not_bring_up_the_call_first():
+    c, line = moves.side(C, asked()), "윤 이사가 형사님께 전화를 했다면서요?"
+    assert moves._bad(c, "boss", line, "") and not moves._bad(c, "boss", line, "윤 이사 전화를 받았습니다")
+
+
+def test_the_table_remembers_what_i_said(tmp_path, monkeypatch):
+    from app import rise
+    rows = [{"text": f"옛일 {i}"} for i in range(6)] + [{"text": "소담이 콩을 같이 골라 준다고 했다"}]
+    monkeypatch.setattr(village_minds._Drawer, "__init__", lambda self, *a: None)
+    monkeypatch.setattr(village_minds._Drawer, "recall", lambda self, *a: rows)
+    c = village("v3_day", 3)
+    assert rise._recall(c.s, "malsuk", "같이 가요", Shelf())[-1] == rows[-1]["text"]
+
+
 def test_nothing_happens_after_hello_or_when_alone():
     s, llm = new_state(C), Picks()
     s.phase = "day"

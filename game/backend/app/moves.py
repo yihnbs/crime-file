@@ -59,7 +59,8 @@ class Office:
         return sum(h["who"] == self.d["me"] for h in self.history(n))
 
     def secrets(self, n: str) -> list[dict]:
-        return [*rules.hidden_facts(self.content, self.s, n), *(f for o, c in self.cast.items() if o != n for f in c["facts"] if f.get("secret"))]
+        return [*rules.hidden_facts(self.content, self.s, n), *(f for o, c in self.cast.items() if o != n for f in c["facts"] if f.get("secret")),
+                {"id": "first", "keywords": self.d["asks"].get(n, [])}]      # 내가 먼저 물어야 나오는 얘기
 
     def spills(self, n: str, line: str) -> bool:
         """낱말로는 못 거르는, 아직 못 할 말인가"""

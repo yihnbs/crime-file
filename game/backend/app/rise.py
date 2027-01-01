@@ -75,7 +75,7 @@ def _recall(s: GameState, npc: str, text: str, memory) -> list[str]:
         return []
     ch = village_minds.character(read("village/minds"), s, npc)
     drawer = village_minds._Drawer(memory, npc, [m["text"] for m in ch["memories"]], ch["facts"][-1]["keywords"])
-    return [r["text"] for r in drawer.recall(text, s.sid)][:6]
+    return [r["text"] for r in drawer.recall(text, s.sid)]      # 제 기억 몇 줄과, 나와 나눈 말. 뒤를 자르면 나눈 말이 통째로 빠진다
 
 
 def _clean(line: str) -> str:
