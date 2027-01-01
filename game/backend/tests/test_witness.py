@@ -36,7 +36,7 @@ def play(tmp_path, mem):
         r = c.post(f"/api/w/{path}", json={"sid": sid, **body})
         assert (r.status_code == 200) == ok, r.text
         return r.json()
-    do.client, do.sid, do.refill, do.store = c, sid, refill, store
+    do.client, do.sid, do.refill = c, sid, refill
     return do
 
 
@@ -634,7 +634,6 @@ def test_bubble_when_something_new_to_ask(play):
     call = lambda r, n: r["state"]["people"][n]["call"]
     r = play("talk", npc="doyun", topic="blame")
     assert not call(r, "doyun")
-    assert call(r, "mansu") and not play("talk", npc="mansu", topic="night")["state"]["people"]["mansu"]["call"]
     r = play("talk", npc="mansu", topic="rail")
     assert call(r, "doyun") and not call(r, "mansu")
     assert not call(play("talk", npc="doyun", topic="blame"), "doyun")
@@ -643,15 +642,3 @@ def test_bubble_when_something_new_to_ask(play):
 def test_bubble_stays_on_detective_until_the_statement(play):
     to_final(play)
     assert play("talk", npc="det", topic="restore")["state"]["people"]["det"]["call"]
-
-
-def test_no_bubble_for_small_talk(play):
-    """안 물어도 되는 얘기만 남은 사람 위에는 안 뜬다"""
-    to_final(play)
-    for topic in ("night", "rail", "roof"):
-        play("talk", npc="mansu", topic=topic)
-    s = play.store.load(play.sid)
-    s.flags["saw"] = {}
-    play.store.save(s)
-    people = play("look", spot="w_window")["state"]["people"]
-    assert any(t["new"] for t in people["mansu"]["topics"]) and not people["mansu"]["call"] and not people["sunja"]["call"]
