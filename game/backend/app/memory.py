@@ -127,8 +127,7 @@ class Memory:
         col = self._col(f"mem_{npc_id}")
         if self.diary:
             self._catch_up(col, npc_id, sid)
-        n = min(12, col.count())
-        res = col.query(query_embeddings=self.embedder.embed([query]), n_results=n,
+        res = col.query(query_embeddings=self.embedder.embed([query]), n_results=col.count(),      # 다 견준 뒤에 거른다. 몇 개만 가져오면 아직 못 떠올릴 기억이 자리를 차지해서 말해도 되는 기억이 밀려난다
                         where={"sid": {"$in": [self.seed, sid]}})
         scored = []
         for text, meta, dist in zip(res["documents"][0], res["metadatas"][0], res["distances"][0]):

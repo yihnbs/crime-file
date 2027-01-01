@@ -321,6 +321,8 @@ class Suspect:
             return "ok", False
         if self.mixed:
             return tr("npc.look_first"), True
+        if line.lower().strip(" .") == "placeholder":      # 빈칸을 채우는 말이 대사로 나온 적이 있다 (evals/three_ways)
+            return "line is empty", True
         forced = t.get("must_claim") or t.get("must_admit")
         if off_topic and t.get("player_text") and not forced and not t.get("present"):      # 사건과 상관없는 말, 역할을 버리라는 말
             self.off, self.note = True, goal_note
