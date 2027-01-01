@@ -31,15 +31,20 @@ export class Roam {
     }
   }
 
-  /** 내 뒤를 졸졸 따라온다. 세 걸음 뒤에서 멈추고, 내가 돌아보면 딴 데를 본다 */
+  /** 내 뒤를 졸졸 따라온다. 서 있는 사람은 돌아서 오고, 돌아갈 틈도 없으면 그 사람 옆을 비집고 지나온다. 세 걸음 뒤에서 멈추고, 내가 돌아보면 딴 데를 본다 */
   trail(f, dt) {
     const { n } = f; const me = this.w.me; const far = Math.hypot(me.x - n.x, me.y - n.y); f.wait -= dt;
     if (far < (f.path ? 27 : 42)) { this.still(f); this.look(n, me); const seen = me.row === 'side' ? Math.abs(n.y - me.y) < 14 && (n.x < me.x) === me.flip : (n.y < me.y) === (me.row === 'up') && Math.abs(n.x - me.x) < 14; if (seen && !me.walking) { n.row = 'side'; n.flip = me.x > n.x; } return; }
-    if (!f.path || f.wait <= 0) { f.wait = 0.5; f.path = route((x, y) => blocked(this.w.blocks, x, y), n, me, 24); if (!f.path.length) { this.still(f); return; } }
+    if (!f.path || f.wait <= 0) { f.wait = 0.5;
+      const wall = (x, y) => blocked(this.w.blocks, x, y); const on = (o, x, y, k) => Math.abs(o.x - x) < 14 + k && Math.abs(o.y - y) < 8 + k;      // 한 칸 더 넉넉히 돌아간다. 딱 붙어 가면 옷깃이 걸려 못 간다
+      const others = this.w.cast.filter((o) => o !== n && !on(o, n.x, n.y, 0)).map((o) => [o, on(o, n.x, n.y, 1) ? 0 : 1]);
+      f.path = route((x, y) => wall(x, y) || others.some(([o, k]) => on(o, x, y, k)), n, me, 24); const end = f.path.at(-1) ?? [n.x, n.y];
+      const shy = Math.hypot(end[0] - me.x, end[1] - me.y) > 27; if (shy) f.path = route(wall, n, me, 24); f.slip = shy || others.length < this.w.cast.length - 1;      // 이미 누구와 겹쳐 있어도 비집고 나온다
+      if (!f.path.length) { this.still(f); return; } }
     if (this.walk(f, dt, Math.min(70, 30 + far * 0.5))) this.still(f);
   }
 
-  still(f) { if (f.n.walking) { f.n.walking = false; f.n.col = 0; } f.path = null; }
+  still(f) { if (f.n.walking) { f.n.walking = false; f.n.col = 0; } f.path = null; f.slip = false; }
 
   /** 다음에 할 일: 고개를 돌리거나, 둘레의 빈 데로 걸어간다 */
   next(f) {
@@ -60,10 +65,10 @@ export class Roam {
 
   /** 이 사람이 지나갈 수 없는 자리인가. 나와 다른 사람은 조금 넉넉히 비켜 간다 */
   shut(n, x, y) { return blocked(this.w.blocks, x, y) || this.w.people.some((o) => o !== n && Math.abs(o.x - x) < 14 && Math.abs(o.y - y) < 8); }
-  /** 한 걸음 더 가면 벽이나 사람에게 부딪히나. 이미 바짝 붙어 있으면 멀어지는 쪽으로만 갈 수 있다. 나에게 파고들어 가두지 않게 */
-  bumps({ n, range }, x, y) {
-    if (!range?.rail && blocked(this.w.blocks, x, y) && !blocked(this.w.blocks, n.x, n.y)) return true;
-    return this.w.people.some((o) => o !== n && Math.abs(o.x - x) < 14 && Math.abs(o.y - y) < 8 && Math.hypot(o.x - x, o.y - y) < Math.hypot(o.x - n.x, o.y - n.y));
+  /** 한 걸음 더 가면 벽이나 사람에게 부딪히나. 이미 바짝 붙어 있으면 멀어지는 쪽으로만 갈 수 있다. 나에게 파고들어 가두지 않게. 따라오는 사람의 길은 벽을 보고 깔았으니 모서리에 반 칸 스치는 것은 봐준다 */
+  bumps({ n, range, slip }, x, y) {
+    if (!range?.rail && !n.tail?.() && blocked(this.w.blocks, x, y) && !blocked(this.w.blocks, n.x, n.y)) return true;
+    return this.w.people.some((o) => o !== n && !(slip && o !== this.w.me) && Math.abs(o.x - x) < 14 && Math.abs(o.y - y) < 8 && Math.hypot(o.x - x, o.y - y) < Math.hypot(o.x - n.x, o.y - n.y));
   }
   /** 멈춰 서도 길을 막지 않는 자리인가: 둘레가 트여 있고, 조사할 것과 문 앞이 아니다 */
   roomy(n, x, y) {
