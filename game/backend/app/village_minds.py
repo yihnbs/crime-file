@@ -1,9 +1,10 @@
 """「수상한 마을」의 아홉 명과 「상장 전야」의 조연 셋이 직접 친 말에 AI 로 답한다.
 인물 칸은 content/village/minds.json (대본/수상한마을_AI_인물_설정.md) 과 content/extra_minds.json.
 
-용의자와 같은 루프와 도구(app/npc_agent.py, app/suspect.py)를 쓴다. 다른 것은 셋이다.
+용의자와 같은 루프와 도구(app/npc_agent.py, app/suspect.py)를 쓴다. 다른 것은 넷이다.
 - 그때 알아도 되는 것만 골라 그 사람의 칸을 만든다. 아직 닫힌 사실은 AI 에게 안 간다
-- 진짜 판을 안 넘긴다. 베낀 작은 판으로 답하게 하고, 대화 기록과 AI 횟수만 가져온다. 친 말로는 게임이 안 바뀐다
+- 진짜 판을 안 넘긴다. 베낀 작은 판으로 답하게 하고, 대화 기록과 AI 횟수만 가져온다. 진짜 판에는 마음(heart)만 남긴다
+- 답할 때마다 손님에게 마음이 열렸는지 닫혔는지 스스로 정한다. 쌓인 마음에 따라 속얘기를 해 주고, 마지막 저녁상에서 일어서는 것도 달라진다 (app/rise.py)
 - 숨길 낱말이 나오면 다시 안 시키고 정해 둔 말로 바꾼다
 
 마을 아홉 명은 저마다 VectorDB 서랍(mem_v_<이름>)이 있다. 인적사항, 성격, 하루, 이웃, 겪은 일은 content/village/memories.json 에 있고, 놀면서 나눈 말도 판마다 따로 쌓인다.
@@ -25,11 +26,18 @@ PEOPLE = read("village/memories")["people"]
 Memory.guests = tuple(f"v_{n}" for n in PEOPLE)
 SEEDS, TALKS = 6, 2      # 한 번에 떠올리는 것: 처음부터 있던 기억, 이 손님과 나눈 말
 _filling = Lock()
+NAMES = dict(malsuk="말숙 할머니가", suncheol="순철 할아버지가", chunho="이장님이", jeongsik="정식 아저씨가", gapsu="갑수 아저씨가", eunchan="은찬 씨가", tak="탁 형사가", boksun="할머니가", hyesuk="혜숙 아주머니가")
 
 
 def _says(words: list[str], text: str) -> bool:
     flat = re.sub(r"\s", "", text)
     return any(w.replace(" ", "") in flat for w in words)
+
+
+def heart(s: GameState, npc: str) -> str | None:
+    """나눈 말이 쌓여서 생긴 마음: open 열림, shut 닫힘, 아니면 None. 값은 그 사람이 답할 때마다 스스로 정한다"""
+    trust = s.flags.get("ai_talk", {}).get(npc, {}).get("trust", 50)
+    return "open" if trust >= 65 else "shut" if trust <= 38 else None
 
 
 def gate(data: dict, s: GameState, npc: str, text: str) -> list | None:
@@ -69,11 +77,16 @@ def character(data: dict, s: GameState, npc: str) -> dict:
                          "이럴 때는 이렇게 받는다(본보기):", cases,
                          "너는 이렇게 하지 않는다:", *(f"- {r['text']}" for r in PEOPLE[npc]["never"] if days.holds(r.get("when"), s)), *(["너는 이런 식으로 말한다(보기. 같은 것을 물으면 이대로, 다른 것을 물으면 이 말투로):", shows] if shows else [])])
     if day >= 2:
-        persona += f"\n손님이 앞에 살던 아가씨(그 아가씨, 그 언니, 전에 살던 사람)가 어떤 사람이었는지, 친했는지, 같이 무엇을 했는지, 마지막에 어땠는지를 물으면, 다른 기억보다 이 얘기를 먼저, 빠뜨리는 내용 없이 들려준다: \"{' '.join(jian.book()[npc]['lines'])}\" 묻기 전에 먼저 꺼내지는 않는다."
+        deep = jian.deep(s, npc) or heart(s, npc) == "open"
+        tale = " ".join(jian.book()[npc]["lines"]) if deep else jian.book()[npc]["hint"]
+        how = "빠뜨리는 내용 없이 들려준다" if deep else "여기까지만 말하고 멈춘다"
+        persona += f"\n손님이 앞에 살던 아가씨(그 아가씨, 그 언니, 전에 살던 사람)가 어떤 사람이었는지, 친했는지, 같이 무엇을 했는지, 마지막에 어땠는지를 물으면, 다른 기억보다 이 얘기를 먼저, {how}: \"{tale}\" 묻기 전에 먼저 꺼내지는 않는다."
+    if mood := heart(s, npc):
+        persona += "\n" + read("village/jian")["heart"][mood]["me"]
     open_ = lambda rows: [r for r in rows if days.holds(r.get("when"), s)]      # noqa: E731
     facts = [{"id": f["id"], "text": f["text"], "reveal": {"always": True}} for f in open_(p["facts"])]
     if day >= 2:                                  # 직접 물어야 들려주는 얘기 (jian.py)
-        facts.append({"id": jian.ID, "text": " ".join(jian.book()[npc]["lines"]), "reveal": {"always": True}})
+        facts.append({"id": jian.ID, "text": tale, "reveal": {"always": True}})
     words = [w for k in ("who", "pit", "mail", "name") for w in data["words"][k]]
     words += [w for h in open_(p["hide"]) for w in data["words"][h["words"]]]
     facts.append({"id": "hidden", "text": "", "keywords": [w for w in words if w not in p.get("spare", [])], "reveal": {"never": True}})
@@ -82,6 +95,15 @@ def character(data: dict, s: GameState, npc: str) -> dict:
             "id": npc, "persona": persona, "emotions": ["normal"], "belief_weight": 0, "facts": facts, "lies": lies,
             "topics": [{"id": l["id"], "label": l["label"]} for l in p["lies"]], "broken": [l["id"] for l in p["lies"] if l not in open_(p["lies"])], "offtopic": [p["cases"]["상관없는 말"]],
             "memories": [{"text": m["text"].replace("{nick}", nick or ""), "importance": 2, "belief_align": 0} for m in open_(p["memories"] + PEOPLE[npc]["rows"]) if nick or "{nick}" not in m["text"]]}
+
+
+def moved(s: GameState, npc: str, felt: str | None) -> str | None:
+    """방금 한 말로 마음이 열리거나 닫혔으면 내 혼잣말 한 줄. 같은 마음은 한 번만 알린다"""
+    now_, told = heart(s, npc), s.flags.setdefault("hearts", {})
+    if now_ == felt or not now_ or told.get(npc) == now_:
+        return None
+    told[npc] = now_
+    return read("village/jian")["heart"][now_]["row"].format(name=NAMES[npc])
 
 
 def aide(data: dict, content: Content, s: GameState, npc: str) -> dict:
@@ -167,7 +189,7 @@ def answer(content: Content, s: GameState, npc: str, text: str, memory, llm, pla
     was = s.flags.get("ai_talk", {}).get(npc, {})
     hidden = ch["facts"][-1]["keywords"]
     copy = GameState(sid=s.sid, day=s.day, beat=s.beat, flags={"ai_calls": s.flags.get("ai_calls", 0), "put_away": s.flags.get("put_away", {})},
-                     npc={npc: NpcState(trust=50, suspicion=0, history=list(was.get("history", [])), contradicted=ch["broken"], revealed=list(was.get("revealed", [])), psych={"press": was.get("press", 0)})},
+                     npc={npc: NpcState(trust=was.get("trust", 50) if village else 50, suspicion=0, history=list(was.get("history", [])), contradicted=ch["broken"], revealed=list(was.get("revealed", [])), psych={"press": was.get("press", 0)})},
                      testimonies=[t.model_copy(update={"lie_id": None, "text": t.text if s.day == 1 or not village else t.text.replace("오늘 아침", "금요일 아침")}) for t in days.noted(content, s) if t.npc == npc and not _says(hidden, t.text)])
     agent = VillageAgent(Content(characters={npc: ch}, clues={}, objects={}, docs=[], scenes={}, extras=content.extras), _Drawer(memory, npc, [m["text"] for m in ch["memories"]], hidden) if village else _Memory(memory), llm, player, health=health, desk=Suspect, trace=trace)
     try:
@@ -182,7 +204,10 @@ def answer(content: Content, s: GameState, npc: str, text: str, memory, llm, pla
         return None
     out["steps"] = res.get("steps")
     ns = copy.npc[npc]
-    s.flags.setdefault("ai_talk", {})[npc] = {"history": ns.history, "revealed": ns.revealed, "press": ns.psych["press"] if ns.psych.get("press", 0) > was.get("press", 0) else 0}      # 잇달아 피할 때만 쌓인다
+    felt = heart(s, npc)
+    s.flags.setdefault("ai_talk", {})[npc] = {"trust": ns.trust, "history": ns.history, "revealed": ns.revealed, "press": ns.psych["press"] if ns.psych.get("press", 0) > was.get("press", 0) else 0}      # 잇달아 피할 때만 쌓인다
     if res.get("put_away"):
         s.flags["put_away"] = copy.flags["put_away"]
+    if village:
+        out["then"] = [{"who": "", "text": t} for t in [jian.first(s, npc, text, res["line"]), moved(s, npc, felt)] if t]
     return out | {"lines": [res["line"]], "put_away": res.get("put_away")}

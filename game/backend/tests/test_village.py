@@ -9,7 +9,7 @@ from fastapi.testclient import TestClient
 
 from app import days, rumor, village_minds
 from app.content import load_village
-from app.state import GameState, Store, new_state
+from app.state import GameState, Store, Testimony, new_state
 from tests.test_days import Play as Base
 from app.content import load_content
 from app.lang import read
@@ -56,7 +56,7 @@ class Play(Base):
                 return here
             self.heard.append(ask["text"])
             if "write" in ask:
-                assert self.post("/api/answer", at=ask["at"], pick=self.words.get(ask["write"], "파란색"))["ok"]
+                assert self.post("/api/answer", at=ask["at"], pick=self.words.get(ask["write"], "할머니" if ask["write"] == "닮은 사람" else "파란색"))["ok"]
             elif "look" in ask:
                 self.look(ask)
                 if self.beat != here:                    # 고른 것이 곁길로 데려갔다
@@ -327,7 +327,7 @@ def test_the_third_day_asks_for_the_phone_first(tmp_path):
     p.run(until="v3_go")
     for o in ("inn", "cop", "v_hall", "yard", "stone_gran", "bus_log", "shed"):
         r = p.post("/api/investigate", object=o)
-        assert r["text"] == "상자에 적힌 번호로 전화를 걸어 봐야 한다. 휴대폰 신호는 정류장 옆에서만 잡힌다." and not r["event"] and not r["clue"] and not r["after"]
+        assert r["text"] == "상자에 적힌 번호로 전화를 걸어 봐야겠다. 휴대폰 신호는 정류장 옆에서만 잡힌다." and not r["event"] and not r["clue"] and not r["after"]
     assert p.post("/api/investigate", object="v_phone")["event"] == {"type": "scene"}
     assert p.beat == "v3_call"
 
@@ -467,7 +467,7 @@ def test_showing_the_right_thing_starts_a_scene(tmp_path):
 
 
 def test_the_hall_is_searched_by_hand(tmp_path):
-    """장부는 남의 줄 둘을 견준 다음 내 줄, 사진은 둘을 찾아봐야 한다. 닮은 사람이 없다고 먼저 말하지 않는다"""
+    """장부는 남의 줄 둘을 견준 다음 내 줄, 사진은 닮은 사람을 직접 써서 맞혀야 한다"""
     p = Play(tmp_path)
     p.run("v2_hall")
     hall = lambda: p.post("/api/beat")["ask"]            # noqa: E731
@@ -485,7 +485,9 @@ def test_the_hall_is_searched_by_hand(tmp_path):
     assert next(o for o in q["look"] if o["id"] == "h_book")["seen"]
     assert pick(q, "h_book")["lines"][0]["text"] == "서랍이 잠겨 있다. 열쇠는 이장 앞치마 주머니에 있다." and p.beat == "v2_hall"
     pick(hall(), "h_photo")
-    assert [pick(hall(), o)["ok"] for o in ("p0", "p0", "p2")] == [False, False, True]
+    assert hall()["write"] == "닮은 사람" and "gran" not in json.dumps(hall())      # 답은 화면에 안 보낸다
+    assert [pick(hall(), o)["ok"] for o in ("", "이장님", "말숙 할머니")] == [False] * 3 and "V_OLD" not in p.clues
+    assert pick(hall(), "복순 할머니")["ok"]
     p.scene()
     p.next()
     pick(hall(), "h_mailbag")
@@ -677,6 +679,7 @@ def test_typed_words_are_answered_by_the_agent_and_change_nothing(tmp_path):
     assert r["lines"] == ["국만 안 타면 살 만해."] and r["new_testimonies"] == [] and r["ai"]["state"] == "on"
     after = g.load()
     assert after.flags.pop("ai_calls") == 2 and after.flags.pop("ai_talk")["chunho"]["history"][-1]["text"] == "국만 안 타면 살 만해."
+    assert after.flags.pop("hearts") == {}                  # 마음이 움직였다고 알린 사람
     assert after.flags.pop("heard") == {"chunho": []}       # 화제 목록을 만들 때 늘 생기는 빈 칸
     assert after == before                                  # 대화 기록과 AI 횟수 말고는 그대로
     assert [t["name"] for t in g.llm.kw["tools"]] == ["search_memory", "check_statements", "reply"]
@@ -937,6 +940,9 @@ def test_every_villager_has_one_memory_that_counts_itself():
         line = " ".join(p["lines"])
         assert re.search(p["keys"], line) and len(p["lines"]) == 1 and line.count(". ") + line.count("! ") <= 1, n
         s = fresh(2)
+        first = village_minds.character(MINDS, s, n)
+        assert p["hint"] in first["persona"] and line not in first["persona"] and not re.search(p["keys"], p["hint"]), n      # 처음에는 첫마디만 안다
+        s.flags["jian_hint"] = [n]
         who = village_minds.character(MINDS, s, n)
         assert line in who["persona"] and not contains_secret(line, who["facts"][-1:]), n
     for n, p in MEMORY.items():                              # 남의 얘기로 세지 않는다
@@ -945,11 +951,13 @@ def test_every_villager_has_one_memory_that_counts_itself():
 
 def test_a_memory_is_heard_only_by_asking(tmp_path):
     """AI 가 켜져 있으면 단추로 안 나온다. 대답에 그 얘기가 들어 있어야 적힌다"""
-    g = talker(tmp_path, reply("글쎄, 좋은 애였지."), reply(MEMORY["malsuk"]["lines"][0]), reply(MEMORY["malsuk"]["lines"][0]))
+    g = talker(tmp_path, reply("글쎄, 좋은 애였지."), reply(MEMORY["malsuk"]["hint"]), reply(MEMORY["malsuk"]["lines"][0]), reply(MEMORY["malsuk"]["lines"][0]))
     g.put(day=2, at=0, beat="v2_day", lives=3)
     first = g.tell("malsuk", "안녕하세요")
     assert first["mind"] and "jian" not in {t["id"] for t in first["topics"]} and not g.load().flags.get("jian")
-    got = g.tell("malsuk", "앞에 살던 아가씨랑 친했어요?")
+    hint = g.tell("malsuk", "앞에 살던 아가씨랑 친했어요?")
+    assert not g.load().flags.get("jian") and read("village/jian")["more"] in [r["text"] for r in hint["after"]]
+    got = g.tell("malsuk", "왜 속상해했어요? 더 얘기해 주세요")
     assert g.load().flags["jian"] == ["malsuk"] and "V_JIAN" in g.load().clues and g.load().lives == 4
     assert "mind" not in got and MEMORY["malsuk"]["after"] in [r["text"] for r in got["after"]]
     assert "jian" in {t["id"] for t in got["topics"]}        # 들은 뒤에는 단추로 다시 들을 수 있다
@@ -1020,3 +1028,45 @@ def test_every_kind_of_rumor_makes_someone_move():
     b = next(b for b in V.days["beats"] if b["id"] == "v3_rumor")
     for o in next(l for l in b["lines"] if l.get("count"))["look"]:
         assert {l["when"]["is"]["rumor_is"] for l in o["then"] if "when" in l} == set(RUMOR["sort"].values()), o["id"]
+
+
+def test_kind_words_open_a_heart_and_it_lasts(tmp_path):
+    """마음은 그 사람이 답하면서 정한다. 쌓이면 혼잣말로 한 번 알려 주고, 속얘기와 저녁상에 이어진다"""
+    from app import rise
+    warm = [reply(x, trust_delta=8) for x in ("고마워, 아가.", "하루 종일 콩을 골랐지.", "그래, 여기 앉아.")]
+    g = talker(tmp_path, *warm, reply("흥.", trust_delta=-10), reply("듣기 싫어.", trust_delta=-10))
+    g.put(day=2, at=0, beat="v2_day")
+    row = read("village/jian")["heart"]["open"]["row"].format(name="말숙 할머니가")
+    told = [[r["text"] for r in g.tell("malsuk", x)["after"]] for x in ("할머니 손이 따뜻해요", "오늘 힘드셨죠", "제가 옆에 있을게요")]
+    assert [row in t for t in told] == [False, True, False]
+    s = g.load()
+    assert village_minds.heart(s, "malsuk") == "open" and not village_minds.heart(s, "gapsu")
+    assert MEMORY["malsuk"]["lines"][0] in village_minds.character(MINDS, s, "malsuk")["persona"]
+    assert read("village/jian")["heart"]["open"]["table"] in rise._system(s, "malsuk") and read("village/jian")["heart"]["open"]["table"] not in rise._system(s, "gapsu")
+    g.tell("malsuk", "할머니 거짓말쟁이")
+    assert village_minds.heart(g.load(), "malsuk") is None      # 막말을 하면 도로 식는다
+
+
+def test_the_board_shows_only_what_i_heard():
+    """마을 사람들 판: 들은 말만 붙고, 거짓말은 내가 알아낸 뒤에만 줄이 그어진다"""
+    from app import records
+    s = fresh(1)
+    assert set(records.folk(s)) == set(EVERY) and not any(p["rows"] for p in records.folk(s).values())
+    s = fresh(3)
+    s.testimonies = [Testimony(id="v_family", npc="chunho", text="대대로 여기 살았지.")]
+    assert records.folk(s)["chunho"]["rows"] == [{"text": "할머니가 우리 어머니야.", "truth": None}]
+    s.clues.append("V_LETTER")
+    assert records.folk(s)["chunho"]["rows"][0]["truth"]
+
+
+def test_every_board_row_waits_for_something_real():
+    text = json.dumps(V.days, ensure_ascii=False) + json.dumps(read("village/extras"), ensure_ascii=False)
+    for rows in (v["rows"] for k, v in read("village/folk").items() if k != "//"):
+        for r in rows:
+            for w in (r["when"], r.get("cut") or {}):
+                for k, v in w.items():
+                    if k == "said" and v.startswith("x_"):
+                        _, npc, topic = v.split("_")
+                        assert topic in text and npc in EVERY
+                    elif k in ("said", "flag", "clue"):
+                        assert f'"{v}"' in text, v

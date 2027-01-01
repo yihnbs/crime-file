@@ -609,6 +609,8 @@
  "book.records": "Case Notes",
  "book.clue": "Evidence",
  "book.say": "Statements",
+ "book.folk": "Villagers",
+ "book.said_all": "Everything they said",
  "book.person": "People",
  "book.board": "Connect with string",
  "book.back": "Back to notes",

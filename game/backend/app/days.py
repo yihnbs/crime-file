@@ -421,6 +421,8 @@ def answer(content: Content, s: GameState, i: int, pick) -> dict:
     _, l = play(content, s)
     if "write" in l:
         write(s, l, pick)
+        if "must" in l and s.flags[f"{l['write']}_is"] != l["must"]:      # 맞혀야 넘어가는 물음. 몇 번이든 다시 쓸 수 있고 잃는 것은 없다
+            return {"ok": False, "lines": run(content, s, l["wrong"])}
         s.at, s.chose, s.miss = i + 1, None, 0
         return {"ok": True, "lines": []} | {k: True for k in ("spread", "rise", "after") if l.get(k)}      # 친 말로 일이 벌어진다: 소문(rumor.py), 저녁상과 다음 날 인사(rise.py)
     if "look" in l:

@@ -55,7 +55,7 @@ def _system(s: GameState, npc: str) -> str:
         f"너는 시골 마을 사람 {me['name']}이다. {me['role']}. {me['persona']}", f"말투: {me['speech_style']}", data["scene"],
         f"너에게 걸리는 것: {p['stuck']}", f"네가 아끼는 얘기: {p['move']}" + (" 이 얘기는 네가 소담에게 직접 들려줬다." if told else ""),
         "사흘 동안 소담과 나눈 말:\n" + "\n".join(f"- {r['who']}: {r['text']}" for r in talk) if talk else "소담과는 거의 얘기해 본 적이 없다. 그래서 아직 서먹하다.",
-        "정하는 법:\n" + "\n".join(f"- {r}" for r in data["rules"]), data["say"]]))
+        read("village/jian")["heart"][mood]["table"] if (mood := village_minds.heart(s, npc)) else "", "정하는 법:\n" + "\n".join(f"- {r}" for r in data["rules"]), data["say"]]))
 
 
 def _prompt(s: GameState, npc: str, text: str, memories: list[str]) -> str:

@@ -45,6 +45,19 @@ def about(s: GameState, npc: str, text: str) -> bool:
     return left(s, npc) and bool(re.search(read("village/jian")["about"], text))
 
 
+def deep(s: GameState, npc: str) -> bool:
+    """첫마디를 들었나. 그다음부터는 속에 있는 얘기를 한다"""
+    return npc in s.flags.get("jian_hint", []) or npc in s.flags.get(ID, [])
+
+
+def first(s: GameState, npc: str, text: str, said: str) -> str | None:
+    """그 아가씨를 처음 물었고 첫마디만 들었으면 적어 둔다. 더 물어보라는 내 혼잣말을 돌려준다"""
+    if not about(s, npc, text) or deep(s, npc) or re.search(book()[npc]["keys"], said):
+        return None
+    s.flags.setdefault("jian_hint", []).append(npc)
+    return read("village/jian")["more"]
+
+
 def patch() -> dict:
     """물음 단추로 듣는 얘기. 둘째 날부터"""
     return {"when": {"day": [2, 3]}, "extras": {n: {"topics": [{"id": ID, "label": p["label"], "typed": True, "lines": p["lines"], "again": p["lines"][-1:]}]} for n, p in book().items()}}
