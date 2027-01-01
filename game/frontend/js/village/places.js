@@ -16,7 +16,7 @@ export function dress(b) {
   Object.assign(PLACES[id], day, { edge,
     spots: spots.filter((s) => open.includes(s.id)).map((s) => ({ ...s, label: tr(`village.spot.${s.id}`) })),
     exits: Object.entries(doors).map(([k, d]) => ({ ...d, to: k === 'hall' ? 'v_hall' : k })).filter((d) => open.includes(d.to)).map((d) => ({ ...d, label: tr(`village.door.${d.to}`) })),
-    extras: b.seats ? SEATS[b.seats].map((p) => ({ ...(b.mute ? { r: 0 } : {}), ...(b.walk?.id === p.id && b.walk.there ? { ...p, x: b.walk.to[0], y: b.walk.to[1], row: 'down', flip: false } : p) })) : [],      // mute: 아직 말을 걸 수 없다. 서 있기만 한다
+    extras: b.seats ? SEATS[b.seats].filter((p) => !b.only || b.only.includes(p.id)).map((p) => ({ ...(b.mute ? { r: 0 } : {}), ...(b.walk?.id === p.id && b.walk.there ? { ...p, x: b.walk.to[0], y: b.walk.to[1], row: 'down', flip: false } : p) })) : [],      // mute: 아직 말을 걸 수 없다. 서 있기만 한다
   });
   return true;
 }

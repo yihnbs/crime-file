@@ -147,7 +147,7 @@ export async function say(lines, { keepOpen = false } = {}) {
  *  where: world 걷는 장소 · dark 까만 화면 · room 심문실 (초상화 대신 방 안의 얼굴이 표정을 바꾼다) */
 export async function tale(lines, where = 'world') {
   for (const l of lines) {
-    if ('pic' in l) scenery(l.pic);
+    if (l.up) stoodUp(l.up); if ('pic' in l) scenery(l.pic);
     if (l.come) { el.classList.add('hush'); await view()?.world?.roam.gather(l.come); el.classList.remove('hush'); }      // 사람들이 걸어와 설 때까지 기다린다
     if (l.wait) { el.classList.add('hush'); await wait(l.wait); el.classList.remove('hush'); continue; }
     if (l.paper) { open(); el.classList.add('hush'); if (l.sfx) sfx[l.sfx]?.(); note('', l.text); const off = leaf(l.text); await waitAdvance(); off(); el.classList.remove('hush'); if (l.clue) { sfx.clue(); tellClues([l.clue, ...(l.more ?? [])]); } continue; }
@@ -570,11 +570,22 @@ export async function answer({ id, name, face: mood = 0, text, options, stay = f
   el.classList.remove('plain', 'answer', 'stay', 'tools', 'still'); talkEl.classList.add('hidden');
   return got?.topic ?? null;
 }
+/** 마지막 저녁상의 맨 위 줄: 누가 일어섰나, 말할 기회가 몇 번 남았나. 일어선 이름은 그 사람이 말할 때 켜진다 */
+const riseEl = document.getElementById('rise');
+function risers({ people, left }, book) {
+  const row = people.map((p) => { const b = document.createElement('span'); b.dataset.id = p.id; b.dataset.word = tr('rise.up'); b.textContent = p.name; if (p.up) b.classList.add('up'); return b; });
+  const more = document.createElement('span'); more.className = 'left'; more.textContent = tr('rise.left', left);
+  const open = document.createElement('button'); open.type = 'button'; open.textContent = tr('rise.book'); open.onclick = async () => { freeInput.blur(); await book(); freeInput.focus({ preventScroll: true }); };
+  riseEl.replaceChildren(...row, more, open); riseEl.classList.remove('hidden');
+}
+function stoodUp(id) { const b = riseEl.querySelector(`[data-id="${id}"]`); if (b && !b.classList.contains('up')) { b.classList.add('up'); sfx.clue(); } }
+export const noRisers = () => riseEl.classList.add('hidden');
 /** 직접 쓰기: 물음 아래에 글자 칸 하나. 비워 둬도 된다. 친 글은 서버가 그대로 적어 둔다 */
-export async function write({ id, name, face: mood = 0, text, label, max, wait }) {
+export async function write({ id, name, face: mood = 0, text, label, max, wait, rise, book }) {
+  if (rise) risers(rise, book);
   const face = cell(mood); open(); el.classList.add('plain', 'pen'); nameEl.textContent = name; setPortrait(id ? `${id}_f${face}` : null); if (text) { talkEl.classList.add('hidden'); await type(text, id, `f${face}`); }
   choicesEl.replaceChildren(); talkEl.classList.remove('hidden'); freeInput.value = ''; freeInput.placeholder = label; const was = freeInput.maxLength; freeInput.maxLength = max; freeInput.focus({ preventScroll: true });
-  const got = await new Promise((r) => { penned = r; }); penned = null; freeInput.blur(); freeInput.value = ''; freeInput.maxLength = was; el.classList.remove('plain', 'pen'); talkEl.classList.add('hidden'); sfx.click(); if (wait) { nameEl.textContent = ''; textEl.textContent = wait; } return [...got].slice(0, max).join('');
+  const got = await new Promise((r) => { penned = r; }); penned = null; freeInput.blur(); freeInput.value = ''; freeInput.maxLength = was; el.classList.remove('plain', 'pen'); talkEl.classList.add('hidden'); sfx.click(); if (wait) { nameEl.textContent = ''; textEl.textContent = wait; } if (rise) { riseEl.querySelector('button').disabled = true; riseEl.querySelector('.left').textContent = tr('rise.left', rise.left - 1); } return [...got].slice(0, max).join('');
 }
 export { close as closeDialog };
 

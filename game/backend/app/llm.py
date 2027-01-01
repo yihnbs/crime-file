@@ -78,13 +78,13 @@ class ClaudeLLM:
 
     def _call(self, send, model: str | None = None, **kw):
         """부르고, 오류는 LLMError 하나로 바꾼다"""
-        model = model or self.model
+        model, shape = model or self.model, kw.pop("shape", {})
         # 서버 쪽 거절 대체(fallbacks)는 Opus/Sonnet/Fable만 된다. Haiku는 빼고 보낸다.
         if not model.startswith("claude-haiku"):
             kw |= {"betas": ["server-side-fallback-2026-07-01"], "fallbacks": "default"}
         try:
             for _ in range(2):
-                resp = send(model=model, output_config={"effort": "low"}, **kw)
+                resp = send(model=model, output_config={"effort": "low"} | shape, **kw)
                 if resp.stop_reason != "schema_enforcement_failed":      # 답의 틀이 어긋났다. 한 번만 다시 부른다
                     break
         except anthropic.APITimeoutError as e:
@@ -106,6 +106,11 @@ class ClaudeLLM:
         if resp.parsed_output is None:
             raise LLMError(f"no parsed output (stop_reason={resp.stop_reason})")
         return resp.parsed_output
+
+    def judge(self, system: str, prompt: str, shape: dict, wait: float) -> str:
+        """정해진 모양(JSON)으로만 답하게 한다. wait 초까지만 기다린다"""
+        resp = self._call(self.client.beta.messages.create, shape={"format": {"type": "json_schema", "schema": shape}}, max_tokens=3000, system=system, messages=[{"role": "user", "content": prompt}], timeout=wait / 2)
+        return next(b.text for b in resp.content if b.type == "text")
 
     def say(self, system: str, prompt: str, wait: float) -> str:
         """짧은 글 하나. 늘 Haiku 가 쓴다. wait 초까지만 기다린다 (SDK 가 한 번 더 해 보므로 반씩)"""

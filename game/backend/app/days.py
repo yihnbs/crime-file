@@ -176,7 +176,8 @@ def _line(content: Content, s: GameState, l: dict) -> dict:
     who = l.get("who") or None
     known = people(content)
     return {"id": who if who in known or who in ("me", "senior") else None, "who": known[who]["name"] if who in known else who or "", "text": _words(content, s, l.get("text", "")),
-            **{k: l[k] for k in ("sfx", "face", "show", "pic", "wait", "paper", "come", "clash") if k in l}}
+            **{k: l[k] for k in ("sfx", "face", "show", "pic", "wait", "paper", "clash", "up") if k in l},
+            **({"come": {n: xy for n, xy in l["come"].items() if not s.flags.get("rise") or n in s.flags["stand"]}} if "come" in l else {})}      # 저녁상에서 일어선 사람만 온다
 
 
 def run(content: Content, s: GameState, lines, name: str | None = None) -> list[dict]:
@@ -401,7 +402,7 @@ def question(content: Content, s: GameState, l: dict | None) -> dict | None:
     if not l:
         return None
     if "write" in l:
-        return _line(content, s, l) | {"at": s.at, "write": l["label"], "max": l.get("max", WRITE_MAX)} | ({"wait": l["wait"]} if "wait" in l else {})      # label: 빈칸에 옅게 깔리는 안내 글
+        return _line(content, s, l) | {"at": s.at, "write": l["label"], "max": l.get("max", WRITE_MAX)} | {k: l[k] for k in ("wait", "book") if k in l} | ({"rise": True} if l.get("rise") else {})      # label: 빈칸에 옅게 깔리는 안내 글
     if "look" in l:
         seen = _looked(s, s.at)
         return _line(content, s, l) | {"at": s.at, **{k: l[k] for k in ("bag", "also", "inside") if k in l}, "look": [
@@ -421,7 +422,7 @@ def answer(content: Content, s: GameState, i: int, pick) -> dict:
     if "write" in l:
         write(s, l, pick)
         s.at, s.chose, s.miss = i + 1, None, 0
-        return {"ok": True, "lines": []} | ({"spread": True} if l.get("spread") else {})
+        return {"ok": True, "lines": []} | {k: True for k in ("spread", "rise", "after") if l.get(k)}      # 친 말로 일이 벌어진다: 소문(rumor.py), 저녁상과 다음 날 인사(rise.py)
     if "look" in l:
         return _look(content, s, l, i, pick)
     if pick == "slip":                                       # 말실수를 짚는다. 이것만으로는 안 깨진다
@@ -609,6 +610,8 @@ def public(content: Content, s: GameState) -> dict:
     if not b:
         return out
     row = {"id": b["id"], "kind": b["kind"], **{k: b[k] for k in ("place", "with", "time", "places", "closed", "title", "note", "seats", "open", "me", "walk", "mute", "face", "focus", "tight", "desk", "meet") if k in b}}
+    if b.get("stood") in (True, s.flags.get("stand_is")) and s.flags.get("rise"):               # 저녁상에서 일어선 사람만 서 있다
+        row["only"] = [*s.flags["stand"], "tak"]
     if b["kind"] == "free":
         row["due"] = due(content, s)
     if b["kind"] == "close":                                 # 무슨 말을 했는지는 안 보낸다. 누가 만났는지뿐이다

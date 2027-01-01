@@ -10,7 +10,7 @@ from fastapi import FastAPI, HTTPException
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 
-from . import closing, days, extras, hear, jian, lives, lookback, records, rules, rumor, slips, village_minds, weave
+from . import closing, days, extras, hear, jian, lives, lookback, records, rise, rules, rumor, slips, village_minds, weave
 from .content import Content, load_content, load_village
 from .lang import BASE, LangHeader, PerLang, read, tr
 from .lang import now as lang_now
@@ -729,15 +729,25 @@ def create_app(content: Content | None = None, store: Store | None = None, memor
             lines, ask = days.play(now(s), s)
         except days.Stuck:
             stuck()
-        return {"lines": lines, "ask": days.question(now(s), s, ask), "pic": pic, "state": public_state(book(s), s)}
+        ask = days.question(now(s), s, ask)
+        if ask and ask.get("rise"):
+            ask["rise"] = rise.strip(s)
+        return {"lines": lines, "ask": ask, "pic": pic, "state": public_state(book(s), s)}
 
     @app.post("/api/answer")
     def reply(req: AnswerReq):
         s = load(req.sid)
         try:
+            was = s.beat
             out = days.answer(now(s), s, req.at, req.pick)
             if out.pop("spread", None):                 # 소문이 퍼진다 (rumor.py)
                 rumor.spread(s, llm, health)
+            if was == "v4_where":                       # 마지막 저녁상: 여섯 사람이 저마다 일어설지 정한다 (rise.py)
+                rise.open_(s, llm, health)
+            if out.pop("rise", None):
+                rise.ask(s, llm, health, first, trace)
+            if out.pop("after", None):
+                rise.after(s, llm, health)
         except days.Stuck:
             stuck()
         except KeyError:

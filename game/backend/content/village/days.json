@@ -6133,10 +6133,11 @@
    ]
   },
   {
-   "id": "v4_stone",
+   "id": "v4_rise",
    "kind": "scene",
    "time": "night",
    "when": {
+    "flag": "rise",
     "is": {
      "v4_who": "hyesuk",
      "v4_spot": "yard"
@@ -6146,8 +6147,149 @@
    "lines": [
     {
      "who": "me",
-     "text": "뒷마당이죠. 창고랑 파출소 앞에는 돌을 끌고 온 자국이 있는데, 뒷마당에는 없어요. 비가 오기 전에 덮어서, 자국이 비에 다 지워진 거예요.",
+     "text": "뒷마당이에요. 지안 씨는 거기 돌 밑에 있어요. 지금 같이 가서 돌을 치워 주세요.",
      "face": "f1"
+    },
+    {
+     "who": "",
+     "text": "아무도 안 일어난다. 다들 혜숙 아주머니를 봤다가, 나를 봤다가 한다."
+    },
+    {
+     "who": "malsuk",
+     "text": "혜숙이가 편지를 숨긴 건 잘못했지. 그래도 지안이 일은, 아직 네 말뿐이잖아.",
+     "face": "f2"
+    },
+    {
+     "who": "chunho",
+     "text": "밤도 늦었고 비도 와. 날 밝으면 그때 같이 보자.",
+     "face": "f2"
+    },
+    {
+     "who": "",
+     "text": "날이 밝으면 늦는다. 그 무거운 돌은 나랑 탁 형사 둘이서는 못 민다. 이 사람들을 일어나게 해야 한다."
+    },
+    {
+     "who": "",
+     "text": "다들 못 일어나는 까닭이 따로 있을 거다. 사흘 동안 저마다 나한테 해 준 얘기가 있다. 그걸 떠올려서, 내 말로 마음을 움직여야 한다."
+    },
+    {
+     "who": "",
+     "text": "누구에게, 뭐라고 말해야 할까.",
+     "write": "rise",
+     "rise": true,
+     "book": true,
+     "label": "저녁상에 앉은 사람들에게 할 말",
+     "max": 150,
+     "wait": "다들 내 말을 듣고 생각한다…",
+     "blank": "…",
+     "when": {
+      "flag": "rise",
+      "not": {
+       "flag": "rise_done"
+      }
+     }
+    },
+    {
+     "rows": "rise",
+     "when": {
+      "is": {
+       "rise_left": 2
+      }
+     }
+    },
+    {
+     "who": "",
+     "text": "누구에게, 뭐라고 말해야 할까.",
+     "write": "rise",
+     "rise": true,
+     "book": true,
+     "label": "저녁상에 앉은 사람들에게 할 말",
+     "max": 150,
+     "wait": "다들 내 말을 듣고 생각한다…",
+     "blank": "…",
+     "when": {
+      "flag": "rise",
+      "not": {
+       "flag": "rise_done"
+      }
+     }
+    },
+    {
+     "rows": "rise",
+     "when": {
+      "is": {
+       "rise_left": 1
+      }
+     }
+    },
+    {
+     "who": "",
+     "text": "누구에게, 뭐라고 말해야 할까.",
+     "write": "rise",
+     "rise": true,
+     "book": true,
+     "label": "저녁상에 앉은 사람들에게 할 말",
+     "max": 150,
+     "wait": "다들 내 말을 듣고 생각한다…",
+     "blank": "…",
+     "when": {
+      "flag": "rise",
+      "not": {
+       "flag": "rise_done"
+      }
+     }
+    },
+    {
+     "rows": "rise",
+     "when": {
+      "is": {
+       "rise_left": 0
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "v4_stone",
+   "kind": "scene",
+   "time": "night",
+   "when": {
+    "is": {
+     "v4_who": "hyesuk",
+     "v4_spot": "yard"
+    },
+    "not": {
+     "is": {
+      "stand_is": "none"
+     }
+    }
+   },
+   "pic": "v_table_b",
+   "lines": [
+    {
+     "who": "",
+     "text": "혜숙 아주머니가 일어선 사람들을 본다. 그러다 눈을 내리깐다.",
+     "when": {
+      "flag": "rise"
+     }
+    },
+    {
+     "who": "me",
+     "text": "뒷마당에는 돌을 끌고 온 자국이 없었어요. 비가 오기 전에 덮어서, 자국이 비에 다 지워진 거예요.",
+     "face": "f1",
+     "when": {
+      "flag": "rise"
+     }
+    },
+    {
+     "who": "me",
+     "text": "뒷마당이죠. 창고랑 파출소 앞에는 돌을 끌고 온 자국이 있는데, 뒷마당에는 없어요. 비가 오기 전에 덮어서, 자국이 비에 다 지워진 거예요.",
+     "face": "f1",
+     "when": {
+      "not": {
+       "flag": "rise"
+      }
+     }
     },
     {
      "who": "hyesuk",
@@ -6199,11 +6341,72 @@
     {
      "who": "",
      "text": "뒤에서 불빛이 따라온다. 하나, 둘, 셋, 넷.",
-     "pic": "v_chase"
+     "pic": "v_chase",
+     "when": {
+      "not": {
+       "flag": "rise"
+      }
+     }
     },
     {
      "who": "",
-     "text": "도우러 오는지, 잡으러 오는지 모르겠다."
+     "text": "도우러 오는지, 잡으러 오는지 모르겠다.",
+     "when": {
+      "not": {
+       "flag": "rise"
+      }
+     }
+    },
+    {
+     "who": "",
+     "text": "뒤에서 불빛이 따라온다. 내 말을 듣고 일어선 사람들이다.",
+     "pic": "v_chase",
+     "when": {
+      "flag": "rise"
+     }
+    },
+    {
+     "who": "",
+     "text": "돌아보니, 회관 창문에 아직 앉아 있는 사람들이 보인다.",
+     "when": {
+      "flag": "rise",
+      "not": {
+       "flag": "stand_all"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "v4_alone",
+   "kind": "scene",
+   "time": "night",
+   "when": {
+    "is": {
+     "v4_who": "hyesuk",
+     "v4_spot": "yard",
+     "stand_is": "none"
+    }
+   },
+   "pic": "v_table_b",
+   "lines": [
+    {
+     "who": "",
+     "text": "세 번을 말했는데, 아무도 안 일어났다."
+    },
+    {
+     "who": "hyesuk",
+     "text": "…거기 가도 아무것도 없어.",
+     "face": "f2"
+    },
+    {
+     "who": "",
+     "text": "내 눈을 안 보고 하는 말이다. 더 기다릴 수 없다. 탁 형사와 둘이 뒷마당으로 뛰어간다.",
+     "pic": ""
+    },
+    {
+     "who": "",
+     "text": "돌 밑에 쇠막대를 박고 매달려도, 돌은 조금 들리다가 도로 내려앉는다. \"같이 밀어 주세요!\" 소리쳐도, 회관에서는 아무도 안 나온다."
     }
    ]
   },
@@ -6223,6 +6426,9 @@
     "is": {
      "v4_who": "hyesuk",
      "v4_spot": "yard"
+    },
+    "not": {
+     "flag": "rise"
     }
    },
    "lines": [
@@ -6320,6 +6526,162 @@
    ]
   },
   {
+   "id": "v4_shove",
+   "kind": "scene",
+   "place": "village_night",
+   "seats": "v4_shove",
+   "me": [
+    97,
+    99,
+    "right"
+   ],
+   "focus": "yard",
+   "time": "night",
+   "when": {
+    "flag": "rise",
+    "is": {
+     "v4_who": "hyesuk",
+     "v4_spot": "yard"
+    },
+    "not": {
+     "is": {
+      "stand_is": "none"
+     }
+    }
+   },
+   "lines": [
+    {
+     "who": "",
+     "text": "탁 형사가 돌 밑에 쇠막대를 박는다."
+    },
+    {
+     "who": "",
+     "text": "",
+     "ask": [
+      {
+       "text": "민다",
+       "ok": true,
+       "then": [
+        {
+         "who": "",
+         "text": "돌이 조금 들리다가, 도로 내려앉는다."
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "who": "",
+     "text": "",
+     "ask": [
+      {
+       "text": "다시 민다",
+       "ok": true,
+       "then": [
+        {
+         "who": "",
+         "text": "돌이 꿈쩍도 안 한다. 따라오던 불빛이 바로 뒤까지 왔다.",
+         "come": {
+          "gapsu": [
+           84,
+           104
+          ],
+          "eunchan": [
+           121,
+           106
+          ],
+          "jeongsik": [
+           135,
+           106
+          ],
+          "suncheol": [
+           71,
+           109
+          ],
+          "malsuk": [
+           58,
+           114
+          ],
+          "chunho": [
+           148,
+           111
+          ]
+         }
+        },
+        {
+         "who": "",
+         "text": "내 손 옆에, 손이 하나 얹힌다."
+        },
+        {
+         "rows": "push"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "who": "",
+     "text": "",
+     "ask": [
+      {
+       "text": "민다",
+       "ok": true,
+       "then": [
+        {
+         "who": "",
+         "text": "돌이 반쯤 들리다가, 또 내려앉는다. 손이 모자란다.",
+         "when": {
+          "is": {
+           "stand_is": "few"
+          }
+         }
+        },
+        {
+         "who": "",
+         "text": "회관에 대고 소리쳐도, 더 나오는 사람은 없다.",
+         "when": {
+          "is": {
+           "stand_is": "few"
+          }
+         }
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "stood": true
+  },
+  {
+   "id": "v4_dawn",
+   "kind": "scene",
+   "time": "night",
+   "when": {
+    "is": {
+     "v4_who": "hyesuk",
+     "v4_spot": "yard",
+     "stand_is": "few"
+    }
+   },
+   "lines": [
+    {
+     "who": "",
+     "text": "밀고, 쉬고, 또 민다. 밤새 그랬다.",
+     "pic": ""
+    },
+    {
+     "who": "",
+     "text": "돌 밑에서 두드리는 소리가 난다. 살아 있다. 나도 돌을 두드려서, 여기 있다고 알린다."
+    },
+    {
+     "who": "",
+     "text": "월요일 새벽. 고개가 뚫리고 경찰이 왔다. 손이 늘어나니까, 그제야 돌이 움직인다.",
+     "pic": "v_stone",
+     "sfx": "stone_drag"
+    }
+   ]
+  },
+  {
    "id": "v4_cellar",
    "kind": "scene",
    "time": "night",
@@ -6327,6 +6689,11 @@
     "is": {
      "v4_who": "hyesuk",
      "v4_spot": "yard"
+    },
+    "not": {
+     "is": {
+      "stand_is": "none"
+     }
     }
    },
    "lines": [
@@ -6334,7 +6701,23 @@
      "who": "",
      "text": "돌을 미는 손이 셋, 다섯, 일곱으로 늘어난다. 돌이 움직인다.",
      "pic": "v_stone",
-     "sfx": "stone_drag"
+     "sfx": "stone_drag",
+     "when": {
+      "not": {
+       "flag": "rise"
+      }
+     }
+    },
+    {
+     "who": "",
+     "text": "돌을 미는 손이 하나씩 늘어난다. 돌이 움직인다.",
+     "pic": "v_stone",
+     "sfx": "stone_drag",
+     "when": {
+      "is": {
+       "stand_is": "many"
+      }
+     }
     },
     {
      "wait": 1000
@@ -6350,7 +6733,9 @@
      "write": "me",
      "label": "내 이름",
      "blank": "유소담",
-     "pic": "v_cellar"
+     "pic": "v_cellar",
+     "after": true,
+     "wait": "…"
     },
     {
      "who": "me",
@@ -6427,7 +6812,19 @@
     },
     {
      "who": "",
-     "text": "은찬이 굴로 뛰어내린다. 말을 못 하고 운다."
+     "text": "은찬이 굴로 뛰어내린다. 말을 못 하고 운다.",
+     "when": {
+      "any": [
+       {
+        "not": {
+         "flag": "rise"
+        }
+       },
+       {
+        "flag": "up_eunchan"
+       }
+      ]
+     }
     },
     {
      "who": "",
@@ -6447,13 +6844,34 @@
     "is": {
      "v4_who": "hyesuk",
      "v4_spot": "yard"
+    },
+    "not": {
+     "is": {
+      "stand_is": "none"
+     }
     }
    },
    "pic": "v_end_rice",
    "lines": [
     {
      "who": "",
-     "text": "월요일 새벽. 비가 그치고, 고개가 뚫렸다."
+     "text": "월요일 새벽. 비가 그치고, 고개가 뚫렸다.",
+     "when": {
+      "not": {
+       "is": {
+        "stand_is": "few"
+       }
+      }
+     }
+    },
+    {
+     "who": "",
+     "text": "월요일 아침. 비가 그쳤다.",
+     "when": {
+      "is": {
+       "stand_is": "few"
+      }
+     }
     },
     {
      "who": "",
@@ -6462,6 +6880,15 @@
     {
      "who": "",
      "text": "할머니가 밥을 뜬다. 이번에도 열한 그릇이다."
+    },
+    {
+     "who": "",
+     "text": "그런데 빈자리가 많다. 끝까지 앉아 있던 사람들은, 날이 밝기 전에 인사도 없이 떠났다.",
+     "when": {
+      "is": {
+       "stand_is": "few"
+      }
+     }
     },
     {
      "who": "",
@@ -6535,12 +6962,33 @@
     "is": {
      "v4_who": "hyesuk",
      "v4_spot": "yard"
+    },
+    "not": {
+     "is": {
+      "stand_is": "none"
+     }
     }
    },
    "lines": [
     {
      "who": "",
-     "text": "아침 7시. 버스가 선다. 정류장에 사람이 많다."
+     "text": "아침 7시. 버스가 선다. 정류장에 사람이 많다.",
+     "when": {
+      "not": {
+       "is": {
+        "stand_is": "few"
+       }
+      }
+     }
+    },
+    {
+     "who": "",
+     "text": "아침 7시. 버스가 선다. 정류장에는 어젯밤 일어섰던 사람만 나와 있다.",
+     "when": {
+      "is": {
+       "stand_is": "few"
+      }
+     }
     },
     {
      "who": "",
@@ -6552,14 +7000,44 @@
        "then": [
         {
          "who": "",
-         "text": "이장님이 전화를 건다. 이번에는 안 끊는다."
+         "text": "이장님이 전화를 건다. 이번에는 안 끊는다.",
+         "when": {
+          "not": {
+           "flag": "epi"
+          }
+         }
         },
         {
          "who": "chunho",
          "text": "아빠야. …밥은 먹었니?",
-         "face": "f2"
+         "face": "f2",
+         "when": {
+          "not": {
+           "flag": "epi"
+          }
+         }
+        },
+        {
+         "rows": "epi_chunho",
+         "when": {
+          "flag": "epi"
+         }
         }
-       ]
+       ],
+       "when": {
+        "any": [
+         {
+          "not": {
+           "is": {
+            "stand_is": "few"
+           }
+          }
+         },
+         {
+          "flag": "up_chunho"
+         }
+        ]
+       }
       },
       {
        "id": "b1",
@@ -6567,20 +7045,53 @@
        "then": [
         {
          "who": "malsuk",
-         "text": "아들한테 가. 주소 맞다고 말해 주러."
+         "text": "아들한테 가. 주소 맞다고 말해 주러.",
+         "when": {
+          "not": {
+           "flag": "epi"
+          }
+         }
         },
         {
          "who": "",
-         "text": "주머니에 콩을 한 줌 넣어 주신다."
+         "text": "주머니에 콩을 한 줌 넣어 주신다.",
+         "when": {
+          "not": {
+           "flag": "epi"
+          }
+         }
         },
         {
          "who": "malsuk",
          "text": "지안이한테는 콩밥을 해다 줄 거야. 이번에는 울지 말고 먹으라고.",
          "when": {
-          "jian": "malsuk"
+          "jian": "malsuk",
+          "not": {
+           "flag": "epi"
+          }
+         }
+        },
+        {
+         "rows": "epi_malsuk",
+         "when": {
+          "flag": "epi"
          }
         }
-       ]
+       ],
+       "when": {
+        "any": [
+         {
+          "not": {
+           "is": {
+            "stand_is": "few"
+           }
+          }
+         },
+         {
+          "flag": "up_malsuk"
+         }
+        ]
+       }
       },
       {
        "id": "b2",
@@ -6589,18 +7100,53 @@
         {
          "who": "jeongsik",
          "text": "저한테 온 답장은 없었죠?",
-         "face": "f1"
+         "face": "f1",
+         "when": {
+          "not": {
+           "flag": "epi"
+          }
+         }
         },
         {
          "who": "me",
          "text": "…네.",
-         "face": "f2"
+         "face": "f2",
+         "when": {
+          "not": {
+           "flag": "epi"
+          }
+         }
         },
         {
          "who": "jeongsik",
-         "text": "그럴 줄 알았어요. 그래도 한번 가 보려고요."
+         "text": "그럴 줄 알았어요. 그래도 한번 가 보려고요.",
+         "when": {
+          "not": {
+           "flag": "epi"
+          }
+         }
+        },
+        {
+         "rows": "epi_jeongsik",
+         "when": {
+          "flag": "epi"
+         }
         }
-       ]
+       ],
+       "when": {
+        "any": [
+         {
+          "not": {
+           "is": {
+            "stand_is": "few"
+           }
+          }
+         },
+         {
+          "flag": "up_jeongsik"
+         }
+        ]
+       }
       },
       {
        "id": "b3",
@@ -6608,16 +7154,44 @@
        "then": [
         {
          "who": "gapsu",
-         "text": "집에 가서 잘렸다고 말할 거야. 크게!"
+         "text": "집에 가서 잘렸다고 말할 거야. 크게!",
+         "when": {
+          "not": {
+           "flag": "epi"
+          }
+         }
         },
         {
          "who": "gapsu",
          "text": "이 자루? 병원에 있는 지안이한테 갖다줄 감자야! 제일 큰 것만 골랐지!",
          "when": {
-          "jian": "gapsu"
+          "jian": "gapsu",
+          "not": {
+           "flag": "epi"
+          }
+         }
+        },
+        {
+         "rows": "epi_gapsu",
+         "when": {
+          "flag": "epi"
          }
         }
-       ]
+       ],
+       "when": {
+        "any": [
+         {
+          "not": {
+           "is": {
+            "stand_is": "few"
+           }
+          }
+         },
+         {
+          "flag": "up_gapsu"
+         }
+        ]
+       }
       },
       {
        "id": "b4",
@@ -6625,9 +7199,34 @@
        "then": [
         {
          "who": "suncheol",
-         "text": "나는 여기 남아서 같이 밥 먹을게. 할머니 혼자 드시면 안 되잖아."
+         "text": "나는 여기 남아서 같이 밥 먹을게. 할머니 혼자 드시면 안 되잖아.",
+         "when": {
+          "not": {
+           "flag": "epi"
+          }
+         }
+        },
+        {
+         "rows": "epi_suncheol",
+         "when": {
+          "flag": "epi"
+         }
         }
-       ]
+       ],
+       "when": {
+        "any": [
+         {
+          "not": {
+           "is": {
+            "stand_is": "few"
+           }
+          }
+         },
+         {
+          "flag": "up_suncheol"
+         }
+        ]
+       }
       },
       {
        "id": "b5",
@@ -6649,9 +7248,34 @@
        "then": [
         {
          "who": "eunchan",
-         "text": "이 버스는 저녁 6시에 또 와요. 저는 이제 왔다 갔다 하면서 지내려고요."
+         "text": "이 버스는 저녁 6시에 또 와요. 저는 이제 왔다 갔다 하면서 지내려고요.",
+         "when": {
+          "not": {
+           "flag": "epi"
+          }
+         }
+        },
+        {
+         "rows": "epi_eunchan",
+         "when": {
+          "flag": "epi"
+         }
         }
-       ]
+       ],
+       "when": {
+        "any": [
+         {
+          "not": {
+           "is": {
+            "stand_is": "few"
+           }
+          }
+         },
+         {
+          "flag": "up_eunchan"
+         }
+        ]
+       }
       },
       {
        "id": "out",
@@ -6679,7 +7303,8 @@
      "text": "응. 먹었어. …많이 먹었어.",
      "face": "f2"
     }
-   ]
+   ],
+   "stood": "few"
   },
   {
    "id": "v_end_empty",
@@ -6691,6 +7316,11 @@
        "is": {
         "v4_who": "hyesuk",
         "v4_spot": "yard"
+       },
+       "not": {
+        "is": {
+         "stand_is": "none"
+        }
        }
       },
       {
@@ -6885,9 +7515,36 @@
     "is": {
      "v4_who": "hyesuk",
      "v4_spot": "yard"
+    },
+    "not": {
+     "any": [
+      {
+       "is": {
+        "stand_is": "none"
+       }
+      },
+      {
+       "is": {
+        "stand_is": "few"
+       }
+      }
+     ]
     }
    },
    "title": "수상한 마을 · 다 오면 먹어야지"
+  },
+  {
+   "id": "v_fin_few",
+   "kind": "end",
+   "when": {
+    "is": {
+     "v4_who": "hyesuk",
+     "v4_spot": "yard",
+     "stand_is": "few"
+    }
+   },
+   "title": "수상한 마을 · 날이 밝고 나서",
+   "again": true
   },
   {
    "id": "v_fin_empty",
@@ -6899,6 +7556,11 @@
        "is": {
         "v4_who": "hyesuk",
         "v4_spot": "yard"
+       },
+       "not": {
+        "is": {
+         "stand_is": "none"
+        }
        }
       },
       {
@@ -9307,7 +9969,7 @@
    "name": "갑수, 말숙, 정식, 순철"
   }
  },
- "rev": 9,
+ "rev": 10,
  "lookback": {
   "title": "사흘 동안 들은 말, 고른 말",
   "most": 4,

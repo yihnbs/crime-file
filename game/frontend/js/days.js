@@ -14,7 +14,7 @@ import { notebook } from './ui/notebook.js';
 import { offer } from './ui/offer.js';
 import { seal } from './ui/seal.js';
 import { laptop } from './ui/laptop.js';
-import { chatExtra, write } from './ui/dialog.js';
+import { chatExtra, noRisers, write } from './ui/dialog.js';
 import { dress } from './village/places.js';
 import { openBag } from './village/bag.js';
 import { hanging, hung, scenery } from './village/show.js';
@@ -71,7 +71,7 @@ async function scene(b, first) {
     await tell(lines);
     if (!ask) break;
     if ('pic' in ask) scenery(ask.pic);
-    if ('write' in ask) { await api.answer(ask.at, await write({ id: ask.id === 'me' ? 'sodam' : ask.id, name: ask.who, face: ask.face, text: ask.text, label: ask.write, max: ask.max, wait: ask.wait })); continue; }
+    if ('write' in ask) { await api.answer(ask.at, await write({ id: ask.id === 'me' ? 'sodam' : ask.id, name: ask.who, face: ask.face, text: ask.text, label: ask.write, max: ask.max, wait: ask.wait, rise: ask.rise, book: leafThrough })); continue; }
     if (ask.look) { await look({ ...ask, beat: b.id }); if (now().id !== b.id) { closeDialog(); return; } continue; }      // 고른 것이 곁길로 데려갔다
     for (let ok = false; !ok;) {
       const name = ask.id === 'me' ? tr('me') : ask.id === 'senior' ? tr('who.senior') : ask.who; const face = where !== 'room' && !['me', 'senior'].includes(ask.id) ? ask.id : null;
@@ -85,6 +85,7 @@ async function scene(b, first) {
       if (r.slip) delete ask.slip; if (!ok) { if (!r.slip) sfx.deny(); await tell(r.lines); await lapse(); }
     }
   }
+  noRisers();
   if (store.state.case === 'village') tellClues(store.state.clues);      // 글 없이 얻은 단서도 있다
   closeDialog();
 }
