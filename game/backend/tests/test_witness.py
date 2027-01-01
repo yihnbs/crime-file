@@ -626,3 +626,19 @@ def test_deposit_comes_up_before_the_phone(play):
     to_ch4(play)
     r = play("talk", npc="sera", topic="deposit")
     assert r["mine"] and "RESTORE" not in [c["id"] for c in r["state"]["clues"]]
+
+
+def test_bubble_when_something_new_to_ask(play):
+    """물어볼 것이 새로 생기면 말풍선이 뜨고, 말을 걸면 사라진다. 무엇이 새것인지는 안 알려 준다"""
+    to_ch4(play)
+    call = lambda r, n: r["state"]["people"][n]["call"]
+    r = play("talk", npc="doyun", topic="blame")
+    assert not call(r, "doyun")
+    r = play("talk", npc="mansu", topic="rail")
+    assert call(r, "doyun") and not call(r, "mansu")
+    assert not call(play("talk", npc="doyun", topic="blame"), "doyun")
+
+
+def test_bubble_stays_on_detective_until_the_statement(play):
+    to_final(play)
+    assert play("talk", npc="det", topic="restore")["state"]["people"]["det"]["call"]
