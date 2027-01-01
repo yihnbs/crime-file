@@ -4,7 +4,7 @@
 
 ![WHO LIED? 첫 화면](docs/images/home.png)
 
-**[웹에서 바로 해 보기](https://crimeboard-game.vercel.app)** · 컴퓨터 브라우저용 · 사건 하나에 20분쯤
+**[웹에서 바로 해 보기](https://wholied-game.vercel.app)** · 컴퓨터 브라우저용 · 사건 하나에 20분쯤
 
 웹 판의 첫 화면에 「AI 꺼짐」이 보이면 미리 써 둔 대사로만 대답한다. AI와 이야기하려면 [직접 실행](#실행)하고 키를 넣는다.
 
