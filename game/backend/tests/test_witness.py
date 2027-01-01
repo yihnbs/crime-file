@@ -280,12 +280,26 @@ def test_rookie_only_jokes_and_keeps_quiet(play):
     play("recall", text="비")
     play("next", n=1)
     assert play("look", spot="w_window")["state"]["rookie"] and not aside("h_clock")        # 만나기 전에는 말이 없다
-    assert len(play("corridor")["lines"]) == 7 and not play("corridor")["lines"]
+    assert len(play("corridor")["lines"]) == 8 and not play("corridor")["lines"]
     assert not aside("h_clock")                                            # 첫 등장 바로 다음 물건
     r = play("look", spot="h_clock")
     assert [x["who"] for x in r["aside"]] == ["맹기우"] * 2 and not r["clue"] and not r["state"]["rookie"]
     assert not aside("w_window") and aside("w_window") and not aside("h_vending")
     assert not aside("h_clock") and not aside("w_hand")
+
+
+def test_rookie_can_be_talked_to_but_gives_nothing(play):
+    """맹기우에게 말을 걸면 적힌 말이 차례로 나오고, 다 들으면 마지막 말만 되풀이한다. 판에는 아무것도 안 보탠다"""
+    play("look", spot="w_hand")
+    play("recall", text="비")
+    play("next", n=1)
+    assert not play("rookie")["lines"]                                     # 만나기 전
+    s = play("corridor")["state"]
+    assert s["folk"]["rookie"]["met"]
+    heard = [[x["text"] for x in play("rookie")["lines"]] for _ in range(7)]
+    assert len({str(x) for x in heard}) == 5 and heard[4] == heard[5] == heard[6]
+    t = play("rookie")["state"]
+    assert (t["clues"], t["testimonies"], t["lead"], t["lives"]) == (s["clues"], s["testimonies"], s["lead"], s["lives"])
 
 
 # ------------------------------------------------------------------ 하루 마감과 되돌아보기 (대본/목격자_하루마감과_되돌아보기.md)

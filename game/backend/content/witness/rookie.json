@@ -1,8 +1,9 @@
 {
   "name": "@",
+  "role": "@",
   "me": "@",
   "scenes": {
-    "meet": [{"text": "@"}, {"face": 1, "text": "@"}, {"me": 0, "text": "@"}, {"face": 2, "text": "@"}, {"text": "@", "sfx": "splash"}, {"face": 2, "text": "@"}, {"face": 0, "text": "@"}],
+    "meet": [{"text": "@"}, {"face": 1, "text": "@"}, {"me": 0, "text": "@"}, {"face": 2, "text": "@"}, {"text": "@", "sfx": "splash"}, {"face": 2, "text": "@"}, {"face": 0, "text": "@"}, {"face": 1, "text": "@"}],
     "hall4": [{"text": "@"}, {"face": 3, "text": "@"}, {"face": 2, "text": "@"}, {"text": "@"}, {"me": 0, "text": "@"}, {"face": 0, "text": "@"}]
   },
   "say": [
@@ -15,5 +16,21 @@
     {"id": "monitor", "spot": "w_monitor", "ch": [3], "lines": [{"face": 0, "text": "@"}, {"face": 3, "text": "@"}]},
     {"id": "vending", "spot": "h_vending", "ch": [3], "lines": [{"face": 2, "text": "@"}, {"face": 0, "text": "@"}]},
     {"id": "station", "spot": "h_station", "ch": [4], "lines": [{"face": 3, "text": "@"}, {"face": 0, "text": "@"}]}
+  ],
+  "chat": [
+    {"id": "follow", "ch": [2], "lines": [{"me": 0, "text": "@"}, {"face": 1, "text": "@"}, {"me": 0, "text": "@"}, {"face": 2, "text": "@"}]},
+    {"id": "step", "ch": [2], "lines": [{"face": 1, "text": "@"}, {"me": 0, "text": "@"}, {"face": 2, "text": "@"}]},
+    {"id": "shoes", "ch": [2], "lines": [{"me": 0, "text": "@"}, {"face": 0, "text": "@"}, {"me": 0, "text": "@"}, {"face": 2, "text": "@"}]},
+    {"id": "note", "ch": [2], "lines": [{"face": 0, "text": "@"}, {"me": 0, "text": "@"}, {"face": 2, "text": "@"}]},
+    {"id": "idle2", "ch": [2], "lines": [{"face": 2, "text": "@"}]},
+    {"id": "smell", "ch": [3], "lines": [{"face": 1, "text": "@"}, {"me": 0, "text": "@"}, {"face": 2, "text": "@"}]},
+    {"id": "hide", "ch": [3], "lines": [{"me": 0, "text": "@"}, {"face": 0, "text": "@"}, {"me": 0, "text": "@"}, {"face": 2, "text": "@"}]},
+    {"id": "punch", "ch": [3], "lines": [{"face": 0, "text": "@"}, {"me": 0, "text": "@"}, {"face": 2, "text": "@"}]},
+    {"id": "boss", "ch": [3], "lines": [{"me": 0, "text": "@"}, {"face": 3, "text": "@"}, {"face": 2, "text": "@"}]},
+    {"id": "idle3", "ch": [3], "lines": [{"face": 2, "text": "@"}]},
+    {"id": "stay", "ch": [4], "lines": [{"me": 0, "text": "@"}, {"face": 3, "text": "@"}, {"face": 2, "text": "@"}]},
+    {"id": "pen", "ch": [4], "lines": [{"me": 0, "text": "@"}, {"face": 2, "text": "@"}, {"face": 0, "text": "@"}]},
+    {"id": "read", "ch": [4], "lines": [{"face": 3, "text": "@"}, {"me": 0, "text": "@"}, {"face": 0, "text": "@"}]},
+    {"id": "idle4", "ch": [4], "lines": [{"face": 0, "text": "@"}]}
   ]
 }

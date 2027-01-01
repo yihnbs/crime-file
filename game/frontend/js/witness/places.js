@@ -1,5 +1,6 @@
 // 「기억을 잃은 목격자」의 병실과 복도. 칸의 뜻은 js/places.js 와 같다. 그림: design/art_v2/ward.py (가구를 옮기면 같이 옮긴다)
 import { tr } from '../i18n.js';
+import { store } from '../api.js';
 import { PLACES } from '../places.js';
 
 let chapter = 1;
@@ -18,7 +19,6 @@ export const BED = { x: 82, y: 112, row: 'down', flip: false };       // 깨어�
 export function seat(n) {
   chapter = n;
   for (const id of ['ward', 'hall']) PLACES[id].npcs = SEATS[n][id];
-  PLACES.hall.extras = n > 1 ? [{ ...at('rookie', 58, 72, false, 'down'), r: 0 }] : [];   // 맹기우. 문 옆에 서 있기만 한다 (r 0: 말을 못 건다)
   PLACES.ward.spots = WARD.filter((s) => s.id !== 'w_food' || n > 1);
   PLACES.hall.spots = HALL.filter((s) => s.id !== 'h_bag' || n > 1);
 }
@@ -62,4 +62,8 @@ Object.assign(PLACES, {
     spawn: { _: { x: 36, y: 72, facing: 'down' }, ward: { x: 36, y: 72, facing: 'down' } },
   },
 });
+// 맹기우. 2장에 복도에서 처음 만난 뒤로 두 방을 졸졸 따라다닌다 (tail, js/roam.js). 4장에는 복도 문 옆을 지킨다
+const met = () => !!store.state?.folk?.rookie.met; const tail = () => chapter < 4 && met();
+Object.defineProperty(PLACES.ward, 'extras', { enumerable: true, get: () => (chapter > 1 && tail() ? [{ ...at('rookie', 298, 92, false, 'up'), r: 32, tail }] : []) });
+Object.defineProperty(PLACES.hall, 'extras', { enumerable: true, get: () => (chapter > 1 ? [{ ...at('rookie', 58, 72, false, 'down'), r: 32, tail }] : []) });
 seat(1);

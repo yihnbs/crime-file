@@ -88,6 +88,7 @@ async function interact() {
   await act(async () => {
     v.face(t.id);
     if (t.kind === 'npc') return talk(t.id);
+    if (t.kind === 'extra') { await say(lines((await witness.rookie()).lines)); return null; }
     store.busy = true; v.focus(t.id, 'look'); sfx.lean();
     const [r] = await Promise.all([witness.look(t.id), wait(200)]);
     const read = (x) => say(x.lines.map((text) => ({ who: x.name, text, id: t.id, portrait: null }))); await read(r);

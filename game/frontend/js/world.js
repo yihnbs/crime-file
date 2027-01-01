@@ -32,7 +32,7 @@ let live = null;                 // 지금 화면에 보이는 세계 (마우스
 let mouse = null; let moved = 0;  // 마우스가 가리키는 자리 [가로, 세로] (0~1) 와 마지막으로 움직인 때. 가만히 두거나 방향키로 걷기 시작하면 잊는다
 
 /** 화면에 서는 사람. row = 보는 쪽(down·side·up), flip = 옆모습이 왼쪽을 보나, col = 걷는 그림 0~2, up = 숨쉬느라 1칸 들썩였나 */
-const person = (kind, p) => ({ kind, id: p.id, x: p.x, y: p.y, row: p.row, flip: !!p.flip, r: p.r ?? 22, behind: p.behind, lamp: p.lamp, col: 0, trip: 0, up: false, walking: false,
+const person = (kind, p) => ({ kind, id: p.id, x: p.x, y: p.y, row: p.row, flip: !!p.flip, r: p.r ?? 22, tail: p.tail, behind: p.behind, lamp: p.lamp, col: 0, trip: 0, up: false, walking: false,
   phase: Math.random(), period: 0.52 + Math.random() * 0.16 });
 
 /** 날이 바뀌면 달라지는 자리 (서버의 stage). id 가 같으면 덮어쓰고, 없으면 더하고, gone 이면 뺀다 */
@@ -59,7 +59,7 @@ export class World {
     this.hover = null;           // 마우스가 가리키는 대상
     this.glow = { id: null, power: 0 };   // 조사할 물건의 빛. 그리는 쪽이 읽어 간다
     this.blocks = P.blocks;      // 막힌 곳. 3D 맵에서는 그 맵에만 있는 물건(props)이 더해진다 → furnish()
-    this.hit = (x, y) => blocked(this.blocks, x, y) || this.cast.some((n) => Math.abs(n.x - x) < 12 && Math.abs(n.y - y) < 6);
+    this.hit = (x, y) => blocked(this.blocks, x, y) || this.cast.some((n) => !n.tail?.() && Math.abs(n.x - x) < 12 && Math.abs(n.y - y) < 6);
     this.pick();
   }
 
@@ -138,8 +138,8 @@ export class World {
     if (this.hold && Math.hypot(this.hold.x - x, this.hold.y - y) < this.hold.r * 1.2) { this.target = this.hold; return; } this.hold = null;
     for (const t of this.things()) {
       const far = Math.hypot(t.x - x, t.y - y); const front = far < 3 ? 1 : ((t.x - x) * sx + (t.y - y) * ly) / far; const person = t.kind === 'npc' || t.kind === 'extra';
-      if (far >= t.r * (person ? (front < -0.2 ? 0.7 : 1) : t.kind === 'spot' ? 1 + 0.3 * Math.max(0, front) : 1)) continue;   // 보고 있는 물건은 조금 멀리서도, 등진 사람은 바짝 붙어야 잡힌다
-      const d = (far / t.r) * (person ? EASY : 1) * (1.25 - FRONT * front);
+      if (far >= t.r * (person ? (front < -0.2 && !this.who(t.id)?.tail?.() ? 0.7 : 1) : t.kind === 'spot' ? 1 + 0.3 * Math.max(0, front) : 1)) continue;   // 보고 있는 물건은 조금 멀리서도, 등진 사람은 바짝 붙어야 잡힌다
+      const d = (far / t.r) * (person ? EASY : 1) * (1.25 - FRONT * front) + (this.who(t.id)?.tail?.() ? 9 : 0);      // 졸졸 따라다니는 사람은 다른 것이 없을 때만 잡힌다
       if (d < bestD) { bestD = d; best = t; }
     }
     this.target = best;

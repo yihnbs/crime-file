@@ -267,7 +267,7 @@ class Witness:
                 return {"id": c, "kind": "memory", "name": m["name"], "text": m["text"], "art": m["art"], "order": m["order"], "lines": m["lines"]}
             return {"id": c, "kind": "clue", **self.clues[c]}
         case = self.det.public(s)
-        return {"sid": s.sid, "case": "witness", "detective": case, "rookie": self._scene_due(s) is not None, "chapter": s.flags["chapter"], "clues": [row(c) for c in s.clues], "memories_total": len(self.mine),
+        return {"sid": s.sid, "case": "witness", "detective": case, "rookie": self._scene_due(s) is not None, "folk": {"rookie": {"name": self.rookie["name"], "role": self.rookie["role"], "met": self.rookie_met(s)}}, "chapter": s.flags["chapter"], "clues": [row(c) for c in s.clues], "memories_total": len(self.mine),
                 "testimonies": [t.model_dump() | {"text": again(t.text)} for t in s.testimonies], "lead": self.lead(s), "pieces": self.bits(s), "lives": s.lives, "leave": self._here(s) is not None, "enough": self.enough(s), "final": "M8" in s.clues, "ending": s.flags.get("ending"),
                 "stated": bool(s.flags.get("stated")), "stats": {**s.flags.get("stats", {}), "lies": sum(len(c["lies"]) for c in self.cast.values())},
                 "people": {k: {"name": c["name"], "role": c["role"], "here": k in self.present_here(s), "met": bool(s.flags["heard"].get(k)), "topics": self.topics(s, k),
@@ -301,6 +301,20 @@ class Witness:
         s.flags.setdefault("rookie", []).append(name)
         s.flags["hush"] = True
         return self._maeng(self.rookie["scenes"][name])
+
+    def chat(self, s: GameState) -> list[dict]:
+        """맹기우에게 말을 걸었다. 이 장에 적힌 것을 차례로 하나씩, 다 들었으면 마지막 것만 되풀이한다"""
+        if not self.rookie_met(s):
+            return []
+        rows = [r for r in self.rookie["chat"] if s.flags["chapter"] in r["ch"]]
+        said = s.flags.setdefault("rookie_chat", [])
+        row = next((r for r in rows if r["id"] not in said), rows[-1])
+        if row["id"] not in said:
+            said.append(row["id"])
+        return self._maeng(row["lines"])
+
+    def rookie_met(self, s: GameState) -> bool:
+        return "meet" in s.flags.get("rookie", [])
 
     def _aside(self, s: GameState, spot: str, new: bool) -> list[dict]:
         """물건을 본 뒤에 붙는 한마디. 같은 말은 한 번만. 그가 말했거나 기억이 떠오른 다음 물건 하나와, 단서를 얻은 순간에는 조용하다"""
@@ -689,6 +703,12 @@ def witness_routes(w: PerLang) -> APIRouter:
         """복도로 나갔다. 맹기우가 할 말이 있으면"""
         s = load(req.sid)
         return done(s, {"lines": w.corridor(s)})
+
+    @r.post("/rookie")
+    def rookie(req: Sid):
+        """맹기우에게 말을 건다. 대본뿐이고 단서도 힌트도 없다"""
+        s = load(req.sid)
+        return done(s, {"lines": w.chat(s)})
 
     @r.post("/talk")
     def talk(req: TalkReq):

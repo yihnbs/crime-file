@@ -12,7 +12,7 @@ const EXTRAS = { jiho: { name: tr('name.jiho'), role: tr('role.jiho') }, guard: 
 
 /** 이 사람의 {name, role, met}. 얘기해 본 적 없으면 아직 이름을 모른다 */
 export function who(id) {
-  const s = store.state; const p = s?.people?.[id] ?? NPCS[id] ?? EXTRAS[id]; if (!p) return null;
+  const s = store.state; const p = s?.people?.[id] ?? s?.folk?.[id] ?? NPCS[id] ?? EXTRAS[id]; if (!p) return null;
   return { name: p.name, role: p.role.replace(/\s*\(.*\)$/, ''), met: p.met ?? !!s?.met?.includes(id) };
 }
 /** 말 걸기 안내 글 */

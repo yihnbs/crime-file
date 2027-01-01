@@ -21,6 +21,7 @@ export class Roam {
     const me = this.w.me;
     for (const f of this.folk) {
       const { n } = f; if (f.go) { this.march(f, dt); continue; } if (this.call?.f === f) { this.come(dt); continue; }
+      if (!busy && n.tail?.()) { this.trail(f, dt); continue; }
       if (f.led && !busy) { f.path ??= route((x, y) => blocked(this.w.blocks, x, y), n, f.home); if (!f.path.length || Math.hypot(n.x - f.home.x, n.y - f.home.y) < 4) { f.led = false; this.still(f); n.row = 'down'; } else if (this.walk(f, dt, 24)) f.led = false; continue; }
       if (busy) { this.still(f); f.wait = Math.max(f.wait, LINGER); continue; }
       // 내가 말을 걸러 오면 서서 기다린다. 길목에서 마주쳤을 때는 조금 있다가 제 갈 길을 간다
@@ -28,6 +29,14 @@ export class Roam {
       if (mine || (near && f.near < LINGER)) { this.still(f); f.wait = Math.max(f.wait, 0.6); continue; }
       if (f.path) this.walk(f, dt, PACE[n.id] ?? 22); else if ((f.wait -= dt) <= 0) this.next(f);
     }
+  }
+
+  /** 내 뒤를 졸졸 따라온다. 세 걸음 뒤에서 멈추고, 내가 돌아보면 딴 데를 본다 */
+  trail(f, dt) {
+    const { n } = f; const me = this.w.me; const far = Math.hypot(me.x - n.x, me.y - n.y); f.wait -= dt;
+    if (far < (f.path ? 27 : 42)) { this.still(f); this.look(n, me); const seen = me.row === 'side' ? Math.abs(n.y - me.y) < 14 && (n.x < me.x) === me.flip : (n.y < me.y) === (me.row === 'up') && Math.abs(n.x - me.x) < 14; if (seen && !me.walking) { n.row = 'side'; n.flip = me.x > n.x; } return; }
+    if (!f.path || f.wait <= 0) { f.wait = 0.5; f.path = route((x, y) => blocked(this.w.blocks, x, y), n, me, 24); if (!f.path.length) { this.still(f); return; } }
+    if (this.walk(f, dt, Math.min(70, 30 + far * 0.5))) this.still(f);
   }
 
   still(f) { if (f.n.walking) { f.n.walking = false; f.n.col = 0; } f.path = null; }
