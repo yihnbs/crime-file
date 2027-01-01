@@ -476,6 +476,7 @@
  "fit.yes": "...It fits.\nThe spacing. The thickness.",
  "fit.near": "Close, but the lines are off.",
  "fit.no": "It doesn't match.",
+ "recall.other": "Think of something else",
  "recall.this": "This is it",
  "recall.strip": "Memory {0}/{1} · {2}",
  "wtitle.2": "Forgot",

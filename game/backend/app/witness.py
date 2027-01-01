@@ -63,6 +63,7 @@ class TalkReq(Sid):
 class RecallReq(Sid):
     text: str
     proof: str | None = None          # 기억이 되물었을 때 수첩에서 고른 것
+    piece: str | None = None          # 어느 조각을 보고 떠올렸나 (pieces.json)
 
 
 class FinishReq(Sid):
@@ -140,6 +141,7 @@ class Witness:
     def __init__(self, store: Store, base: Memory, llm, embedder=None, health=None, lang: str = BASE):
         self.cast, self.clues, self.mine = weave.graft(_read("cast", lang), "witness/talks", lang), _read("clues", lang), _read("memories", lang)
         self.scraps, self.spots, self.scenes, self.final = (_read(n, lang) for n in ("scraps", "spots", "scenes", "final"))
+        self.pieces = _read("pieces", lang)                        # 떠올리기에 떠 있는 조각: 내가 들은 말과 본 물건에서 기억을 더듬는다
         self.rookie = _read("rookie", lang)                        # 문 앞을 지키는 신입 형사 맹기우. 웃기기만 하고 단서도 힌트도 안 준다
         self.must = _read("must", lang)                            # 장마다 꼭 할 것
         self.eve = _read("close", lang)                            # 2장과 3장 사이의 하루 마감과, 결말 뒤의 되돌아보기 (대본/목격자_하루마감과_되돌아보기.md)
@@ -266,7 +268,7 @@ class Witness:
             return {"id": c, "kind": "clue", **self.clues[c]}
         case = self.det.public(s)
         return {"sid": s.sid, "case": "witness", "detective": case, "rookie": self._scene_due(s) is not None, "chapter": s.flags["chapter"], "clues": [row(c) for c in s.clues], "memories_total": len(self.mine),
-                "testimonies": [t.model_dump() | {"text": again(t.text)} for t in s.testimonies], "lead": self.lead(s), "lives": s.lives, "leave": self._here(s) is not None, "enough": self.enough(s), "final": "M8" in s.clues, "ending": s.flags.get("ending"),
+                "testimonies": [t.model_dump() | {"text": again(t.text)} for t in s.testimonies], "lead": self.lead(s), "pieces": self.bits(s), "lives": s.lives, "leave": self._here(s) is not None, "enough": self.enough(s), "final": "M8" in s.clues, "ending": s.flags.get("ending"),
                 "stated": bool(s.flags.get("stated")), "stats": {**s.flags.get("stats", {}), "lies": sum(len(c["lies"]) for c in self.cast.values())},
                 "people": {k: {"name": c["name"], "role": c["role"], "here": k in self.present_here(s), "met": bool(s.flags["heard"].get(k)), "topics": self.topics(s, k),
                                "greeting": self.case["again"][case["stance"]] if k == "det" and case["runs"] else c["again"] if s.flags["heard"].get(k) else c["scripted"]["greeting"],
@@ -458,10 +460,18 @@ class Witness:
         best = max(range(len(rows)), key=lambda i: cosine(vecs[0], vecs[i + 1]))
         return rows[best]["id"] if cosine(vecs[0], vecs[best + 1]) >= SAME_TOPIC else None
 
-    def recall(self, s: GameState, text: str, proof: str | None = None) -> dict:
+    def bits(self, s: GameState) -> list[dict]:
+        """지금 떠 있는 조각. 이미 기억으로 이어진 것은 뺀다. 어느 대답이 이어지는지는 안 보낸다"""
+        ok = self._holds(s)
+        return [{"id": p["id"], "name": p["name"], "mull": p["mull"], "ways": [w["t"] for w in p["ways"] if ok(w.get("when"))]}
+                for p in self.pieces if ok(p["when"]) and not (p.get("until") and self.has(s, p["until"]))]
+
+    def recall(self, s: GameState, text: str, proof: str | None = None, piece: str | None = None) -> dict:
         ranked = self.memory.feel(text)
         out = {"kind": "none", "lines": [], "trace": [
             {"name": self.mine[k]["name"] if k in s.clues else "???" if k in self.mine else tr("w.scrap"), "score": v} for k, v in ranked[:4]]}
+        if no := next((w["no"] for p in self.pieces if p["id"] == piece for w in p["ways"] if w["t"] == text and "no" in w), None):      # 조각에서 고른 말이 아니었다. 내가 스스로 안다
+            return out | {"kind": "none", "lines": [no]}
         top, score = ranked[0]
         # 한 낱말이 여러 기억에 걸리면 (손, 떨어지다) 지금 되찾을 수 있는 것부터
         ready = [(k, v) for k, v in ranked if k in self.mine and k not in s.clues and v >= HIT and all(self.has(s, n) for n in self.mine[k]["need"])]
@@ -709,7 +719,7 @@ def witness_routes(w: PerLang) -> APIRouter:
             raise HTTPException(400, tr("err.no_recall"))
         if req.proof and req.proof not in s.clues:
             raise HTTPException(400, tr("err.not_clue"))
-        return done(s, w.recall(s, text, req.proof))
+        return done(s, w.recall(s, text, req.proof, req.piece))
 
     @r.get("/questions")
     def questions(sid: str):

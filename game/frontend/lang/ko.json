@@ -476,6 +476,7 @@
  "fit.yes": "…맞는다.\n줄 간격도, 굵기도.",
  "fit.near": "비슷한데, 줄이 어긋난다.",
  "fit.no": "안 맞는다.",
+ "recall.other": "다른 걸 떠올린다",
  "recall.this": "이거다",
  "recall.strip": "기억 {0}/{1} · {2}",
  "wtitle.2": "목격자",

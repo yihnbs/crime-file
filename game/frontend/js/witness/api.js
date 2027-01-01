@@ -16,7 +16,7 @@ export const witness = {
   look: async (spot, fit = false) => { const r = await post('look', { spot, fit }); store.seen.add(spot); return r; },
   corridor: () => post('corridor'),
   talk: (npc, ask) => post('talk', { npc, ...ask }),
-  recall: (text, proof) => post('recall', { text, proof }),
+  recall: (text, proof, piece) => post('recall', { text, proof, piece }),
   questions: () => get(`questions?sid=${encodeURIComponent(store.sid)}`),
   /** 「눈을 감는다」: n장에서 다음 장으로. 두 번 눌러도 한 번만 넘어간다 */
   next: (n) => insist(() => post('next', { n })),

@@ -474,3 +474,30 @@ def test_a_typed_question_reaches_the_script_through_the_ai(tmp_path, mem, monke
     says("안 만났어.", ["night"])
     r = w.talk(s, "doyun", None, "너 뭐 했어?", None)
     assert r["lines"][0]["text"] == "안 만났어." and "night" in s.flags["heard"]["doyun"] and [t.lie_id for t in s.testimonies if t.id in r["noted"]] == ["doyun_night"]
+
+
+def test_pieces_lead_to_memories_without_saying_which(play):
+    """떠올리기의 조각: 어느 말이 이어지는지 화면에 안 보내고, 아닌 말에는 내가 스스로 아니라고 한다. 이어지면 조각이 사라진다"""
+    s = play("look", spot="w_window")["state"]
+    rain = next(p for p in s["pieces"] if p["id"] == "rain")
+    assert set(rain) == {"id", "name", "mull", "ways"} and all(isinstance(t, str) for t in rain["ways"])
+    r = play("recall", text=rain["ways"][0], piece="rain")
+    assert r["kind"] == "none" and "아니다" in r["lines"][0] and r["state"]["lives"] == s["lives"]
+    r = play("recall", text=rain["ways"][1], piece="rain")
+    assert r["id"] == "M1" and "rain" not in [p["id"] for p in r["state"]["pieces"]]
+
+
+@pytest.mark.parametrize("lang", ["ko", "en"])
+def test_every_piece_has_a_way_that_lands(tmp_path, mem, lang):
+    """아니라는 말이 안 붙은 말은 정말 그 기억(또는 이미 찾은 기억, 조각)에 닿는다"""
+    w = Witness(Store(tmp_path / "t.db"), mem, MockLLM(), lang=lang)
+    for p in w.pieces:
+        for way in p["ways"]:
+            s = w.new()
+            s.flags |= {"chapter": 4, "ch2": True, "ch3": True, "ch4": True}
+            s.clues = [c for c in [*w.clues, *w.mine] if c != p.get("until") and not (p.get("until") in ("M3", "M6") and c in ("M7", "M8")) and not (p.get("until") == "M7" and c == "M8")]
+            r = w.recall(s, way["t"], None, p["id"])
+            if "no" in way:
+                assert r["kind"] == "none" and r["lines"] == [way["no"]]
+            else:
+                assert r["kind"] in ("memory", "ask", "known", "scrap"), (p["id"], way["t"], r["kind"])
