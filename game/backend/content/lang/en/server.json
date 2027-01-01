@@ -353,6 +353,8 @@
  "guard.shrug": "(don|can|couldn)['’]t (know|say|tell you|remember)|do not know|not sure|no idea|hard to say|nothing to say",
  "npc.fix.shrug": "Your last answer was also 'I don't know' or 'I can't say'. This time add one thing you found that you may say, or name someone who might know. Do not just ask why they want to know. Do not make anything up. Fix it and call reply again.",
  "npc.buzz": "[Talk around the office] You heard that {me_ga} spent a long while questioning {name}. You do not know what was asked, and it bothers you. If they ask about the mood in the office, how you feel, or whether you have a question, or if they mention {name}, bring this up once in your own way. Call {name} what you usually call them at work. If you already did, do not do it again. Its source is given.",
+ "npc.refrain": "[Words you have already repeated] {list}\nDo not say them again. Answer only what was just asked, and if you have nothing on it, bring up something you have not said yet.",
+ "npc.owed": "[What you give up this time] You dodged last time and {me_ga} asked again. Answer what was just asked in a few words first, then tell this one fact in your own voice: {text}",
  "npc.last_note": "[Your own look back at your last answer] {note}\nIf it did not work, answer differently this time. Never say this aloud.",
  "npc.fix.empty": "line is empty. Write what you say and call reply again.",
  "npc.fix.others": "It has something about another person that you cannot know. Take it out and call reply again.",

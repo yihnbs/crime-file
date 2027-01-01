@@ -146,6 +146,19 @@ def said_before(line: str, mine: list[str]) -> bool:
     return False
 
 
+def refrain(mine: list[str], size: int = 7) -> list[str]:
+    """제 말 여러 줄에 거듭 나온 토막 (띄어쓰기 없이). 줄은 달라도 이 토막이 또 나오면 같은 말로 들린다. 한국어만"""
+    if packed() is False or not mine:
+        return []
+    rows, out = [plain(m) for m in mine[-6:]], []
+    for i, a in enumerate(rows):
+        for b in rows[i + 1:]:
+            m = SequenceMatcher(None, a, b, autojunk=False).find_longest_match()
+            if m.size >= size and not any(a[m.a:m.a + m.size] in o for o in out):
+                out.append(a[m.a:m.a + m.size])
+    return out
+
+
 def alike(a: str, b: str) -> int:
     """두 말에 같이 든 세 글자 토막의 수"""
     cut = lambda t: {t[i:i + 3] for i in range(len(t) - 2)}
@@ -392,7 +405,7 @@ class NpcAgent:
             return False
         mine = self._mine(t)
         tired = worn(t["content"].characters[t["npc"]].get("motifs", []), mine[-2:], t["player_text"])
-        return said_before(line, mine) or any(w.lower() in line.lower() for m in tired for w in m)
+        return said_before(line, mine) or any(r in plain(line) and r not in plain(t["player_text"]) for r in refrain(mine)) or any(w.lower() in line.lower() for m in tired for w in m)
 
     def pick(self, t: Turn, lines: list[str]) -> str:
         """정해 둔 대사 가운데 요즘 안 한 것. 다 했으면 가장 오래전에 한 것"""

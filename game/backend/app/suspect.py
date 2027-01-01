@@ -20,9 +20,10 @@ from collections import Counter
 from difflib import SequenceMatcher
 
 from . import slips
-from .lang import HAN, LANGS, again, packed, tr
+from .lang import HAN, LANGS, again, now, packed, tr
 from .llm import KINDS, PRICES, LLMError, NpcReply, TurnSpec
-from .npc_agent import BRIEF, REPEAT, Fixed, contains_secret, plain, said_before
+from .memory import grams
+from .npc_agent import BRIEF, REPEAT, Fixed, contains_secret, plain, refrain, said_before
 from .psych import limit_sentences
 
 BUZZ = 3                           # 다른 용의자에게 직접 물은 말이 이만큼이면 소문이 난다
@@ -167,12 +168,28 @@ class Suspect:
                 out.append(tr("npc.buzz", me_ga=me_ga, name=self.t["content"].characters[long[0][0]]["name"]))
         if note := next((x.get("note") for x in reversed(self.s.log) if x["npc"] == self.npc), None):      # 지난 대답이 목표에 도움이 됐는지 스스로 적어 둔 것
             out.append(tr("npc.last_note", note=note))
+        mine = self.said()
+        if tired := refrain(mine):
+            out.append(tr("npc.refrain", list=" / ".join(tired[:4])))
+        if fact := self.owed(mine):
+            out.append(tr("npc.owed", me_ga=me_ga, text=fact["text"]))
         x = slips.of(self.npc, self.s)
         if self.slip:
             out.append(tr("npc.slip", me_ga=me_ga, id=self.slip["id"], cue=self.slip["cue"], hold=self.slip["hold"], line=self.slip["line"]))
         elif x and slips.got(x["id"], self.s):
             out.append(tr("npc.slipped", me_ga=me_ga, line=x["line"], cover=x["cover"]))
         return out
+
+    def owed(self, mine: list[str]) -> dict | None:
+        """방금 피했으면 이번에는 내놓을 사실 하나. 말해도 되는데 아직 안 한 것 가운데 물음에 가장 가까운 것"""
+        asked = self.t.get("player_text")
+        if not asked or self.t.get("topic") or not mine or not says("shrug", mine[-1]):
+            return None
+        left = [f for f in self.t["allowed"] if f["text"] and f["id"] not in self.ns.revealed and not said_before(f["text"], mine)]
+        want = grams(asked, now.get())
+        near = lambda f: len(want & grams(f["text"], now.get()))      # noqa: E731
+        best = max(left, key=near, default=None)
+        return best if best and near(best) >= 2 else None            # 물음과 먼 사실을 내놓으면 딴소리로 들린다
 
     # ---------------- 되풀이
     def __call__(self, spec: TurnSpec) -> NpcReply:

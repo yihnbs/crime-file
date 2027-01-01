@@ -77,3 +77,19 @@ def catch(s: GameState, npc: str, said: str) -> list[dict]:
     s.lives = min(FULL, s.lives + 1)
     rows = [{"who": "", "text": book()[npc]["after"], "give": CLUE}]
     return rows + [{"who": "", "text": read("village/jian")["all"] if len(got) == len(book()) else read("village/jian")["count" if full else "warm"].format(n=len(got), all=len(book()))}]
+
+
+def inner(s: GameState, npc: str) -> dict | None:
+    """셋째 날, 마음이 열린 사람이 털어놓는 얘기"""
+    from . import days, village_minds
+    x = book()[npc].get("inner")
+    return x if x and s.day == 3 and village_minds.heart(s, npc) == "open" and days.holds(x.get("when"), s) else None
+
+
+def opened(s: GameState, npc: str, said: str) -> str | None:
+    """방금 그 얘기를 털어놓았으면 적는다. 내 혼잣말을 돌려준다"""
+    x, got = inner(s, npc), s.flags.setdefault("inner", [])
+    if not x or npc in got or not re.search(x["keys"], said):
+        return None
+    got.append(npc)
+    return x["after"]

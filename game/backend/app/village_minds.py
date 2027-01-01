@@ -81,12 +81,18 @@ def character(data: dict, s: GameState, npc: str) -> dict:
         tale = " ".join(jian.book()[npc]["lines"]) if deep else jian.book()[npc]["hint"]
         how = "빠뜨리는 내용 없이 들려준다" if deep else "여기까지만 말하고 멈춘다 (더 아는 것이 있으니 모른다고는 하지 않는다)"
         persona += f"\n손님이 앞에 살던 아가씨(그 아가씨, 그 언니, 전에 살던 사람)가 어떤 사람이었는지, 친했는지, 같이 무엇을 했는지, 너한테 왜 왔는지, 마지막에 어땠는지를 물으면, 다른 기억보다 이 얘기를 먼저, {how}: \"{tale}\" 묻기 전에 먼저 꺼내지는 않는다."
+        if npc in s.flags.get(jian.ID, []):
+            persona += "\n그 얘기는 손님에게 이미 들려줬다. 다시 처음부터 하지 말고, 손님이 방금 물은 것에만 답한다."
+    if (x := jian.inner(s, npc)) and npc not in s.flags.get("inner", []):
+        persona += f"\n이번 대답에서는 물은 것에 아주 짧게 답하고, 이어서 아무한테나 안 하던 이 얘기를 네 말투로 털어놓는다: \"{x['line']}\""
     if mood := heart(s, npc):
         persona += "\n" + read("village/jian")["heart"][mood]["me"]
     open_ = lambda rows: [r for r in rows if days.holds(r.get("when"), s)]      # noqa: E731
     facts = [{"id": f["id"], "text": f["text"], "reveal": {"always": True}} for f in open_(p["facts"])]
     if day >= 2:                                  # 직접 물어야 들려주는 얘기 (jian.py)
         facts.append({"id": jian.ID, "text": tale, "reveal": {"always": True}})
+    if x := jian.inner(s, npc):
+        facts.append({"id": "inner", "text": x["line"], "reveal": {"always": True}})
     words = [w for k in ("who", "pit", "mail", "name") for w in data["words"][k]]
     words += [w for h in open_(p["hide"]) for w in data["words"][h["words"]]]
     facts.append({"id": "hidden", "text": "", "keywords": [w for w in words if w not in p.get("spare", [])], "reveal": {"never": True}})
@@ -209,5 +215,5 @@ def answer(content: Content, s: GameState, npc: str, text: str, memory, llm, pla
     if res.get("put_away"):
         s.flags["put_away"] = copy.flags["put_away"]
     if village:
-        out["then"] = [{"who": "", "text": t} for t in [jian.first(s, npc, text, res["line"]), moved(s, npc, felt)] if t]
+        out["then"] = [{"who": "", "text": t} for t in [jian.first(s, npc, text, res["line"]), jian.opened(s, npc, res["line"]), moved(s, npc, felt)] if t]
     return out | {"lines": [res["line"]], "put_away": res.get("put_away")}
