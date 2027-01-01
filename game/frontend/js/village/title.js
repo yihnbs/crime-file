@@ -3,7 +3,7 @@
 import { tr } from '../i18n.js';
 import { bgm, sfx } from '../audio.js';
 import { choose } from '../ui/home.js';
-import { letters } from '../ui/kit.js';
+import { dusk, letters } from '../ui/kit.js';
 
 const W = 640; const H = 360; const UP = 36;                          // UP: 아래에 메뉴 놓을 땅을 남기려고 그림을 올린 만큼
 const root = document.getElementById('vtitle'); const g = root.querySelector('canvas').getContext('2d');
@@ -14,15 +14,13 @@ const LEAF = ['#dd6b45', '#b8482f', '#7a2f4f'];
 let A = null; let raf = 0; let was = false;
 
 function layer(paint) { const c = document.createElement('canvas'); c.width = W; c.height = H; paint(c.getContext('2d')); return c; }
-/** 진하기 k(x, y) 만큼 점 무늬로 덮는다 */
-function shade(p, color, k) { p.fillStyle = color; for (let y = 0; y < H; y += 2) for (let x = 0; x < W; x += 2) if (k(x, y) > (B4[((y >> 1) & 3) * 4 + ((x >> 1) & 3)] + 0.5) / 16) p.fillRect(x, y, 2, 2); }
 const ready = (async () => {
   const im = new Image(); im.src = 'assets/village/v_stop.png'; await im.decode();
   const logo = await letters(tr('case.village'), { k: 4, lean: 0, fill: '#ffe9c4', edge: '#3a1230', shade: '#12060f' });
   const lit = layer((p) => {
     p.fillStyle = '#0d0713'; p.fillRect(0, 0, W, H); p.drawImage(im, 0, -UP);
-    shade(p, '#1d0b22', (x, y) => Math.max(0, Math.min(0.85, 1.25 - x / 420)) * Math.max(0, Math.min(1, 1.5 - y / 84)));      // 제목 뒤 하늘
-    shade(p, '#0d0713', (x, y) => (y - 280) / 30);                                                    // 메뉴 뒤 땅
+    dusk(p, [29, 11, 34], (x, y) => Math.max(0, Math.min(0.78, 1.1 - x / 470)) * Math.max(0, Math.min(1, 1.5 - y / 92)));      // 제목 뒤 하늘
+    dusk(p, [13, 7, 19], (x, y) => (y - 268) / 50);                                                    // 메뉴 뒤 땅
   });
   A = { logo, lit, dark: layer((p) => { p.drawImage(lit, 0, 0); p.fillStyle = 'rgba(6, 5, 16, .9)'; p.fillRect(0, 0, W, H); }) };
 })().catch((e) => console.warn('마을 첫 화면 그림을 못 불러왔다', e));

@@ -11,10 +11,11 @@ import { choose, dayEnd } from './ui/night.js';
 import { lookBack } from './ui/lookback.js';
 import { lapse } from './ui/lives.js';
 import { notebook } from './ui/notebook.js';
+import { records } from './ui/records.js';
 import { offer } from './ui/offer.js';
 import { seal } from './ui/seal.js';
 import { laptop } from './ui/laptop.js';
-import { chatExtra, write } from './ui/dialog.js';
+import { chatExtra, noRisers, write } from './ui/dialog.js';
 import { dress } from './village/places.js';
 import { openBag } from './village/bag.js';
 import { hanging, hung, scenery } from './village/show.js';
@@ -71,7 +72,7 @@ async function scene(b, first) {
     await tell(lines);
     if (!ask) break;
     if ('pic' in ask) scenery(ask.pic);
-    if ('write' in ask) { await api.answer(ask.at, await write({ id: ask.id === 'me' ? 'sodam' : ask.id, name: ask.who, face: ask.face, text: ask.text, label: ask.write, max: ask.max })); continue; }
+    if ('write' in ask) { const r = await api.answer(ask.at, await write({ id: ask.id === 'me' ? 'sodam' : ask.id, name: ask.who, face: ask.face, text: ask.text, label: ask.write, max: ask.max, wait: ask.wait, rise: ask.rise, book: (ask.rise || ask.book) && (() => leafThrough(ask.book)) })); if (r.ok === false) { sfx.deny(); await tell(r.lines); } continue; }
     if (ask.look) { await look({ ...ask, beat: b.id }); if (now().id !== b.id) { closeDialog(); return; } continue; }      // 고른 것이 곁길로 데려갔다
     for (let ok = false; !ok;) {
       const name = ask.id === 'me' ? tr('me') : ask.id === 'senior' ? tr('who.senior') : ask.who; const face = where !== 'room' && !['me', 'senior'].includes(ask.id) ? ask.id : null;
@@ -85,6 +86,7 @@ async function scene(b, first) {
       if (r.slip) delete ask.slip; if (!ok) { if (!r.slip) sfx.deny(); await tell(r.lines); await lapse(); }
     }
   }
+  noRisers();
   if (store.state.case === 'village') tellClues(store.state.clues);      // 글 없이 얻은 단서도 있다
   closeDialog();
 }
@@ -107,7 +109,7 @@ async function look(ask) {
 }
 
 /** 고르다 말고 수첩을 본다. 덮으면 돌아온다 */
-async function leafThrough() { notebook.open(); while (notebook.isOpen()) await new Promise((r) => { setTimeout(r, 80); }); }
+async function leafThrough(tab) { notebook.open(); if (tab === 'folk') records.show(tab); while (notebook.isOpen()) await new Promise((r) => { setTimeout(r, 80); }); }
 
 /** 수첩에서 증거 하나. 안 고르고 닫으면 null */
 async function evidence() {

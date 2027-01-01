@@ -19,6 +19,7 @@ BASE, SPARE = "ko", "en"                                  # 원본 / 번역이 �
 LANGS = [BASE] + sorted(p.name for p in DIR.iterdir() if p.is_dir() and p.name != BASE)
 PACKED = {"ko", "ja", "zh-CN", "zh-TW"}                   # 띄어쓰기로 낱말이 갈리지 않는 글. 글자 두 개씩 견준다
 WHOLE = {"cues", "keywords", "motifs"}                    # 언어마다 개수가 다를 수 있는 목록. 통째로 한 값이다
+HAN = re.compile(r"[぀-ヿ㐀-鿿]")      # 한국어나 영어 대사에 섞여 나온 한자와 일본 글자
 CJK = re.compile(r"[぀-ヿ㐀-鿿가-힣]")
 
 now: ContextVar[str] = ContextVar("lang", default=BASE)

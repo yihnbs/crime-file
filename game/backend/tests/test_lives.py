@@ -225,13 +225,13 @@ def w(tmp_path):
 def test_witness_wrong_proof_and_statement(w):
     from tests.test_witness import to_ch4
     to_ch4(w)
-    w("talk", npc="sunja", topic="sound"), w("talk", npc="sunja", topic="where"), w("recall", text="놔")
+    w("talk", npc="sunja", topic="sound"), w("talk", npc="sunja", topic="where"), w("recall", text="너까지 떨어져")
     assert w("recall", text="붙잡았다")["state"]["lives"] == 5     # 되묻기까지는 벌이 없다
     assert w("recall", text="ㅋㅋㅋ")["state"]["lives"] == 5        # 안 떠오르는 낱말도
     assert w("recall", text="붙잡았다", proof="MSG")["state"]["lives"] == 4
     assert w("recall", text="붙잡았다", proof="NWA")["state"]["lives"] == 4
     assert w("talk", npc="det", present="MSG")["state"]["lives"] == 4      # 보여 주기만 했다
-    w("recall", text="신발"), w("recall", text="신발", proof="BRUISE")
+    w("recall", text="신발에 눌렸다"), w("recall", text="신발에 눌렸다", proof="BRUISE")
     r = w("finish", answers={})
     assert r["step"] == "answers" and r["state"]["lives"] in (3, 4)
     s = w.store.load(w.sid)
@@ -253,6 +253,6 @@ def test_witness_back_to_the_start_of_the_chapter(w):
     w.store.save(s)
     assert w.http.post("/api/back", json={"sid": w.sid, "to": "dawn"}).status_code == 200
     r = w.http.get("/api/w/state", params={"sid": w.sid}).json()["state"]
-    assert r["chapter"] == 2 and r["lives"] == 5 and not r["people"]["doyun"]["met"] and {c["id"] for c in r["clues"]} == {"BRUISE", "M1"}
+    assert r["chapter"] == 2 and r["lives"] == 5 and not r["people"]["doyun"]["met"] and {c["id"] for c in r["clues"]} == {"BRUISE", "M1", "PATCH"}
     assert w.store.casefile(w.sid) == {"gone": 2}                        # 형사가 그동안 적은 것도 없던 일이 된다
     assert len(w.http.get("/api/w/scene/over").json()["lines"]) == 3

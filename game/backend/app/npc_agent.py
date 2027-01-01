@@ -20,7 +20,7 @@ from langgraph.graph import END, START, StateGraph
 from . import psych, rules
 from .content import Content
 from .days import at
-from .lang import CJK, every, now, packed, tr, using
+from .lang import CJK, HAN, every, now, packed, tr, using
 from .llm import Health, LLMError, MockLLM, NpcReply, TurnSpec
 from .memory import Memory
 from .state import GameState, Testimony
@@ -63,6 +63,7 @@ class Turn(TypedDict, total=False):
     topic: str | None
     said: str | None      # 그 화제 가운데 꼭 이 사실이나 거짓말 (직접 친 말에 맞는 것: app/hear.py). None 이면 안 한 말부터
     exact: bool           # said 말고 다른 것은 안 한다 (이어지는 대화: app/weave.py)
+    also: list[str]       # 사실 말고도 reveals 에 적어도 되는 이름 (목격자: 들려준 화제)
     blank: bool           # AI 없이, 정해 둔 말 가운데 맞는 것이 없는 물음. 그 사람답게 되묻는다
     present: dict | None
     share: dict | None
@@ -76,6 +77,7 @@ class Turn(TypedDict, total=False):
     optional_lies: list[dict]
     must_admit: dict | None
     present_result: dict | None
+    tales: list[dict]     # 도구로 찾아야 나오는 들려줄 얘기 {id, kind, about, text} (목격자: app/witness_minds.py)
     extra: list[str]      # 이 인물만 더 아는 것 (형사의 수사 판단)
     think: Any            # 답을 정하는 다른 방법 (형사는 먼저 조사한다). TurnSpec → NpcReply
     desk: Any             # 도구를 쓰는 용의자의 이번 턴 (app/suspect.py). 안 쓰면 없다
@@ -112,6 +114,28 @@ def plain(text: str) -> str:
     return re.sub(r"[\W_]", "", text).lower()
 
 
+def named(text: str, me: str, me_ga: str) -> str:
+    """플레이어의 말로 적힌 증거를 AI 에게 줄 때 '내가'를 플레이어 이름으로 바꾼다. 그대로 주면 AI 가 제 물건으로 읽는다.
+    따옴표 안과 주고받은 메시지(→)는 남의 말이라 그대로 둔다. 영어는 바꿀 말이 없어 그대로다"""
+    batchim = me_ga.endswith("이")
+    to = {"내가": me_ga, "내": me + "의", "나는": me + ("은" if batchim else "는"), "나를": me + ("을" if batchim else "를"), "나한테": me + "한테", "나에게": me + "에게"}
+    def line(row: str) -> str:
+        if "→" in row:
+            return row
+        parts = re.split(r'("[^"]*")', row)
+        return "".join(p if i % 2 else re.sub(rf"(?<![가-힣])({'|'.join(to)})(?=\s)", lambda m: to[m[1]], p) for i, p in enumerate(parts))
+    return "\n".join(map(line, text.split("\n")))
+
+
+ASIDE = re.compile(r"[^.!?…]*(?:쓰면 안 되는 (?:말|표현|낱말|단어))[^.!?…]*[.!?…]*")      # AI 가 저에게 주어진 규칙을 입 밖에 낸 문장
+
+
+def whole(line: str) -> str:
+    """따옴표에서 뚝 끊긴 마지막 문장은 뺀다 ("소리가 나고 '놔!'"). 한국어 문장은 따옴표로 끝나지 않는다. 그 문장뿐이면 그대로 둔다"""
+    line = re.sub(r"(\S+), 아니,? \1(?=[.!?…]|$)", r"\1", ASIDE.sub("", line).strip() or line)      # '화장실이야, 아니 화장실이야'
+    return CJK.search(line) and re.sub(r"(?<=[.!?…])\s+[^.!?…'\"‘“]*['\"‘“][^'\"’”]*['\"’”]$", "", line.strip()) or line
+
+
 def said_before(line: str, mine: list[str]) -> bool:
     """앞에서 한 말과 거의 같은가. 길게 똑같이 이어지거나, 짧은 말이 통째로 겹치면 그렇다."""
     new, tight = plain(line), packed()
@@ -120,6 +144,25 @@ def said_before(line: str, mine: list[str]) -> bool:
         if run >= SAME_RUN[tight] or (len(new) >= SHORT[tight] and run >= 0.8 * len(new)):
             return True
     return False
+
+
+def refrain(mine: list[str], size: int = 7) -> list[str]:
+    """제 말 여러 줄에 거듭 나온 토막 (띄어쓰기 없이). 줄은 달라도 이 토막이 또 나오면 같은 말로 들린다. 한국어만"""
+    if packed() is False or not mine:
+        return []
+    rows, out = [plain(m) for m in mine[-6:]], []
+    for i, a in enumerate(rows):
+        for b in rows[i + 1:]:
+            m = SequenceMatcher(None, a, b, autojunk=False).find_longest_match()
+            if m.size >= size and not any(a[m.a:m.a + m.size] in o for o in out):
+                out.append(a[m.a:m.a + m.size])
+    return out
+
+
+def alike(a: str, b: str) -> int:
+    """두 말에 같이 든 세 글자 토막의 수"""
+    cut = lambda t: {t[i:i + 3] for i in range(len(t) - 2)}
+    return len(cut(a.lower()) & cut(b.lower()))
 
 
 def worn(motifs: list[list[str]], mine: list[str], asked: str) -> list[list[str]]:
@@ -261,7 +304,7 @@ class NpcAgent:
         pr = t.get("present_result")
         if t.get("present"):
             clue = t["content"].clues[t["present"]["clue"]]
-            lines.append(tr("npc.held_out", me_ga=me_ga, name=clue["name"]) if desk else tr("npc.shown", me_ga=me_ga, name=clue["name"], text=clue["text"]))
+            lines.append(tr("npc.held_out", me_ga=me_ga, name=clue["name"]) if desk else tr("npc.shown", me=me, me_ga=me_ga, name=clue["name"], text=named(clue["text"], me, me_ga)))
             if pr and not pr["contradiction"] and not desk:
                 lines.append(tr("npc.harmless"))
         if ns.history:                            # 이름은 지금 언어의 것으로. 하던 말은 그때 한 그대로다
@@ -293,8 +336,9 @@ class NpcAgent:
                     "attempts": MAX_ATTEMPTS, "errors": t.get("errors", []) + [f"{'fixed' if fixed else 'llm'}:{e}"]}
         if t.get("blank") and reply.action == "deflect":
             reply = reply.model_copy(update={"line": self.pick(t, [ch["scripted"]["fallback"], ch["scripted"]["deflect"], *ch.get("deflects", [])])})
-        if not self._scripted(t):                  # 정해진 대사는 AI 가 살아 있다는 뜻이 아니다
-            self.health.ok()
+        if not self._scripted(t):
+            reply = reply.model_copy(update={"line": whole(reply.line)})
+            self.health.ok()                       # 정해진 대사는 AI 가 살아 있다는 뜻이 아니다
         return {"spec": spec, "desk": desk, "reply": reply, "attempts": MAX_ATTEMPTS if desk else attempts}      # 책상에서 이미 한 번 고쳐 말하게 했다
 
     def sayable(self, t: Turn, facts: list[dict]) -> str:
@@ -320,7 +364,7 @@ class NpcAgent:
         if t.get("player_text"):
             return t["player_text"]
         if t.get("present"):
-            return tr("npc.line.present")
+            return tr("npc.line.present", name=t["content"].clues[t["present"]["clue"]]["name"])
         if t.get("share"):
             clue = t["content"].clues[t["share"]["clue"]]
             return tr("npc.line.share", name=clue["name"], text=clue["text"])
@@ -334,7 +378,9 @@ class NpcAgent:
         leaked = contains_secret(reply.line, t["hidden"])
         if leaked:
             return {"ok": False, "errors": t.get("errors", []) + [leaked]}
-        allowed_ids = {f["id"] for f in t["allowed"]}
+        if HAN.search(reply.line):
+            return {"ok": False, "errors": t.get("errors", []) + ["foreign"]}
+        allowed_ids = {f["id"] for f in t["allowed"]} | set(t.get("also") or [])
         if any(r not in allowed_ids for r in reply.reveals):
             return {"ok": False, "errors": t.get("errors", []) + ["reveals-outside-allowed"]}
         return self._fresh(t, reply)
@@ -359,7 +405,7 @@ class NpcAgent:
             return False
         mine = self._mine(t)
         tired = worn(t["content"].characters[t["npc"]].get("motifs", []), mine[-2:], t["player_text"])
-        return said_before(line, mine) or any(w.lower() in line.lower() for m in tired for w in m)
+        return said_before(line, mine) or any(r in plain(line) and r not in plain(t["player_text"]) for r in refrain(mine)) or any(w.lower() in line.lower() for m in tired for w in m)
 
     def pick(self, t: Turn, lines: list[str]) -> str:
         """정해 둔 대사 가운데 요즘 안 한 것. 다 했으면 가장 오래전에 한 것"""
@@ -423,7 +469,7 @@ class NpcAgent:
             lie = t["must_claim"]
             add_testimony(lie["id"], lie.get("testimony", lie["statement"]), lie["id"])
         elif reply.action == "lie" and t.get("optional_lies"):
-            lie = next((l for l in t["optional_lies"] if desk and l["id"] == desk.lie), t["optional_lies"][0])      # 도구를 쓰는 용의자는 무슨 거짓말인지 id 로 댄다
+            lie = next((l for l in t["optional_lies"] if desk and l["id"] == desk.lie), max(t["optional_lies"], key=lambda l: alike(line, l["statement"])))      # 도구를 쓰는 용의자는 무슨 거짓말인지 id 로 댄다. 아니면 한 말과 가장 닮은 것
             add_testimony(lie["id"], lie.get("testimony", lie["statement"]), lie["id"])
         if desk and desk.slipped and t.get("ok"):
             add_testimony(desk.slipped["id"], line)
@@ -454,7 +500,7 @@ class NpcAgent:
         ns.history.append({"who": ch["name"], "text": line})
         ns.history[:] = ns.history[-12:]
         self.memory.remember(npc, s.sid, tr("npc.remember", me_ga=self.player.me_ga, asked=player, line=line))
-        s.log.append({"npc": npc, "action": reply.action, "thought": reply.thought, "asked": player, "line": line})
+        s.log.append({"npc": npc, "action": reply.action, "thought": reply.thought, "asked": player, "line": line} | ({"note": t["desk"].note} if t.get("desk") and t["desk"].note else {}))
 
         mind_rows = list(t["mind"]["panel"])
         for g in psych.panel_gauges(s, npc):
@@ -467,8 +513,8 @@ class NpcAgent:
                  "memories_used": len(desk.remembered if desk else t.get("memories", [])), "retries": int(desk.refused) if desk else 0 if llm_failed else max(0, t.get("attempts", 1) - 1),
                  "engine": MockLLM.name if self._scripted(t) else getattr(self.llm, "name", "?") + (tr("npc.script_error") if llm_failed else ""),
                  "mind": mind_rows}
-        return {"result": {"line": line, "emotion": emotion, "panel": panel, "new_testimonies": new_testimonies, "contradiction": contradiction,
-                           **({"steps": desk.steps, "free": free} if desk else {}), **({"put_away": kept} if kept else {})}}
+        return {"result": {"line": line, "emotion": emotion, "panel": panel, "new_testimonies": new_testimonies, "contradiction": contradiction, **({"told": sorted(set(reply.reveals) & set(t["also"]))} if t.get("also") else {}),
+                           **({"steps": desk.told_steps(), "free": free} if desk else {}), **({"put_away": kept} if kept else {})}}
 
     def spent(self, s: GameState) -> bool:
         """이 판에서 쓸 AI 횟수를 다 썼나. 그 뒤로는 AI 가 꺼진 것처럼 대본으로 이어진다"""
@@ -477,7 +523,7 @@ class NpcAgent:
     def _note(self, out: dict, sec: float) -> None:
         """턴 하나를 기록 파일에 한 줄로. 못 적어도 게임은 이어진다. 화면에는 안 나간다"""
         s, r = out["state"], out.get("reply")
-        row = {"at": time.strftime("%Y-%m-%d %H:%M:%S"), "sid": s.sid, "lang": now.get(), "day": s.day, "npc": out["npc"], "asked": self._player_line(out), "topic": out.get("topic"),
+        row = {"at": time.strftime("%Y-%m-%d %H:%M:%S"), "sid": s.sid, "lang": now.get(), "day": s.day, "npc": out["npc"], "name": out["content"].characters[out["npc"]]["name"], "asked": self._player_line(out), "topic": out.get("topic"),
                "present": (out.get("present") or {}).get("clue"), "share": (out.get("share") or {}).get("clue"), **out["desk"].record(), "line": out["result"]["line"],
                "action": r and r.action, "why": r and r.thought, "errors": out.get("errors", []), "sec": round(sec, 2)}
         try:
@@ -507,14 +553,14 @@ class NpcAgent:
     # ------------------------------------------------------------------ entry
     def run(self, state: GameState, npc: str, player_text: str = "", topic: str | None = None,
             present: dict | None = None, share: dict | None = None, nearby: list[str] | None = None,
-            room: str | None = None, extra: list[str] | None = None, think=None, said: str | None = None, exact: bool = False, blank: bool = False) -> dict:
+            room: str | None = None, extra: list[str] | None = None, think=None, said: str | None = None, exact: bool = False, blank: bool = False, also: list[str] | None = None, tales: list[dict] | None = None) -> dict:
         content = at(self.content, state)
         if present and present.get("lie_id") and topic is None:
             lie = content.lie(npc, present["lie_id"])
             topic = lie["topic"] if lie else None
         start = time.monotonic()
         with using(self.content.lang):
-            out = self.graph.invoke({"content": content, "state": state, "npc": npc, "player_text": player_text, "topic": topic, "said": said, "exact": exact, "blank": blank, "present": present,
+            out = self.graph.invoke({"content": content, "state": state, "npc": npc, "player_text": player_text, "topic": topic, "said": said, "exact": exact, "blank": blank, "also": also or [], "tales": tales or [], "present": present,
                                      "share": share, "nearby": nearby or [], "room": room, "extra": extra or [], "think": think, "attempts": 0, "errors": []})
             if self.trace and out.get("desk"):
                 self._note(out, time.monotonic() - start)

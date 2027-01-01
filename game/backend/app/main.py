@@ -10,11 +10,12 @@ from fastapi import FastAPI, HTTPException
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 
-from . import closing, days, extras, hear, lives, lookback, records, rules, slips, village_minds, weave
+from . import closing, days, dig, extras, hear, jian, lives, lookback, moves, records, rise, rules, rumor, slips, village_minds, weave
 from .content import Content, load_content, load_village
-from .lang import BASE, LangHeader, PerLang, tr
+from .lang import BASE, LangHeader, PerLang, read, tr
 from .lang import now as lang_now
 from .llm import Health, MockLLM, get_llm
+from .mind import mind_routes
 from .memory import FastEmbedder, Memory
 from .npc_agent import GAME_CALLS, NpcAgent, Player
 from .remark import remark
@@ -61,6 +62,11 @@ class ExtraReq(SidReq):
     text: str | None = None           # 직접 친 말
     present: dict | None = None       # {"clue": id, "lie_id": id | None}
     reply: int | None = None          # 이어지는 대화에서 고른 내 말. topic 과 같이 온다
+
+
+class MoveReq(SidReq):
+    npc: str
+    near: list[str] = []
 
 
 class InterroReq(SidReq):
@@ -129,6 +135,12 @@ def met(content: Content, s: GameState) -> list[str]:
     return [n for n, v in s.npc.items() if v.history] + s.flags.get("met", [])
 
 
+def callers(content: Content, s: GameState) -> list[str]:
+    """머리 위에 말풍선을 띄울 사람: 아직 안 누른 물음이 남았다. 무엇인지는 안 알려 준다. 문지호는 정해진 대화만 한다"""
+    asks = {n: open_topics(ch, s) for n, ch in content.characters.items()} | {n: extras.topics(content, s, n) for n in content.extras if n != "jiho"}
+    return [n for n, rows in asks.items() if any(not t["heard"] for t in rows) or jian.left(s, n)]
+
+
 def lead(content: Content, s: GameState) -> str:
     """지금 무엇을 할 때인지 (형사의 혼잣말). 할 일만 말한다: 누가 수상한지, 무엇이 어긋나는지는 말하지 않는다"""
     if s.beat:
@@ -164,11 +176,15 @@ def can_interrogate(s: GameState) -> bool:
 
 
 def enough(content: Content, s: GameState) -> str:
-    """상장 전야의 낮에 얼마나 했나. '' 꼭 할 것이 남았다 · 'ready' 꼭 할 것은 다 했다 · 'all' 물을 것과 얻을 것까지 다 했다.
+    """낮에 얼마나 했나. '' 꼭 할 것이 남았다 · 'ready' 꼭 할 것은 다 했다 (마을은 말풍선이 남은 사람이 있다) · 'all' 물을 것과 얻을 것까지 다 했다.
     'all' 은 깰 수 있는 거짓말까지 다 깬 때다. 아무것도 안 나오는 물건과 노트북은 안 친다. 무엇이 남았는지는 화면에 안 보낸다"""
-    if s.flags.get("case") == "village" or not days.ready(content, s):
+    if not days.ready(content, s):
         return ""
     b = days.beat(content, s) or {}
+    if s.flags.get("case") == "village":                              # 마을은 꼭 할 것을 다 하면 저절로 넘어간다. 갈 곳이 하나뿐이던 때(go)는 말없이 넘긴다
+        if b.get("kind") != "free":
+            return ""
+        return "go" if len(b["must"]) == 1 else "ready" if callers(content, s) else "all"
     stand = {**{n: "office" for n in content.characters}, **{n: x["place"] for n, x in content.extras.items()}}
     for place, m in (content.stage or {}).items():                    # 날마다 달라지는 자리
         for p in m.get("npcs", []) + m.get("extras", []):
@@ -232,7 +248,7 @@ def public_state(content: Content, s: GameState) -> dict:
         "suspects": {nid: {"greeting": ch["scripted"]["night" if s.phase == "evening" else "greeting"],
                            "topics": open_topics(ch, s)}
                      for nid, ch in content.characters.items()},
-        "met": met(content, s), "lead": lead(content, s), "enough": enough(content, s),
+        "met": met(content, s), "calls": callers(content, s), "lead": lead(content, s), "enough": enough(content, s),
         "interro": s.interro, "can_interrogate": can_interrogate(s), "pages": records.public(content, s),
         **days.public(content, s), "lives": s.lives, **(village_people(content) if s.flags.get("case") == "village" else {}),
     }
@@ -244,8 +260,8 @@ def village_people(content: Content) -> dict:
 
 
 def create_app(content: Content | None = None, store: Store | None = None, memory: Memory | None = None,
-               llm=None, words=None) -> FastAPI:
-    """words: 짧은 낱말에 강한 임베딩. 안 주면 memory 를 넘겨받았을 때(시험)는 그 임베딩을 같이 쓰고, 아니면 모델을 읽는다"""
+               llm=None, words=None, show_mind: bool = False) -> FastAPI:
+    """show_mind: 시연용 「AI 생각 과정」(app/mind.py)을 켠다. words: 짧은 낱말에 강한 임베딩. 안 주면 memory 를 넘겨받았을 때(시험)는 그 임베딩을 같이 쓰고, 아니면 모델을 읽는다"""
     load_dotenv(ROOT / ".env")
     base = content or load_content()
     store = store or Store(BACKEND / "data" / "game.db")
@@ -261,13 +277,16 @@ def create_app(content: Content | None = None, store: Store | None = None, memor
     desk = Suspect if hasattr(llm, "investigate") else None                     # 도구를 쓸 줄 아는 AI 일 때만. 대본(mock)은 전과 같다
     trace = Path(store.path).with_name("suspect_turns.jsonl") if hasattr(store, "path") else None      # 저장 파일 옆. 깃에 안 올라간다
     agent = PerLang(lambda l: NpcAgent(content._get(), memory._get(), llm, health=health, desk=desk, trace=trace))
-    witness = PerLang(lambda l: Witness(store, first, llm, words, health, l))
+    witness = PerLang(lambda l: Witness(store, first, llm, words, health, l, trace))
     said = PerLang(lambda l: Said(content._get(), first, words))       # 짧은 낱말에 강한 모델을 같이 쓴다
     near = PerLang(lambda l: Near(days.shelf(content._get()), words))
     for kit in (agent, witness, said, near):
         kit._get()
     app = FastAPI(title="WHO LIED?")
+    app.add_middleware(jian.OwnWords, check=lambda: desk and health.on and health.state != "lost")      # 끊긴 동안에는 단추로 들을 수 있게
     app.add_middleware(LangHeader)
+    if show_mind and trace:
+        app.include_router(mind_routes(trace, first.embedder, lambda: {n: x["name"] for c in (base, village._get()) for n, x in [*c.characters.items(), *c.extras.items()]}))
     app.include_router(witness_routes(witness))      # 「기억을 잃은 목격자」
     app.include_router(slot_routes(store, {"ipo": (lambda s: public_state(content._get(), s), memory), "village": (lambda s: public_state(village._get(), s), memory), "witness": (lambda s: witness.public(s), witness.memory)}))
 
@@ -405,7 +424,7 @@ def create_app(content: Content | None = None, store: Store | None = None, memor
             lives.lose(s)
         if req.present and not breaks and fixed:      # 대답이 정해진 증거
             after = days.run(content, s, fixed, name=req.npc)
-            s.npc[req.npc].history += [{"who": tr("player.ipo.me"), "text": tr("npc.line.present")}] + [{"who": r["who"], "text": r["text"]} for r in after if r["id"] == req.npc]
+            s.npc[req.npc].history += [{"who": tr("player.ipo.me"), "text": tr("npc.line.present", name=content.clues[req.present["clue"]]["name"])}] + [{"who": r["who"], "text": r["text"]} for r in after if r["id"] == req.npc]
             return scripted(content, s, ch, after)
         nearby = [] if interro else [n for n in req.nearby if n in content.characters and n != req.npc]
         if woven:
@@ -449,7 +468,7 @@ def create_app(content: Content | None = None, store: Store | None = None, memor
         content = now(s)
         event = day_event(s)
         store.save(s)
-        return {**out, "ai": health.public(), "choices": open_topics(content.characters[req.npc], s), "after": after,
+        return {**out, "ai": health.public(), "choices": open_topics(content.characters[req.npc], s), "after": after, "dig": dig.found("ipo", req.npc, out.get("line") or "") if health.on and req.text else [],
                 "event": event, "state": public_state(content, s)}
 
     def traded(content: Content, s: GameState, ch: dict, req: TalkReq, woven, nearby: list[str]) -> dict:
@@ -497,7 +516,9 @@ def create_app(content: Content | None = None, store: Store | None = None, memor
         if req.reply is not None and not (woven and woven.waits(req.reply)):
             stuck()
         own = bool(desk and text and village_minds.able(s, req.npc) and s.flags.get("ai_calls", 0) < GAME_CALLS)      # 스스로 답할 수 있으면 비슷한 화제로 넘겨짚지 않는다
-        topic = req.topic or (extras.guess(content, s, req.npc, text, None if own else witness.memory) if text else None)
+        topic = req.topic or (extras.guess(content, s, req.npc, text, None if own else witness.memory) if text and not (own and jian.about(s, req.npc, text)) else None)
+        if own and not req.topic and topic in s.flags.get("heard", {}).get(req.npc, []):      # 이미 들려준 얘기를 통째로 또 하지 않는다. 그 얘기를 아는 AI 가 물은 것에만 답한다
+            topic = None
         aimed = next((l for l in content.extras[req.npc].get("lies", []) if req.present and l["id"] == req.present.get("lie_id")), None)
         broke = aimed and aimed["id"] in s.flags.get("xbroken", {}).get(req.npc, [])
         who = Player("village" if s.flags.get("case") == "village" else "ipo", small=True)
@@ -507,28 +528,57 @@ def create_app(content: Content | None = None, store: Store | None = None, memor
             said = village_minds.answer(content, s, req.npc, text, first, llm, who, health, trace)
             topic = None if said else extras.guess(content, s, req.npc, text, witness.memory)
         clue = (req.present or {}).get("clue")
-        if desk and clue and not aimed and clue not in content.extras[req.npc]["present"] and village_minds.able(s, req.npc) and s.flags.get("ai_calls", 0) < GAME_CALLS:      # 정해 둔 대답이 없는 증거: 잘 모르겠다고 하지 않고, 제가 아는 것을 뒤져 보고 답한다
+        if desk and clue and (not aimed or broke) and (clue not in content.extras[req.npc]["present"] or clue in s.flags.get("showed", {}).get(req.npc, [])) and village_minds.able(s, req.npc) and s.flags.get("ai_calls", 0) < GAME_CALLS:      # 정해 둔 대답이 없는 증거: 잘 모르겠다고 하지 않고, 제가 아는 것을 뒤져 보고 답한다
             tried, seen = True, days.clue_text(content, s, clue)
-            said = village_minds.answer(content, s, req.npc, tr("npc.shown", name=seen["name"], text=seen["text"]), witness.memory, llm, who, health, trace)
+            said = village_minds.answer(content, s, req.npc, tr("npc.line.shown", name=seen["name"], text=seen["text"]), first, llm, who, health, trace)
         try:
             out = said or (extras.trade(content, s, req.npc, topic, woven, req.reply) if woven else extras.answer(content, s, req.npc, topic) if req.topic
                            else extras.talk(content, s, req.npc, topic=topic, present=req.present, text=text))
         except KeyError:
             raise HTTPException(400, tr("err.no_topic"))
-        if desk and village_minds.able(s, req.npc) and topic and not said:
-            village_minds.heard(s, req.npc, content.extras[req.npc]["name"], who.me, text or None, out.get("weave") or out["lines"] or out["then"][:1])
+        if desk and village_minds.able(s, req.npc) and (topic or clue) and not said:
+            village_minds.heard(s, req.npc, content.extras[req.npc]["name"], who.me, text or (tr("w.showed", name=days.clue_text(content, s, clue)["name"]) if clue else None), out.get("weave") or out["lines"] or out["then"][:1])
+        if clue and out["lines"] and clue not in (shown := s.flags.setdefault("showed", {}).setdefault(req.npc, [])):      # 같은 것을 또 내밀면 같은 말을 되풀이하지 않고 AI 가 이어서 답한다
+            shown.append(clue)
         if aimed and not broke and not out["contradiction"] and not out["new_testimonies"] and not out["then"] and "enter" not in out:      # 거짓말에 맞대 봤는데 안 맞는다
             lives.lose(s)
         records.asked(s, out.get("weave") or [{"noted": out["new_testimonies"]}], text)
-        after = days.run(content, s, out.pop("then"), name=req.npc) + let_go(out.pop("put_away", None))
+        told = " ".join(r if isinstance(r, str) else r["text"] for r in (out.get("weave") or out["lines"]) if isinstance(r, str) or r.get("who") == req.npc)
+        after = days.run(content, s, out.pop("then"), name=req.npc) + let_go(out.pop("put_away", None)) + (days.run(content, s, jian.catch(s, req.npc, told)) if said or topic == jian.ID else [])
         go = out.pop("enter", None)
         if go:
             days.enter(book(s), s, go)
         content = now(s)
         event = {"type": "scene"} if go else day_event(s)
         store.save(s)
-        return {**out, "topics": extras.topics(content, s, req.npc), "after": after, "event": event, "state": public_state(content, s), **({"ai": health.public()} if tried else {}),
+        return {**out, "topics": extras.topics(content, s, req.npc), "after": after, "event": event, "state": public_state(content, s), "dig": dig.found("village" if s.flags.get("case") == "village" else "ipo", req.npc, told) if said else [], **({"ai": health.public()} if tried else {}),
                 "typed": bool(desk and health.on and village_minds.able(s, req.npc) and s.flags.get("ai_calls", 0) < GAME_CALLS)}      # 정해진 말만 할 수 있으면 화면이 말 치는 칸을 안 내놓는다
+
+    waiting: dict[str, dict] = {}                     # 인물이 스스로 정한 일 {판: 정한 것}. 화면이 받아 갈 때 판에 적는다 (app/moves.py)
+
+    @app.post("/api/move")
+    def move(req: MoveReq):
+        """방금 얘기한 사람이 뒤에서 무엇을 할지 정한다. 오기로 했으면 누가 오는지만 알려 준다"""
+        s = load(req.sid)
+        content = now(s)
+        if req.npc not in content.characters and req.npc not in content.extras:
+            raise HTTPException(404, tr("err.no_person"))
+        waiting.pop(req.sid, None)
+        x = moves.decide(moves.side(content, s), req.npc, req.near, llm, health)
+        if x:
+            waiting[req.sid] = x
+        return {"who": x["to"] if x and x.get("line") else None, "some": bool(x), "ai": health.public()}
+
+    @app.post("/api/move/take")
+    def move_take(req: SidReq):
+        x = waiting.pop(req.sid, None)
+        if not x:
+            return {"who": None}
+        s = load(req.sid)
+        content = now(s)
+        got = moves.take(moves.side(content, s), x, memory)
+        store.save(s)
+        return {**(got or {"who": None}), "state": public_state(content, s)}
 
     @app.post("/api/interrogate")
     def interrogate(req: InterroReq):
@@ -709,13 +759,25 @@ def create_app(content: Content | None = None, store: Store | None = None, memor
             lines, ask = days.play(now(s), s)
         except days.Stuck:
             stuck()
-        return {"lines": lines, "ask": days.question(now(s), s, ask), "pic": pic, "state": public_state(book(s), s)}
+        ask = days.question(now(s), s, ask)
+        if ask and ask.get("rise"):
+            ask["rise"] = rise.strip(s)
+        return {"lines": lines, "ask": ask, "pic": pic, "state": public_state(book(s), s)}
 
     @app.post("/api/answer")
     def reply(req: AnswerReq):
         s = load(req.sid)
         try:
+            was = s.beat
             out = days.answer(now(s), s, req.at, req.pick)
+            if out.pop("spread", None):                 # 소문이 퍼진다 (rumor.py)
+                rumor.spread(s, llm, health)
+            if was == "v4_where":                       # 마지막 저녁상: 여섯 사람이 저마다 일어설지 정한다 (rise.py)
+                rise.open_(s, llm, health)
+            if out.pop("rise", None):
+                rise.ask(s, llm, health, first, trace)
+            if out.pop("after", None):
+                rise.after(s, llm, health)
         except days.Stuck:
             stuck()
         except KeyError:

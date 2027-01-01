@@ -1,0 +1,51 @@
+<!DOCTYPE html><html lang="ko"><meta charset="utf-8"><title>시안: 말이 퍼진 지도</title>
+<style>
+@font-face{font-family:dot;src:url("../../game/frontend/assets/fonts/Galmuri14.woff2")}
+body{margin:0;background:#04060d;color:#fffdf6;font:22.5px/1.45 dot,sans-serif;-webkit-font-smoothing:none;word-break:keep-all}
+main{width:1280px;margin:0 auto}
+#s{position:relative;width:1280px;height:720px;background:#080d1c;overflow:hidden;cursor:pointer;outline:none}
+#s canvas{position:absolute;inset:0;width:1280px;height:720px;image-rendering:pixelated}
+h1{position:absolute;left:30px;top:14px;margin:0;font-weight:normal;font-size:22.5px}
+.n{position:absolute;top:252px;width:196px;text-align:center;visibility:hidden}.n.on{visibility:visible}
+.f{width:126px;height:134px;margin:0 auto 8px;background-size:504px 134px;image-rendering:pixelated;background-color:#141d3a}
+.n b{display:block;font-weight:normal;color:#8fa6dc;margin-bottom:8px}.n p{margin:0;min-height:98px}
+.n small{display:block;font-size:22.5px;color:#ffdf94;margin-top:10px;visibility:hidden}.n.told small{visibility:visible}
+i{font-style:normal;color:#ffdf94}.src p{color:#fffdf6}.src i{color:#ff8a8f}
+#end{position:absolute;left:0;right:0;bottom:44px;text-align:center;visibility:hidden}#end.on{visibility:visible}
+#go{position:absolute;left:0;right:0;bottom:8px;text-align:center;color:#8fa6dc}
+.bar{display:flex;gap:26px;padding:14px 0;color:#6f8494}button{font:inherit;background:none;border:0;border-bottom:2px solid transparent;color:#8fb0c0;cursor:pointer}button.on{color:#ffdf94;border-color:#ffdf94}
+</style>
+<main><div id="s" tabindex="0"><canvas width="640" height="360"></canvas><h1>소문이 퍼지는 과정</h1><div id="end"></div><div id="go">Space  계속</div></div>
+<div class="bar"><span>시안에만 있는 단추 · 나한테 말해 준 사람</span><button data-h="sera,doyun,mansu">셋 다</button><button data-h="sera">세라만</button><button data-h="">아무도 안 말함</button></div></main>
+<script>
+const A='../../game/frontend/assets/';const S=document.getElementById('s');const g=S.querySelector('canvas').getContext('2d');const wait=(ms)=>new Promise(r=>setTimeout(r,ms));
+const N=[
+ {id:'src',name:'그날 밤, 난간 밖',text:'"놔! <i>너까지 떨어져!</i>"',pic:'witness/m6.png'},
+ {id:'sunja',name:'박말례',text:'"\'놔!\' 하고. 젊은 여자 목소리였어."',f:0,note:'들은 말을 전했다'},
+ {id:'sera',name:'오세라',text:'"<i>싸우다가</i>, 여름이가 <i>안 놔줬나 봐요</i>."',f:2,note:'짐작이 붙었다'},
+ {id:'doyun',name:'최도윤',text:'"싸우다가, 여름이가 안 놔줬<i>대요</i>."',f:1,note:'짐작이 사실이 됐다'},
+ {id:'mansu',name:'강만수',text:'"싸우다가 안 놔줬<i>다며</i>."',f:0,note:'다 아는 얘기가 됐다'},
+ {id:'yeoreum',name:'나',text:'',f:2,note:''}];
+const X=(k)=>20+k*209+98;                                    // 칸의 가운데 (1280 기준)
+let heard=['sera','doyun','mansu'];let turn=0;let press=null;let lines=[];
+for(const [k,n] of N.entries()){const d=document.createElement('div');d.className='n '+(k?'':'src');d.style.left=X(k)-98+'px';d.innerHTML='<div class="f"></div><b></b><p></p><small></small>';const f=d.firstChild;f.style.backgroundImage=`url(${A}${n.pic??`bust_${n.id}_s.png`})`;if(n.pic){f.style.backgroundSize='238px 134px';f.style.backgroundPosition='-56px 0'}else f.style.backgroundPosition=`${-126*n.f}px 0`;S.append(d);n.el=d;}
+function draw(){g.clearRect(0,0,640,360);for(const l of lines){g.fillStyle=l.col;const m=Math.floor(l.pts.length*l.k);for(let i=0;i<m;i+=5)g.fillRect(l.pts[i][0],l.pts[i][1],2,2);if(l.k<1&&m){g.fillStyle='#fffdf6';const p=l.pts[m-1];g.fillRect(p[0]-1,p[1]-1,4,4)}}}
+/** 위로 휘어 가는 점선. 위의 선은 나한테 온 말, 옆의 선은 사람 사이에서 옮겨 간 말 */
+function path(a,b,up){const p=[];const x0=X(a)/2,x1=X(b)/2+(up?(3-a)*14:0);const y=up?126:159;const s=up?0:32;const L=Math.round(Math.abs(x1-x0));for(let i=s;i<=L-s;i++){const t=i/L;p.push([Math.round(x0+(x1-x0)*t),Math.round(y-(up?Math.sin(t*Math.PI)*up:0))])}return p}
+async function run(a,b,up,col,me){const l={pts:path(a,b,up),k:0,col};lines.push(l);const T=up?650:380;const t0=performance.now();while(l.k<1){if(me!==turn)return;l.k=Math.min(1,(performance.now()-t0)/T);draw();await new Promise(requestAnimationFrame)}}
+async function say(n,me){n.el.classList.add('on');n.el.querySelector('b').textContent=n.name;const p=n.el.querySelector('p');const t=n.text;for(let i=0;i<t.length;i++){if(me!==turn)return;if(t[i]==='<'){i=t.indexOf('>',i);continue}p.innerHTML=t.slice(0,i+1);await wait(28)}p.innerHTML=t;await wait(260);n.el.querySelector('small').textContent=n.note;n.el.classList.add('told')}
+const go=()=>new Promise(r=>{press=r;document.getElementById('go').style.visibility='visible'});
+async function play(){
+ const me=++turn;press=null;lines=[];draw();const E=document.getElementById('end');E.className='';document.getElementById('go').style.visibility='hidden';for(const n of N){n.el.className='n '+(n.id==='src'?'src':'');n.el.querySelector('p').innerHTML=n.el.querySelector('small').textContent=''}
+ const you=N[5];you.text=heard.length?'"…싸우다가 그랬나. <i>내가 안 놔줬나.</i>"':'나는 이 말을 못 들었다.';you.note=heard.length?'내 기억에 섞였다':'';
+ await wait(400);
+ for(let k=1;k<5;k++){if(k>1){await run(k-1,k,0,'#8fa6dc',me)}if(me!==turn)return;await say(N[k],me);await wait(350);if(me!==turn)return}
+ await go();if(me!==turn)return;document.getElementById('go').style.visibility='hidden';
+ await Promise.all(heard.map((h)=>{const k=N.findIndex(n=>n.id===h);return run(k,5,26+(5-k)*17,'#ffdf94',me)}));if(me!==turn)return;await say(you,me);
+ await go();if(me!==turn)return;document.getElementById('go').style.visibility='hidden';
+ await say(N[0],me);await run(0,1,0,'#ff8a8f',me);if(me!==turn)return;E.innerHTML='할머니가 옮긴 것은 <i>「놔!」</i> 한마디였다.';E.className='on';document.getElementById('go').style.visibility='visible';
+}
+const hit=()=>{const p=press;press=null;p?.()};S.addEventListener('click',hit);addEventListener('keydown',e=>{if((e.code==='Space'||e.key==='Enter')&&e.target.tagName!=='BUTTON'){e.preventDefault();if(!e.repeat)hit()}});
+document.querySelectorAll('button').forEach(b=>b.onclick=()=>{document.querySelectorAll('button').forEach(o=>o.classList.toggle('on',o===b));heard=b.dataset.h?b.dataset.h.split(','):[];b.blur();play()});
+document.querySelector('button').click();
+</script></html>

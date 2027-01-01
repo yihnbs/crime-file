@@ -361,7 +361,7 @@ def test_the_night_between_the_second_and_third_day(p):
     p.post("/api/lookback", code=409)
 
 
-@pytest.mark.parametrize("name,slots,want,line", [("boss", {}, "놓침", "「강태오」를 적었다"), (None, {}, "종결", "이름 칸을 비워 두었다"), ("sua", FULL, "진실", "녹취를 처음부터 틀었다")])
+@pytest.mark.parametrize("name,slots,want,line", [("boss", {}, "놓침", "「강태오」라고 적었다"), (None, {}, "종결", "이름 칸을 비워 두었다"), ("sua", FULL, "진실", "녹취를 처음부터 다시 틀었다")])
 def test_every_ending_looks_back(p, name, slots, want, line):
     p.until("final_pick")
     assert want in close(p, name, slots)
@@ -377,7 +377,7 @@ def test_back_to_the_envelope_and_on_to_the_truth(p, name):
     p.post("/api/rewind")
     p.until("final_pick")
     assert "진실" in close(p, "sua", FULL)
-    assert "다음에는 「백수아」를 골랐다." in looked_back(p)[1]
+    assert "「백수아」로 바꿨다." in looked_back(p)[1]
 
 
 def test_an_old_save_without_that_night_still_ends(p):
@@ -403,14 +403,15 @@ def test_quotes_in_the_lookback_were_really_said():
     """되돌아보기의 「」 안의 말은 게임 어딘가에 그대로 있다"""
     data = {k: v for k, v in REAL.days.items() if k != "lookback"}
     said = json.dumps([data, REAL.characters, REAL.extras, REAL.scenes], ensure_ascii=False)
-    quotes = [q for m in REAL.days["lookback"]["moments"] for l in m["lines"] for q in re.findall(r"에게 「([^」]+)」", l["text"])]
+    quotes = [q for m in REAL.days["lookback"]["moments"] for l in m["lines"] for q in re.findall(r"「([^」{]+)」", l["text"])]
     assert quotes and not [q for q in quotes if re.sub(r"^…", "", q) not in said]
 
 
 def test_server_room_opens_only_on_the_first_day(p):
     """첫날에는 들어가서 문지호와 얘기하고, 그 뒤로는 문 앞에서 막힌다"""
-    first = [l["text"] for l in p.post("/api/investigate", object="server_door")["after"]]
-    assert first[2].startswith("어젯밤요?")
+    assert REAL.objects["server_door"]["then"][2]["text"].startswith("어젯밤요?")
+    back = [l["text"] for l in p.post("/api/investigate", object="server_door")["after"]]      # 첫날에 이미 만났다
+    assert len(back) == 2 and "돌아본다" not in " ".join(back)      # 다시 말을 걸어도 첫 만남이 되풀이되지 않는다
     for beat in ("d2_day", "d3_am"):
         p.until(beat)
         door = next(s for s in p.s["stage"]["office"]["spots"] if s["id"] == "server_door")

@@ -2,6 +2,7 @@
 import { photo } from './board_art.js';
 import { covered, ico, menu, peek } from './kit.js';
 import { sfx } from '../audio.js';
+import { tr } from '../i18n.js';
 
 const stage = document.getElementById('stage'); const SIZE = [90, 84];       // 사진 크기 (도트 칸)
 let table = null;
@@ -38,7 +39,7 @@ export function strokes(ch) {
 /** 하루나 이야기의 끝. sum: [[아이콘, 글], ...], acts: [[단추 글, 할 일], ...], remark: 형사의 한마디 (늦게 올 수 있는 약속), met: 그 밑에 놓이는 만난 사람들 {lead, pairs: [[이름, 이름], ...], tail}. 치우는 함수를 돌려준다.
  *  키보드로 치듯 자음과 모음이 하나씩 나온다: 제목 → sum → note → 한마디 → 만난 사람들 → 단추. 누르면 바로 다 나온다. 한마디가 늦으면 단추가 먼저 나온다 */
 export function dayEnd({ title, sum, note = '', remark = null, met = null, acts = [] }) {
-  const people = met ? [met.lead, ...met.pairs.map((p) => p.join(' ─ ')), ...(met.tail ? [met.tail] : [])] : [];
+  const people = met ? [met.lead, ...met.pairs.map((p) => tr('met.pair', ...p)), ...(met.tail ? [met.tail] : [])] : [];
   const d = document.createElement('div'); d.className = 'end'; stage.append(d);
   d.innerHTML = `<b class="ticket"></b><p class="sum">${sum.map(([i]) => `<span class="wait">${ico(i)}<span></span></span>`).join('')}</p>${note ? '<p class="muted"></p>' : ''}${remark ? '<p class="remark" aria-live="polite"></p>' : ''}${met ? `<div class="met">${people.map(() => '<p></p>').join('')}</div>` : ''}<p class="acts wait">${acts.map(([t]) => `<button class="btn">${t}</button>`).join('')}</p>`;
   const $ = (s) => d.querySelector(s); d.querySelectorAll('.acts .btn').forEach((b, i) => { b.onclick = acts[i][1]; });

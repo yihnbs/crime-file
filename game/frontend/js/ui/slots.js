@@ -20,7 +20,7 @@ const put = (tag, cls, text) => Object.assign(document.createElement(tag), { cla
 /** 한 줄: 번호, 사건 이름과 어디까지 했나, 저장한 때 */
 function row(n, d) {
   const b = document.createElement('button'); b.type = 'button'; b.className = `btn slot${d ? '' : ' empty'}`; b.dataset.n = n;
-  const where = d && d.state.phase !== 'evening' && !d.state.ending && PLACES[d.spot?.place]?.name;
+  const where = d && d.state.phase !== 'evening' && !['night', 'end'].includes(d.state.beat?.kind) && d.state.beat?.time !== 'night' && !d.state.ending && PLACES[d.spot?.place]?.name;
   b.append(put('i', 'no', n > 0 ? n : tr('slots.auto')), put('span', 'what', d ? CASE[d.case] : tr('slots.empty')), put('time', '', d ? clock(d.time) : ''), put('small', '', d ? [about(d), where].filter(Boolean).join(' · ') : '')); return b;
 }
 

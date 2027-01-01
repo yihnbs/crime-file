@@ -1,5 +1,7 @@
 {
   "BRUISE": {"name": "@", "text": "@"},
+  "PATCH": {"name": "@", "text": "@"},
+  "HAIRTIE": {"name": "@", "text": "@"},
   "CLOTHES": {"name": "@", "text": "@"},
   "FIGHT": {"name": "@", "text": "@"},
   "KEY": {"name": "@", "text": "@"},

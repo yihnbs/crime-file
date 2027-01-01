@@ -36,6 +36,14 @@ def asked(s: GameState, rows: list[dict], typed: str = "") -> None:
                 s.flags.setdefault("asks", {}).setdefault(tid, [now.get(), mine])
 
 
+def folk(s: GameState) -> dict:
+    """마을 사람들 판: 들은 말만. 거짓말인 걸 내가 알아낸 말에만 알아낸 것(truth)이 붙는다"""
+    from .days import holds
+    rows = json.loads((CONTENT_DIR / "village/folk.json").read_text(encoding="utf-8"))
+    told = lambda r: {"text": r["text"], "truth": r["truth"] if "cut" in r and holds(r["cut"], s) else None}      # noqa: E731
+    return {n: {"role": p["role"], "rows": [told(r) for r in p["rows"] if holds(r["when"], s)]} for n, p in rows.items() if n != "//"}
+
+
 def public(content: Content, s: GameState) -> dict:
     notes, when = book(s.flags.get("case") == "village"), s.flags.get("when", {})
     beats = {b["id"]: b for b in content.days.get("beats", [])}
@@ -76,6 +84,7 @@ def public(content: Content, s: GameState) -> dict:
         return {"at": words(n.get("at", {})), "about": words(n.get("about", {})), "age": age and int(age[1]), "kept": s.flags.get("put_away", {}).get(p, [])}
 
     return {
+        "folk": folk(s) if s.flags.get("case") == "village" else None,
         "clues": {c: clue(c) for c in s.clues},
         "said": {t.id: {"got": at(f"t:{t.id}"), "at": where(t), "ask": ask(t.id), "memo": words(notes.get("said", {}).get(t.id, {})), "slip": is_slip(t.id)} for t in s.testimonies},
         "people": {p: person(p) for p in notes["people"]},

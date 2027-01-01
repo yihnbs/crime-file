@@ -13,10 +13,11 @@ const get = async (path) => read(await reach(`/api/w/${path}`));
 export const witness = {
   newGame: () => insist(() => post('new')),
   resume: put,
-  look: async (spot) => { const r = await post('look', { spot }); store.seen.add(spot); return r; },
-  corridor: () => post('corridor'),
+  look: async (spot, fit = false) => { const r = await post('look', { spot, fit }); store.seen.add(spot); return r; },
+  corridor: () => post('corridor'), rookie: () => post('rookie'), rooftop: (spot) => post('roof', { spot }),
   talk: (npc, ask) => post('talk', { npc, ...ask }),
-  recall: (text, proof) => post('recall', { text, proof }),
+  move: async (npc, near) => read(await reach('/api/w/move', { method: 'POST', headers: { 'Content-Type': 'application/json', ...SPEAK }, body: JSON.stringify({ sid: store.sid, npc, near }) })), takeMove: () => post('move/take'),      // 대화 뒤에 인물이 스스로 하는 일 (js/visit.js)
+  recall: (text, proof, piece) => post('recall', { text, proof, piece }),
   questions: () => get(`questions?sid=${encodeURIComponent(store.sid)}`),
   /** 「눈을 감는다」: n장에서 다음 장으로. 두 번 눌러도 한 번만 넘어간다 */
   next: (n) => insist(() => post('next', { n })),

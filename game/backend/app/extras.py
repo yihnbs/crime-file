@@ -6,7 +6,7 @@ AI가 아니라 사람이 쓴 대사만 말한다. 물어볼 화제 목록이 �
 """
 import re
 
-from . import days, weave
+from . import days, dig, jian, weave
 from .content import Content
 from .hear import fits
 from .state import GameState, Testimony
@@ -28,23 +28,25 @@ def _open(t: dict, s: GameState, npc: str) -> bool:
     u = t.get("unlock")
     if t.get("gone"):                            # 그날은 안 묻는 화제 (days.json)
         return False
+    if t.get("typed") and jian.typed(s) and jian.left(s, npc):      # 직접 물어야 들을 수 있는 얘기. 한 번 들으면 단추로 다시 듣는다 (jian.py)
+        return False
     if not u:
         return True
     if "heard" in u:
-        return u["heard"] in _heard(s, npc)
+        return u["heard"] in s.flags.get("heard", {}).get(npc, [])
     if "flag" in u:
         return bool(s.flags.get(u["flag"]))
     if "clue" in u:
         return u["clue"] in s.clues
     if "broken" in u:
-        return u["broken"] in _broken(s, npc)
+        return u["broken"] in s.flags.get("xbroken", {}).get(npc, [])
     return False
 
 
 def topics(content: Content, s: GameState, npc: str) -> list[dict]:
     """열린 화제. new = 뒤늦게 열렸는데 아직 안 들은 화제 (✦ 표시)."""
-    heard = _heard(s, npc)
-    return [{"id": t["id"], "label": t["label"], "heard": t["id"] in heard,
+    heard = s.flags.get("heard", {}).get(npc, [])      # 읽기만 한다. 화면에 알릴 것을 세다가 저장 기록이 바뀌지 않게
+    return [{"id": t["id"], "label": t["label"], **dig.word(t["label"]), "heard": t["id"] in heard,
              "new": bool(t.get("unlock")) and t["id"] not in heard}
             for t in content.extras[npc]["topics"] if _open(t, s, npc) and not days.stale(s, npc, t["id"])]
 
@@ -107,6 +109,8 @@ def talk(content: Content, s: GameState, npc: str, topic: str | None = None,
         t = next((t for t in x["topics"] if t["id"] == topic), None)
         if not t or not _open(t, s, npc):
             raise KeyError(topic)
+        if "enter" in t:                         # 물으면 장면이 시작된다
+            return {"lines": [], "face": 0, "topics": topics(content, s, npc), "new_testimonies": [], "contradiction": False, "then": [], "enter": t["enter"]}
         lines, follow = t["again"] if topic in _heard(s, npc) and "again" in t else t["lines"], t.get("then", [])      # again: 한 번 더 물으면 하는 말
         if topic not in _heard(s, npc):
             _heard(s, npc).append(topic)

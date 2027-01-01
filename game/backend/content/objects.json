@@ -9,7 +9,7 @@
   "clock": {"id": "clock", "name": "@", "place": "office", "clue": null, "text": "@"},
   "gate": {"id": "gate", "name": "@", "place": "office", "clue": null, "text": "@"},
   "balloons": {"id": "balloons", "name": "@", "place": "office", "clue": null, "text": "@"},
-  "server_door": {"id": "server_door", "name": "@", "place": "office", "clue": null, "text": "", "then": [
+  "server_door": {"id": "server_door", "name": "@", "place": "office", "clue": null, "text": "", "again": [{"who": "", "text": "@"}, {"who": "jiho", "text": "@", "face": "nervous"}], "then": [
     {"who": "", "text": "@"},
     {"who": "me", "text": "@"},
     {"who": "jiho", "text": "@"},

@@ -1,0 +1,230 @@
+{
+ "//": "수사 기록의 「마을 사람들」 판. 얼굴은 늘 있고, 말은 내가 직접 들은 것만 붙는다 (when). 내가 거짓말인 걸 알아낸 뒤에만 줄을 긋고 (cut) 알아낸 것을 (truth) 아래에 적는다. 무엇이 수상한지는 먼저 안 적는다.",
+ "chunho": {
+  "role": "밥하는 마을 이장",
+  "rows": [
+   {
+    "when": {
+     "said": "v_family"
+    },
+    "text": "할머니가 우리 어머니야.",
+    "cut": {
+     "clue": "V_LETTER"
+    },
+    "truth": "식당이 망해서 온 사람이다."
+   },
+   {
+    "when": {
+     "said": "x_chunho_girl"
+    },
+    "text": "가고 싶다는데 어떡해."
+   },
+   {
+    "when": {
+     "said": "v3_wash"
+    },
+    "text": "혜숙이랑 설거지했어.",
+    "cut": {
+     "clue": "V_CALLS"
+    },
+    "truth": "정류장에서 딸에게 전화했다."
+   }
+  ]
+ },
+ "hyesuk": {
+  "role": "민박집 주인",
+  "rows": [
+   {
+    "when": {
+     "said": "x_hyesuk_girl"
+    },
+    "text": "자느라 배웅도 못 했네."
+   },
+   {
+    "when": {
+     "clue": "V_LETTER"
+    },
+    "text": "하루만 있다 가려고 했어."
+   },
+   {
+    "when": {
+     "said": "v3_wash_h"
+    },
+    "text": "이장님이랑 설거지했어.",
+    "cut": {
+     "clue": "V_CALLS"
+    },
+    "truth": "이장님은 정류장에 있었다."
+   }
+  ]
+ },
+ "eunchan": {
+  "role": "버스 기사",
+  "rows": [
+   {
+    "when": {
+     "said": "v_rode"
+    },
+    "text": "첫차에 태워 줬어요.",
+    "cut": {
+     "clue": "V_SEEN"
+    },
+    "truth": "첫차에는 아무도 안 탔다."
+   },
+   {
+    "when": {
+     "said": "x_eunchan_thu"
+    },
+    "text": "목요일 밤엔 일찍 잤어요.",
+    "cut": {
+     "clue": "V_SEEN"
+    },
+    "truth": "버스에서 짐을 쌌다."
+   }
+  ]
+ },
+ "malsuk": {
+  "role": "뜨개질하는 할머니",
+  "rows": [
+   {
+    "when": {
+     "said": "x_malsuk_girl"
+    },
+    "text": "여섯 시 반에 우리 집에 왔어.",
+    "cut": {
+     "clue": "V_SCARF"
+    },
+    "truth": "금요일 아침에는 아무도 안 왔다."
+   },
+   {
+    "when": {
+     "clue": "V_LETTER"
+    },
+    "text": "며느리 눈치가 보였어."
+   },
+   {
+    "when": {
+     "said": "v3_slept"
+    },
+    "text": "우리 넷은 일찍 잤어.",
+    "cut": {
+     "clue": "V_SCARF"
+    },
+    "truth": "넷이 모여 목도리를 줬다."
+   }
+  ]
+ },
+ "suncheol": {
+  "role": "혼자 장기 두는 할아버지",
+  "rows": [
+   {
+    "when": {
+     "said": "x_suncheol_girl"
+    },
+    "text": "우리 집에서 물 마시고 갔어.",
+    "cut": {
+     "clue": "V_SCARF"
+    },
+    "truth": "금요일 아침에는 아무도 안 왔다."
+   },
+   {
+    "when": {
+     "clue": "V_LETTER"
+    },
+    "text": "형이 오지 말라고 하데."
+   }
+  ]
+ },
+ "boksun": {
+  "role": "저녁마다 밥을 뜬다",
+  "rows": [
+   {
+    "when": {
+     "said": "v_eleven"
+    },
+    "text": "임자 있어. 다 오면 먹어야지."
+   },
+   {
+    "when": {
+     "said": "v2_son"
+    },
+    "text": "나는 아들이 없어."
+   }
+  ]
+ },
+ "gapsu": {
+  "role": "감자 농사짓는 아저씨",
+  "rows": [
+   {
+    "when": {
+     "said": "x_gapsu_girl"
+    },
+    "text": "여섯 시 반에 우리 집에 왔어.",
+    "cut": {
+     "clue": "V_SCARF"
+    },
+    "truth": "금요일 아침에는 아무도 안 왔다."
+   },
+   {
+    "when": {
+     "clue": "V_LETTER"
+    },
+    "text": "회사에서 잘렸어."
+   }
+  ]
+ },
+ "jeongsik": {
+  "role": "뭐든 고치는 아저씨",
+  "rows": [
+   {
+    "when": {
+     "told": {
+      "jeongsik": "native"
+     }
+    },
+    "text": "할아버지 때부터 살았어요.",
+    "cut": {
+     "clue": "V_LETTER"
+    },
+    "truth": "이혼하고 온 사람이다."
+   },
+   {
+    "when": {
+     "said": "x_jeongsik_girl"
+    },
+    "text": "우리 집에 인사하러 왔어요.",
+    "cut": {
+     "clue": "V_SCARF"
+    },
+    "truth": "금요일 아침에는 아무도 안 왔다."
+   }
+  ]
+ },
+ "tak": {
+  "role": "길 건너 파출소",
+  "rows": [
+   {
+    "when": {
+     "said": "x_tak_girl"
+    },
+    "text": "집에 갔다던데."
+   },
+   {
+    "when": {
+     "said": "v3_none"
+    },
+    "text": "파출소엔 아무도 안 왔어.",
+    "cut": {
+     "flag": "tak_told"
+    },
+    "truth": "지안이 왔었다."
+   },
+   {
+    "when": {
+     "flag": "tak_told"
+    },
+    "text": "나는 경찰이 아니거든."
+   }
+  ]
+ }
+}

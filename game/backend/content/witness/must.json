@@ -23,29 +23,28 @@
   "lead": "@",
   "must": [
    {
-    "id": "doyun",
+    "id": "people",
     "when": {
-     "told": {
-      "doyun": null
-     }
-    },
-    "hint": "@"
-   },
-   {
-    "id": "sera",
-    "when": {
-     "told": {
-      "sera": null
-     }
-    },
-    "hint": "@"
-   },
-   {
-    "id": "mansu",
-    "when": {
-     "told": {
-      "mansu": null
-     }
+     "any": [
+      {
+       "told": {
+        "doyun": null,
+        "sera": null
+       }
+      },
+      {
+       "told": {
+        "doyun": null,
+        "mansu": null
+       }
+      },
+      {
+       "told": {
+        "sera": null,
+        "mansu": null
+       }
+      }
+     ]
     },
     "hint": "@"
    },

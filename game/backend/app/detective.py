@@ -194,6 +194,7 @@ class Talk(Desk):
         self.looks, self.heard, self.picky, self.refused = 0, [], True, False
         self.start = time.monotonic()
         self.out: NpcReply | None = None
+        self.odd: set[str] = set()                           # 내가 더 묻고 있는 이상한 말 (witness.py _answer)
         self.mark: dict = {}
 
     # ---------------- 프롬프트에 더할 것
@@ -352,7 +353,7 @@ class Talk(Desk):
         ground = self.grounds(other_from)
         move = {"lie": lie_change if clash or lie_change < 0 else 0, "blank": blank_change, "other": other_change if ground or other_change < 0 else 0}
         move = {k: max(-MOVE, min(MOVE, v)) if why else 0 for k, v in move.items()}
-        ok = {f["id"] for f in rules.allowed_facts(self.w.content, self.s, "det")}
+        ok = {f["id"] for f in rules.allowed_facts(self.w.content, self.s, "det")} | set(self.w.unsaid(self.s, "det")) | self.odd
         self.out = NpcReply(**say | {"reveals": [i for i in say["reveals"] if i in ok]}, line=line, thought=why)
         self.mark = {"line": line, "move": move, "why": why if any(move.values()) else None, "used": ground if move["other"] > 0 else [], "clash": [n for n in clash_words if n in self.seen] if clash else [],
                      "question": question if len(plain(question)) >= 4 and plain(question) in plain(line) else "", "again": question_again, "answered": left_answered}
@@ -473,7 +474,7 @@ class Detective:
                 desk.decide([other["n"]], t["change"], t["note"], "confront", t["ask"].format(quote=other["text"][:40]), t["id"])
                 return
         open_ = [x for x in new if x["to"] == "det"]
-        gain = min(10, 6 * sum("clue" in x for x in open_) + 3 * sum("text" in x for x in open_))
+        gain = min(10, 3 * sum("text" in x for x in open_))      # 내민 것의 무게는 그 자리에서 쟀다 (weigh)
         desk.decide([], gain, c["note_open"] if gain else c["note_quiet"], "wait", "")
 
     # ------------------------------------------------------------------ 따져 물은 뒤
@@ -485,6 +486,16 @@ class Detective:
         belief = max(0, min(100, f["belief"] + {"stand": -4, "fix": 6, "silent": -6, "told": 3}[how]))
         self.w.store.put_casefile(s.sid, f | {"ask": None, "belief": belief, "delta": belief - f["belief"]})
         return [{"face": 1 if how in ("stand", "silent") else 0, "text": self.w.case["reply"][how]}]
+
+    def weigh(self, s: GameState, clue: str) -> None:
+        """내가 내민 것이 나에게 불리하면 의심이 깊어지고, 내 말을 받쳐 주면 믿는다 (detective.json 의 weigh). 같은 것은 한 번만. 막히는 것은 없고 형사의 태도만 바뀐다"""
+        had = s.flags.setdefault("weighed", [])
+        if clue in had or not (d := self.w.case["weigh"].get(clue)):
+            return
+        had.append(clue)
+        f = self.file(s.sid)
+        belief = max(0, min(100, f["belief"] + d))
+        self.w.store.put_casefile(s.sid, f | {"belief": belief, "delta": belief - f["belief"]})
 
     def mind(self, s: GameState) -> list[str]:
         """형사와 직접 얘기할 때 AI 에게 더 알려 주는 것: 지금 판단, 방금 따져 물은 것"""

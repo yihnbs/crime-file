@@ -2,7 +2,7 @@
 import { tr } from '../i18n.js';
 import { bgm, sfx } from '../audio.js';
 import { choose } from '../ui/home.js';
-import { letters } from '../ui/kit.js';
+import { dusk, letters } from '../ui/kit.js';
 
 const W = 640; const H = 360; const root = document.getElementById('wtitle'); const g = root.querySelector('canvas').getContext('2d');
 const B4 = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5]; const clamp = (v) => Math.max(0, Math.min(1, v));
@@ -11,8 +11,9 @@ let A = null; let raf = 0; let beat = -1;
 const drops = Array.from({ length: 130 }, (_, i) => ({ x: Math.random() * 700, y: Math.random() * H, v: 300 + (i % 3) * 170 }));
 const ready = (async () => {
   const [bg, l1, l2, l3] = await Promise.all([img('m1'), ...[tr('wtitle.0'), tr('wtitle.1'), tr('wtitle.2')].map((t) => letters(t, { k: 3, fill: '#f4fbf8', edge: '#0a1a22', shade: '#04060f' }))]);
-  const night = document.createElement('canvas'); night.width = W; night.height = H; const p = night.getContext('2d'); p.drawImage(bg, 0, 0); p.fillStyle = 'rgba(5, 14, 26, .5)'; p.fillRect(0, 0, W, H);
-  p.fillStyle = '#050b16'; for (let y = 0; y < H; y += 2) for (let x = 0; x < W; x += 2) if (clamp(1.15 - x / 330) > (B4[((y >> 1) & 3) * 4 + ((x >> 1) & 3)] + 0.5) / 16) p.fillRect(x, y, 2, 2);
+  const night = document.createElement('canvas'); night.width = W; night.height = H; const p = night.getContext('2d'); p.drawImage(bg, 0, 0); p.fillStyle = 'rgba(5, 14, 26, .18)'; p.fillRect(0, 0, W, H);
+  dusk(p, [5, 11, 22], (x) => Math.min(0.9, 1.02 - x / 330));                                       // 제목 뒤
+  dusk(p, [5, 11, 22], (x, y) => Math.min(0.6, (y - 300) / 90) * clamp(1.3 - x / 420));      // 메뉴 뒤
   A = { night, l1, l2, l3 };
 })().catch((e) => console.warn('목격자 첫 화면 그림을 못 불러왔다', e));
 

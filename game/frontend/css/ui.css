@@ -18,8 +18,8 @@ body.village #hud { --rail: #2a1c14e6; --rule: #7a5634; }
 .hud-left > span:not(.date) { display: flex; align-items: center; gap: calc(3 * var(--u)); font: var(--s) / 1 var(--font-small); color: var(--pale); white-space: nowrap; }
 /* 생명칸. #hud 가 없는 화면에서는 같은 자리에 #lives 가 선다 (js/ui/lives.js) */
 #lives { position: absolute; z-index: 31; left: calc(6 * var(--u)); top: calc(5 * var(--u)); height: calc(18 * var(--u)); padding: 0 calc(8 * var(--u)); display: flex; align-items: center; gap: calc(3 * var(--u)); background: var(--haze); font: var(--s) / 1 var(--font-small); color: var(--pale); white-space: nowrap; pointer-events: none; }
-#lives.hidden, #stage:has(#hud:not(.hidden)) #lives, #stage:has(:is(.modal:not(#recall), #film):not(.hidden)) #lives, #stage:has(.end) #lives { display: none; }
-#stage:has(#whud:not(.hidden)) #lives { left: 0; top: 0; height: calc(20 * var(--u)); background: none; }
+#lives.hidden, #stage:has(#hud:not(.hidden)) #lives, #stage:has(:is(.modal:not(#recall), #film, #roof, #fit):not(.hidden)) #lives, #stage:has(.end) #lives { display: none; }
+#stage:has(#whud:not(.hidden)) #lives { left: 0; top: 0; height: calc(20 * var(--u)); } #stage:has(#whud:not(.hidden)):not(:has(#dialog:not(.hidden))) #lives { background: none; }   /* 대화 중에는 위쪽 띠가 걷히니 글자에 바탕을 남긴다 */
 .lives > span { margin-right: calc(2 * var(--u)); } #lives .lives { display: flex; align-items: center; gap: calc(3 * var(--u)); } #lives .date { margin-right: calc(8 * var(--u)); } #lives .date:empty { display: none; }
 :is(.lives, #lives) .ico.gone { animation: burnout .75s steps(1) both; }                        /* 한 칸 줄면 전구 하나가 깜빡이다 나간다 */
 @keyframes burnout { 0%, 24%, 44% { background-image: var(--lit); filter: brightness(1.5); } 12%, 34%, 56% { background-image: var(--art); filter: none; } 60% { background-image: var(--lit); filter: brightness(.7); } 70% { background-image: var(--art); filter: none; } }
@@ -38,6 +38,8 @@ body.village #hud { --rail: #2a1c14e6; --rule: #7a5634; }
   linear-gradient(var(--c) 0 0) 0 0 / var(--l) var(--w), linear-gradient(var(--c) 0 0) 0 0 / var(--w) var(--l), linear-gradient(var(--c) 0 0) 100% 0 / var(--l) var(--w), linear-gradient(var(--c) 0 0) 100% 0 / var(--w) var(--l),
   linear-gradient(var(--c) 0 0) 0 100% / var(--l) var(--w), linear-gradient(var(--c) 0 0) 0 100% / var(--w) var(--l), linear-gradient(var(--c) 0 0) 100% 100% / var(--l) var(--w), linear-gradient(var(--c) 0 0) 100% 100% / var(--w) var(--l); background-repeat: no-repeat; }
 #marks i { position: absolute; width: calc(15 * var(--u)); height: calc(8 * var(--u)); transform: translate(-50%, calc(-100% - 2 * var(--u))); background: repeating-linear-gradient(90deg, var(--pale) 0 calc(2 * var(--u)), transparent 0 calc(4 * var(--u))) calc(3 * var(--u)) calc(3 * var(--u)) / calc(10 * var(--u)) calc(2 * var(--u)) no-repeat, var(--haze); }
+#marks i.call { --k: calc(3 * var(--u)); width: calc(17 * var(--u)); height: calc(11 * var(--u)); box-sizing: border-box; transform: translate(-50%, calc(-100% - 4 * var(--u))); background: repeating-linear-gradient(90deg, #14182c 0 calc(2 * var(--u)), transparent 0 calc(5 * var(--u))) center / calc(12 * var(--u)) calc(2 * var(--u)) no-repeat, #f0f0e8; background-position: calc(3 * var(--u)) center, 0 0; box-shadow: 0 calc(-1 * var(--u)) #14182c, 0 var(--u) #14182c, calc(-1 * var(--u)) 0 #14182c, var(--u) 0 #14182c; }
+#marks i.call::after { content: ''; position: absolute; left: calc(50% - 2.5 * var(--u)); top: 100%; width: calc(5 * var(--u)); height: calc(3 * var(--u)); background: linear-gradient(#f0f0e8, #f0f0e8) center top / calc(3 * var(--u)) var(--u) no-repeat, linear-gradient(#f0f0e8, #f0f0e8) center var(--u) / var(--u) var(--u) no-repeat, #14182c; clip-path: polygon(0 0, 100% 0, 100% 33.3%, 80% 33.3%, 80% 66.6%, 60% 66.6%, 60% 100%, 40% 100%, 40% 66.6%, 20% 66.6%, 20% 33.3%, 0 33.3%); }
 /* AI 가 붙은 사람: 머리 위의 초록 전구 (assets/bulb.png, 세 칸: 은은하게·밝게·반짝) 와 오른쪽 위의 설명 */
 #bulbs i, #agents i { flex: none; width: calc(21 * var(--u)); height: calc(23 * var(--u)); background: url(../assets/bulb.png) 0 0 / calc(63 * var(--u)) calc(23 * var(--u)) no-repeat; image-rendering: pixelated; animation: bulb 2.4s steps(1) infinite; }
 #bulbs i { position: absolute; transform: translate(-50%, calc(-100% + 3 * var(--u))); } #bulbs i:nth-child(2n) { animation-delay: -.9s; } #bulbs i:nth-child(3n) { animation-delay: -1.6s; }
@@ -50,7 +52,7 @@ body.village #hud { --rail: #2a1c14e6; --rule: #7a5634; }
 @keyframes flag { from { transform: translate(-50%, -50%) scale(1.8); } 60% { opacity: 1; } to { transform: translate(-50%, -50%) scale(.6); opacity: 0; } }
 
 /* 조작 안내: 아래쪽에 잠깐 */
-#stage:has(.modal:not(.hidden)) :is(#hud, #prompt, #aim, #marks, #bulbs, #agents), #stage:has(:is(#dialog, #film):not(.hidden)) :is(#marks, #bulbs, #agents), #stage:has(#panel:not(.hidden)) #agents, #stage:has(#dialog:not(.hidden)) :is(.hud-right, .rail, #hud::after) { visibility: hidden; }
+#stage:has(.modal:not(.hidden)) :is(#hud, #prompt, #aim, #marks, #bulbs, #agents), #stage:has(:is(#dialog, #film, #roof, #fit):not(.hidden)) :is(#marks, #bulbs, #agents), #stage:has(#panel:not(.hidden)) #agents, #stage:has(#dialog:not(.hidden)) :is(.hud-right, .rail, #hud::after) { visibility: hidden; }
 @keyframes rise { from { transform: translateY(100%); } }
 
 /* ---------- 대화창 ---------- */
@@ -62,13 +64,15 @@ body.village #hud { --rail: #2a1c14e6; --rule: #7a5634; }
 @keyframes pop { from { transform: translateY(calc(8 * var(--u))); opacity: 0; } }
 #dialog .box { position: absolute; left: calc((var(--side) + 17) * var(--u)); right: calc((var(--side) + 17) * var(--u)); bottom: calc(9 * var(--u)); min-height: calc(66 * var(--u)); pointer-events: auto; padding: calc(9 * var(--u)) calc(14 * var(--u)) calc(6 * var(--u)); color: var(--light); }
 #dialog.with-portrait .box { left: calc((var(--side) + 126) * var(--u)); right: calc(var(--side) * var(--u)); min-height: calc(var(--tall) * var(--u)); }
-#dialog.with-portrait:has(.talk.hidden) .box { min-height: calc(66 * var(--u)); }
 #dialog .name { font: var(--t) / 1 var(--font-title); color: var(--sky); margin-bottom: calc(5 * var(--u)); min-height: var(--t); }
 #dialog .left { position: absolute; top: calc(10 * var(--u)); right: calc(14 * var(--u)); color: var(--slate); font: var(--s) / 1 var(--font-small); white-space: nowrap; }
 #dialog .name:empty, #dialog:has(.talk.hidden) .left { display: none; }
 #dialog .text { min-height: calc(2.6 * var(--b)); white-space: pre-wrap; word-break: keep-all; overflow-wrap: anywhere; }
 #dialog .next { position: absolute; right: calc(9 * var(--u)); bottom: calc(8 * var(--u)); animation: nudge-down .8s steps(1) infinite; }
 @keyframes nudge-down { 50% { transform: translateY(calc(2 * var(--u))); } }
+/* 발표용: AI 가 고른 도구가 차례로 켜진다 (주소 끝에 ?ai=1) */
+#dialog .trail:empty { display: none; } #dialog:has(.trail:not(:empty)) .name { display: inline-block; margin-right: calc(12 * var(--u)); } #dialog:has(.trail:not(:empty)) .name::after { display: none !important; } #dialog .trail { display: inline-block; font: var(--t) / 1 var(--font-title); color: var(--slate); white-space: nowrap; } #dialog .trail span { margin-right: calc(10 * var(--u)); opacity: .6; } #dialog .trail .step { margin-right: 0; } #dialog .trail .on { color: var(--lamp); opacity: 1; } #dialog .trail .ico { margin-right: calc(3 * var(--u)); vertical-align: calc(-.5 * var(--u)); }
+#dialog .trail .step:not(:first-child)::before { content: '▸'; margin: 0 calc(5 * var(--u)); } #dialog .trail .step + .rest { margin-left: calc(12 * var(--u)); } #dialog:has(.trail:not(:empty)) .left { top: calc(-14 * var(--u)); right: 0; padding: calc(2 * var(--u)) calc(4 * var(--u)); background: var(--haze); }
 /* 생각하는 중: 네모 점 셋이 하나씩 켜진다 */
 #dialog.thinking .text::after { content: ''; display: inline-block; vertical-align: calc(1 * var(--u)); height: calc(3 * var(--u)); background: repeating-linear-gradient(90deg, var(--pale) 0 calc(3 * var(--u)), transparent 0 calc(8 * var(--u))); animation: mull 1.2s steps(4) infinite; }
 @keyframes mull { from { width: 0; } to { width: calc(32 * var(--u)); } }
@@ -85,7 +89,8 @@ body.village #hud { --rail: #2a1c14e6; --rule: #7a5634; }
 #dialog .talk:has(.field:not(:placeholder-shown)) :is(.choices, .row) .btn:not(:hover) { color: #6a78ac; } #dialog .talk:has(.field:not(:placeholder-shown)) :is(.choices, .row) .btn:hover { color: var(--pale); }
 #dialog .ai { font: var(--s) / 1 var(--font-small); color: var(--slate); } #dialog .ai.lost { color: var(--red); } #dialog .ai:empty { display: none; }
 #dialog .topic.heard { color: #8f9cca; } #dialog .topic.heard.cur { color: var(--lamp); }
-#dialog .topic.heard::after { content: '✓'; } .btn.new::after, .new-tag { content: 'NEW'; font: var(--s) / 1 var(--font-small); color: var(--lamp); }
+#dialog .choices[data-cap] .mind { order: -1; flex-basis: 100%; } #dialog .choices[data-cap]::before { content: attr(data-cap); align-self: center; font: var(--s) / 1 var(--font-small); color: var(--slate); } #dialog .choices .topic.dug:not(.cur, .heard) { color: var(--lamp); } #dialog .topic.dug { text-decoration: underline; text-decoration-thickness: calc(1 * var(--u)); text-underline-offset: calc(2 * var(--u)); } #dialog .choices[data-cap] .topic.heard:not(.cur) { color: #5d6a94; } #dialog .text u { color: var(--lamp); text-decoration-thickness: calc(1 * var(--u)); text-underline-offset: calc(2 * var(--u)); }
+#dialog.answer .topic.heard::after { content: '✓'; } .btn.new:not(.topic)::after, .new-tag { content: 'NEW'; font: var(--s) / 1 var(--font-small); color: var(--lamp); }
 #dialog.extra :is(.share, .open-lt, .left), #dialog .open-nb { display: none; } #dialog.answer.tools :is(.open-nb, .open-lt) { display: flex; }   /* tools: 고르는 동안 수첩과 노트북을 펴 볼 수 있다 (지목) */
 #dialog:not(.interro) .hint, #dialog.interro .bye kbd { display: none; }      /* 심문은 Esc 로 안 끝난다: 끝내기를 골라 Enter */
 #dialog.told .free { display: none; }
@@ -97,10 +102,11 @@ body.village #hud { --rail: #2a1c14e6; --rule: #7a5634; }
 #dialog .on-call:not(.hidden) { display: inline-flex; align-items: center; gap: calc(4 * var(--u)); font: var(--s) / 1 var(--font-small); color: #6fe0a0; }
 #phone { position: absolute; z-index: 30; left: calc(250 * var(--u)); bottom: calc(-4 * var(--u)); width: calc(140 * var(--u)); height: calc(168 * var(--u)); image-rendering: pixelated; pointer-events: none; transform: translateY(100%); }
 #phone.in { transform: none; transition: transform .3s steps(6); animation: buzz .16s steps(1) .3s infinite; }
+#stage:has(#dialog:not(.hidden):not(.hush)) #phone { z-index: 19; bottom: calc(58 * var(--u)); }      /* 말이 떠 있는 동안 울리면 대사창 뒤에서 올라와 글을 안 가린다 */
 @keyframes buzz { 50% { translate: calc(2 * var(--u)) 0; } }
 #phone.up { transform: translate(calc(70 * var(--u)), calc(-150 * var(--u))) rotate(18deg); opacity: 0; transition: transform .4s steps(7), opacity .12s steps(2) .28s; }
 /* 이야기나 심문 중의 저장 단추 */
-#keep { position: absolute; z-index: 21; top: 0; right: calc(8 * var(--u)); height: calc(20 * var(--u)); font: var(--b) / 1 var(--font); color: var(--pale); } #keep.hidden { display: none; }
+#keep { position: absolute; z-index: 21; top: 0; right: calc(8 * var(--u)); height: calc(20 * var(--u)); font: var(--b) / 1 var(--font); color: var(--pale); } #keep.hidden { display: none; } :is(#stage:not(:has(:is(#hud, #whud):not(.hidden))), #stage:has(#whud:not(.hidden)):has(#dialog:not(.hidden))) #keep { background: var(--haze); padding-inline: calc(6 * var(--u)); }
 /* 봉투 붙이기 (js/ui/seal.js) */
 #seal { position: absolute; z-index: 30; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; } #seal canvas { width: calc(340 * var(--u)); height: calc(260 * var(--u)); image-rendering: pixelated; }
 #seal p { margin: 0; display: flex; gap: calc(5 * var(--u)); align-items: center; color: var(--lamp); font: var(--b) / 1.3 var(--font); } #seal p.off { visibility: hidden; }
@@ -216,7 +222,7 @@ body.village #hud { --rail: #2a1c14e6; --rule: #7a5634; }
 #panel { z-index: 15; }
 #black { z-index: 18; }
 #dialog { z-index: 20; }
-.modal { z-index: 30; } #slots { z-index: 43; }
+.modal { z-index: 30; } #stage:has(#laptop:not(.hidden)) #closeup { z-index: 31; } #slots { z-index: 43; }
 #title { z-index: 40; }
 .end { z-index: 42; }      /* 저장 칸(#slots)이 위에 뜨게 */
 
@@ -248,11 +254,14 @@ body.village #hud { --rail: #2a1c14e6; --rule: #7a5634; }
 #title canvas { position: absolute; inset: 0; width: 100%; height: 100%; image-rendering: pixelated; opacity: 0; transition: opacity .9s ease-out; }
 #title.on canvas { opacity: 1; }
 /* 글자 자리: 멎은 심전도 선(세로 44%) 바로 위와 아래. 로고는 캔버스가 그린다 */
-#title .en, #title .sub, #title .menu { position: absolute; left: 4.8%; }
+#title .en, #title .sub { position: absolute; left: 4.8%; }
 #title .en { top: 40.1%; font-family: var(--font-title); font-size: 1.171875cqw; letter-spacing: .82cqw; color: #8ea8e2; opacity: 0; transition: opacity .8s 1s; }
 #title .sub { top: 45.8%; margin: 0; font-size: 1.7578cqw; min-height: 2cqw; text-shadow: .16cqw .16cqw 0 #04060f, -.16cqw .16cqw 0 #04060f, .16cqw -.16cqw 0 #04060f, -.16cqw -.16cqw 0 #04060f; opacity: 0; transition: opacity .8s 1.2s; }
 #title.on .en, #title.on .sub { opacity: 1; }
-#title .menu { top: 83.6%; height: 11.8%; display: flex; flex-direction: column; justify-content: center; align-items: flex-start; opacity: 0; transition: opacity .4s .5s; }   /* 왼쪽 옥상의 어두운 벽 위 */
+/* 세 사건의 첫 화면 메뉴는 자리, 글자 크기, 줄 간격이 같다 (색만 다르다) */
+:is(#title, #vtitle, #wtitle) .menu { position: absolute; left: 3.8%; bottom: 5%; display: flex; flex-direction: column; align-items: flex-start; }
+:is(#title, #vtitle, #wtitle) .menu .start { font: var(--T) / 1.4 var(--font-title); }
+#title .menu { opacity: 0; transition: opacity .4s .5s; }
 #title.on .menu { opacity: 1; }
 :is(#title, #home) .start { margin: 0; outline: 0; padding: 0 .4cqw; cursor: pointer; font-family: var(--font-title); font-size: 1.7578cqw; font-weight: normal; line-height: 1.25; color: #b9c8f0; background: none; border: 0; border-radius: 0; white-space: nowrap; }
 :is(#title, #home) .start i { font-style: normal; color: #ff4d55; margin-right: .5cqw; visibility: hidden; }
@@ -284,7 +293,7 @@ body.village #hud { --rail: #2a1c14e6; --rule: #7a5634; }
 #stage.t-large :is(#records, #laptop) { --dot: 9.75; --dot-small: 8.25; --dot-big: 13; }
 #stage:is(.t-small, .t-mid) #notebook .board { --dot: 11.25; --dot-small: 9; --dot-title: 11.25; --dot-big: 15; }
 /* ---------------------------------------------------------------- 가장 크게 (작은 창에서 '크게'): 읽는 글만 한 단계 키운다. 크기는 도트 글씨가 딱 맞는 칸 수 */
-#stage.big :is(#dialog, #prompt, #toast, #closeup, #panel, #hud, #whud, #agents, #log, #recall, #film, #home .ai-note, #notebook .read, #notebook .foot, #wbook .low) { --b: calc(15 * var(--u)); --s: calc(12 * var(--u)); --t: calc(15 * var(--u)); }
+#stage.big :is(#dialog, #prompt, #toast, #closeup, #panel, #hud, #whud, #agents, #log, #recall, #film, #roof, #fit, #home .ai-note, #notebook .read, #notebook .foot, #wbook .low) { --b: calc(15 * var(--u)); --s: calc(12 * var(--u)); --t: calc(15 * var(--u)); }
 #stage.big #notebook .foot { --s: calc(11 * var(--u)); } #stage.big #dialog .text { line-height: 1.35; } #stage.big #panel { width: calc(224 * var(--u)); }
 /* 이름과 낱말이 긴 언어: 사람 이름 칸과 AI 모니터를 넓힌다 */
 html:not([lang=ko]) #panel { width: calc(204 * var(--u)); } html:not([lang=ko]) #stage.big #panel { width: calc(236 * var(--u)); } html:not([lang=ko]) #stage:has(#dialog:not(.hidden)):has(#panel:not(.hidden)) #toast { right: calc(214 * var(--u)); }

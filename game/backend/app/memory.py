@@ -82,6 +82,7 @@ def cosine(a: list[float], b: list[float]) -> float:
 
 
 class Memory:
+    guests: tuple = ()      # 이 사건의 인물 칸에는 없지만 서랍이 따로 있는 사람들: 마을 아홉 명 (app/village_minds.py)
     diary = None      # 놀면서 생긴 기억을 서버 밖에도 적어 두는 곳 (app/cloud.py). 서버가 여러 대이거나 자주 꺼질 때만 쓴다
 
     def __init__(self, content: Content, embedder, path: str | None = None, client=None):
@@ -160,7 +161,7 @@ class Memory:
         """한 판에서 인물들이 새로 기억한 것을 다른 판으로 베낀다 (저장 칸)."""
         if self.diary:
             return self.diary.copy_notes(old, new)
-        for nid in self.content.characters:
+        for nid in [*self.content.characters, *self.guests]:
             col = self._col(f"mem_{nid}")
             got = col.get(where={"sid": old}, include=["documents", "embeddings", "metadatas"])
             if got["ids"]:
@@ -170,7 +171,7 @@ class Memory:
     def forget(self, sid: str) -> None:
         if self.diary:
             self.diary.drop_notes(sid)
-        for nid in self.content.characters:
+        for nid in [*self.content.characters, *self.guests]:
             self._col(f"mem_{nid}").delete(where={"sid": sid})
 
     def search_docs(self, query: str, k: int = 6) -> list[dict]:

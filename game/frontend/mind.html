@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><title>AI 생각 과정 · WHO LIED?</title>
+<style>
+@font-face { font-family: G14; src: url(assets/fonts/Galmuri14.woff2) format('woff2'); }
+@font-face { font-family: G11; src: url(assets/fonts/Galmuri11.woff2) format('woff2'); }
+:root { --night: #04060f; --navy: #0a0f24; --edge: #2a3a70; --slate: #8b9ac6; --pale: #cfd6e8; --lamp: #ffd98a; --red: #ff6a70; --green: #8fe0b0; }
+* { box-sizing: border-box; } html, body { margin: 0; height: 100%; background: var(--night); color: var(--pale); font: 20px/1.5 G14, sans-serif; word-break: keep-all; }
+body { display: grid; grid-template: auto 1fr / 300px 1fr; }
+header { grid-column: 1 / -1; padding: 16px 28px; border-bottom: 2px solid var(--edge); display: flex; gap: 24px; align-items: baseline; } h1 { margin: 0; font: 30px/1.2 G14; color: #fff; } header span { font: 18px/1.4 G11; color: var(--slate); }
+nav { overflow-y: auto; border-right: 2px solid var(--edge); } nav button { all: unset; box-sizing: border-box; display: block; width: 100%; padding: 10px 20px; cursor: pointer; font: 18px/1.4 G11; color: var(--slate); } nav button span { display: block; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+nav button:hover, nav button:focus-visible { background: var(--navy); } nav .on { color: var(--lamp); background: var(--navy); } nav .on::before { content: '▶ '; float: left; margin-right: 6px; }
+main { overflow-y: auto; padding: 24px 36px 60px; } main > * { max-width: 1180px; }
+.ask { font-size: 30px; line-height: 1.4; color: #fff; margin: 0 0 20px; } .ask small, h2 small { font: 18px/1.4 G11; color: var(--slate); }
+section { padding: 14px 0 18px 26px; border-left: 2px solid var(--edge); animation: in .25s steps(4); } @keyframes in { from { opacity: 0; transform: translateX(-8px); } }
+h2 { margin: 0 0 4px; font: 22px/1.4 G14; color: var(--lamp); display: flex; gap: 14px; align-items: baseline; } .why { margin: 0 0 8px; color: var(--slate); }
+h3 { margin: 12px 0 4px; font: 18px/1.4 G11; color: var(--slate); }
+.row { display: grid; grid-template-columns: 110px 56px 1fr; gap: 12px; align-items: center; padding: 2px 0; color: var(--slate); } .row i { height: 10px; background: linear-gradient(to right, var(--slate) calc(var(--v) * 100%), #1b2549 0); } .row b { font: 18px/1 G11; } .row.used { color: #fff; } .row.used i { background: linear-gradient(to right, var(--lamp) calc(var(--v) * 100%), #1b2549 0); } .row.used span::after { content: ' ← 대답에 씀'; color: var(--lamp); font: 18px/1 G11; }
+.draft { margin: 4px 0; } .bad .draft { color: var(--red); text-decoration: line-through; } .bad h2 { color: var(--red); } .say { font-size: 28px; line-height: 1.45; color: var(--green); margin: 4px 0; } .end { border-color: var(--green); } .end h2 { color: var(--green); }
+.more { all: unset; cursor: pointer; font: 18px/1.6 G11; color: var(--slate); } .more:hover, .more:focus-visible { color: var(--lamp); }
+</style></head><body>
+<header><h1>AI 생각 과정</h1><span id="note">게임에서 직접 물어보면 여기에 바로 나온다</span></header><nav></nav><main><p class="ask">아직 기록이 없다.</p></main>
+<script type="module">
+const $ = (t, c, x) => Object.assign(document.createElement(t), { className: c ?? '', textContent: x ?? '' });
+const nav = document.querySelector('nav'); const main = document.querySelector('main');
+const TOOL = { search_memory: '기억을 뒤진다 (vector DB)', check_statements: '내가 전에 한 말을 찾는다 (vector DB)', look_evidence: '받은 증거를 살핀다' };
+const WHY = { secret: '아직 말하면 안 되는 비밀', others: '이 사람이 알 수 없는 남의 비밀', made_up: '기억에 없는 내용을 지어냄', source: '근거를 못 댐', lie: '준비하지 않은 거짓말', long: '너무 김', blame: '범인을 지목함', promise: '지킬 수 없는 약속', confess: '갑자기 자백함', meta: 'AI 티가 남', broken: '이미 들통난 거짓말', denied: '했던 말을 안 했다고 함', unsaid: '안 한 말을 했다고 함', stage: '행동 묘사를 섞음', foreign: '다른 나라 글자', empty: '빈 대답', recalls: '상대가 안 한 말을 했다고 함', stowed: '증거를 어떻게 했는지 안 말함' };
+let turns = []; let next = 0; let at = null; let run = 0;
+const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+function step(s) {
+  const e = $('section'); const h = $('h2', '', s.tool === 'reply' ? (s.wrong ? '이 대답은 걸렀다' : '대답을 정했다') : TOOL[s.tool] ?? s.tool); h.append($('small', '', `${s.at.toFixed(1)}초`)); e.append(h);
+  if (s.tool === 'reply') { if (s.wrong) { e.classList.add('bad'); e.append($('p', 'why', `까닭: ${s.why.map((w) => WHY[w] ?? '말한 것을 되풀이함').join(', ') || '규칙에 안 맞음'}`)); } e.append($('p', 'draft', s.line)); if (s.thought) e.append($('p', 'why', `속생각: ${s.thought}`)); return e; }
+  e.append($('p', 'draft', `찾는 말: 「${s.query}」`)); if (s.why) e.append($('p', 'why', `까닭: ${s.why}`));
+  for (const g of s.groups) {
+    e.append($('h3', '', g.title)); const rows = g.rows.map((r) => { const d = $('div', r.used ? 'row used' : 'row'); const i = $('i'); i.style.setProperty('--v', r.score ?? 0); d.append(i, $('b', '', (r.score ?? 0).toFixed(2)), $('span', '', r.text)); return d; });
+    const first = rows.filter((d, i) => i < 4 || d.classList.contains('used')); const rest = rows.filter((d) => !first.includes(d)); e.append(...first);
+    if (rest.length) { const b = $('button', 'more', `${rest.length}개 더 보기`); b.onclick = () => b.replaceWith(...rest); e.append(b); }
+  }
+  return e;
+}
+async function show(t, live) {
+  const mine = ++run; at = t.n; for (const b of nav.children) b.classList.toggle('on', +b.dataset.n === t.n);
+  const q = $('p', 'ask', t.asked); q.prepend($('small', '', `${t.name}에게`), document.createElement('br')); main.replaceChildren(q); main.scrollTop = 0;
+  for (const s of t.steps) { if (live) await wait(900); if (run !== mine) return; const e = step(s); main.append(e); if (live) e.scrollIntoView({ block: 'end' }); }
+  if (live) await wait(700); if (run !== mine) return;
+  const e = $('section', 'end'); const h = $('h2', '', t.own ? `${t.name}의 대답` : `${t.name}의 대답 (규칙에 걸려서 정해 둔 말로 바꿈)`); if (t.lie) h.append($('small', '', '거짓말')); e.append(h, $('p', 'say', t.line), $('p', 'why', [t.model, `${t.sec.toFixed(1)}초`, `토큰 ${t.tokens.toLocaleString()}개`, t.cost ? `${t.cost.toFixed(3)}달러` : ''].filter(Boolean).join(' · ')));
+  const b = $('button', 'more', '처음부터 차례로 다시 보기'); b.onclick = () => show(t, true); e.append(b); main.append(e); if (live) e.scrollIntoView({ block: 'end' });
+}
+for (let first = true; ; first = false) {
+  try {
+    const r = await fetch(`/api/mind?after=${next}`); if (r.status === 404) { document.getElementById('note').textContent = '이 서버에서는 꺼져 있다. AI켜고_해보기.py 로 켠 게임에서만 보인다'; break; }
+    const d = await r.json(); next = d.next;
+    for (const t of d.turns) { const b = $('button'); b.dataset.n = t.n; b.append($('span', '', `${t.at} ${t.name}`), $('span', '', t.asked)); b.onclick = () => show(t); nav.prepend(b); turns.push(t); }
+    if (d.turns.length) show(turns.at(-1), !first);
+  } catch { document.getElementById('note').textContent = '게임 서버와 끊겼다. 다시 잇는 중'; }
+  await wait(1000);
+}
+</script></body></html>

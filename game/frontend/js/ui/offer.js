@@ -25,8 +25,8 @@ function says() {
 /** ② 증거 하나. 내가 실로 이어 둔 증거가 있으면 거기서 시작한다 */
 function clues(first) {
   now.step = 'clue'; const all = store.state.clues;
-  text.textContent = now.mode === 'share' ? tr('board.which_tell', nameOf(store.state, now.npc)) : now.mode === 'clue' ? tr('pick.which') : [now.lie && quote(now.lie.text), tr('offer.which')].filter(Boolean).join('\n');
-  const strip = tag('div', 'proofs'); strip.append(...all.map((c) => { const b = button('bare', '', () => finish({ clue: c.id, ...(now.mode === 'share' ? {} : { lie_id: now.lie?.id ?? null }) })); b.setAttribute('aria-label', c.name); b.append(notebook.picture(c.id)); return b; }));
+  text.textContent = now.kit.ask ?? (now.mode === 'share' ? tr('board.which_tell', nameOf(store.state, now.npc)) : now.mode === 'clue' ? tr('pick.which') : [now.lie && quote(now.lie.text), tr('offer.which')].filter(Boolean).join('\n'));
+  const strip = tag('div', 'proofs'); strip.append(...all.map((c) => { const b = button('bare', '', () => finish({ clue: c.id, ...(now.mode === 'share' ? {} : { lie_id: now.lie?.id ?? null }) })); b.setAttribute('aria-label', c.name); b.append(now.kit.picture(c.id)); return b; }));
   const head = tag('div', 'head'); head.append(tag('b', ''), tag('span', 'count')); if (all.length > PAGE) head.append(button('turn', '◀', () => turn(-1)), button('turn', '▶', () => turn(1)));
   box.replaceChildren(strip, head, tag('ul', 'memo hidden'), keys([tr('keys.arrows'), tr('keys.pick')], ['J', tr('offer.look'), look], ['Space', tr('board.hold')], ['Esc', tr(now.says.length ? 'offer.back' : 'keys.quit'), back]));
   to(Math.max(0, all.findIndex((c) => c.id === first)));
@@ -40,7 +40,7 @@ const turn = (d) => { const n = store.state.clues.length; const p = Math.floor(n
 function label() {
   const all = [...$('.offer .proofs').children]; const i = all.findIndex((b) => b.classList.contains('cur')); if (i < 0) return; now.at = i; const c = store.state.clues[i];
   $('.offer .head b').textContent = c.name; $('.offer .count').textContent = `${i + 1} / ${all.length}`;
-  $('.offer .memo').replaceChildren(...notebook.memo(c).map((t) => tag('li', '', t)));
+  $('.offer .memo').replaceChildren(...now.kit.memo(c).map((t) => tag('li', '', t)));
 }
 const look = () => $('.offer .memo').classList.toggle('hidden');
 function back() { if (now.step === 'clue' && now.says.length) says(); else finish(null); }
@@ -57,11 +57,12 @@ menu({
 });
 addEventListener('keydown', (e) => { if (now?.step === 'clue' && e.code === 'KeyJ' && !e.repeat && !e.metaKey && !e.ctrlKey) { e.preventDefault(); e.stopImmediatePropagation(); look(); } }, true);
 
-/** 증거 고르기 → {clue, lie_id} 또는 null. 말실수를 고르면 증거 없이 바로 {slip}. mode: 'present' 는 말부터, 'share'·'clue' 는 증거만 */
-export function offer(npc, mode = 'present') {
+/** 증거 고르기 → {clue, lie_id} 또는 null. 말실수를 고르면 증거 없이 바로 {slip}. mode: 'present' 는 말부터, 'share'·'clue' 는 증거만.
+ *  kit: 증거의 그림과 글을 어디서 가져오나. 목격자는 제 수첩의 것을 준다 (js/witness/main.js) */
+export function offer(npc, mode = 'present', kit = notebook) {
   if (!store.state.clues.length) return Promise.resolve(null);
   return new Promise((resolve) => {
-    now = { resolve, npc, mode, lie: null, at: 0, was: text.textContent, shut: el.classList.contains('hidden'), says: mode === 'present' ? store.state.testimonies.filter((t) => t.npc === npc && !t.broken && t.slip !== 'kept') : [] };
+    now = { resolve, npc, mode, kit, lie: null, at: 0, was: text.textContent, shut: el.classList.contains('hidden'), says: mode === 'present' ? store.state.testimonies.filter((t) => t.npc === npc && !t.broken && t.slip !== 'kept') : [] };
     el.classList.remove('hidden'); el.classList.add('offering'); box.classList.remove('hidden'); if (now.says.length) says(); else clues();
   });
 }

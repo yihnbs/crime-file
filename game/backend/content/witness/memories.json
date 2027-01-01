@@ -1,8 +1,8 @@
 {
   "M1": {"name": "@", "art": "m1", "need": [], "order": 5, "cues": "@", "lines": ["@", "@", "@"], "text": "@"},
-  "M2": {"name": "@", "art": "m2", "need": ["ch2"], "order": 1, "hint": "@", "cues": "@", "lines": ["@", "@", "@", "@"], "text": "@"},
-  "M4": {"name": "@", "art": "m4", "need": ["ch2"], "order": 3, "hint": "@", "cues": "@", "lines": ["@", "@", "@", "@"], "text": "@"},
-  "M5": {"name": "@", "art": "m5", "need": ["ch3", "BUTTON"], "order": 6, "hint": "@", "cues": "@", "lines": ["@", "@", "@"], "text": "@"},
+  "M2": {"name": "@", "art": "m2", "need": ["ch2"], "order": 1, "hint": "@", "cues": "@", "faint": {"cues": "@", "line": "@"}, "lines": ["@", "@", "@", "@"], "text": "@"},
+  "M4": {"name": "@", "art": "m4", "need": ["ch2"], "order": 3, "hint": "@", "cues": "@", "faint": {"cues": "@", "line": "@"}, "lines": ["@", "@", "@", "@"], "text": "@"},
+  "M5": {"name": "@", "art": "m5", "need": ["ch3", "BUTTON"], "order": 6, "hint": "@", "cues": "@", "faint": {"cues": "@", "line": "@"}, "lines": ["@", "@", "@"], "text": "@"},
   "M3": {
     "name": "@",
     "art": "m3",
@@ -21,6 +21,7 @@
     "order": 7,
     "hint": "@",
     "cues": "@",
+    "faint": {"cues": "@", "line": "@"},
     "lines": ["@", "@", "@"],
     "text": "@",
     "wait": {"NWA": "@"}
@@ -45,14 +46,15 @@
   "M8": {
     "name": "@",
     "art": "m8",
-    "need": ["ch4", "M7", "BRUISE"],
+    "need": ["ch4", "M7", "BRUISE", "bare"],
     "order": 8,
     "hint": "@",
     "why": {"q": ["@", "@"], "proof": {"BRUISE": "@"}, "near": {"FOOT": "@", "M3": "@", "CLOTHES": "@"}},
     "cues": "@",
+    "faint": {"cues": "@", "line": "@"},
     "lines": ["@", "@", "@", "@"],
     "text": "@",
-    "wait": {"M7": "@"},
+    "wait": {"M7": "@", "bare": "@"},
     "early": {"say": "@", "lines": ["@", "@"]}
   }
 }

@@ -167,7 +167,13 @@ SENTENCE_END = re.compile(r"(?<![.…])[.!?](?![.…])[\"'”’」)]*\s+|[。�
 NOT_END = re.compile(r"\b(Mr|Mrs|Ms|Dr|a\.m|p\.m)$")
 
 
+def _quoting(text: str, at: int) -> bool:
+    """한국어에서 따옴표 안의 느낌표는 문장 끝이 아니다 ("'놔!' 하는 소리"). 영어는 ' 가 줄임말에도 쓰여 가리지 않는다"""
+    head = text[:at]
+    return bool(re.search("[가-힣]", text)) and (head.count("'") % 2 == 1 or head.count('"') % 2 == 1 or any(head.count(a) > head.count(b) for a, b in ("‘’", "“”", "「」")))
+
+
 def limit_sentences(line: str, n: int = 3) -> str:
     text = line.strip()
-    ends = [m.end() for m in SENTENCE_END.finditer(text + " ") if not NOT_END.search(text[:m.start()])]
+    ends = [m.end() for m in SENTENCE_END.finditer(text + " ") if not NOT_END.search(text[:m.start()]) and not _quoting(text, m.start())]
     return text[:ends[n - 1]].strip() if len(ends) > n else text

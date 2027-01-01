@@ -25,42 +25,53 @@ function frame(t) {
   for (const m of motes) { m.a += m.v * 0.02; const pull = asking ? 0.985 : 1; m.r = m.r * pull < 30 ? 360 : m.r * pull; g.fillStyle = m.s > 0.7 ? '#5f93a5' : '#24465a'; g.fillRect(Math.round(CX + Math.cos(m.a) * m.r), Math.round(CY + Math.sin(m.a) * m.r * 0.6), 1, 1); }
   const k = Math.min(1, (t - born) / 700);
   const full = word || input.value; const pull = hit ? Math.min(1, (t - hit) / 900) : 0; glow(CX, CY, 56 + Math.min(40, full.length * 5) + pull * 60, (full ? 0.3 : 0.2) + 0.05 * Math.sin(t / 400) + pull * 0.6, pull > 0.5 ? '#5f93a5' : '#1b4655');
-  g.textBaseline = 'middle'; g.textAlign = 'center';
+  g.textBaseline = 'middle'; g.textAlign = 'center'; g.font = big(full); const wide = Math.max(g.measureText(full).width, g.measureText(input.placeholder).width * 2 / 3) / 2;      // 가운데 글의 반 폭. 안내 글은 15px 이다
   if (lights.length) lights.forEach((l, i) => {
-    const near = (1 - l.score) ** 0.75; const r = (64 + Math.max(0, full.length - 2) * 14 + near * FAR) * (1.6 - 0.6 * (1 - (1 - k) ** 3)) * (1 - pull ** 2); const x = CX + Math.cos(ANG[i]) * r; const y = CY + Math.sin(ANG[i]) * r * 0.55; const s = l.score;
+    const near = (1 - l.score) ** 0.75; g.font = `11.25px ${LANG.font}`; const size = 10 + Math.round(l.score * 22); const side = Math.max(size, g.measureText(l.name).width / 2) + 10;
+    const clear = Math.min((wide + side) / Math.abs(Math.cos(ANG[i])), (size + 48) / Math.abs(Math.sin(ANG[i]) * 0.55));      // 빛도 이름도 가운데 글에 안 닿는 거리
+    const r = Math.max(64 + near * FAR, clear) * (1.6 - 0.6 * (1 - (1 - k) ** 3)) * (1 - pull ** 2); const x = CX + Math.cos(ANG[i]) * r; const y = CY + Math.sin(ANG[i]) * r * 0.55; const s = l.score;
     for (let d = 14; d < r - 10; d += 6) { g.fillStyle = s > 0.52 ? '#4b8a8b' : '#1b3444'; g.fillRect(Math.round(CX + Math.cos(ANG[i]) * (d + 30)), Math.round(CY + Math.sin(ANG[i]) * (d + 30) * 0.55), 1, 1); }
     glow(x, y, 10 + Math.round(s * 22), 0.25 + s * 0.55, s > 0.52 ? '#ffdf94' : '#3f7285'); g.fillStyle = s > 0.52 ? '#fffdf6' : '#8fb7c4'; g.fillRect(Math.round(x) - 1, Math.round(y) - 1, 3, 3);
-    g.font = `11.25px ${LANG.font}`; g.fillStyle = s > 0.52 ? '#ffdf94' : '#7f9fae'; const half = g.measureText(l.name).width / 2 + 4; if (!hit) g.fillText(l.name, Math.round(Math.max(half, Math.min(W - half, x))), Math.round(y) + (s > 0.52 ? 20 + Math.round(s * 22) : 19));   // 밝은 빛에 이름이 묻히지 않게 빛 아래로 내린다
+    g.font = `11.25px ${LANG.font}`; g.fillStyle = s > 0.52 ? '#ffdf94' : '#7f9fae'; const half = g.measureText(l.name).width / 2 + 4; if (!hit) g.fillText(l.name, Math.round(Math.max(half, Math.min(W - half, x))), Math.round(y) + 20 + Math.round(s * 22));   // 빛에 이름이 묻히지 않게 빛 아래로 내린다
   });
-  if (word && !gone) { g.font = BIG; g.fillStyle = '#fffdf6'; g.fillText(word, CX, CY); }
+  if (word && !gone) { g.font = big(word); g.fillStyle = '#fffdf6'; g.fillText(word, CX, CY); }
   if (gone) { const q = (t - gone) / 1300; if (q >= 1) { gone = 0; word = ''; root.classList.remove('spoke'); } else for (const b of bits) if (q < b.live) { g.fillStyle = q > b.live * 0.6 ? '#3f7285' : '#cfe3e8'; g.fillRect(Math.round(b.x + b.dx * q * q), Math.round(b.y + b.dy * q * q + q * 6), 1, 1); } }
   g.textAlign = 'left'; raf = requestAnimationFrame(frame);
 }
 
 const BIG = `22.5px ${LANG.font}`;
+/** 긴 말은 작은 글씨로. 칸(440)에서 안 잘리고 빛들이 화면 밖으로 안 밀린다 */
+const big = (t) => { g.font = BIG; return g.measureText(t).width > 430 ? `15px ${LANG.font}` : BIG; };
 /** 친 말을 점으로 풀어 흩는다 */
 function scatter() {
-  const c = document.createElement('canvas'); c.width = W; c.height = 60; const p = c.getContext('2d', { willReadFrequently: true }); p.font = BIG; p.textBaseline = 'middle'; p.textAlign = 'center'; p.fillText(word, CX, 30); const d = p.getImageData(0, 0, W, 60).data; bits = [];
+  const c = document.createElement('canvas'); c.width = W; c.height = 60; const p = c.getContext('2d', { willReadFrequently: true }); p.font = big(word); p.textBaseline = 'middle'; p.textAlign = 'center'; p.fillText(word, CX, 30); const d = p.getImageData(0, 0, W, 60).data; bits = [];
   for (let y = 0; y < 60; y++) for (let x = 0; x < W; x++) if (d[(y * W + x) * 4 + 3] > 110) { const a = Math.random() * 6.28; const v = 30 + Math.random() * 90; bits.push({ x, y: CY - 30 + y, dx: Math.cos(a) * v + (x - CX) * 0.5, dy: Math.sin(a) * v * 0.6, live: 0.35 + Math.random() * 0.65 }); }
   gone = performance.now();
 }
 /** 새로 쓰기 시작하면 앞의 말은 바로 비킨다 */
-input.addEventListener('input', () => { if (word && !asking && input.value) { word = ''; gone = 0; root.classList.remove('spoke'); } });
+input.addEventListener('input', () => { input.classList.toggle('long', big(input.value) !== BIG); if (word && !asking && input.value) { word = ''; gone = 0; root.classList.remove('spoke', 'deep'); } });
 const suggest = () => { say.textContent = ''; root.classList.remove('told'); };
 async function tell(lines, me) {
   root.classList.add('told'); say.textContent = '';
   for (const [i, l] of lines.entries()) { const v = voice(null); if (i) { say.append('\n'); await wait(320); } for (let k = 0; k < l.length; k++) { if (me !== turn) return; say.append(l[k]); v.speak(l, k); await wait(v.wait(l, k)); } }
 }
 
-form.addEventListener('submit', async (e) => {
-  e.preventDefault(); const t = input.value.trim(); if (!t || asking) return;
-  const me = ++turn; input.value = ''; word = t; gone = 0; hit = 0; lights = []; root.classList.add('spoke'); asking = true; suggest(); sfx.enter();
-  let r; try { [r] = await Promise.all([witness.recall(t), wait(650)]); } catch (err) { asking = false; word = ''; root.classList.remove('spoke'); input.value = t; sfx.deny(); toast(err.message, 'warn'); return; }
+// 조각: 내가 들은 말과 본 물건. 하나를 고르면 그때 무슨 일이 있었는지 내 말로 쓴다. 고를 말은 안 보여 준다
+const pieces = root.querySelector('.pieces'); let hint = ''; let held = null;
+function lay() {
+  lead.textContent = held?.mull ?? hint; lead.classList.toggle('mull', !!held); input.placeholder = tr(held ? 'recall.write' : 'recall.ph'); pieces.classList.toggle('chosen', !!held);
+  pieces.replaceChildren(...store.state.pieces.map((p) => { const b = document.createElement('button'); b.type = 'button'; b.className = `btn${p.id === held?.id ? ' held' : ''}`; b.textContent = p.name; b.setAttribute('aria-pressed', p.id === held?.id); b.onclick = () => { if (!asking) hold(p.id === held?.id ? null : p); }; return b; }));
+}
+function hold(p) { held = p; word = ''; gone = 0; lights = []; root.classList.remove('spoke'); sfx[p ? 'lean' : 'close'](); suggest(); lay(); input.focus({ preventScroll: true }); }
+form.addEventListener('submit', (e) => { e.preventDefault(); const t = input.value.trim(); if (t && !asking) think(t, held?.id); });
+async function think(t, piece) {
+  const me = ++turn; input.value = ''; input.classList.remove('long'); word = t; gone = 0; hit = 0; lights = []; root.classList.add('spoke', 'deep'); asking = true; suggest(); sfx.enter();
+  let r; try { [r] = await Promise.all([witness.recall(t, undefined, piece), wait(650)]); } catch (err) { asking = false; word = ''; root.classList.remove('spoke', 'deep'); input.value = t; input.classList.toggle('long', big(t) !== BIG); sfx.deny(); toast(err.message, 'warn'); return; }
   asking = false; born = performance.now(); lights = r.trace; panel.trace(t, r.trace); sfx[r.kind === 'none' ? 'lift' : 'blip']();
-  if (r.kind === 'ask') { r = await why(t, r, me); if (!r) return; }
-  if (r.kind !== 'memory') { tell(r.lines, me); setTimeout(() => { if (me === turn && word) scatter(); }, r.kind === 'none' ? 250 : 1400); return; }
+  if (r.kind === 'ask') { r = await why(t, r, me); if (!r) return; } else if (r.because) { asking = true; await tell([r.because], me); await wait(500); }
+  if (r.kind !== 'memory') { tell(r.lines, me).then(() => wait(1100)).then(() => { if (me !== turn) return; lights = []; root.classList.remove('deep'); }); setTimeout(() => { if (me === turn && word) scatter(); }, r.kind === 'none' ? 250 : 1400); return; }
   asking = true; await wait(700); hit = performance.now(); sfx.rush(); await wait(950); asking = false; hit = 0; close(); await film(r.id, r.lines, { name: r.name }); reel(r.id); finish(r.event);
-});
+}
 /** 되찾은 기억이 그날 밤의 필름에 끼워진다. 잠깐 보여 주고 저절로 걷힌다 */
 const strip = document.getElementById('reel');
 function reel(id) {
@@ -70,24 +81,30 @@ function reel(id) {
 }
 /** 기억이 되묻는다. 수첩에서 답이 되는 것을 골라야 열린다. 못 열었으면 떠올리기 화면으로 돌아온다 */
 async function why(t, r, me) {
-  asking = true; await tell(r.lines, me); await wait(500); root.classList.add('hidden');
-  const c = await book.pick({ head: r.lines[0], label: tr('recall.this'), mixed: true }); let a = null;
-  if (c) try { a = await witness.recall(t, c.id); } catch (err) { sfx.deny(); toast(err.message, 'warn'); }
-  root.classList.remove('hidden'); asking = false;
-  if (a?.kind === 'memory') { asking = true; await tell([a.because], me); await wait(300); asking = false; return a; }
-  input.focus({ preventScroll: true }); if (a) { await tell(a.lines, me); await wait(400); await lapse(); } else suggest(); return null;
+  asking = true; await tell(r.lines, me); await wait(500);
+  for (;;) {
+    asking = true; root.classList.add('hidden');
+    const c = await book.pick({ head: r.lines[0], label: tr('recall.this'), mixed: true }); let a = null;
+    if (c) try { a = await witness.recall(t, c.id); } catch (err) { sfx.deny(); toast(err.message, 'warn'); }
+    root.classList.remove('hidden'); asking = false;
+    if (a?.kind === 'memory') { asking = true; await tell([a.because], me); await wait(300); asking = false; return a; }
+    input.focus({ preventScroll: true }); if (a) { await tell(a.lines, me); await wait(400); await lapse(); if (a.kind === 'miss') { await wait(700); continue; } } else suggest(); root.classList.remove('deep'); lights = []; return null;
+  }
 }
 function close() { root.classList.add('hidden'); cancelAnimationFrame(raf); input.blur(); turn++; }
 function finish(v) { const d = done; done = null; d?.(v ?? null); }
 const leave = () => { if (asking || !done) return; close(); sfx.close(); finish(null); };
 root.querySelector('.bye').addEventListener('click', leave);
-menu({ on: () => !root.classList.contains('hidden') && !asking, input, items: () => [form.querySelector('.field'), ...root.querySelectorAll('.btn')], first: () => input, esc(full) { if (full) input.value = ''; else leave(); return true; } });
+/** 되찾은 옥상으로 간다 (js/witness/roof.js) */
+root.querySelector('.roof').addEventListener('click', () => { if (asking || !done) return; close(); finish({ type: 'roof' }); });
+menu({ on: () => !root.classList.contains('hidden') && !asking, input, items: () => [form.querySelector('.field'), ...root.querySelectorAll('.btn')], first: () => input, esc(full) { if (full) { input.value = ''; input.classList.remove('long'); } else if (held) hold(null); else leave(); return true; } });
 
 export const recallOpen = () => !root.classList.contains('hidden');
 /** 떠올리기를 연다. 기억이 돌아와 장이 넘어가면 그 이벤트를, 그냥 닫으면 null 을 돌려준다. hint = 지금 마음에 걸리는 것 */
-export function recall(hint) {
-  if (done) return Promise.resolve(null);
-  root.classList.remove('hidden'); word = ''; gone = 0; hit = 0; lights = []; root.classList.remove('spoke'); suggest(); lead.textContent = hint; sfx.open(); since = performance.now(); cancelAnimationFrame(raf); raf = requestAnimationFrame(frame);
-  input.value = ''; setTimeout(() => { if (performance.now() - since < 400) input.value = ''; input.focus({ preventScroll: true }); }, 40);   // 연 글쇠(R)가 칸에 찍히지 않게
+export function recall(line) {
+  if (done) return Promise.resolve(null); hint = line; root.classList.remove('deep'); held = null; lay();
+  root.querySelector('.roof').classList.toggle('hidden', !store.state.clues.some((c) => c.id === 'M1'));
+  root.classList.remove('hidden'); word = ''; gone = 0; hit = 0; lights = []; root.classList.remove('spoke'); suggest(); sfx.open(); since = performance.now(); cancelAnimationFrame(raf); raf = requestAnimationFrame(frame);
+  input.value = ''; input.classList.remove('long'); setTimeout(() => { if (performance.now() - since < 400) input.value = ''; input.focus({ preventScroll: true }); }, 40);   // 연 글쇠(R)가 칸에 찍히지 않게
   return new Promise((r) => { done = r; });
 }

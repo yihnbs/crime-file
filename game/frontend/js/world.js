@@ -27,12 +27,12 @@ const FRONT = 0.5;              // 보고 있는 쪽의 것은 이만큼 가깝�
 const promptEl = document.getElementById('prompt'); const box = document.getElementById('game');
 const aimEl = document.createElement('div'); aimEl.id = 'aim'; aimEl.className = 'hidden'; const marks = document.createElement('div'); marks.id = 'marks'; const flag = document.createElement('div'); flag.id = 'flag'; flag.className = 'hidden';
 const bulbs = document.createElement('div'); bulbs.id = 'bulbs'; const legend = document.createElement('div'); legend.id = 'agents'; legend.className = 'hidden'; promptEl.before(marks, bulbs, aimEl, flag, legend);
-function tellAgents() { legend.innerHTML = `<i></i><b>AGENT</b><span></span>`; legend.lastChild.textContent = tr(ai.state === 'off' || ai.state === 'lost' ? 'agent.off' : 'agent.what'); bulbs.classList.toggle('off', ai.state === 'off' || ai.state === 'lost'); } tellAgents(); bus.addEventListener('ai', tellAgents);
+let inTown = false; function tellAgents() { legend.innerHTML = `<i></i><b>AGENT</b><span></span>`; legend.lastChild.textContent = tr(ai.state === 'off' || ai.state === 'lost' ? 'agent.off' : store.state?.case === 'village' ? 'agent.town' : 'agent.what'); bulbs.classList.toggle('off', ai.state === 'off' || ai.state === 'lost'); } tellAgents(); bus.addEventListener('ai', tellAgents);
 let live = null;                 // 지금 화면에 보이는 세계 (마우스가 여기에 말한다)
 let mouse = null; let moved = 0;  // 마우스가 가리키는 자리 [가로, 세로] (0~1) 와 마지막으로 움직인 때. 가만히 두거나 방향키로 걷기 시작하면 잊는다
 
 /** 화면에 서는 사람. row = 보는 쪽(down·side·up), flip = 옆모습이 왼쪽을 보나, col = 걷는 그림 0~2, up = 숨쉬느라 1칸 들썩였나 */
-const person = (kind, p) => ({ kind, id: p.id, x: p.x, y: p.y, row: p.row, flip: !!p.flip, r: p.r ?? 22, behind: p.behind, lamp: p.lamp, col: 0, trip: 0, up: false, walking: false,
+const person = (kind, p) => ({ kind, id: p.id, x: p.x, y: p.y, row: p.row, flip: !!p.flip, r: p.r ?? 22, tail: p.tail, behind: p.behind, lamp: p.lamp, col: 0, trip: 0, up: false, walking: false,
   phase: Math.random(), period: 0.52 + Math.random() * 0.16 });
 
 /** 날이 바뀌면 달라지는 자리 (서버의 stage). id 가 같으면 덮어쓰고, 없으면 더하고, gone 이면 뺀다 */
@@ -59,7 +59,7 @@ export class World {
     this.hover = null;           // 마우스가 가리키는 대상
     this.glow = { id: null, power: 0 };   // 조사할 물건의 빛. 그리는 쪽이 읽어 간다
     this.blocks = P.blocks;      // 막힌 곳. 3D 맵에서는 그 맵에만 있는 물건(props)이 더해진다 → furnish()
-    this.hit = (x, y) => blocked(this.blocks, x, y) || this.cast.some((n) => Math.abs(n.x - x) < 12 && Math.abs(n.y - y) < 6);
+    this.hit = (x, y) => blocked(this.blocks, x, y) || this.cast.some((n) => !n.tail?.() && Math.abs(n.x - x) < 12 && Math.abs(n.y - y) < 6);
     this.pick();
   }
 
@@ -84,7 +84,7 @@ export class World {
     dt = Math.min(dt, 0.1); this.time += dt;
     const free = !store.busy && !this.leaving && !document.querySelector('.modal:not(.hidden)');
     this.calm = free ? this.calm + dt : 0; if (!free) this.halt();
-    let [dx, dy] = free ? heading() : [0, 0]; if (dx || dy) { this.halt(); this.hold = null; mouse = null; } 
+    let [dx, dy] = free ? heading() : [0, 0]; if (dx || dy) { this.halt(); this.hold = null; mouse = null; this.budge(); }      // 걸어온 사람과 겹쳐 서서 끼었으면 먼저 비킨다
     const me = this.me;
     if (this.path) for (let n = Math.max(1, Math.ceil(dt * 60 - 1e-6)), i = 0; i < n; i++) { if (this.path) [dx, dy] = this.follow(dt / n); walk(me, dx, dy, dt / n, this.hit); if (!this.path) dx = dy = 0; } else walk(me, dx, dy, dt, this.hit);
     if (dx || dy) { me.row = Math.abs(dx) > Math.abs(dy) ? 'side' : dy < 0 ? 'up' : 'down'; if (me.row === 'side') me.flip = dx < 0; }
@@ -97,7 +97,7 @@ export class World {
       if (me.col && me.col !== was && this.time - this.trod > 0.12) { this.trod = this.time; sfx.step(this.floor, me.col - 1, me.speed / SPEED); }
     } else if (going) { me.trip = Math.floor(me.trip / STRIDE) % 4 < 2 ? STRIDE * 2 : 0; me.col = 0; }   // 막 멈췄다. 다음에는 반대쪽 발부터 내딛는다
     me.up = me.walking && !me.col;               // 다리가 모일 때 1칸 올라갔다가 디딜 때 내려온다. 몸무게가 실려 보인다
-    if (this.patrol) this.stepPatrol(dt);
+    if (this.patrol && !this.roam.lent('boss')) this.stepPatrol(dt);
     this.roam.step(dt, store.busy || this.leaving);
     // 숨쉬기: 늘였다 줄이면 도트가 꿀렁거린다 → 걷지 않는 인물은 덩어리째 1칸 들썩
     for (const n of this.cast) n.up = n.walking ? n.id !== 'boss' && !n.col : Math.floor(this.time / n.period + n.phase) % 2 === 1;   // 걸을 때는 다리가 모이는 순간에. 대표는 흔들림 없이 걷는다
@@ -138,8 +138,8 @@ export class World {
     if (this.hold && Math.hypot(this.hold.x - x, this.hold.y - y) < this.hold.r * 1.2) { this.target = this.hold; return; } this.hold = null;
     for (const t of this.things()) {
       const far = Math.hypot(t.x - x, t.y - y); const front = far < 3 ? 1 : ((t.x - x) * sx + (t.y - y) * ly) / far; const person = t.kind === 'npc' || t.kind === 'extra';
-      if (far >= t.r * (person ? (front < -0.2 ? 0.7 : 1) : t.kind === 'spot' ? 1 + 0.3 * Math.max(0, front) : 1)) continue;   // 보고 있는 물건은 조금 멀리서도, 등진 사람은 바짝 붙어야 잡힌다
-      const d = (far / t.r) * (person ? EASY : 1) * (1.25 - FRONT * front);
+      if (far >= t.r * (person ? (front < -0.2 && !this.who(t.id)?.tail?.() ? 0.7 : 1) : t.kind === 'spot' ? 1 + 0.3 * Math.max(0, front) : 1)) continue;   // 보고 있는 물건은 조금 멀리서도, 등진 사람은 바짝 붙어야 잡힌다
+      const d = (far / t.r) * (person ? EASY : 1) * (1.25 - FRONT * front) + (this.who(t.id)?.tail?.() ? 9 : 0);      // 졸졸 따라다니는 사람은 다른 것이 없을 때만 잡힌다
       if (d < bestD) { bestD = d; best = t; }
     }
     this.target = best;
@@ -158,7 +158,7 @@ export class World {
     if (store.busy || this.leaving || this.calm < 0.25) return;                              // 대사를 넘기던 클릭으로 걷지 않게 한 박자 쉰다
     this.hold = null; this.goal = t; this.tries = 3; this.lag = 0; this.lay(t ?? { x, y }, t?.r);
   }
-  lay(to, r) { this.path = route(this.hit, this.me, to, r); }
+  lay(to, r) { this.budge(); this.path = route(this.hit, this.me, to, r); }
   /** 길을 따라가는 방향. 다 왔으면 대상을 붙들고 알린다 (main.js · witness/main.js 가 듣고 말을 걸거나 조사한다) */
   follow(dt) {
     const me = this.me; while (this.path.length && Math.hypot(this.path[0][0] - me.x, this.path[0][1] - me.y) < 1.3) { const [x, y] = this.path.shift(); if (!this.hit(x, y)) { me.x = x; me.y = y; } }   // 꺾이는 점에는 딱 맞춰 선다. 좁은 틈에서 모서리에 걸리지 않게
@@ -170,7 +170,7 @@ export class World {
   }
 
   /** 이 사람이 나에게 걸어온다 (js/roam.js) */
-  approach(id) { return this.roam.approach(id); }
+  approach(id, left) { return this.roam.approach(id, left); }
 
   /** 이 인물 옆(NEAR 칸)에 있는 다른 용의자 id 목록 */
   nearbyOf(id) {
@@ -201,12 +201,13 @@ export class World {
       const [x, y] = v.where(t); promptEl.style.left = `${Math.max(0.12, Math.min(0.88, x)) * 100}%`; promptEl.style.top = `${y * 100}%`;
     }
     const person = t && (t.kind === 'npc' || t.kind === 'extra'); aimEl.classList.toggle('hidden', !person); promptEl.classList.toggle('over', t?.kind === 'npc'); if (person) place(aimEl, v.bounds(t));
-    const quiet = off ? [] : this.cast.filter((n) => n.r && !who(n.id)?.met && n.id !== t?.id); while (marks.children.length < quiet.length) marks.append(document.createElement('i')); while (marks.children.length > quiet.length) marks.lastChild.remove();
-    quiet.forEach((n, i) => { const [x0, y0, x1] = v.bounds(n); marks.children[i].style.left = `${((x0 + x1) / 2) * 100}%`; marks.children[i].style.top = `${y0 * 100}%`; marks.children[i].className = n.kind === 'npc' ? 'over' : ''; });
+    const quiet = off ? [] : this.cast.filter((n) => n.r && (who(n.id)?.call || !who(n.id)?.met) && n.id !== t?.id); while (marks.children.length < quiet.length) marks.append(document.createElement('i')); while (marks.children.length > quiet.length) marks.lastChild.remove();
+    quiet.forEach((n, i) => { const [x0, y0, x1] = v.bounds(n); marks.children[i].style.left = `${((x0 + x1) / 2) * 100}%`; marks.children[i].style.top = `${y0 * 100}%`; marks.children[i].className = `${n.kind === 'npc' ? 'over' : ''}${who(n.id)?.call ? ' call' : ''}`; });      // call: 물어볼 것이 새로 생긴 사람
     // AI 가 붙은 사람 머리 위의 전구. 혼자 수사하는 동안(store.digging)은 빠르게 깜빡인다
     const smart = off ? [] : this.cast.filter((n) => n.kind === 'npc'); while (bulbs.children.length < smart.length) bulbs.append(document.createElement('i')); while (bulbs.children.length > smart.length) bulbs.lastChild.remove();
     smart.forEach((n, i) => { const [x0, y0, x1] = v.bounds(n); const b = bulbs.children[i]; b.style.left = `${((x0 + x1) / 2) * 100}%`; b.style.top = `${y0 * 100}%`; b.classList.toggle('busy', store.digging === n.id); });
-    legend.classList.toggle('hidden', !smart.length);
+    const town = !off && store.state?.case === 'village'; if (town !== inTown) { inTown = town; tellAgents(); }      // 마을은 아홉 명이 모두 agent 라서 사람마다 전구를 안 붙이고 설명만 띄운다
+    legend.classList.toggle('hidden', !smart.length && !town);
   }
 
   /** 화면의 그 자리에 있는 대상. 사람이 먼저고, 물건은 작은 것이 먼저다. 사람 앞을 가린 물건(places.js 의 behind)은 그려진 모양 위에서만 사람보다 먼저다 */

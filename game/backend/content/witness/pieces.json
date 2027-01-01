@@ -1,0 +1,16 @@
+[
+ {"id": "rain", "when": [], "until": "M1", "name": "@", "mull": "@", "ways": [{"t": "@", "no": "@"}, {"t": "@"}, {"t": "@", "no": "@"}]},
+ {"id": "BRUISE", "when": ["BRUISE"], "until": "M8", "name": "@", "mull": "@", "ways": [{"t": "@", "no": "@"}, {"t": "@", "no": "@", "no_when": ["M7"]}, {"t": "@", "when": ["M7"]}, {"t": "@", "no": "@"}, {"t": "@", "no": "@"}]},
+ {"id": "dain", "when": ["ch2"], "until": "M2", "name": "@", "mull": "@", "ways": [{"t": "@", "no": "@"}, {"t": "@", "no": "@"}, {"t": "@"}]},
+ {"id": "phone", "when": ["ch2"], "until": "M4", "name": "@", "mull": "@", "ways": [{"t": "@"}, {"t": "@", "no": "@"}, {"t": "@", "no": "@"}]},
+ {"id": "FIGHT", "when": ["FIGHT"], "until": "NWA", "name": "@", "mull": "@", "ways": [{"t": "@", "no": "@"}, {"t": "@"}, {"t": "@", "no": "@"}]},
+ {"id": "CLOTHES", "when": ["CLOTHES"], "until": "M7", "name": "@", "mull": "@", "ways": [{"t": "@"}, {"t": "@", "no": "@"}, {"t": "@", "no": "@"}]},
+ {"id": "KEY", "when": ["KEY"], "name": "@", "mull": "@", "ways": [{"t": "@", "no": "@"}, {"t": "@", "no": "@"}, {"t": "@", "no": "@"}]},
+ {"id": "BUTTON", "when": ["BUTTON"], "until": "M5", "name": "@", "mull": "@", "ways": [{"t": "@", "no": "@"}, {"t": "@", "no": "@"}, {"t": "@"}]},
+ {"id": "MSG", "when": ["MSG"], "name": "@", "mull": "@", "ways": [{"t": "@", "no": "@"}, {"t": "@"}, {"t": "@", "when": ["RESTORE"]}]},
+ {"id": "M5", "when": ["M5"], "until": "M3", "name": "@", "mull": "@", "ways": [{"t": "@"}, {"t": "@", "no": "@"}, {"t": "@", "no": "@"}]},
+ {"id": "NWA", "when": ["NWA"], "until": "M6", "name": "@", "mull": "@", "ways": [{"t": "@", "no": "@"}, {"t": "@"}, {"t": "@", "no": "@"}]},
+ {"id": "SLEEVE", "when": ["SLEEVE"], "until": "M7", "name": "@", "mull": "@", "ways": [{"t": "@", "no": "@"}, {"t": "@", "no": "@"}, {"t": "@"}]},
+ {"id": "M3", "when": ["M3", "M6"], "until": "M7", "name": "@", "mull": "@", "ways": [{"t": "@"}, {"t": "@", "no": "@"}, {"t": "@", "no": "@"}]},
+ {"id": "FOOT", "when": ["FOOT"], "until": "M8", "name": "@", "mull": "@", "ways": [{"t": "@", "no": "@"}, {"t": "@", "no": "@"}, {"t": "@", "no": "@"}]}
+]

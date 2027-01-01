@@ -1,7 +1,7 @@
 {
  "guard.name": "Ma Dongcheol",
  "guard.role": "Night Guard (61)",
- "guard.greet.0": "You're the detective who gave the lecture, right? That pen you handed out still writes.",
+ "guard.greet.0": "You're the detective who came to give the lecture last month, right? That pen you handed out still writes.",
  "guard.greet.1": "Your hands must be cold. Here, hold on to this. It's a hand warmer.",
  "guard.again.0": "You're back. ...Shall I give you another hand warmer?",
  "guard.topics.night.label": "Last night's shift",

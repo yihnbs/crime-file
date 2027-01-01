@@ -1,6 +1,6 @@
 // 기억 수첩의 그림: 모은 것 하나마다 한 장 (208×132). 받아 둔 장면 그림에서 오려 내거나, 도트로 찍거나, 그 말을 한 사람의 얼굴을 쓴다.
 // 아직 떠오르지 않은 기억이 새지 않게, 오려 낼 때는 그 물건만 보이는 자리를 고른다
-import { BUST } from '../busts.js';
+import { BUST, artOf } from '../busts.js';
 import { store } from '../api.js';
 
 const W = 208; const H = 132;
@@ -18,6 +18,8 @@ const phone = (r, x, y) => { r('k', x - 17, y - 27, 34, 54); r('d', x - 17, y - 
 const say = (r, x, y, w, mine) => { r(mine ? 'Y' : 'B', x, y, w, 5); r(mine ? 'O' : 'd', x + 2, y + 2, w - 5); };
 const DRAW = {
   KEY(r) { for (const [c, o] of [['O', 1], ['o', 0]]) { r(c, 26, 22 + o, 16, 3); r(c, 26, 37 + o, 16, 3); r(c, 23, 25 + o, 3, 12); r(c, 42, 25 + o, 3, 12); r(c, 45, 29 + o, 36, 4); r(c, 68, 33 + o, 4, 7); r(c, 75, 33 + o, 4, 5); } r('y', 27, 22, 12); r('y', 46, 29, 32); r('i', 12, 40, 13, 17); r('s', 12, 56, 13); r('k', 17, 43, 3, 3); r('r', 14, 49, 9, 2); r('g', 14, 53, 7); r('G', 20, 36, 4, 5); },
+  PATCH(r) { r('k', 24, 13, 58, 42); r('s', 22, 11, 58, 42); r('i', 22, 11, 58, 2); r('g', 22, 51, 58, 2); for (let y = 17; y < 50; y += 5) for (let x = 27 + (y % 2) * 2; x < 78; x += 5) r('g', x, y); r('w', 22, 11, 9, 3); r('w', 22, 11, 4, 7); r('v', 31, 22, 40, 20); r('s', 31, 22, 40, 20); r('g', 33, 31, 36); },
+  HAIRTIE(r) { const ring = (x, y, c) => { for (let a = 0; a < 48; a++) { const t = (a / 48) * 6.283; r(c, Math.round(x + Math.cos(t) * 21 + (a % 2)), Math.round(y + Math.sin(t) * 14), 5, 5); } }; ring(50, 31, 'k'); ring(49, 29, 'r'); for (let a = 0; a < 16; a++) { const t = (a / 16) * 6.283; r('y', Math.round(50 + Math.cos(t) * 21), Math.round(30 + Math.sin(t) * 14), 1, 2); } },
   GATE(r) { r('k', 20, 5, 66, 58); r('i', 18, 3, 66, 58); r('w', 18, 3, 66); r('N', 22, 7, 30, 4); for (let j = 0; j < 7; j++) { r('d', 22, 16 + j * 6, 13, 2); r('g', 40, 16 + j * 6, 14, 2); r(j % 2 ? 'r' : 'e', 62, 16 + j * 6, 8, 2); r('s', 22, 19 + j * 6, 57); } },
   MSG(r) { phone(r, 52, 33); r('d', 43, 14, 18, 2); say(r, 50, 38, 15, true); r('G', 44, 41, 4); },
   FOUND(r) { for (let k = 0; k < 9; k++) r('v', (k * 23) % 100, 8 + ((k * 17) % 54), 9); phone(r, 52, 36); r('B', 37, 13, 30, 44); r('w', 39, 15, 10, 40); for (const [x, y] of [[44, 18], [46, 21], [48, 25], [47, 29], [51, 32], [55, 34], [58, 39], [52, 22], [56, 20]]) r('d', x, y, 2, 3); for (const [x, y] of [[31, 24], [74, 30], [70, 52], [33, 50]]) { r('V', x, y, 2); r('V', x, y + 1); } },
@@ -37,7 +39,7 @@ function paint(id, g) {
   if (CUT[id]) { const [src, x, y] = CUT[id]; load(`assets/witness/${src}.png`).then((im) => g.drawImage(im, x, y, W, H, 0, 0, W, H)).catch(() => {}); return; }
   if (SAID[id]) face(g, SAID[id], id === 'BREATH' ? 1 : 0);
 }
-function face(g, who, f = 0) { const [w] = BUST[who]; load(`assets/bust_${who}.png`).then((im) => g.drawImage(im, f * w, 0, w, H, (W - w) / 2, 6, w, H)).catch(() => {}); }
+function face(g, who, f = 0) { who = artOf(who); const [w] = BUST[who]; load(`assets/bust_${who}.png`).then((im) => g.drawImage(im, f * w, 0, w, H, (W - w) / 2, 6, w, H)).catch(() => {}); }
 
 /** 그림 한 장. 캔버스는 볼 때마다 새로 만든다 (여러 군데에 동시에 걸 수 있게) */
 export function picture(id) {
@@ -49,5 +51,5 @@ export function picture(id) {
 export function head(who) {
   const size = 44;
   const c = document.createElement('canvas'); c.width = c.height = size; const g = c.getContext('2d'); g.imageSmoothingEnabled = false;
-  load(`assets/spr_${who}_fine.png`).then((im) => g.drawImage(im, 30 - size / 2, who === 'kid' ? 17 : 2, size, size, 0, 0, size, size)).catch(() => {}); return c;
+  load(`assets/spr_${artOf(who)}_fine.png`).then((im) => g.drawImage(im, 30 - size / 2, who === 'kid' ? 17 : 2, size, size, 0, 0, size, size)).catch(() => {}); return c;
 }

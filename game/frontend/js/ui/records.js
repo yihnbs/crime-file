@@ -9,8 +9,8 @@ import { nameOf, people } from './board_plan.js';
 import { evidence } from './evidence.js';
 
 const el = document.getElementById('records'); const $ = (s) => el.querySelector(s);
-const TABS = ['clue', 'person']; const ROW = 8; const LIST = 7;      // 아래 한 줄에 여덟, 증언은 한 번에 일곱
-const at = { clue: null, say: null, person: null };                         // 탭마다 고른 것. say 는 고른 사람의 말 가운데 하나
+const TABS = ['clue', 'person', 'folk']; const COL = 3; const ROW = 8; const LIST = 7;      // 아래 한 줄에 여덟, 증언은 한 번에 일곱
+const at = { clue: null, say: null, person: null, folk: null };                         // 탭마다 고른 것. say 는 고른 사람의 말 가운데 하나
 let tab = 'clue'; let big = false; const view = () => (tab === 'person' && big ? 'say' : tab);      // 인물을 크게 보면 그 사람의 말을 하나씩 읽는다
 let sid = null; let book = null;          // big: 크게 보는 중. book: 추리 보드 쪽 일 (notebook.js 가 준다)
 
@@ -28,16 +28,19 @@ function face(id) {
   return c;
 }
 const saidBy = (id) => store.state.testimonies.filter((t) => t.npc === id);
-const list = () => ({ clue: () => store.state.clues, say: () => saidBy(at.person), person: () => people(store.state) })[view()]();
+/** 마을에만 있는 판: 아홉 명의 얼굴과, 내가 들은 말 (서버 records.folk) */
+const folk = () => Object.entries(store.state.pages?.folk ?? {}).map(([id, p]) => ({ id, ...p, name: nameOf(store.state, id) }));
+const tabs = () => TABS.filter((t) => t !== 'folk' || folk().length); const after = () => tabs()[(tabs().indexOf(tab) + 1) % tabs().length];
+const list = () => ({ folk, clue: () => store.state.clues, say: () => saidBy(at.person), person: () => people(store.state) })[view()]();
 const key = (id, t = view()) => `${{ clue: 'c', say: 't', person: 'p' }[t]}:${id}`;
 const spot = (l) => Math.max(0, l.findIndex((x) => x.id === at[view()]));          // 인물은 부를 때마다 새로 만들어져서 이름표로 찾는다
 const now = () => { const l = list(); return l.find((x) => x.id === at[view()]) ?? l[0]; };
 
 // ------------------------------------------------------------------ 화면
 function head() {
-  const n = { clue: store.state.clues.length, person: people(store.state).length };
-  const fresh = (t) => (t === 'clue' ? store.state.clues.some((x) => book.fresh(key(x.id, 'clue'))) : store.state.testimonies.some((x) => book.fresh(key(x.id, 'say'))));
-  $('.tabs').replaceChildren(...TABS.map((t) => { const b = tag('button', `${t === tab ? 'on' : ''}${t !== tab && fresh(t) ? ' fresh' : ''}`, tr(`book.${t}`), tag('i', '', String(n[t]))); b.tabIndex = -1; b.onclick = () => turn(t); return b; }));
+  const n = { clue: store.state.clues.length, person: people(store.state).length, folk: '' };
+  const fresh = (t) => t !== 'folk' && (t === 'clue' ? store.state.clues.some((x) => book.fresh(key(x.id, 'clue'))) : store.state.testimonies.some((x) => book.fresh(key(x.id, 'say'))));
+  $('.tabs').replaceChildren(...tabs().map((t) => { const b = tag('button', `${t === tab ? 'on' : ''}${t !== tab && fresh(t) ? ' fresh' : ''}`, tr(`book.${t}`), tag('i', '', String(n[t]))); b.tabIndex = -1; b.onclick = () => turn(t); return b; }));
 }
 function act(label, k, fn) { const b = tag('button', 'act', label, tag('kbd', '', k)); b.tabIndex = -1; b.onclick = fn; return b; }
 /** 아래 한 줄: 여덟 개씩 넘긴다 */
@@ -61,6 +64,9 @@ const PAGE = {
     return [tag('main', 'split', ul, tag('div', 'txt', tag('div', 'who', face(x.npc), name, x.broken ? tag('em', 'stamp', tr('book.lie')) : null), rows([['book.heard', when(n.got)], ['book.where', n.at], ['book.asked', n.ask]]), n.slip ? tag('p', 'why', tr('book.slip')) : null, n.memo ? tag('p', 'why', n.memo) : null, tag('p', `q${x.broken ? ' cut' : ''}`, quote(x.text)),
       by ? tag('div', 'proof', evidence(by.id, by.name), tag('div', '', tag('small', '', tr('book.proof')), tag('b', '', by.name), tag('span', '', by.text))) : null))];
   },
+  folk(x) {
+    return [tag('main', 'folk', ...list().map((p) => { const c = tag('section', p === x || p.id === x.id ? 'on' : '', face(p.id), tag('small', '', p.role), tag('div', '', tag('h2', '', p.name), ...p.rows.flatMap((r) => [tag('p', r.truth ? 'cut' : '', quote(r.text)), r.truth ? tag('p', 'truth', r.truth) : null]))); c.onclick = () => (p.id === at.folk ? grow() : choose(p.id)); return c; }))];
+  },
   person(x) {
     const n = store.state.pages?.people?.[x.id] ?? {}; const said = saidBy(x.id);
     return [tag('main', '', tag('div', 'pic', face(x.id)), tag('div', 'txt', tag('h2', '', x.name), rows([['book.job', x.role], ['book.age', n.age ? tr('book.years', n.age) : ''], ['book.met', n.at]]), n.about ? tag('p', '', n.about) : null,
@@ -76,24 +82,25 @@ function closer(x) {
   return tag('main', 'big', tag('div', 'pic', evidence(x.id, x.name)), tag('div', 'txt', tag('h2', '', paper?.title ?? x.name), paper ? tag('pre', '', paper.body) : tag('ul', 'memo', ...lines.map((t) => tag('li', '', t))), more.length ? tag('ul', 'memo mine', ...more.map((t) => tag('li', '', t))) : null));
 }
 function render() {
-  if (!store.state) return; if (sid !== store.state.sid) { sid = store.state.sid; Object.assign(at, { clue: null, say: null, person: null }); tab = 'clue'; big = false; }
+  if (!store.state) return; if (sid !== store.state.sid) { sid = store.state.sid; Object.assign(at, { clue: null, say: null, person: null, folk: null }); tab = 'clue'; big = false; }
   if (tab === 'person') at.person ??= people(store.state)[0]?.id ?? null; if (big && !list().length) big = false;
-  const v = view(); const x = now(); if (x) { at[v] = x.id; if (v !== 'person') book.saw(key(x.id)); else for (const t of saidBy(x.id)) book.saw(key(t.id, 'say')); } if (!x) big = false;
+  const v = view(); const x = now(); if (x) { at[v] = x.id; if (v === 'folk') { /* 읽음 표시는 그 사람의 말을 열 때 */ } else if (v !== 'person') book.saw(key(x.id)); else for (const t of saidBy(x.id)) book.saw(key(t.id, 'say')); } if (!x) big = false;
   $('.page').replaceChildren(...(x ? (big && v === 'clue' ? [closer(x)] : PAGE[v](x)) : [tag('main', 'none', tag('p', '', tr('book.no_clue')))])); el.dataset.tab = v; head();
   const l = list(); const i = spot(l) + 1;
-  $('footer').replaceChildren(...[[v === 'say' ? '▲ ▼' : '◀ ▶', tr('keys.pick')], ['Tab', tr(`book.${TABS[(TABS.indexOf(tab) + 1) % 2]}`)], ...(big ? [['Esc', tr('book.small')]] : [])].flatMap(([k, t]) => [tag('kbd', '', k), tag('em', '', t)]), tag('span', '', l.length ? `${i} / ${l.length}` : ''));
+  $('footer').replaceChildren(...[[v === 'say' ? '▲ ▼' : v === 'folk' ? '◀ ▶ ▲ ▼' : '◀ ▶', tr('keys.pick')], ...(v === 'folk' ? [['J', tr('book.said_all')]] : []), ['Tab', tr(`book.${after()}`)], ...(big ? [['Esc', tr('book.small')]] : [])].flatMap(([k, t]) => [tag('kbd', '', k), tag('em', '', t)]), tag('span', '', l.length ? `${i} / ${l.length}` : ''));
 }
 
 // ------------------------------------------------------------------ 조작
 function choose(id) { if (!id || id === at[view()]) return; at[view()] = id; sfx.tick(); render(); }
 function move(n) { const l = list(); const i = spot(l) + n; if (l[i]) choose(l[i].id); }
 function turn(t) { if (t === tab) return; tab = t; big = false; sfx.click(); render(); }
-function grow() { if (!big && tab === 'person') { if (!saidBy(at.person).length) return; at.say = null; } big = !big; if (big) sfx.lift(); else sfx.click(); render(); }
+function grow() {
+  if (tab === 'folk') { if (!saidBy(at.folk).length) return; at.person = at.folk; tab = 'person'; } if (!big && tab === 'person') { if (!saidBy(at.person).length) return; at.say = null; } big = !big; if (big) sfx.lift(); else sfx.click(); render(); }
 addEventListener('keydown', (e) => {
   if (!records.isOpen() || e.metaKey || e.ctrlKey || e.altKey) return; let used = true; const c = e.code; const txt = () => $('.page .txt');
-  if (e.key === 'Tab') turn(TABS[(TABS.indexOf(tab) + 1) % 2]);
+  if (e.key === 'Tab') turn(after());
   else if (c === 'ArrowLeft' || c === 'KeyA') move(-1); else if (c === 'ArrowRight' || c === 'KeyD') move(1);
-  else if (['ArrowUp', 'KeyW', 'ArrowDown', 'KeyS'].includes(c)) { const n = c === 'ArrowUp' || c === 'KeyW' ? -1 : 1; if (view() === 'say') move(n); else txt()?.scrollBy({ top: n * 60, behavior: 'smooth' }); }
+  else if (['ArrowUp', 'KeyW', 'ArrowDown', 'KeyS'].includes(c)) { const n = c === 'ArrowUp' || c === 'KeyW' ? -1 : 1; if (view() === 'say') move(n); else if (view() === 'folk') move(n * COL); else txt()?.scrollBy({ top: n * 60, behavior: 'smooth' }); }
   else if (c === 'KeyJ' || c === 'Space' || e.key === 'Enter') { if (!e.repeat && now()) grow(); }
   else if (e.key === 'Escape') { if (big) grow(); else book.close(); }
   else if (c === 'KeyZ') { if (!e.repeat) book.board(); }
@@ -107,5 +114,6 @@ export const records = {
   /** work: { close, board, fresh(key), saw(key), proof(증언 key) → 증거, memo(증거) → 줄, learned(key) → 줄 } */
   open(work) { book = work; big = false; el.classList.remove('hidden'); render(); },
   hide() { el.classList.add('hidden'); },
+  show: (t) => turn(t),
   render,
 };

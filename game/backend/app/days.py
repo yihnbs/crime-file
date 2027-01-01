@@ -52,6 +52,7 @@ CHECK = {
     "looked": lambda v, s: all(s.flags.get("looked_day", {}).get(o, 99) <= d for o, d in v.items()),      # {"body": 1} 그 물건을 1일차가 가기 전에 봤다
     "told": lambda v, s: all(_told(s, n, t) for n, t in v.items()),           # {"kim": "night"} 그 사람에게 그 화제를 물었다. null 이면 아무 화제나
     "said": lambda v, s: any(v in (t.id, t.lie_id) for t in s.testimonies),   # 이 말이 증언으로 적혀 있다 (직접 친 말로 들었을 때)
+    "jian": lambda v, s: len(s.flags.get("jian", [])) >= v if isinstance(v, int) else v in s.flags.get("jian", []),      # 지안의 기억을 그만큼, 또는 그 사람에게 들었다 (jian.py)
     "not": lambda v, s: not holds(v, s),
     "any": lambda v, s: any(holds(w, s) for w in v),
 }
@@ -175,7 +176,8 @@ def _line(content: Content, s: GameState, l: dict) -> dict:
     who = l.get("who") or None
     known = people(content)
     return {"id": who if who in known or who in ("me", "senior") else None, "who": known[who]["name"] if who in known else who or "", "text": _words(content, s, l.get("text", "")),
-            **{k: l[k] for k in ("sfx", "face", "show", "pic", "wait", "paper", "come") if k in l}}
+            **{k: l[k] for k in ("sfx", "face", "show", "pic", "wait", "paper", "clash", "up") if k in l},
+            **({"come": dict(zip(s.flags["stand"], l["come"].values())) if s.flags.get("rise") else l["come"]} if "come" in l else {})}      # 저녁상에서 일어선 사람만, 돌에 가까운 자리부터 온다
 
 
 def run(content: Content, s: GameState, lines, name: str | None = None) -> list[dict]:
@@ -185,6 +187,9 @@ def run(content: Content, s: GameState, lines, name: str | None = None) -> list[
     for l in _all(lines or []):
         l = {"who": name, "text": l} if isinstance(l, str) else l
         if not holds(l.get("when"), s):
+            continue
+        if "rows" in l:                                    # 그때 만들어진 줄들 (rumor.py)
+            out += run(content, s, s.flags.get("rows", {}).get(l["rows"], []))
             continue
         row = _line(content, s, l)
         new = _effects(content, s, l, row["text"])
@@ -247,6 +252,7 @@ def enter(content: Content, s: GameState, bid: str) -> None:
             s.flags.pop("shield", None)
             s.phase, s.talk_session, s.interro = KINDS[b["kind"]], None, None
             if b["kind"] == "free":
+                s.flags["roam"] = b["id"]                    # 곁길 장면이 끝나면 여기로 돌아온다
                 s.flags.pop("once", None)
                 if b.get("once"):                        # 한 가지만 할 수 있다 (rules.once)
                     s.flags["once"] = ""
@@ -360,7 +366,7 @@ WRITE_MAX = 10
 
 def write(s: GameState, l: dict, pick) -> None:
     """친 말을 그대로 적어 둔다. 거르지 않는다. <key>_is = blank 빈칸 · read 에 적힌 이름 · some 나머지"""
-    text = re.sub(r"\s+", " ", "".join(c for c in str(pick or "") if c.isprintable() or c.isspace() or c == "\u200d")).strip()[:WRITE_MAX].rstrip(" \u200d")
+    text = re.sub(r"\s+", " ", "".join(c for c in str(pick or "") if c.isprintable() or c.isspace() or c == "\u200d")).strip()[:l.get("max", WRITE_MAX)].rstrip(" \u200d")
     key, flat = l["write"], text.lower()
     plain = l.get("unless") and re.search(l["unless"], flat)
     kind = next((k for k, w in l.get("read", {}).items() if not plain and re.search(w, flat)), "some") if text else "blank"
@@ -396,7 +402,7 @@ def question(content: Content, s: GameState, l: dict | None) -> dict | None:
     if not l:
         return None
     if "write" in l:
-        return _line(content, s, l) | {"at": s.at, "write": l["label"], "max": WRITE_MAX}      # label: 빈칸에 옅게 깔리는 안내 글
+        return _line(content, s, l) | {"at": s.at, "write": l["label"], "max": l.get("max", WRITE_MAX)} | {k: l[k] for k in ("wait", "book") if k in l} | ({"rise": True} if l.get("rise") else {})      # label: 빈칸에 옅게 깔리는 안내 글
     if "look" in l:
         seen = _looked(s, s.at)
         return _line(content, s, l) | {"at": s.at, **{k: l[k] for k in ("bag", "also", "inside") if k in l}, "look": [
@@ -415,8 +421,10 @@ def answer(content: Content, s: GameState, i: int, pick) -> dict:
     _, l = play(content, s)
     if "write" in l:
         write(s, l, pick)
+        if "must" in l and s.flags[f"{l['write']}_is"] != l["must"]:      # 맞혀야 넘어가는 물음. 몇 번이든 다시 쓸 수 있고 잃는 것은 없다
+            return {"ok": False, "lines": run(content, s, l["wrong"])}
         s.at, s.chose, s.miss = i + 1, None, 0
-        return {"ok": True, "lines": []}
+        return {"ok": True, "lines": []} | {k: True for k in ("spread", "rise", "after") if l.get(k)}      # 친 말로 일이 벌어진다: 소문(rumor.py), 저녁상과 다음 날 인사(rise.py)
     if "look" in l:
         return _look(content, s, l, i, pick)
     if pick == "slip":                                       # 말실수를 짚는다. 이것만으로는 안 깨진다
@@ -531,7 +539,10 @@ def forward(content: Content, s: GameState, met: str | None = None) -> None:
             raise Stuck(b["id"])
         play(content, s)
     beats = _beats(content)
-    enter(content, s, beats[_after(beats, beats.index(b))]["id"])
+    to = beats[_after(beats, beats.index(b))]
+    if "to" in b and to["kind"] == "free" and to["id"] != (was := s.flags.get("roam")):      # 저녁에 들른 뒷마당에서 나와도 저녁이다
+        to = next((x for x in beats if x["id"] == was and x.get("day", s.day) == s.day), to)
+    enter(content, s, to["id"])
 
 
 # ------------------------------------------------------------------ 지목
@@ -601,6 +612,8 @@ def public(content: Content, s: GameState) -> dict:
     if not b:
         return out
     row = {"id": b["id"], "kind": b["kind"], **{k: b[k] for k in ("place", "with", "time", "places", "closed", "title", "note", "seats", "open", "me", "walk", "mute", "face", "focus", "tight", "desk", "meet") if k in b}}
+    if b.get("stood") in (True, s.flags.get("stand_is")) and s.flags.get("rise"):               # 저녁상에서 일어선 사람만 서 있다
+        row["only"] = [*s.flags["stand"], "tak"]
     if b["kind"] == "free":
         row["due"] = due(content, s)
     if b["kind"] == "close":                                 # 무슨 말을 했는지는 안 보낸다. 누가 만났는지뿐이다

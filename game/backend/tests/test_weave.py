@@ -4,7 +4,7 @@ import json
 import pytest
 from fastapi.testclient import TestClient
 
-from app import days, weave
+from app import days, jian, weave
 from app.content import CONTENT_DIR, load_content
 from app.lang import read
 from app.llm import MockLLM
@@ -227,7 +227,7 @@ def test_every_topic_has_a_question_i_say():
     def cast(name, kind):
         d = read("village/days" if name == "village" else "days") if name != "witness" else {"patches": []}
         base = {"talks": lambda: read("characters") if kind == "characters" else read("extras"), "village": dict, "witness": lambda: read("witness/cast")}[name]()
-        for people in [base, *(p.get(kind, {}) for p in d["patches"])]:
+        for people in [base, *(p.get(kind, {}) for p in [*d["patches"], *([jian.patch()] if name == "village" else [])])]:
             yield from people.items()
     for name, kinds in (("talks", ("characters", "extras")), ("village", ("extras",)), ("witness", ("extras",))):
         asks, seen = weave.book("asks" if name == "talks" else f"{name}/asks"), set()

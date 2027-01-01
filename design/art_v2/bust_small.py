@@ -2,10 +2,12 @@
 
 입력: interro/<id>.png (2×2 표정). 출력: 126×134 네 칸 (js/busts.js 의 MUG 와 같다).
 EYES 는 첫 표정에서 잰 [얼굴 가운데 x, 눈 y, 턱 y] (표정 한 칸을 1024×1024 로 본 좌표).
-  python3 bust_small.py          전부 만든다
+  python3 bust_small.py          전부 만든다 (_s: 수사 기록, 소문)
+  python3 bust_small.py big      대화창의 큰 얼굴을 만든다 (_l)
   python3 bust_small.py marks    잰 자리를 그림에 그어 marks.png 로 (확인용)
 원본 bust_<id>.png 는 심문실·수사 기록·보드가 쓰므로 건드리지 않는다.
 """
+import json
 import sys
 from pathlib import Path
 
@@ -25,6 +27,7 @@ EYES = {
     'kim': (512, 394, 598), 'owner': (512, 388, 598), 'yeoreum': (512, 398, 598), 'dain': (512, 396, 600), 'doyun': (512, 396, 602), 'sera': (512, 392, 598),
     'mansu': (512, 390, 594), 'rookie': (512, 392, 600), 'sodam': (512, 398, 602), 'hyesuk': (512, 392, 594), 'eunchan': (512, 390, 602), 'boksun': (514, 442, 642),
     'jeongsik': (512, 392, 590), 'gapsu': (512, 382, 600), 'suncheol': (512, 384, 598), 'malsuk': (512, 392, 592), 'chunho': (512, 392, 604), 'tak': (512, 384, 606),
+    'minsanghyeok': (512, 389, 606), 'parkmallye': (511, 392, 596),       # 목격자의 민상혁, 박말례
 }
 
 
@@ -115,6 +118,30 @@ def make(cid):
     print(f'{cid:9s} step {step:.2f}  머리 위 여백 {top}')
 
 
+def big(cid):
+    """대화창 얼굴 → assets/bust_<id>_l.png (126×134 네 칸). 큰 시트 bust_<id>.png 의 점을 줄이지 않고 얼굴 자리만 오려 낸다.
+    표정이 바뀔 때 얼굴이 튀지 않게 첫 칸에 맞춰 민다. 문지호만 머리가 커서 턱이 잘리므로 원본에서 조금 작게 다시 찍는다."""
+    sheet = Image.new('RGBA', (W * 4, H))
+    if cid == 'jiho':
+        cx, ey, _ = EYES[cid]; step = 5.3; fr = load(cid); top = int(np.where(fr[0][1].any(axis=1))[0][0])
+        for k, (c, m) in enumerate(fr):
+            dx, dy = shift((cx, ey, fr[0][0]), c) if k else (0, 0)
+            d = despill(dots(c, m, cx + dx - W / 2 * step, top + dy, step), bright_only=False)
+            sheet.paste(Image.fromarray(clean(d)), (k * W, 0))
+    else:
+        src = Image.open(ASSETS / f'bust_{cid}.png').convert('RGBA'); w = json.loads((ASSETS / 'bust_meta.json').read_text()).get(cid, [src.width // 4])[0]; pad = 24
+        cells = [Image.new('RGBA', (W + pad * 2, H + pad * 2)) for _ in range(4)]
+        for k, c in enumerate(cells):
+            c.paste(src.crop((k * w, 0, k * w + w, min(src.height, H + pad))), ((W + pad * 2 - w) // 2, pad))
+        a = [np.array(c).astype(int) for c in cells]; ref = a[0][pad + 40:pad + 100, pad + 30:pad + 96, :3]
+        for k, c in enumerate(cells):
+            best = min(((np.abs(a[k][pad + 40 + y:pad + 100 + y, pad + 30 + x:pad + 96 + x, :3] - ref).mean() + (abs(x) + abs(y)) * 0.1, x, y) for y in range(-16, 17) for x in range(-10, 11)))
+            _, x, y = best if k else (0, 0, 0)
+            if k and (x or y): print('  민 칸', cid, k, x, y)
+            one = c.crop((pad + x, pad + y, pad + x + W, pad + y + H)); sheet.paste(one, (k * W, 0))
+    sheet.save(ASSETS / f'bust_{cid}_l.png')
+
+
 def marks():
     out = Image.new('RGB', (6 * 320, 4 * 320))
     for n, (cid, (cx, ey, chin)) in enumerate(EYES.items()):
@@ -131,6 +158,9 @@ def marks():
 if __name__ == '__main__':
     if sys.argv[1:2] == ['marks']:
         marks()
+    elif sys.argv[1:2] == ['big']:
+        for i in (sys.argv[2:] or EYES):
+            big(i)
     else:
         for i in (sys.argv[1:] or EYES):
             make(i)

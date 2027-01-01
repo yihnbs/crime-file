@@ -26,6 +26,7 @@ import { openOptions, optionsOpen } from './ui/options.js';
 import { logOpen } from './ui/log.js';
 import { hangUp, ringing } from './ui/call.js';
 import { watchLost } from './nudge.js';
+import { afterTalk } from './visit.js';
 import * as witness from './witness/main.js';
 import { VILLAGE_START, edgeLine } from './village/places.js';
 import { witnessTitle, closeWitnessTitle } from './witness/title.js';
@@ -119,13 +120,13 @@ async function interact() {
     } else if (t.kind === 'npc') {
       scene.face(t.id);
       const ev = await talk(t.id);
-      if (ev) await handleEvent(ev);
+      if (ev) await handleEvent(ev); else comeOver(t.id);
     } else if (t.enter && await prepare(t.enter)) {      // 3D 를 못 여는 컴퓨터에서는 문 앞에서 얘기한다
       sfx.door(); await scene.travel(t.enter); toast(PLACES[t.enter].name, 'place');
     } else if (t.kind === 'extra' && obj === t.id) {
       scene.face(t.id);
       const ev = await chatExtra(t.id);
-      if (ev) await handleEvent(ev);
+      if (ev) await handleEvent(ev); else if (store.state.case === 'village') comeOver(t.id);
     } else if (t.kind === 'exit' && PLACES[t.id]) {
       if (await days.shut(t.id)) return;
       await scene.travel(t.id);
@@ -154,6 +155,17 @@ async function interact() {
   await wrapDay();
 }
 
+/** 얘기를 끝낸 뒤: 그 사람이 누구에게 알릴지, 누가 나에게 올지 스스로 정한다 */
+const comeOver = (npc) => afterTalk(npc, { world: () => view()?.world, free: () => phase === 'play' && !store.busy && !interacting && !leaving && calm(), act: visited,
+  move: api.move, take: api.takeMove, talk: (id, opening, mine) => (store.state.case === 'village' ? chatExtra(id, { opening, mine }) : talk(id, { opening })) });
+
+/** 누가 먼저 찾아온 동안에는 다른 것을 못 하고, 얘기가 끝나면 내가 말을 건 것과 똑같이 이어진다 */
+async function visited(run) {
+  interacting = true;
+  try { const ev = await run(); if (ev) await handleEvent(ev); } finally { interacting = false; }
+  await wrapDay();
+}
+
 /** 2일차부터 결말까지는 js/days.js 가 끌고 간다. from: 지금 보이는 화면 */
 async function goDays(from, met = false) {
   showLives();
@@ -176,15 +188,15 @@ $('[data-back]').addEventListener('click', async () => {
   } catch (e) { sfx.deny(); toast(e.message, 'warn'); } finally { leaving = false; }
 });
 
-/** 상장 전야: 꼭 볼 것을 다 봤으면 한 번 묻는다. 더 볼 것이 하나도 없으면 묻지 않고 돌아간다. 그 전에는 아무 말도 안 한다 */
+/** 상장 전야와 마을: 꼭 볼 것을 다 봤으면 한 번 묻는다. 더 볼 것이 하나도 없으면 묻지 않고 돌아간다. 그 전에는 아무 말도 안 한다 */
 let offered = '';
 async function wrapDay() {
   const s = store.state; if (leaving || store.busy || phase !== 'play' || !s?.enough || !s.leave || s.interro || !calm()) return;
-  const b = s.beat; const all = s.enough === 'all'; const key = `${s.sid}:${b?.id ?? 'day1'}`; if (!all && offered === key) return;
+  const b = s.beat; const town = s.case === 'village'; const all = s.enough !== 'ready'; const key = `${s.sid}:${b?.id ?? 'day1'}`; if (!all && offered === key) return;
   leaving = true; offered = key; const go = () => (b ? api.next(b.id) : api.endDay());
   try {
     let r;
-    if (all) { await say([{ who: tr('me'), text: tr('day.all_done') }]); r = await go(); } else r = await days.goBack(leaveWord(s), go, api.hint, tr('day.back_now'));
+    if (all) { if (s.enough !== 'go') await say([{ who: town ? '' : tr('me'), text: tr(town ? 'day.town_done' : 'day.all_done') }]); r = await go(); } else r = await days.goBack(leaveWord(s), go, api.hint, tr(town ? 'day.town_now' : 'day.back_now'));
     if (r && b) { phase = 'cutscene'; await goDays('world'); } else if (r?.event) await handleEvent(r.event);
   } catch (e) { sfx.deny(); toast(e.message, 'warn'); } finally { leaving = false; }
 }
@@ -384,7 +396,7 @@ async function main() {
 
 /** 「수상한 마을」. 처음부터 끝까지 정해진 토막이라 js/days.js 가 다 끌고 간다 */
 async function villageCase(old) {
-  playAs('sodam', [0, 1, 2, 3].map((n) => tr(`village.eg.${n}`)));
+  playAs('sodam');
   if (old) resume(old); else { await api.newGame('village'); store.seen.clear(); }
   tellClues(store.state.clues, true); phase = 'cutscene'; mood.suspend(true);
   await start(old?.spot?.place?.startsWith('village') ? old.spot : VILLAGE_START); rest();

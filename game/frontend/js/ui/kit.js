@@ -170,3 +170,10 @@ export function peek(show, back = () => {}) {
   const was = cur; show();
   const wait = setInterval(() => { if (covered()) return; clearInterval(wait); back(); setTimeout(() => { if (was?.isConnected) pick(was, true); }, 40); }, 40);
 }
+
+/** 진하기 k(x, y) 만큼 어둡게 덮는다. 굵은 점 대신 한 칸짜리 점과 잘게 나눈 단계로 섞어서 그림 결이 살아 있다 */
+export function dusk(p, [r, gr, b], k) {
+  const { width: W, height: H } = p.canvas; const B4 = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5]; const d = p.getImageData(0, 0, W, H); const a = d.data;
+  for (let y = 0, i = 0; y < H; y++) for (let x = 0; x < W; x++, i += 4) { const q = Math.floor(Math.max(0, Math.min(1, k(x, y))) * 10 + (B4[(y & 3) * 4 + (x & 3)] + 0.5) / 16) / 10; a[i] += (r - a[i]) * q; a[i + 1] += (gr - a[i + 1]) * q; a[i + 2] += (b - a[i + 2]) * q; }
+  p.putImageData(d, 0, 0);
+}

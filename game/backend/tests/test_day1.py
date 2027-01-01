@@ -97,7 +97,7 @@ def test_ai_is_not_told_who_did_it(c):
 
 def test_everyone_asks_about_the_call_except_sua(c):
     """다시 할 때 보이는 단서: 다들 그 전화를 궁금해하는데 수아만 안 묻는다."""
-    ask = re.compile(r"전화로|뭐라고 했습니까|뭐라 그랬대|그 전화요")
+    ask = re.compile(r"전화로|뭐라고 했습니까|뭐라 그랬대|그 전화|전화했다며")
     said = {n: " ".join(t for _, t in strings([ch["facts"], ch["lies"], ch["scripted"]])) for n, ch in c.characters.items()}
     said |= {n: " ".join(t for _, t in strings([x["greet"], x["topics"], x["present"]])) for n, x in c.extras.items()}
     said["jiho"] = " ".join(l["text"] for l in c.objects["server_door"]["then"])
