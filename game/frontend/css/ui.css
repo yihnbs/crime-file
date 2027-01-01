@@ -253,11 +253,14 @@ body.village #hud { --rail: #2a1c14e6; --rule: #7a5634; }
 #title canvas { position: absolute; inset: 0; width: 100%; height: 100%; image-rendering: pixelated; opacity: 0; transition: opacity .9s ease-out; }
 #title.on canvas { opacity: 1; }
 /* 글자 자리: 멎은 심전도 선(세로 44%) 바로 위와 아래. 로고는 캔버스가 그린다 */
-#title .en, #title .sub, #title .menu { position: absolute; left: 4.8%; }
+#title .en, #title .sub { position: absolute; left: 4.8%; }
 #title .en { top: 40.1%; font-family: var(--font-title); font-size: 1.171875cqw; letter-spacing: .82cqw; color: #8ea8e2; opacity: 0; transition: opacity .8s 1s; }
 #title .sub { top: 45.8%; margin: 0; font-size: 1.7578cqw; min-height: 2cqw; text-shadow: .16cqw .16cqw 0 #04060f, -.16cqw .16cqw 0 #04060f, .16cqw -.16cqw 0 #04060f, -.16cqw -.16cqw 0 #04060f; opacity: 0; transition: opacity .8s 1.2s; }
 #title.on .en, #title.on .sub { opacity: 1; }
-#title .menu { top: 83.6%; height: 11.8%; display: flex; flex-direction: column; justify-content: center; align-items: flex-start; opacity: 0; transition: opacity .4s .5s; }   /* 왼쪽 옥상의 어두운 벽 위 */
+/* 세 사건의 첫 화면 메뉴는 자리, 글자 크기, 줄 간격이 같다 (색만 다르다) */
+:is(#title, #vtitle, #wtitle) .menu { position: absolute; left: 3.8%; bottom: 5%; display: flex; flex-direction: column; align-items: flex-start; }
+:is(#title, #vtitle, #wtitle) .menu .start { font: var(--T) / 1.4 var(--font-title); }
+#title .menu { opacity: 0; transition: opacity .4s .5s; }
 #title.on .menu { opacity: 1; }
 :is(#title, #home) .start { margin: 0; outline: 0; padding: 0 .4cqw; cursor: pointer; font-family: var(--font-title); font-size: 1.7578cqw; font-weight: normal; line-height: 1.25; color: #b9c8f0; background: none; border: 0; border-radius: 0; white-space: nowrap; }
 :is(#title, #home) .start i { font-style: normal; color: #ff4d55; margin-right: .5cqw; visibility: hidden; }
