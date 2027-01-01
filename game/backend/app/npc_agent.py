@@ -501,7 +501,7 @@ class NpcAgent:
                  "engine": MockLLM.name if self._scripted(t) else getattr(self.llm, "name", "?") + (tr("npc.script_error") if llm_failed else ""),
                  "mind": mind_rows}
         return {"result": {"line": line, "emotion": emotion, "panel": panel, "new_testimonies": new_testimonies, "contradiction": contradiction, **({"told": sorted(set(reply.reveals) & set(t["also"]))} if t.get("also") else {}),
-                           **({"steps": desk.shown(), "free": free} if desk else {}), **({"put_away": kept} if kept else {})}}
+                           **({"steps": desk.told_steps(), "free": free} if desk else {}), **({"put_away": kept} if kept else {})}}
 
     def spent(self, s: GameState) -> bool:
         """이 판에서 쓸 AI 횟수를 다 썼나. 그 뒤로는 AI 가 꺼진 것처럼 대본으로 이어진다"""

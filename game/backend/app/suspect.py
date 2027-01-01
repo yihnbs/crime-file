@@ -364,7 +364,7 @@ class Suspect:
         return [k for k, v in found.items() if v]
 
     # ---------------- 기록
-    def shown(self) -> list[dict]:
+    def told_steps(self) -> list[dict]:
         """화면에 보일 걸음. 전에 나눈 말을 떠올려 답에 썼으면 플레이어가 친 그 말을 보여 준다 (제가 친 말이라 비밀이 아니다)"""
         used = {x["from"] for x in self.sources}
         said = next((m[1] for text, n in self.tags.items() if n in used and (m := re.search(tr("step.recalled.find"), text))), None)
