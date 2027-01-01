@@ -13,7 +13,7 @@ TALES = 4      # 한 번 찾을 때 나오는 들려줄 얘기의 수
 
 
 class Friend(Suspect):
-    shown = "showed"
+    shown, tongue = "showed", False      # 이름표(sunja)가 상장 전야 사람과 같아도 말투는 다르다
 
     def rules(self) -> str:
         p = self.agent.player

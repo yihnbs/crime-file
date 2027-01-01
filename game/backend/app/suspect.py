@@ -16,6 +16,7 @@ reply             쓰기       대답하고 끝낸다. 검사를 지나야 받�
 """
 import re
 import time
+from collections import Counter
 from difflib import SequenceMatcher
 
 from . import slips
@@ -24,10 +25,11 @@ from .llm import KINDS, PRICES, LLMError, NpcReply, TurnSpec
 from .npc_agent import BRIEF, REPEAT, Fixed, contains_secret, plain, said_before
 from .psych import limit_sentences
 
+BUZZ = 3                           # 다른 용의자에게 직접 물은 말이 이만큼이면 소문이 난다
 YOURS = 8                          # 전에 형사가 직접 친 말을 몇 개까지 떠올리나
 LOOKS, TRIES = 3, 5                # 한 답에 조사 몇 번, AI 몇 번까지
 SLOW, DEADLINE = 12, 25            # 몇 초가 지나면 그만 찾나, 몇 초 안에 답이 나와야 하나
-SOFT = {REPEAT, "long", "stage", "stowed"}   # 두 번 걸리면 코드가 다듬어서 쓰는 것. 나머지는 정해 둔 대사로 바꾼다
+SOFT = {REPEAT, "long", "stage", "stowed", "shrug"}   # 두 번 걸리면 코드가 다듬어서 쓰는 것. 나머지는 정해 둔 대사로 바꾼다
 STAGE = re.compile(r"\([^)]*\)|（[^）]*）|\*[^*]+\*|\[[^\]]*\]")
 
 # 자료에 금지로 적힌 말끝 (characters.json 의 speech_style). 글로만 막으면 가끔 샌다. 따옴표 안의 남의 말은 안 건드린다
@@ -116,6 +118,7 @@ def says(kind: str, line: str) -> bool:
 
 class Suspect:
     """용의자 한 사람의 한 턴. NpcAgent 가 만들어 spec 을 주고 부른다"""
+    tongue = True                      # 이 사람이 안 쓰는 말끝(SLIPS)을 고친다
     shown = "shown"                    # 보여 준 증거가 적힌 flags 의 칸
 
     def __init__(self, agent, t: dict):
@@ -158,6 +161,10 @@ class Suspect:
         typed = [x["asked"] for x in self.s.log if x["npc"] == self.npc and x.get("asked") and x["asked"] not in near]
         if typed := list(dict.fromkeys(typed))[-YOURS:]:
             out.append(tr("npc.your_words", me_ga=me_ga, list="\n".join(f"- {self._tag('y', x)}" for x in typed)))
+        if not self.agent.player.small and self.tongue:      # 같은 회사 사람들이다. 누가 오래 불려 있었는지는 서로 안다
+            long = Counter(x["npc"] for x in self.s.log if x.get("asked") and x["npc"] != self.npc and x["npc"] in self.t["content"].characters).most_common(1)
+            if long and long[0][1] >= BUZZ:
+                out.append(tr("npc.buzz", me_ga=me_ga, name=self.t["content"].characters[long[0][0]]["name"]))
         x = slips.of(self.npc, self.s)
         if self.slip:
             out.append(tr("npc.slip", me_ga=me_ga, id=self.slip["id"], cue=self.slip["cue"], hold=self.slip["hold"], line=self.slip["line"]))
@@ -281,7 +288,7 @@ class Suspect:
         return self.heads.get(m[1], m[1]) if m else raw.strip()
 
     def _reply(self, action: str, line: str, off_topic: bool = False, goal_note: str = "", lie_id: str = "", sources: list[dict] = (), put_away: str = "", slip: str = "", **say) -> tuple[str, bool]:
-        t, line, put_away = self.t, tidy(self.npc, line.strip()), put_away.strip(" \"'“”‘’「」.")      # 빈칸 대신 따옴표만 적어 보내기도 한다
+        t, line, put_away = self.t, tidy(self.npc if self.tongue else "", line.strip()), put_away.strip(" \"'“”‘’「」.")      # 빈칸 대신 따옴표만 적어 보내기도 한다
         if self.slip and (self._from(slip) == self.slip["id"] or said_before(line, [self.slip["line"]])):      # 말이 샜다. 사람이 쓴 글 그대로 나간다
             self.slipped, self.note = self.slip, goal_note
             self.out = NpcReply(**say | {"reveals": []}, action="answer", line=self.slip["line"])
@@ -345,12 +352,13 @@ class Suspect:
         others = [f for n, c in t["content"].characters.items() if n != self.npc for f in c["facts"] if f.get("secret")]
         others = [{"id": "x", "keywords": [k]} for f in others for k in f.get("keywords", []) if not contains_secret(self.known, [{"id": "x", "keywords": [k]}])]
         mine = self.said()
+        mine_last = next((h["text"] for h in reversed(self.ns.history) if h["who"] not in self.agent.player.names()), "")      # 잇달아 모른다고만 하면 물을 거리가 없어진다
         quoted = any(SequenceMatcher(None, plain(asked), plain(m), autojunk=False).find_longest_match().size >= (8 if packed() else 16) for m in mine)
         old = [x for l in self.ch["lies"] if l["id"] in self.ns.contradicted for x in (l["statement"], l.get("again")) if x]
         found = {"empty": not line, "foreign": bool(HAN.search(line)), "secret": bool(contains_secret(line, t["hidden"])), "others": bool(contains_secret(line, others)),
                  "blame": says("blame", line), "promise": says("promise", line), "confess": says("confess", line), "meta": says("meta", line), "made_up": bool(made_up(line, self.known)),
                  "broken": bool(old) and said_before(line, old), "denied": quoted and says("deny", line), "unsaid": not mine and says("again", line),
-                 "stage": bool(STAGE.search(line)), "long": limit_sentences(line, self.agent.sentences) != line, REPEAT: self.agent.stale(t, line, reveals)}
+                 "shrug": says("shrug", line) and bool(mine_last) and says("shrug", mine_last), "stage": bool(STAGE.search(line)), "long": limit_sentences(line, self.agent.sentences) != line, REPEAT: self.agent.stale(t, line, reveals)}
         return [k for k, v in found.items() if v]
 
     # ---------------- 기록

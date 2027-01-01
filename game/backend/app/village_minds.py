@@ -180,6 +180,7 @@ def answer(content: Content, s: GameState, npc: str, text: str, memory, llm, pla
             s.flags["ai_calls"] = calls
     if res.get("failed"):
         return None
+    out["steps"] = res.get("steps")
     ns = copy.npc[npc]
     s.flags.setdefault("ai_talk", {})[npc] = {"history": ns.history, "revealed": ns.revealed, "press": ns.psych["press"] if ns.psych.get("press", 0) > was.get("press", 0) else 0}      # 잇달아 피할 때만 쌓인다
     if res.get("put_away"):

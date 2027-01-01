@@ -17,7 +17,7 @@
  "doyun.after.lines.0.1": "The thud came from below. That's why.",
  "doyun.after.lines.1.1": "After I looked down, my legs wouldn't move. I should have gone to you.",
  "doyun.after.testimony": "Doyun: \"The thud came from below, so I looked down first.\"",
- "sera.asleep.key": "was asleep|was sleeping|woke me",
+ "sera.asleep.key": "was asleep|sleeping|woke",
  "sera.asleep.about": "Says she was asleep. What sound woke her, how she went straight to the roof after waking, whether she really slept",
  "sera.asleep.say": "what.*(sound|noise)|really.*(asleep|sleep)|how.*(roof|know)|why.*(roof|go up)|what time",
  "sera.asleep.lines.0.1": "What kind of noise? Just... somebody's voice, maybe.",

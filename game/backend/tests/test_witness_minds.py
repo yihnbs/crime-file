@@ -69,3 +69,20 @@ def test_lost_line_gives_the_words_back(ward):
 def test_english_is_ready_too(ward):
     w, s, out = ward("sera", "What was Dain like at home?", [look(query="Dain at home")], say("She walked on tiptoe.", reveals=["home"], sources=[{"claim": "tiptoe", "from": "home"}]), lang="en")
     assert "tiptoe" in told(w) and "{" not in w.agent.llm.kw["system"][0]["text"] and out["lines"][0]["text"] == "She walked on tiptoe."
+
+
+def test_two_shrugs_in_a_row_are_sent_back(ward):
+    """잇달아 모른다고만 하면 한 번 돌려보낸다. 그래도 모르면 그대로 둔다"""
+    w, s, out = ward("sera", "그때 누가 있었어?", say("언니도 잘 모르겠어."), say("모르겠어. 도윤이한테 물어봐."),
+                     setup=lambda s: s.npc["sera"].history.extend([{"who": "한여름", "text": "몇 시였어?"}, {"who": "오세라", "text": "몇 시인지는 모르겠어."}]))
+    assert len(w.agent.llm.sent) == 2 and out["lines"][0]["text"] == "모르겠어. 도윤이한테 물어봐."
+
+
+def test_the_first_shrug_is_fine(ward):
+    w, _, out = ward("sera", "그때 누가 있었어?", say("언니도 잘 모르겠어."))
+    assert len(w.agent.llm.sent) == 1 and out["lines"][0]["text"] == "언니도 잘 모르겠어."
+
+
+def test_her_dialect_stays(ward):
+    _, _, out = ward("sunja", "할머니 뭐 드세요?", say("귤이여."))
+    assert out["lines"][0]["text"] == "귤이여."      # 상장 전야의 순자는 안 쓰는 말끝이다
