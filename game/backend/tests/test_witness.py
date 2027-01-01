@@ -1,6 +1,7 @@
 """「기억을 잃은 목격자」: 처음부터 세 결말까지 갈 수 있고, 답이 새지 않는다."""
 import json
 import re
+from pathlib import Path
 
 import pytest
 from fastapi.testclient import TestClient
@@ -515,3 +516,16 @@ def test_every_piece_has_a_way_that_lands(tmp_path, mem, lang):
                 assert r["kind"] == "none" and r["lines"] == [way["no"]]
             else:
                 assert r["kind"] in ("memory", "ask", "known", "scrap"), (p["id"], way["t"], r["kind"])
+
+
+def test_rooftop_opens_with_memories_and_is_only_notes(play):
+    """기억 속 옥상: 되찾은 기억의 자리만 살필 수 있고, 본 것은 수첩에 한 번만 적힌다. 단서도 할 일도 안 늘어난다"""
+    from app.witness import ROOF
+    js = (Path(__file__).parents[2] / "frontend/js/witness/roof.js").read_text()
+    assert dict(re.findall(r"id: '(\w+)', by: '(M\d)'", js)) == ROOF
+    play("roof", spot="rail", ok=False)
+    a = play("recall", text="비")["state"]
+    play("roof", spot="quarrel", ok=False)
+    play("roof", spot="rail")
+    b = play("roof", spot="rail")["state"]
+    assert b["roof"] == ["rail"] and (a["clues"], a["testimonies"], a["lead"], a["enough"]) == (b["clues"], b["testimonies"], b["lead"], b["enough"])

@@ -43,6 +43,10 @@ def _read(name: str, lang: str = BASE):
     return fill(f"witness/{name}", lang)
 
 
+# 기억 속 옥상의 자리와, 그 자리를 밝히는 기억 (frontend/js/witness/roof.js 의 SPOTS 와 같다)
+ROOF = {"rail": "M1", "puddle": "M1", "quarrel": "M2", "laundry": "M2", "button": "M5", "edge": "M3", "below": "M6", "lay": "M7", "door": "M8"}
+
+
 class Sid(BaseModel):
     sid: str
 
@@ -268,7 +272,7 @@ class Witness:
             return {"id": c, "kind": "clue", **self.clues[c]}
         case = self.det.public(s)
         return {"sid": s.sid, "case": "witness", "detective": case, "rookie": self._scene_due(s) is not None, "folk": {"rookie": {"name": self.rookie["name"], "role": self.rookie["role"], "met": self.rookie_met(s)}}, "chapter": s.flags["chapter"], "clues": [row(c) for c in s.clues], "memories_total": len(self.mine),
-                "testimonies": [t.model_dump() | {"text": again(t.text)} for t in s.testimonies], "lead": self.lead(s), "pieces": self.bits(s), "lives": s.lives, "leave": self._here(s) is not None, "enough": self.enough(s), "final": "M8" in s.clues, "ending": s.flags.get("ending"),
+                "testimonies": [t.model_dump() | {"text": again(t.text)} for t in s.testimonies], "lead": self.lead(s), "pieces": self.bits(s), "roof": s.flags.get("roof", []), "lives": s.lives, "leave": self._here(s) is not None, "enough": self.enough(s), "final": "M8" in s.clues, "ending": s.flags.get("ending"),
                 "stated": bool(s.flags.get("stated")), "stats": {**s.flags.get("stats", {}), "lies": sum(len(c["lies"]) for c in self.cast.values())},
                 "people": {k: {"name": c["name"], "role": c["role"], "here": k in self.present_here(s), "met": bool(s.flags["heard"].get(k)), "topics": self.topics(s, k),
                                "greeting": self.case["again"][case["stance"]] if k == "det" and case["runs"] else c["again"] if s.flags["heard"].get(k) else c["scripted"]["greeting"],
@@ -312,6 +316,13 @@ class Witness:
         if row["id"] not in said:
             said.append(row["id"])
         return self._maeng(row["lines"])
+
+    def rooftop(self, s: GameState, spot: str) -> None:
+        """기억 속 옥상에서 한 자리를 살펴봤다. 본 것이 수첩에 적힌다. 단서가 아니고, 안 봐도 끝까지 간다"""
+        if ROOF.get(spot) not in s.clues:
+            raise HTTPException(404, tr("err.no_thing"))
+        if spot not in (seen := s.flags.setdefault("roof", [])):
+            seen.append(spot)
 
     def rookie_met(self, s: GameState) -> bool:
         return "meet" in s.flags.get("rookie", [])
@@ -703,6 +714,12 @@ def witness_routes(w: PerLang) -> APIRouter:
         """복도로 나갔다. 맹기우가 할 말이 있으면"""
         s = load(req.sid)
         return done(s, {"lines": w.corridor(s)})
+
+    @r.post("/roof")
+    def roof(req: LookReq):
+        s = load(req.sid)
+        w.rooftop(s, req.spot)
+        return done(s, {})
 
     @r.post("/rookie")
     def rookie(req: Sid):

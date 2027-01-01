@@ -14,7 +14,7 @@ export const witness = {
   newGame: () => insist(() => post('new')),
   resume: put,
   look: async (spot, fit = false) => { const r = await post('look', { spot, fit }); store.seen.add(spot); return r; },
-  corridor: () => post('corridor'), rookie: () => post('rookie'),
+  corridor: () => post('corridor'), rookie: () => post('rookie'), rooftop: (spot) => post('roof', { spot }),
   talk: (npc, ask) => post('talk', { npc, ...ask }),
   recall: (text, proof, piece) => post('recall', { text, proof, piece }),
   questions: () => get(`questions?sid=${encodeURIComponent(store.sid)}`),

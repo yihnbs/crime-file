@@ -1,8 +1,9 @@
 // 기억 속 옥상: 되찾은 기억만큼만 밝은 그날 밤의 옥상을 걷는다. 그림은 기억 M1 이고, 인물도 같은 크기의 점이다.
-// 새 단서는 없다. 안 가 봐도 이야기는 끝까지 간다. 무엇이 밝은지는 되찾은 기억(store.state.clues)만 보고 정한다.
+// 기억이 돌아올 때마다 살펴볼 자리가 늘고, 본 것은 수첩에 적힌다. 새 단서는 없다. 안 가 봐도 이야기는 끝까지 간다. 무엇이 밝은지는 되찾은 기억(store.state.clues)만 보고 정한다.
 import { LANG, tr } from '../i18n.js';
 import { store } from '../api.js';
 import { sfx } from '../audio.js';
+import { witness } from './api.js';
 import { voice } from '../voice.js';
 import { print } from './match.js';
 
@@ -12,8 +13,12 @@ const FLOOR = [[42, 257], [165, 258], [306, 257], [560, 350], [178, 352], [168, 
 // by: 어느 기억이 밝히나 · until: 그 기억이 오면 없어진다 · light: 밝은 곳 [x, y, 반지름]
 const SPOTS = [
   { id: 'rail', by: 'M1', until: 'M7', x: 372, y: 290, light: [385, 250, 74] },
+  { id: 'puddle', by: 'M1', x: 252, y: 332, light: [252, 322, 50] },
   { id: 'quarrel', by: 'M2', x: 232, y: 272, light: [208, 210, 84], art: ['m2'] },
+  { id: 'laundry', by: 'M2', x: 132, y: 268, light: [126, 214, 52] },
   { id: 'button', by: 'M5', x: 432, y: 318, light: [432, 300, 58], art: ['m5'] },
+  { id: 'edge', by: 'M3', x: 502, y: 336, light: [512, 292, 58] },
+  { id: 'below', by: 'M6', x: 328, y: 280, light: [328, 236, 54] },
   { id: 'lay', by: 'M7', x: 372, y: 292, light: [385, 262, 84], art: ['m7'] },
   { id: 'door', by: 'M8', x: 72, y: 264, light: [56, 208, 92] },
 ];
@@ -21,6 +26,8 @@ const has = (m) => store.state.clues.some((c) => c.id === m); const spots = () =
 /** 이 기억이 옥상의 어느 자리를 밝히나 */
 export const lights = (m) => SPOTS.some((s) => s.by === m);
 
+const noted = (id) => store.state.roof.includes(id);
+const tally = () => { const all = spots(); count.textContent = tr('roof.count', all.filter((s) => noted(s.id)).length, all.length); };
 const inside = (x, y) => { let c = false; FLOOR.forEach(([a, b], i) => { const [p, q] = FLOOR.at(i - 1); if ((b > y) !== (q > y) && x < ((p - a) * (y - b)) / (q - b) + a) c = !c; }); return c; };
 const cache = {}; const load = (src) => (cache[src] ||= (async () => { const im = new Image(); im.src = `assets/${src}.png`; await im.decode(); return im; })());
 const mask = document.createElement('canvas'); mask.width = W / 2; mask.height = H / 2; const mg = mask.getContext('2d'); const shade = mg.createImageData(W / 2, H / 2);
@@ -63,6 +70,7 @@ function frame(t, last) {
     g.fillStyle = 'rgba(4, 7, 15, .5)'; g.fillRect(k(me.x) - 9, k(me.y) - 2, 18, 4); g.fillRect(k(me.x) - 13, k(me.y) - 1, 26, 2);
     g.save(); g.translate(k(me.x), k(me.y) - 91); if (me.flip && me.row === 1) g.scale(-1, 1); g.drawImage(body, (me.t ? [1, 0, 2, 0][Math.floor(me.t * 7) % 4] : 0) * 60, me.row * 93, 60, 93, -30, 0, 60, 93); g.restore();
     dark(t); g.drawImage(mask, 0, 0, W, H);
+    for (const s of spots()) if (!noted(s.id)) { const b = (t / 260 + s.x) % 8 | 0; if (b < 4) { const r = b % 3; g.fillStyle = '#f0c878'; g.fillRect(s.x - r, s.y - 12, r * 2 + 1, 1); g.fillRect(s.x, s.y - 12 - r, 1, r * 2 + 1); } }      // 아직 안 살펴본 자리
     near = spots().map((s) => [Math.hypot(s.x - me.x, (s.y - me.y) * 1.5), s]).filter(([d]) => d < 34).sort((a, b) => a[0] - b[0])[0]?.[1] ?? null;
   }
   g.fillStyle = 'rgba(190, 214, 240, .34)'; for (const d of drops) { d.y += d.v * dt; d.x -= d.v * 0.22 * dt; if (d.y > H) { d.y = -10; d.x = Math.random() * (W + 80); } g.fillRect(k(d.x), k(d.y), 1, 4); g.fillRect(k(d.x) - 1, k(d.y) + 4, 1, 4); }
@@ -83,7 +91,7 @@ function act() {
   if (typing) { hurry = true; return; }
   root.classList.remove('ready'); if (views.length) { sfx.click(); show(views.shift()); return; }
   if (say.textContent) { sfx.click(); line++; shown = null; say.textContent = ''; return; }
-  if (near) { sfx.lean(); goal = null; keys.clear(); views = seen(near); show(views.shift()); }
+  if (near) { sfx.lean(); goal = null; keys.clear(); views = seen(near); show(views.shift()); const { id } = near; if (!noted(id)) witness.rooftop(id).then(() => { if (!done) return; sfx.tick(); tally(); count.textContent += ` · ${tr('roof.noted')}`; }).catch(() => {}); }
 }
 function leave() { line++; typing = false; views = []; shown = null; cancelAnimationFrame(raf); keys.clear(); sfx.close(); root.classList.add('hidden'); root.classList.remove('ready', 'near'); const d = done; done = null; d?.(); }
 
@@ -91,7 +99,7 @@ export const roofOpen = () => !root.classList.contains('hidden');
 /** 옥상에 선다. memory = 방금 되찾은 기억. 그 자리가 천천히 밝아진다. 눈을 뜨면 끝난다 */
 export async function roof(memory = null) {
   [bg, body] = await Promise.all([load('witness/m1'), load('spr_yeoreum_fine')]);
-  fresh = memory; born = performance.now() + 400; me = { x: 300, y: 300, row: 0, flip: false, t: 0 }; goal = null; say.textContent = ''; tag.textContent = ''; count.textContent = tr('roof.count', SPOTS.filter((s) => has(s.by)).length, SPOTS.length);
+  fresh = memory; born = performance.now() + 400; me = { x: 300, y: 300, row: 0, flip: false, t: 0 }; goal = null; say.textContent = ''; tag.textContent = ''; tally();
   root.lang = LANG.id; root.classList.remove('hidden'); sfx.open(); if (memory === 'M8') setTimeout(() => { if (done) sfx.steps(); }, 1100);
   const p = new Promise((r) => { done = r; }); cancelAnimationFrame(raf); raf = requestAnimationFrame((t) => frame(t, t)); return p;
 }
