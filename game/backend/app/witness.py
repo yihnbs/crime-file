@@ -223,6 +223,9 @@ class Witness:
     def has(s: GameState, key: str) -> bool:
         if key.startswith("flag:"):                       # 이어지는 대화가 켠 깃발
             return bool(s.flags.get(key[5:]))
+        if key.startswith("said:"):                       # 누구에게 무엇을 물어 들었다 (said:mansu.rail)
+            who, topic = key[5:].split(".")
+            return topic in s.flags["heard"].get(who, [])
         return bool(s.flags.get(key)) if key.startswith("ch") else key in s.clues
 
     def topics(self, s: GameState, npc: str, past: bool = False) -> list[dict]:
@@ -236,9 +239,14 @@ class Witness:
         """이어지는 대화의 조건: 여기서는 가지고 있어야 하는 것의 목록 (["ch2", "M1"])"""
         return lambda when: all(self._past(s, k) for k in when or [])
 
+    def _musing(self, s: GameState, npc: str, knew: set) -> str | None:
+        """방금 처음 들은 화제를 듣고 드는 내 생각"""
+        new = set(s.flags["heard"].get(npc, [])) - knew
+        return next((t["mine"] for t in self.cast[npc]["topics"] if "mine" in t and t["id"] in new and not ("then" in t and self._past(s, t["then"]["after"]))), None)
+
     def trade(self, s: GameState, npc: str, topic: str, woven, reply: int | None) -> dict:
         """고른 화제를 주고받는 말로 (weave.py). {"told": true} 자리에서 원래 하던 대답을 그대로 한다"""
-        got = {"contradiction": False, "clue": None, "panel": None}
+        got, knew = {"contradiction": False, "clue": None, "panel": None}, set(s.flags["heard"].get(npc, []))
 
         def do(_):
             out = self._answer(s, npc, topic, None, None, None)
@@ -247,6 +255,8 @@ class Witness:
         rows, ask = woven.step(reply, do)
         if ask is None and topic not in (heard := s.flags["heard"].setdefault(npc, [])):
             heard.append(topic)
+        if mine := self._musing(s, npc, knew):
+            got["mine"] = mine
         return {"lines": [], "weave": rows, "ask": ask, **got}
 
     def ask(self, s: GameState, npc: str, topic: str) -> dict:
@@ -410,9 +420,11 @@ class Witness:
 
     def talk(self, s: GameState, npc: str, topic: str | None, text: str | None, present: str | None, odd: str | None = None) -> dict:
         """한 마디. 직접 한 말과 보여 준 것은 적어 둔다 (형사가 나중에 되짚는다). 형사가 따져 물은 뒤라면 그 대답이기도 하다"""
-        asked, had = npc == "det" and not topic and self.det.file(s.sid)["ask"], len(s.testimonies)
+        asked, had, knew = npc == "det" and not topic and self.det.file(s.sid)["ask"], len(s.testimonies), set(s.flags["heard"].get(npc, []))
         out = self._answer(s, npc, topic, text, present, asked, self._odd(s, npc, odd) if text and not topic and not present else None)
         out["noted"] = [t.id for t in s.testimonies[had:]]
+        if mine := self._musing(s, npc, knew):
+            out["mine"] = mine
         if not topic and not out.get("failed"):
             detective.hear(s, npc, text, present)
             if npc == "det" and present:

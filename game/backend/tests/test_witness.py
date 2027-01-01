@@ -224,7 +224,7 @@ def test_recall_proof_must_be_owned(play):
 
 def test_content_refs():
     clues, mems, cast, final = _read("clues"), _read("memories"), _read("cast"), _read("final")
-    known = set(clues) | set(mems) | {f"ch{n}" for n in range(1, 5)} | {"flag:" + _read("close")["close"]["close"]["flag"]}
+    known = set(clues) | set(mems) | {f"ch{n}" for n in range(1, 5)} | {"flag:" + _read("close")["close"]["close"]["flag"]} | {f"said:{n}.{t['id']}" for n, c in cast.items() for t in c["topics"]}
     assert set(mems) == set(MEMORY_IDS)
     for m in mems.values():
         assert set(m["need"]) <= known and (not m["need"] or m["hint"])
@@ -607,3 +607,22 @@ def test_rooftop_opens_with_memories_and_is_only_notes(play):
     play("roof", spot="rail")
     b = play("roof", spot="rail")["state"]
     assert b["roof"] == ["rail"] and (a["clues"], a["testimonies"], a["lead"], a["enough"]) == (b["clues"], b["testimonies"], b["lead"], b["enough"])
+
+
+def test_railing_word_leads_to_doyun(play):
+    """아저씨가 들은 적 없다고 하면, 도윤이에게 그걸 물을 수 있다. 내 혼잣말은 처음 한 번만"""
+    to_ch4(play)
+    ids = lambda r: [t["id"] for t in r["state"]["people"]["doyun"]["topics"]]
+    r = play("look", spot="w_window")
+    assert "rail" not in ids(r)
+    r = play("talk", npc="mansu", topic="rail")
+    assert r["mine"] and "rail" in ids(r)
+    assert not play("talk", npc="mansu", topic="rail").get("mine")
+    assert play("talk", npc="doyun", topic="rail")["mine"]
+
+
+def test_deposit_comes_up_before_the_phone(play):
+    """세라의 돈 얘기는 휴대폰을 복구하기 전에 나온다"""
+    to_ch4(play)
+    r = play("talk", npc="sera", topic="deposit")
+    assert r["mine"] and "RESTORE" not in [c["id"] for c in r["state"]["clues"]]

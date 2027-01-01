@@ -1,77 +1,110 @@
 {
-  "opening": [{"who": "", "text": "@"}, {"who": "???", "id": "det", "text": "@"}, {"who": "@", "text": "@"}],
-  "ch1": [
-    {"who": "@", "id": "det", "face": 0, "text": "@"},
-    {"who": "@", "face": 0, "text": "@"},
-    {"who": "@", "id": "det", "face": 1, "text": "@"},
-    {"who": "@", "id": "det", "face": 2, "text": "@"},
-    {"who": "@", "face": 3, "text": "@"},
-    {"who": "@", "id": "det", "face": 2, "text": "……."},
-    {"who": "@", "face": 2, "text": "@"},
-    {"who": "@", "face": 2, "text": "@"},
-    {"who": "@", "id": "det", "face": 0, "text": "@"}
-  ],
-  "ch2": [
-    {"who": "@", "id": "det", "face": 0, "text": "@"},
-    {"who": "@", "id": "mansu", "face": 2, "text": "@"},
-    {"who": "@", "face": 0, "text": "@"},
-    {"who": "@", "id": "sera", "face": 2, "text": "@"},
-    {"who": "@", "face": 0, "text": "@"},
-    {"who": "@", "id": "doyun", "face": 1, "text": "@"},
-    {"who": "@", "face": 0, "text": "@"},
-    {"who": "@", "id": "det", "face": 0, "text": "@"}
-  ],
-  "ch3": [
-    {"who": "@", "id": "det", "face": 1, "text": "@"},
-    {"who": "@", "id": "det", "face": 0, "text": "@"},
-    {"who": "@", "face": 1, "text": "@"},
-    {"who": "@", "id": "det", "face": 0, "text": "@"},
-    {"who": "@", "id": "det", "face": 1, "text": "@"},
-    {"who": "@", "id": "det", "face": 0, "text": "@"},
-    {"who": "@", "face": 3, "text": "@"},
-    {"who": "@", "id": "det", "face": 0, "text": "@"}
-  ],
-  "ch4": [
-    {"who": "@", "face": 2, "text": "@"},
-    {"who": "@", "id": "det", "face": 1, "text": "……."},
-    {"who": "", "text": "@"},
-    {"who": "@", "id": "det", "face": 3, "text": "@"},
-    {"who": "@", "face": 2, "text": "@"},
-    {"who": "@", "id": "sunja", "face": 1, "text": "@"}
-  ],
-  "final": [{"who": "@", "face": 0, "text": "@"}, {"who": "@", "id": "det", "face": 0, "text": "@"}, {"who": "", "text": "@"}],
-  "end_hold": [
-    {"who": "@", "id": "det", "face": 0, "text": "@"},
-    {"who": "@", "id": "mansu", "face": 1, "text": "@"}, {"who": "@", "id": "rookie", "face": 3, "text": "@"},
-    {"who": "@", "face": 0, "text": "@"},
-    {"who": "@", "id": "mansu", "face": 3, "text": "……."},
-    {"who": "@", "id": "mansu", "face": 2, "text": "@"},
-    {"who": "@", "id": "mansu", "face": 2, "text": "@"},
-    {"who": "@", "face": 2, "text": "@"},
-    {"who": "@", "id": "mansu", "face": 2, "text": "@"},
-    {"who": "@", "id": "mansu", "face": 2, "text": "@"},
-    {"who": "@", "face": 2, "text": "@"},
-    {"who": "", "text": "@"}
-  ],
-  "end_hold2": [{"who": "", "text": "@"}, {"who": "", "text": "@"}, {"who": "", "text": "@"}, {"who": "", "text": "@"}],
-  "end_visitor": [
-    {"who": "@", "id": "det", "face": 1, "text": "@"}, {"who": "@", "id": "rookie", "face": 0, "text": "@"},
-    {"who": "", "text": "@"},
-    {"who": "", "text": "@"},
-    {"who": "???", "id": "mansu", "text": "@"},
-    {"who": "", "text": "@"}
-  ],
-  "over": [
-    {"who": "", "text": "@"},
-    {"who": "", "text": "@"},
-    {"who": "", "text": "@"}
-  ],
-  "end_confess": [
-    {"who": "@", "face": 2, "text": "@"},
-    {"who": "@", "id": "det", "face": 1, "text": "@"},
-    {"who": "@", "face": 2, "text": "@"},
-    {"who": "", "text": "@"},
-    {"who": "", "text": "@"},
-    {"who": "", "text": "@"}
-  ]
+ "opening": [
+  {"who": "", "text": "@"},
+  {"who": "???", "id": "det", "text": "@"},
+  {"who": "@", "text": "@"}
+ ],
+ "ch1": [
+  {"who": "@", "id": "det", "face": 0, "text": "@"},
+  {"who": "@", "face": 0, "text": "@"},
+  {"who": "@", "id": "det", "face": 1, "text": "@"},
+  {"who": "@", "id": "det", "face": 2, "text": "@"},
+  {"who": "@", "face": 3, "text": "@"},
+  {"who": "@", "id": "det", "face": 2, "text": "……."},
+  {"who": "@", "face": 2, "text": "@"},
+  {"who": "@", "face": 2, "text": "@"},
+  {"who": "@", "id": "det", "face": 0, "text": "@"},
+  {"who": "@", "face": 2, "text": "@"},
+  {"who": "@", "face": 2, "text": "@"}
+ ],
+ "ch2": [
+  {"who": "@", "id": "det", "face": 0, "text": "@"},
+  {"who": "@", "id": "mansu", "face": 2, "text": "@"},
+  {"who": "@", "face": 0, "text": "@"},
+  {"who": "@", "id": "sera", "face": 2, "text": "@"},
+  {"who": "@", "face": 0, "text": "@"},
+  {"who": "@", "id": "doyun", "face": 1, "text": "@"},
+  {"who": "@", "id": "doyun", "face": 2, "text": "@"},
+  {"who": "@", "face": 0, "text": "@"},
+  {"who": "@", "id": "det", "face": 0, "text": "@"},
+  {"who": "@", "face": 2, "text": "@"},
+  {"who": "@", "face": 2, "text": "@"}
+ ],
+ "ch3": [
+  {"who": "@", "id": "det", "face": 1, "text": "@"},
+  {"who": "@", "id": "det", "face": 0, "text": "@"},
+  {"who": "@", "face": 1, "text": "@"},
+  {"who": "@", "id": "det", "face": 0, "text": "@"},
+  {"who": "@", "id": "det", "face": 1, "text": "@"},
+  {"who": "@", "id": "det", "face": 0, "text": "@"},
+  {"who": "@", "face": 3, "text": "@"},
+  {"who": "@", "id": "det", "face": 0, "text": "@"},
+  {"who": "@", "id": "det", "face": 0, "text": "@"},
+  {"who": "@", "face": 3, "text": "@"},
+  {"who": "@", "face": 2, "text": "@"},
+  {"who": "@", "face": 2, "text": "@"}
+ ],
+ "ch4": [
+  {"who": "@", "face": 2, "text": "@"},
+  {"who": "@", "id": "det", "face": 1, "text": "……."},
+  {"who": "", "text": "@"},
+  {"who": "@", "id": "det", "face": 3, "text": "@"},
+  {"who": "@", "face": 2, "text": "@"},
+  {"who": "@", "id": "sunja", "face": 1, "text": "@"},
+  {"who": "@", "face": 2, "text": "@"},
+  {"who": "@", "face": 2, "text": "@"},
+  {"who": "@", "face": 2, "text": "@"}
+ ],
+ "phone": [
+  {"who": "@", "id": "det", "face": 0, "text": "@"},
+  {"who": "", "text": "@"},
+  {"who": "", "text": "@"},
+  {"who": "@", "face": 3, "text": "@"}
+ ],
+ "final": [
+  {"who": "@", "face": 0, "text": "@"},
+  {"who": "@", "id": "det", "face": 0, "text": "@"},
+  {"who": "", "text": "@"}
+ ],
+ "end_hold": [
+  {"who": "@", "id": "det", "face": 0, "text": "@"},
+  {"who": "@", "id": "mansu", "face": 1, "text": "@"},
+  {"who": "@", "id": "rookie", "face": 3, "text": "@"},
+  {"who": "@", "face": 0, "text": "@"},
+  {"who": "@", "id": "mansu", "face": 3, "text": "……."},
+  {"who": "@", "id": "mansu", "face": 2, "text": "@"},
+  {"who": "@", "id": "mansu", "face": 2, "text": "@"},
+  {"who": "@", "face": 2, "text": "@"},
+  {"who": "@", "id": "mansu", "face": 2, "text": "@"},
+  {"who": "@", "id": "mansu", "face": 2, "text": "@"},
+  {"who": "@", "face": 2, "text": "@"},
+  {"who": "", "text": "@"}
+ ],
+ "end_hold2": [
+  {"who": "", "text": "@"},
+  {"who": "", "text": "@"},
+  {"who": "", "text": "@"},
+  {"who": "", "text": "@"}
+ ],
+ "end_visitor": [
+  {"who": "@", "id": "det", "face": 1, "text": "@"},
+  {"who": "@", "id": "rookie", "face": 0, "text": "@"},
+  {"who": "", "text": "@"},
+  {"who": "", "text": "@"},
+  {"who": "???", "id": "mansu", "text": "@"},
+  {"who": "", "text": "@"}
+ ],
+ "over": [
+  {"who": "", "text": "@"},
+  {"who": "", "text": "@"},
+  {"who": "", "text": "@"}
+ ],
+ "end_confess": [
+  {"who": "@", "face": 2, "text": "@"},
+  {"who": "@", "id": "det", "face": 1, "text": "@"},
+  {"who": "@", "face": 2, "text": "@"},
+  {"who": "", "text": "@"},
+  {"who": "", "text": "@"},
+  {"who": "", "text": "@"}
+ ]
 }

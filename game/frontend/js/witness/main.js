@@ -162,7 +162,10 @@ async function chapter(n) {
 // ------------------------------------------------------------------ 최후의 진술
 /** 다섯 가지 설명 → 누구 → 거기 있었다는 증거 → 숨긴 까닭. 차례와 판정은 서버가 정한다 (witness.py finish). 누구를 짚어도 똑같이 묻는다 */
 async function statement() {
-  playing = false; store.busy = true; const told = store.state.stated;                       // 다섯 가지를 이미 맞게 설명했으면 누구인지부터 이어서
+  const has = (id) => store.state.clues.some((c) => c.id === id); const told = store.state.stated;                       // 다섯 가지를 이미 맞게 설명했으면 누구인지부터 이어서
+  if (!has('FOOT') && await answer({ name: tr('me'), text: tr('final.bare'), options: [{ id: 'look', text: tr('final.look') }, { id: 'tell', text: tr('final.tell') }] }) !== 'tell') { closeDialog(); return; }
+  playing = false; store.busy = true;
+  if (!has('RESTORE')) { await tell('phone'); got(await witness.talk('det', { topic: 'restore' })); await wait(1900); store.busy = true; }      // 복구된 메시지를 모르고는 답할 수 없는 물음이 있다
   if (!told) await tell('final'); store.busy = true; stopBgm(1); bgm('interro');
   const { ask, suspects } = await witness.questions(); const CONFESS = { id: 'confess', text: tr('final.confess'), dim: true };
   const det = (text, options, face = 0) => answer({ id: 'det', name: tr('name.det'), face, text, options });

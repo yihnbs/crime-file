@@ -24,6 +24,7 @@
   "side": {"ko": ["할머니도 제가 그랬다고 생각하세요?", ""], "en": ["Do you think I did it too, Grandma?", ""], "again": {"ko": "정말 모르시겠어요?", "en": "You really can't say?"}}
  },
  "doyun": {
+    "rail": {"ko": ["아저씨는 난간 얘기, 들은 적 없대.", "다인이가 정말 아무 말도 안 했어?"], "en": ["Mr. Kang says nobody told him about the railing.", "Did Dain really never say anything?"], "again": {"ko": "다인이가 아저씨한테 말한다고 했다고?", "en": "Dain said she was going to tell him?"}},
   "us": [{"when": ["doyun_night"], "ko": ["다인이랑 나, 정말 그렇게 싸웠어?", "그럼 왜 나 때문이라고 했어?"], "en": ["Did Dain and I really fight that much?", "Then why did you say it was because of me?"]}, {"ko": ["도윤아, 다인이랑 나 요즘 어땠어?", "그날은?"], "en": ["Doyun, how were Dain and I lately?", "And that day?"], "again": {"ko": "우리가 그렇게 안 좋았어?", "en": "Were we really that bad?"}}],
   "night": [{"when": ["doyun_night"], "ko": ["그날 밤에 어디 있었다고 했지?", "옥상에는 안 올라갔고?"], "en": ["Where did you say you were that night?", "And you didn't go up to the roof?"]}, {"ko": ["그날 밤에 다인이 만났어?", "그게 다야?"], "en": ["Did you see Dain that night?", "That's all?"], "again": {"ko": "정말 안 만났어?", "en": "You really didn't see her?"}}],
   "why": {"think": {"ko": "도윤이는 그날 밤 다인이한테 헤어지자는 말을 들었다고 했다. 왜 그랬는지 물어봐야겠다.", "en": "Doyun said Dain broke up with him that night. I should ask why."}, "ko": ["다인이랑 왜 헤어졌어?", ""], "en": ["Why did you and Dain break up?", ""], "again": {"ko": "다인이 얘기, 더 해 줄래?", "en": "Will you tell me more about Dain?"}},
@@ -33,6 +34,7 @@
   "saw": {"ko": ["올라왔을 때 나 어떻게 하고 있었어?", ""], "en": ["What was I doing when you got up there?", ""], "again": {"ko": "내가 어떻게 하고 있었다고?", "en": "How did you say I was?"}}
  },
  "sera": {
+    "deposit": {"ko": ["언니, 다인이 보증금은 어떻게 된 거야?"], "en": ["Sera, what happened to Dain's deposit?"], "again": {"ko": "보증금, 언니가 갖고 있다고?", "en": "You said you have the deposit?"}},
   "side": [{"when": ["sera_sleep"], "ko": ["언니, 왜 내 편이라고 했어?", "그게 무슨 말이야?"], "en": ["Sera, why did you say you were on my side?", "What do you mean?"]}, {"ko": ["언니, 내 편이라는 게 무슨 말이야?", "내가 뭘 했는데?"], "en": ["Sera, what do you mean, you're on my side?", "What did I do?"], "again": {"ko": "언니, 정말 내 편이야?", "en": "Sera, are you really on my side?"}}],
   "night": [{"when": ["sera_sleep"], "ko": ["언니, 그날 밤에 정말 잤어?", "무슨 소리 들었어?"], "en": ["Sera, were you really asleep that night?", "Did you hear anything?"]}, {"ko": ["언니는 그날 밤에 뭐 했어?", "옥상에는 누가 있었어?"], "en": ["Sera, what were you doing that night?", "Who was on the roof?"], "again": {"ko": "언니, 정말 자고 있었어?", "en": "Sera, were you really asleep?"}}],
   "cake": {"think": {"ko": "다인이 문자에 케이크 얘기가 있었다. 그날 문 앞에 둔 거다. 세라 언니한테 물어봐야겠다.", "en": "Dain's texts mentioned a cake at the door that night. I should ask Sera about it."}, "ko": ["언니, 내가 문 앞에 뒀던 케이크 어디 있어?", "다인이도 봤어?"], "en": ["Sera, where's the cake I left at the door?", "Did Dain see it?"], "again": {"ko": "케이크, 아직 있어?", "en": "Is the cake still there?"}},

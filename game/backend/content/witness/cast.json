@@ -161,6 +161,7 @@
         "re": [[1, "@"]],
         "then": {"after": "doyun_night", "lines": [[2, "@"], [2, "@"]]}
       },
+      {"id": "rail", "mark": "@", "label": "@", "prompt": "@", "when": ["ch3", "said:mansu.rail"], "lines": [[1, "@"], [1, "@"]], "testimony": "@", "re": [[1, "@"]], "mine": "@"},
       {"id": "why", "label": "@", "prompt": "@", "when": ["BREATH"], "lines": [[2, "@"], [2, "@"]], "re": [[2, "@"], [2, "@"]]},
       {"id": "hold", "mark": "@", "label": "@", "prompt": "@", "when": ["ch3", "flag:wc2_hold"], "say": "@", "lines": [[1, "@"], [1, "@"]], "note": "heard", "testimony": "@", "re": [[1, "@"]], "then": {"after": "M7", "lines": [[1, "@"]]}},
       {"id": "sleep", "label": "@", "prompt": "@", "when": ["ch2"], "lines": [[1, "@"], [2, "@"]], "re": [[1, "@"]]},
@@ -229,6 +230,7 @@
       {"id": "hold", "mark": "@", "label": "@", "prompt": "@", "when": ["ch3", "flag:wc2_hold"], "say": "@", "lines": [[2, "@"], [2, "@"]], "note": "heard", "testimony": "@", "re": [[2, "@"]], "then": {"after": "M7", "lines": [[2, "@"]]}},
       {"id": "home", "label": "@", "prompt": "@", "when": ["ch2"], "lines": [[0, "@"], [2, "@"]], "re": [[0, "@"]]},
       {"id": "us", "label": "@", "prompt": "@", "when": ["ch3"], "lines": [[2, "@"], [2, "@"]], "re": [[2, "@"]], "then": {"after": "sera_sleep", "lines": [[2, "@"]]}},
+      {"id": "deposit", "mark": "@", "label": "@", "prompt": "@", "when": ["ch3"], "lines": [[1, "@"], [1, "@"]], "testimony": "@", "re": [[1, "@"]], "mine": "@", "then": {"after": "sera_sleep", "lines": [[2, "@"]]}},
       {"id": "ifme", "label": "@", "prompt": "@", "when": ["ch4"], "lines": [[0, "@"], [1, "@"]], "re": [[0, "@"]], "then": {"after": "sera_sleep", "lines": [[2, "@"]]}}
     ],
     "facts": [
@@ -288,7 +290,7 @@
         "when": ["ch3"],
         "lines": [[1, "@"], [0, "@"]],
         "testimony": "@",
-        "lie": "mansu_rail",
+        "lie": "mansu_rail", "mine": "@",
         "re": [[1, "@"]],
         "then": {"after": "mansu_rail", "lines": [[2, "@"], [2, "@"]]}
       },
