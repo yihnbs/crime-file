@@ -10,7 +10,7 @@ from fastapi import FastAPI, HTTPException
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 
-from . import closing, days, dig, extras, hear, jian, lives, lookback, records, rise, rules, rumor, slips, village_minds, weave
+from . import closing, days, dig, extras, hear, jian, lives, lookback, moves, records, rise, rules, rumor, slips, village_minds, weave
 from .content import Content, load_content, load_village
 from .lang import BASE, LangHeader, PerLang, read, tr
 from .lang import now as lang_now
@@ -62,6 +62,11 @@ class ExtraReq(SidReq):
     text: str | None = None           # 직접 친 말
     present: dict | None = None       # {"clue": id, "lie_id": id | None}
     reply: int | None = None          # 이어지는 대화에서 고른 내 말. topic 과 같이 온다
+
+
+class MoveReq(SidReq):
+    npc: str
+    near: list[str] = []
 
 
 class InterroReq(SidReq):
@@ -548,6 +553,32 @@ def create_app(content: Content | None = None, store: Store | None = None, memor
         store.save(s)
         return {**out, "topics": extras.topics(content, s, req.npc), "after": after, "event": event, "state": public_state(content, s), "dig": dig.found("village" if s.flags.get("case") == "village" else "ipo", req.npc, told) if said else [], **({"ai": health.public()} if tried else {}),
                 "typed": bool(desk and health.on and village_minds.able(s, req.npc) and s.flags.get("ai_calls", 0) < GAME_CALLS)}      # 정해진 말만 할 수 있으면 화면이 말 치는 칸을 안 내놓는다
+
+    waiting: dict[str, dict] = {}                     # 인물이 스스로 정한 일 {판: 정한 것}. 화면이 받아 갈 때 판에 적는다 (app/moves.py)
+
+    @app.post("/api/move")
+    def move(req: MoveReq):
+        """방금 얘기한 사람이 뒤에서 무엇을 할지 정한다. 오기로 했으면 누가 오는지만 알려 준다"""
+        s = load(req.sid)
+        content = now(s)
+        if req.npc not in content.characters:
+            raise HTTPException(404, tr("err.no_person"))
+        waiting.pop(req.sid, None)
+        x = moves.decide(content, s, req.npc, req.near, llm, health)
+        if x:
+            waiting[req.sid] = x
+        return {"who": x["to"] if x and x.get("line") else None, "some": bool(x), "ai": health.public()}
+
+    @app.post("/api/move/take")
+    def move_take(req: SidReq):
+        x = waiting.pop(req.sid, None)
+        if not x:
+            return {"who": None}
+        s = load(req.sid)
+        content = now(s)
+        got = moves.take(content, s, x, memory)
+        store.save(s)
+        return {**(got or {"who": None}), "state": public_state(content, s)}
 
     @app.post("/api/interrogate")
     def interrogate(req: InterroReq):

@@ -97,7 +97,7 @@ export class World {
       if (me.col && me.col !== was && this.time - this.trod > 0.12) { this.trod = this.time; sfx.step(this.floor, me.col - 1, me.speed / SPEED); }
     } else if (going) { me.trip = Math.floor(me.trip / STRIDE) % 4 < 2 ? STRIDE * 2 : 0; me.col = 0; }   // 막 멈췄다. 다음에는 반대쪽 발부터 내딛는다
     me.up = me.walking && !me.col;               // 다리가 모일 때 1칸 올라갔다가 디딜 때 내려온다. 몸무게가 실려 보인다
-    if (this.patrol) this.stepPatrol(dt);
+    if (this.patrol && !this.roam.lent('boss')) this.stepPatrol(dt);
     this.roam.step(dt, store.busy || this.leaving);
     // 숨쉬기: 늘였다 줄이면 도트가 꿀렁거린다 → 걷지 않는 인물은 덩어리째 1칸 들썩
     for (const n of this.cast) n.up = n.walking ? n.id !== 'boss' && !n.col : Math.floor(this.time / n.period + n.phase) % 2 === 1;   // 걸을 때는 다리가 모이는 순간에. 대표는 흔들림 없이 걷는다
@@ -170,7 +170,7 @@ export class World {
   }
 
   /** 이 사람이 나에게 걸어온다 (js/roam.js) */
-  approach(id) { return this.roam.approach(id); }
+  approach(id, left) { return this.roam.approach(id, left); }
 
   /** 이 인물 옆(NEAR 칸)에 있는 다른 용의자 id 목록 */
   nearbyOf(id) {

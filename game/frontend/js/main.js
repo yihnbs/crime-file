@@ -26,6 +26,7 @@ import { openOptions, optionsOpen } from './ui/options.js';
 import { logOpen } from './ui/log.js';
 import { hangUp, ringing } from './ui/call.js';
 import { watchLost } from './nudge.js';
+import { afterTalk } from './visit.js';
 import * as witness from './witness/main.js';
 import { VILLAGE_START, edgeLine } from './village/places.js';
 import { witnessTitle, closeWitnessTitle } from './witness/title.js';
@@ -119,7 +120,7 @@ async function interact() {
     } else if (t.kind === 'npc') {
       scene.face(t.id);
       const ev = await talk(t.id);
-      if (ev) await handleEvent(ev);
+      if (ev) await handleEvent(ev); else afterTalk(t.id, { world: () => view()?.world, free: () => phase === 'play' && !store.busy && !interacting && !leaving && calm(), act: visited });
     } else if (t.enter && await prepare(t.enter)) {      // 3D 를 못 여는 컴퓨터에서는 문 앞에서 얘기한다
       sfx.door(); await scene.travel(t.enter); toast(PLACES[t.enter].name, 'place');
     } else if (t.kind === 'extra' && obj === t.id) {
@@ -151,6 +152,13 @@ async function interact() {
   } finally {
     interacting = false;
   }
+  await wrapDay();
+}
+
+/** 누가 먼저 찾아온 동안에는 다른 것을 못 하고, 얘기가 끝나면 내가 말을 건 것과 똑같이 이어진다 */
+async function visited(run) {
+  interacting = true;
+  try { const ev = await run(); if (ev) await handleEvent(ev); } finally { interacting = false; }
   await wrapDay();
 }
 

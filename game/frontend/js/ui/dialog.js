@@ -417,8 +417,8 @@ function endTalk() {
 }
 
 /** NPC와 대화. 끝나면 대화 중 생긴 이벤트(예: 부검 전화)를 돌려준다.
- *  room: 'interrogation' 이면 심문실 (초상화 대신 방 안 얼굴, 질문 5개) */
-export function talk(npc, { room = null } = {}) {
+ *  room: 'interrogation' 이면 심문실 (초상화 대신 방 안 얼굴, 질문 5개). opening: 그 사람이 먼저 와서 건네는 첫마디 (js/visit.js) */
+export function talk(npc, { room = null, opening = null } = {}) {
   return new Promise(async (resolve) => {
     current = { npc, pendingEvent: null, resolve, room };
     open();
@@ -431,7 +431,7 @@ export function talk(npc, { room = null } = {}) {
     textEl.textContent = '';
     talkEl.classList.add('hidden');
     const s = store.state.talk_session;
-    if (!room && s && s.npc === npc) {
+    if (!room && !opening && s && s.npc === npc) {
       // 같은 대화가 이어지는 중: 인사 없이 바로 질문
       nameEl.textContent = NPCS[npc].name;
       await type(NPCS[npc].again, npc); await waitAdvance();
@@ -442,7 +442,7 @@ export function talk(npc, { room = null } = {}) {
     }
     // 말을 걸면 짧게 인사만 하고 메뉴를 띄운다. 무엇을 물을지는 형사가 고른다.
     const sp = store.state.suspects[npc];
-    await type(sp.greeting, npc); await waitAdvance();
+    await type(opening ?? sp.greeting, npc); await waitAdvance();
     if (room) { nameEl.textContent = ''; await type(tr('night.guide'), 'me'); await waitAdvance(); nameEl.textContent = NPCS[npc].name; textEl.textContent = ''; }
     renderChoices(sp.topics);
     talkEl.classList.remove('hidden');

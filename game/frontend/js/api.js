@@ -53,6 +53,7 @@ export const api = {
   resume(sid, state) { store.sid = sid; setState(state); },
   async investigate(object) { const r = await post('/api/investigate', { object }); store.seen.add(object); return r; },
   talk: (npc, opts = {}) => post('/api/talk', { npc, ...opts }),
+  move: (npc, near) => post('/api/move', { npc, near }), takeMove: () => post('/api/move/take'),      // 대화 뒤에 인물이 스스로 하는 일 (js/visit.js)
   search: (query) => post('/api/search', { query }),
   openDoc: (doc) => post('/api/open_doc', { doc }),
   warrant: (doc) => post('/api/warrant', { doc }),

@@ -18,11 +18,11 @@ export class Roam {
   }
 
   step(dt, busy) {
-    const me = this.w.me;
+    const me = this.w.me; this.folk = this.folk.filter((f) => !f.lent || f.led || this.call?.f === f);
     for (const f of this.folk) {
       const { n } = f; if (f.go) { this.march(f, dt); continue; } if (this.call?.f === f) { this.come(dt); continue; }
       if (!busy && n.tail?.()) { this.trail(f, dt); continue; }
-      if (f.led && !busy) { f.path ??= route((x, y) => blocked(this.w.blocks, x, y), n, f.home); if (!f.path.length || Math.hypot(n.x - f.home.x, n.y - f.home.y) < 4) { f.led = false; this.still(f); n.row = 'down'; } else if (this.walk(f, dt, 24)) f.led = false; continue; }
+      if (f.led && !busy) { f.path ??= route((x, y) => (f.lent ? this.shut(n, x, y) : blocked(this.w.blocks, x, y)), n, f.home); if (!f.path.length || Math.hypot(n.x - f.home.x, n.y - f.home.y) < 4) { f.led = false; this.still(f); n.row = 'down'; } else if (this.walk(f, dt, 24)) f.led = false; continue; }
       if (busy) { this.still(f); f.wait = Math.max(f.wait, LINGER); continue; }
       // 내가 말을 걸러 오면 서서 기다린다. 길목에서 마주쳤을 때는 조금 있다가 제 갈 길을 간다
       const mine = [this.w.goal, this.w.hold].some((t) => t?.id === n.id); const near = Math.hypot(me.x - n.x, me.y - n.y) < 24; if (near && !f.near && f.range && !f.range.rail) this.look(n, me); f.near = near ? f.near + dt : 0;
@@ -104,11 +104,16 @@ export class Roam {
   }
 
   /** 이 사람이 내 옆까지 걸어온다. 닿았거나 더 올 수 없으면 끝난다 */
-  approach(id) {
-    const f = this.folk.find((o) => o.n.id === id); const me = this.w.me; if (!f || Math.hypot(f.n.x - me.x, f.n.y - me.y) < 22) return Promise.resolve();
+  approach(id, left = 4) {
+    const f = this.folk.find((o) => o.n.id === id) ?? this.lend(id); const me = this.w.me; if (!f || Math.hypot(f.n.x - me.x, f.n.y - me.y) < 22) return Promise.resolve();
     this.still(f); f.path = route((x, y) => this.shut(f.n, x, y), f.n, me, 26); if (!f.path.length) { f.path = null; return Promise.resolve(); }
-    return new Promise((done) => { this.call = { f, left: 4, done }; });
+    return new Promise((done) => { this.call = { f, left, done }; });
   }
+  /** 따로 걷는 사람(대표)도 잠깐 맡는다. 얘기가 끝나면 제자리로 걸어 돌아가고, 그때까지 순찰은 쉰다 */
+  lend(id) {
+    const n = this.w.who(id); if (!n) return null; const f = { n, home: { ...this.w.place.npcs.find((p) => p.id === id) }, range: 1, wait: 0, path: null, near: 0, led: true, lent: true }; this.folk.push(f); return f;
+  }
+  lent(id) { return this.folk.some((f) => f.lent && f.n.id === id); }
   come(dt) {
     const c = this.call; c.left -= dt; const over = c.left <= 0 || this.walk(c.f, dt, 46) || !c.f.path;
     if (over) { this.still(c.f); this.call = null; c.done(); }
