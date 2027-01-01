@@ -24,8 +24,8 @@ export class Roam {
       if (!busy && n.tail?.()) { this.trail(f, dt); continue; }
       if (f.led && !busy) { f.path ??= route((x, y) => (f.lent || f.back ? this.shut(n, x, y) : blocked(this.w.blocks, x, y)), n, f.home); if (!f.path.length || Math.hypot(n.x - f.home.x, n.y - f.home.y) < 4) { f.led = false; this.still(f); n.row = f.back ? f.home.row : 'down'; if (f.back) { n.flip = f.home.flip; f.back = false; } } else if (this.walk(f, dt, 24) && !f.back) f.led = false; continue; }
       if (busy) { this.still(f); f.wait = Math.max(f.wait, LINGER); continue; }
-      // 내가 말을 걸러 오면 서서 기다린다. 길목에서 마주쳤을 때는 조금 있다가 제 갈 길을 간다
-      const mine = [this.w.goal, this.w.hold].some((t) => t?.id === n.id); const near = Math.hypot(me.x - n.x, me.y - n.y) < 24; if (near && !f.near && f.range && !f.range.rail) this.look(n, me); f.near = near ? f.near + dt : 0;
+      // 내가 말을 걸러 오거나 마우스를 올리면 서서 기다린다. 길목에서 마주쳤을 때는 조금 있다가 제 갈 길을 간다
+      const mine = [this.w.goal, this.w.hold, this.w.hover].some((t) => t?.id === n.id); const near = Math.hypot(me.x - n.x, me.y - n.y) < 24; if (near && !f.near && f.range && !f.range.rail) this.look(n, me); f.near = near ? f.near + dt : 0;
       if (mine || (near && f.near < LINGER)) { this.still(f); f.wait = Math.max(f.wait, 0.6); continue; }
       if (f.path) this.walk(f, dt, PACE[n.id] ?? 22); else if ((f.wait -= dt) <= 0) this.next(f);
     }
