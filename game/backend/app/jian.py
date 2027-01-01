@@ -88,8 +88,8 @@ def inner(s: GameState, npc: str) -> dict | None:
 
 def opened(s: GameState, npc: str, said: str) -> str | None:
     """방금 그 얘기를 털어놓았으면 적는다. 내 혼잣말을 돌려준다"""
-    x, got = inner(s, npc), s.flags.setdefault("inner", [])
-    if not x or npc in got or not re.search(x["keys"], said):
+    x = inner(s, npc)
+    if not x or npc in s.flags.get("inner", []) or not re.search(x["keys"], said):
         return None
-    got.append(npc)
+    s.flags.setdefault("inner", []).append(npc)
     return x["after"]
