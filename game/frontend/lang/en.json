@@ -414,6 +414,7 @@
  "sum.asked": "Things you said yourself: {0}",
  "sum.broke": "Lies broken: {0}/{1}",
  "sum.found": "Things found: {0}",
+ "met.pair": "{0} and {1}",
  "sum.memories": "Memories recovered: {0}/{1}",
  "end.confess.1": "No one asked what the bruise on the back of my hand was.",
  "end.confess.0": "\"It Was Me\"",
