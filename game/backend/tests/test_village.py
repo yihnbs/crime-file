@@ -326,7 +326,7 @@ def test_the_third_day_asks_for_the_phone_first(tmp_path):
     p.run(until="v3_go")
     for o in ("inn", "cop", "v_hall", "yard", "stone_gran", "bus_log", "shed"):
         r = p.post("/api/investigate", object=o)
-        assert r["text"] == "상자에 적힌 번호부터 걸어 본다." and not r["event"] and not r["clue"] and not r["after"]
+        assert r["text"] == "상자에 적힌 번호로 전화를 걸어 봐야 한다. 휴대폰 신호는 정류장 옆에서만 잡힌다." and not r["event"] and not r["clue"] and not r["after"]
     assert p.post("/api/investigate", object="v_phone")["event"] == {"type": "scene"}
     assert p.beat == "v3_call"
 
@@ -835,3 +835,17 @@ def test_a_line_cut_at_a_quote_loses_only_that_sentence():
     assert whole("난 몰러. 다투는 소리 나고 '놔!'") == "난 몰러."
     for line in ("'놔!' 하고 소리가 났지.", "다투는 소리 나고 '놔!'", 'I heard it. She yelled "Let go!"'):
         assert whole(line) == line
+
+
+@pytest.mark.parametrize("pick, first", [("문을 연다", "문을 여니 일곱 명이 비를 맞고"), ("가만히 있는다", "문을 여니 일곱 명이 흠뻑 젖어")])
+def test_the_door_stays_shut_until_the_player_opens_it(tmp_path, pick, first):
+    """둘째 날 밤, 안 연다고 고르면 이야기를 다 들은 뒤에 스스로 열 때까지 문이 닫혀 있다. 날은 사람들이 돌아간 뒤에 바뀐다"""
+    p = Play(tmp_path, picks=[pick])
+    p.run("v3_confess")
+    assert p.s["day"] == 2
+    p.heard.clear()
+    p.run("v3_morning")
+    doors = [h for h in p.heard if h.startswith("문을 여니")]
+    assert len(doors) == 1 and doors[0].startswith(first)
+    assert (p.heard.index(doors[0]) > next(i for i, h in enumerate(p.heard) if "에취" in h)) == (pick != "문을 연다")
+    assert p.s["day"] == 3 and "셋째 날, 일요일" not in p.said
