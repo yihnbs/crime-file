@@ -77,6 +77,7 @@ class Turn(TypedDict, total=False):
     optional_lies: list[dict]
     must_admit: dict | None
     present_result: dict | None
+    tales: list[dict]     # 도구로 찾아야 나오는 들려줄 얘기 {id, kind, about, text} (목격자: app/witness_minds.py)
     extra: list[str]      # 이 인물만 더 아는 것 (형사의 수사 판단)
     think: Any            # 답을 정하는 다른 방법 (형사는 먼저 조사한다). TurnSpec → NpcReply
     desk: Any             # 도구를 쓰는 용의자의 이번 턴 (app/suspect.py). 안 쓰면 없다
@@ -509,7 +510,7 @@ class NpcAgent:
     def _note(self, out: dict, sec: float) -> None:
         """턴 하나를 기록 파일에 한 줄로. 못 적어도 게임은 이어진다. 화면에는 안 나간다"""
         s, r = out["state"], out.get("reply")
-        row = {"at": time.strftime("%Y-%m-%d %H:%M:%S"), "sid": s.sid, "lang": now.get(), "day": s.day, "npc": out["npc"], "asked": self._player_line(out), "topic": out.get("topic"),
+        row = {"at": time.strftime("%Y-%m-%d %H:%M:%S"), "sid": s.sid, "lang": now.get(), "day": s.day, "npc": out["npc"], "name": out["content"].characters[out["npc"]]["name"], "asked": self._player_line(out), "topic": out.get("topic"),
                "present": (out.get("present") or {}).get("clue"), "share": (out.get("share") or {}).get("clue"), **out["desk"].record(), "line": out["result"]["line"],
                "action": r and r.action, "why": r and r.thought, "errors": out.get("errors", []), "sec": round(sec, 2)}
         try:
@@ -539,14 +540,14 @@ class NpcAgent:
     # ------------------------------------------------------------------ entry
     def run(self, state: GameState, npc: str, player_text: str = "", topic: str | None = None,
             present: dict | None = None, share: dict | None = None, nearby: list[str] | None = None,
-            room: str | None = None, extra: list[str] | None = None, think=None, said: str | None = None, exact: bool = False, blank: bool = False, also: list[str] | None = None) -> dict:
+            room: str | None = None, extra: list[str] | None = None, think=None, said: str | None = None, exact: bool = False, blank: bool = False, also: list[str] | None = None, tales: list[dict] | None = None) -> dict:
         content = at(self.content, state)
         if present and present.get("lie_id") and topic is None:
             lie = content.lie(npc, present["lie_id"])
             topic = lie["topic"] if lie else None
         start = time.monotonic()
         with using(self.content.lang):
-            out = self.graph.invoke({"content": content, "state": state, "npc": npc, "player_text": player_text, "topic": topic, "said": said, "exact": exact, "blank": blank, "also": also or [], "present": present,
+            out = self.graph.invoke({"content": content, "state": state, "npc": npc, "player_text": player_text, "topic": topic, "said": said, "exact": exact, "blank": blank, "also": also or [], "tales": tales or [], "present": present,
                                      "share": share, "nearby": nearby or [], "room": room, "extra": extra or [], "think": think, "attempts": 0, "errors": []})
             if self.trace and out.get("desk"):
                 self._note(out, time.monotonic() - start)

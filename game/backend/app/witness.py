@@ -26,9 +26,10 @@ from .hear import fits
 from .llm import Health
 from .suspect import says
 from .memory import Memory, cosine, grams, tag
-from .npc_agent import NpcAgent, Player
+from .npc_agent import Player
 from .rules import add_clue
 from .state import GameState, NpcState, Store, Testimony
+from .witness_minds import Friend, FriendAgent
 
 WORD_MODEL = "minishlab/potion-multilingual-128M"   # 짧은 한국어 낱말에 강한 모델. 상장 전야의 모델은 'ㅋㅋㅋ'도 '놓쳤다'와 0.96 이라고 한다
 HIT, NEAR = 0.52, 0.4             # 떠올랐다 / 흐릿하다 (0~1)
@@ -181,7 +182,7 @@ class WitnessMemory(Memory):
 
 
 class Witness:
-    def __init__(self, store: Store, base: Memory, llm, embedder=None, health=None, lang: str = BASE):
+    def __init__(self, store: Store, base: Memory, llm, embedder=None, health=None, lang: str = BASE, trace=None):
         self.cast, self.clues, self.mine = weave.graft(_read("cast", lang), "witness/talks", lang), _read("clues", lang), _read("memories", lang)
         self.scraps, self.spots, self.scenes, self.final = (_read(n, lang) for n in ("scraps", "spots", "scenes", "final"))
         self.pieces = _read("pieces", lang)                        # 떠올리기에 떠 있는 조각: 내가 들은 말과 본 물건에서 기억을 더듬는다
@@ -194,7 +195,8 @@ class Witness:
         self.memory = WitnessMemory(base, self.content, self.mine, self.scraps, embedder or base.embedder)
         self.store, self.case = store, _read("detective", lang)
         health = health or Health(llm)
-        self.agent = NpcAgent(self.content, self.memory, llm, PLAYER, health)
+        self.tools = hasattr(llm, "investigate")                   # 도구를 쓸 줄 아는 AI 면 네 사람이 스스로 찾아서 답한다 (app/witness_minds.py)
+        self.agent = FriendAgent(self.content, self.memory, llm, PLAYER, health, desk=Friend if self.tools else None, trace=trace)
         self.det = detective.Detective(self, llm, health)          # 혼자 나를 수사하는 형사
 
     # ------------------------------------------------------------------ 규칙
@@ -498,7 +500,9 @@ class Witness:
             return out
         if asked and not self.agent.health.on:             # AI 가 없으면 따져 물은 데 대한 대답을 적어 두기만 한다
             return out | {"lines": [{"face": 0, "text": self.case["reply"]["told"]}]}
-        extra, think = self.knows(s, npc), None
+        agentic = self.tools and self.agent.health.on and npc != "det"
+        rows, tales = self.knows(s, npc, search=agentic)
+        extra, think = rows, None
         if npc == "det":
             s.npc["det"].trust = self.det.file(s.sid)["belief"]
             extra += self.det.mind(s)
@@ -511,7 +515,7 @@ class Witness:
             also = [*also, odd["id"]]
             if think:
                 think.odd = {odd["id"]}
-        r = self.agent.run(s, npc, player_text=text or "", present={"clue": present, "lie_id": None} if present else None, extra=extra, think=think, blank=bool(text) and not self.agent.health.on, also=also)
+        r = self.agent.run(s, npc, player_text=text or "", present={"clue": present, "lie_id": None} if present else None, extra=extra, think=think, blank=bool(text) and not self.agent.health.on, also=also, tales=tales)
         if r.get("failed"):
             return out | {"failed": True, "lines": []}
         if odd and odd["id"] in r.get("told", []):         # 제대로 짚었다. AI 의 답은 없던 말로 하고 정해 둔 말이 나온다
@@ -535,6 +539,8 @@ class Witness:
         if think:
             think.keep(r["line"])
             out["steps"] = think.steps
+        elif r.get("steps"):
+            out["steps"] = r["steps"]
         face = {"normal": 0, "nervous": 1, "sad": 2}.get(r["emotion"], 3)
         if text and re.search(r"보여|꺼내|내놔|show|hand (it|that)|let me see", text, re.I) and says("stowed", r["line"]):      # 보여 달라는 것을 치워 버렸다. 더 묻지 않기로 한다
             out["mine"] = tr("w.put_away")
@@ -557,10 +563,11 @@ class Witness:
         """지금 물을 수 있는데 아직 안 들은 화제"""
         return [t["id"] for t in self.topics(s, npc) if not t["heard"]]
 
-    def knows(self, s: GameState, npc: str) -> list[str]:
+    def knows(self, s: GameState, npc: str, search: bool = False) -> tuple[list[str], list[dict]]:
         """AI 가 답할 때 더 보는 것: 이럴 때 이 사람은 이렇게 받는다, 지금 물으면 들려줄 화제의 대사, 잘 물어야 나오는 얘기.
-        아직 안 준 단서가 걸린 화제는 이름만 준다. 그걸 물었다고 AI 가 알려 오면 대본이 답한다 (_answer)"""
-        ch, rows, kept = self.cast[npc], [], []
+        아직 안 준 단서가 걸린 화제는 이름만 준다. 그걸 물었다고 AI 가 알려 오면 대본이 답한다 (_answer).
+        (그냥 주는 글, 도구로 찾아야 나오는 얘기). search 가 아니면 다 그냥 준다"""
+        ch, rows, kept, tales = self.cast[npc], [], [], []
         open_, new = {t["id"] for t in self.topics(s, npc, past=True)}, self.unsaid(s, npc)
         for t in ch["topics"]:
             if t["id"] not in open_ or not t["lines"]:
@@ -568,11 +575,15 @@ class Witness:
             name = f"({t['id']}) " if t["id"] in new else ""
             if not t.get("clue") or t["clue"] in s.clues:
                 then = t.get("then")
-                rows.append(f"- {name}{t['label']}: " + " ".join(x for _, x in (then if then and self._past(s, then["after"]) else t)["lines"]))
+                line = f"{t['label']}: " + " ".join(x for _, x in (then if then and self._past(s, then["after"]) else t)["lines"])
+                rows.append(f"- {name}{line}")
+                tales.append({"id": t["id"] if name else None, "kind": "w.knows", "about": f"{t['prompt']} {line}", "text": line})
             elif name:
                 kept.append(f"- {name}{t['prompt']}")
         deep = [f"- {h['text']}" for h in ch.get("hidden", []) if self._holds(s)(h["when"]) and not any(x.id == f"w_{npc}_{h['id']}" for x in s.testimonies)]
-        return [tr("npc.ways", list="\n".join(f"- {w}" for w in ch["ways"]))] + [tr(k, list="\n".join(r)) for k, r in (("w.knows", rows), ("w.kept", kept), ("w.deep", deep)) if r]
+        tales += [{"id": None, "kind": "w.deep", "about": r[2:], "text": r[2:]} for r in deep]
+        given = (("w.kept", kept),) if search else (("w.knows", rows), ("w.kept", kept), ("w.deep", deep))
+        return [tr("npc.ways", list="\n".join(f"- {w}" for w in ch["ways"]))] + [tr(k, list="\n".join(r)) for k, r in given if r], tales if search else []
 
     def _same_topic(self, s: GameState, npc: str, text: str) -> str | None:
         """직접 친 말이 아직 안 들은 화제를 묻는 것이면 그 화제. 이미 들은 얘기는 AI 가 이어서 답한다"""

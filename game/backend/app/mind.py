@@ -46,7 +46,7 @@ def turn(row: dict, n: int, embed, names: dict) -> dict:
         for g in groups:
             g["rows"].sort(key=lambda r: -r.get("score", 0))
         steps.append({"tool": c["tool"], "at": c["at"], "query": i.get("query", ""), "why": i.get("why", ""), "groups": groups})
-    return {"n": n, "at": row["at"][11:], "sid": row["sid"], "npc": row["npc"], "name": names.get(row["npc"], row["npc"]), "asked": row.get("asked") or "", "line": row["line"], "steps": steps,
+    return {"n": n, "at": row["at"][11:], "sid": row["sid"], "npc": row["npc"], "name": row.get("name") or names.get(row["npc"], row["npc"]), "asked": row.get("asked") or "", "line": row["line"], "steps": steps,
             "lie": bool(row["truth"]["lie"]) or row.get("action") == "lie", "own": bool(row.get("action")), "model": row.get("model"), "sec": row["sec"], "tokens": sum(row.get("tokens", {}).values()), "cost": row.get("cost")}
 
 

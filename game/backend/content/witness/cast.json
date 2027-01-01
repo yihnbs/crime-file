@@ -116,7 +116,7 @@
     "memories": [
       {"text": "@", "importance": 5, "belief_align": 0, "gate": "sun_s1"},
       {"text": "@", "importance": 4, "belief_align": 0, "gate": "sun_s1"},
-      {"text": "@", "importance": 3, "belief_align": 1}
+      {"text": "@", "importance": 3, "belief_align": 1}, {"text": "@", "importance": 2, "belief_align": 0}, {"text": "@", "importance": 2, "belief_align": 0}, {"text": "@", "importance": 2, "belief_align": 0}, {"text": "@", "importance": 2, "belief_align": 0}, {"text": "@", "importance": 2, "belief_align": 0}, {"text": "@", "importance": 2, "belief_align": 0}
     ],
     "scripted": {"greeting": "@", "fallback": "@", "deflect": "@"},
     "again": "@",
@@ -185,7 +185,7 @@
     "memories": [
       {"text": "@", "importance": 5, "belief_align": 1, "gate": "doy_s1"},
       {"text": "@", "importance": 4, "belief_align": 1},
-      {"text": "@", "importance": 5, "belief_align": 0}
+      {"text": "@", "importance": 5, "belief_align": 0}, {"text": "@", "importance": 2, "belief_align": 0}, {"text": "@", "importance": 2, "belief_align": 0}, {"text": "@", "importance": 2, "belief_align": 0}, {"text": "@", "importance": 2, "belief_align": 0}, {"text": "@", "importance": 2, "belief_align": 0}, {"text": "@", "importance": 2, "belief_align": 0}
     ],
     "scripted": {"greeting": "@", "fallback": "@", "deflect": "@"},
     "again": "@",
@@ -253,7 +253,7 @@
     "memories": [
       {"text": "@", "importance": 4, "belief_align": 0, "gate": "ser_s1"},
       {"text": "@", "importance": 5, "belief_align": 1, "gate": "ser_s1"},
-      {"text": "@", "importance": 2, "belief_align": 0}
+      {"text": "@", "importance": 2, "belief_align": 0}, {"text": "@", "importance": 2, "belief_align": 0}, {"text": "@", "importance": 2, "belief_align": 0}, {"text": "@", "importance": 2, "belief_align": 0}, {"text": "@", "importance": 2, "belief_align": 0}, {"text": "@", "importance": 2, "belief_align": 0}, {"text": "@", "importance": 2, "belief_align": 0}
     ],
     "scripted": {"greeting": "@", "fallback": "@", "deflect": "@"},
     "again": "@",
@@ -327,7 +327,7 @@
     "memories": [
       {"text": "@", "importance": 4, "belief_align": 1},
       {"text": "@", "importance": 5, "belief_align": 1, "gate": "man_s1"},
-      {"text": "@", "importance": 5, "belief_align": 0, "gate": "man_s2"}
+      {"text": "@", "importance": 5, "belief_align": 0, "gate": "man_s2"}, {"text": "@", "importance": 2, "belief_align": 0}, {"text": "@", "importance": 2, "belief_align": 0}, {"text": "@", "importance": 2, "belief_align": 0}, {"text": "@", "importance": 2, "belief_align": 0}, {"text": "@", "importance": 2, "belief_align": 0}, {"text": "@", "importance": 2, "belief_align": 0}
     ],
     "scripted": {"greeting": "@", "fallback": "@", "deflect": "@"},
     "again": "@",

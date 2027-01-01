@@ -272,7 +272,7 @@ def create_app(content: Content | None = None, store: Store | None = None, memor
     desk = Suspect if hasattr(llm, "investigate") else None                     # 도구를 쓸 줄 아는 AI 일 때만. 대본(mock)은 전과 같다
     trace = Path(store.path).with_name("suspect_turns.jsonl") if hasattr(store, "path") else None      # 저장 파일 옆. 깃에 안 올라간다
     agent = PerLang(lambda l: NpcAgent(content._get(), memory._get(), llm, health=health, desk=desk, trace=trace))
-    witness = PerLang(lambda l: Witness(store, first, llm, words, health, l))
+    witness = PerLang(lambda l: Witness(store, first, llm, words, health, l, trace))
     said = PerLang(lambda l: Said(content._get(), first, words))       # 짧은 낱말에 강한 모델을 같이 쓴다
     near = PerLang(lambda l: Near(days.shelf(content._get()), words))
     for kit in (agent, witness, said, near):

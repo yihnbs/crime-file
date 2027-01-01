@@ -116,6 +116,7 @@ def says(kind: str, line: str) -> bool:
 
 class Suspect:
     """용의자 한 사람의 한 턴. NpcAgent 가 만들어 spec 을 주고 부른다"""
+    shown = "shown"                    # 보여 준 증거가 적힌 flags 의 칸
 
     def __init__(self, agent, t: dict):
         self.agent, self.t = agent, t
@@ -124,7 +125,7 @@ class Suspect:
         self.calls: list[dict] = []        # 부른 도구 전부 (기록용)
         self.steps: list[dict] = []        # 화면에 보여 줘도 되는 것. 글은 코드가 정하므로 비밀이 섞이지 않는다
         self.remembered: set[str] = set()
-        self.ids: dict[str, str] = {"me": "근거", "given": "근거", "asked": "근거"}      # 댈 수 있는 출처 → 갈래. 도구로 찾을 때마다 는다
+        self.ids: dict[str, str] = {"me": "근거", "given": "근거", "asked": "근거"} | dict.fromkeys(t.get("also") or [], "근거")      # 댈 수 있는 출처 → 갈래. 도구로 찾을 때마다 는다
         for x in (t.get("must_claim"), t.get("must_admit")):
             if x:
                 self.ids[x["id"]] = "거짓말" if x is t.get("must_claim") else "근거"
@@ -247,16 +248,19 @@ class Suspect:
         self.ids[n] = sort
         return f"({n}) {text}"
 
+    def reads(self, clue: dict) -> str:
+        return clue["text"]
+
     def look_evidence(self, query: str) -> str:
         t, clues, me_ga = self.t, self.t["content"].clues, self.agent.player.me_ga
         now = (t.get("present") or t.get("share") or {}).get("clue")
-        old = [c for c in self.s.flags.get("shown", {}).get(self.npc, []) if c != now and c in clues]
+        old = [c for c in self.s.flags.get(self.shown, {}).get(self.npc, []) if c != now and c in clues]
         old = self.agent.memory.near(query, old, lambda c: f"{clues[c]['name']} {clues[c]['text']}", 2)
         self.ids |= dict.fromkeys([*old, *([now] if now else [])], "근거")
-        rows = [f"({now}) " + tr("npc.shown", me=self.agent.player.me, me_ga=me_ga, name=clues[now]["name"], text=clues[now]["text"])] if now else []
+        rows = [f"({now}) " + tr("npc.shown", me=self.agent.player.me, me_ga=me_ga, name=clues[now]["name"], text=self.reads(clues[now]))] if now else []
         if (t.get("present_result") or {}).get("contradiction") is False:
             rows.append(tr("npc.harmless"))
-        rows += [f"({c}) " + tr("npc.shown_before", me=self.agent.player.me, name=clues[c]["name"], text=clues[c]["text"]) for c in old]
+        rows += [f"({c}) " + tr("npc.shown_before", me=self.agent.player.me, name=clues[c]["name"], text=self.reads(clues[c])) for c in old]
         return "\n".join(rows) or tr("npc.not_shown", me_ga=me_ga)
 
     def said(self) -> list[str]:
@@ -297,7 +301,7 @@ class Suspect:
             action = "lie"                 # 준비한 거짓말을 했으면 거짓말이다
         elif t.get("must_claim") and action == "lie":
             lie_id = t["must_claim"]["id"]
-        ok = {f["id"] for f in t["allowed"]}
+        ok = {f["id"] for f in t["allowed"]} | set(t.get("also") or [])
         reveals = [i for i in say.pop("reveals") if i in self.ids and i in ok]
         bad = self.check(line, reveals)
         if put_away.strip() and not says("stowed", line):      # 안 보여 준다고만 하지 말고 어떻게 해 버렸는지 말한다
@@ -333,7 +337,7 @@ class Suspect:
         return {n for n in self.tags.values() if n[0] == "y"}
 
     def reason(self, kind: str, line: str, what: str) -> str:
-        return tr("npc.leaked") if kind == "secret" else tr("npc.repeat", line=line, me_ga=self.agent.player.me_ga) if kind == REPEAT else tr("npc.village.long" if kind == "long" and self.agent.sentences < 3 else f"npc.fix.{kind}", what=what)
+        return tr("npc.leaked") if kind == "secret" else tr("npc.repeat", line=line, me_ga=self.agent.player.me_ga) if kind == REPEAT else tr("npc.village.long" if kind == "long" and self.agent.sentences < 3 else f"npc.fix.{kind}", what=what, me_ga=self.agent.player.me_ga)
 
     def check(self, line: str, reveals: list[str]) -> list[str]:
         """하면 안 되는 말. 걸린 것의 이름을 돌려준다"""

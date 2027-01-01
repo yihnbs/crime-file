@@ -472,7 +472,7 @@ def test_ai_knows_what_the_person_would_say_but_not_the_clue(tmp_path, mem):
     w = Witness(Store(tmp_path / "t.db"), mem, MockLLM())
     s = w.new()
     s.flags |= {"chapter": 2, "ch2": True}
-    knows = lambda n: "\n".join(w.knows(s, n))      # noqa: E731
+    knows = lambda n: "\n".join(w.knows(s, n)[0])      # noqa: E731
     assert w.cast["sunja"]["ways"][1] in knows("sunja") and "'놔!'" not in knows("sunja")
     s.clues.append("FIGHT")
     assert "'놔!'" in knows("sunja")

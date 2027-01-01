@@ -31,7 +31,7 @@
  "server_door.then.8.text": "He nudges a taped-up box with his foot. Halfway through turning away, he asks.",
  "server_door.then.9.text": "How's the cleaning lady doing?",
  "server_door.then.10.text": "Before I can answer, he asks again.",
- "server_door.then.11.text": "...That phone call. Is it recorded?",
+ "server_door.then.11.text": "...I hear the director called you last night. Is that call recorded?",
  "l_cctv.name": "CCTV Monitor",
  "l_cctv.text": "Four panes. Lobby, main entrance, garage entrance, elevator. The recordings are held by a security firm at head office.\nGuard: \"If you ask for them, it takes a day at least. It was the same when we were looking for an umbrella.\"",
  "l_radio.name": "Radio",

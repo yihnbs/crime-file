@@ -308,7 +308,7 @@
  "doc.log": "Access log",
  "log.none": "No conversations yet.",
  "go.close": "Close",
- "offer.which_say": "Which statement is off?",
+ "offer.which_say": "(Which statement was off?)",
  "offer.just": "Just show something",
  "offer.which": "What will you show?",
  "offer.point": "Point out",

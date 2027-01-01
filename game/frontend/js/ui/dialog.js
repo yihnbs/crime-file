@@ -180,11 +180,11 @@ function refreshLeft() {
     leftEl.textContent = left > 0 ? tr('talk.left5', left) : tr('talk.no_time');
     choicesEl.querySelectorAll('button').forEach((b) => { b.disabled = left <= 0; });
     freeInput.disabled = left <= 0;
-    freeForm.querySelector('button').disabled = left <= 0;
+    for (const b of [freeForm.querySelector('button'), $('.present'), $('.share')]) b.disabled = left <= 0;
     return;
   }
   leftEl.textContent = '';                                                          // 낮에는 얼마든지 묻는다
-  for (const b of [...choicesEl.querySelectorAll('button'), freeInput, freeForm.querySelector('button'), $('.share')]) b.disabled = false;
+  for (const b of [...choicesEl.querySelectorAll('button'), freeInput, freeForm.querySelector('button'), $('.present'), $('.share')]) b.disabled = false;
 }
 
 /** AI 가 꺼져 있거나 끊겼으면 말하는 칸 아래에 그렇다고 적는다. 정해진 대답을 AI 의 대답으로 알지 않게 */

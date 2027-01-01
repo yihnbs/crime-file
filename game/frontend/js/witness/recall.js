@@ -81,12 +81,15 @@ function reel(id) {
 }
 /** 기억이 되묻는다. 수첩에서 답이 되는 것을 골라야 열린다. 못 열었으면 떠올리기 화면으로 돌아온다 */
 async function why(t, r, me) {
-  asking = true; await tell(r.lines, me); await wait(500); root.classList.add('hidden');
-  const c = await book.pick({ head: r.lines[0], label: tr('recall.this'), mixed: true }); let a = null;
-  if (c) try { a = await witness.recall(t, c.id); } catch (err) { sfx.deny(); toast(err.message, 'warn'); }
-  root.classList.remove('hidden'); asking = false;
-  if (a?.kind === 'memory') { asking = true; await tell([a.because], me); await wait(300); asking = false; return a; }
-  input.focus({ preventScroll: true }); if (a) { await tell(a.lines, me); await wait(400); await lapse(); } else suggest(); root.classList.remove('deep'); lights = []; return null;
+  asking = true; await tell(r.lines, me); await wait(500);
+  for (;;) {
+    asking = true; root.classList.add('hidden');
+    const c = await book.pick({ head: r.lines[0], label: tr('recall.this'), mixed: true }); let a = null;
+    if (c) try { a = await witness.recall(t, c.id); } catch (err) { sfx.deny(); toast(err.message, 'warn'); }
+    root.classList.remove('hidden'); asking = false;
+    if (a?.kind === 'memory') { asking = true; await tell([a.because], me); await wait(300); asking = false; return a; }
+    input.focus({ preventScroll: true }); if (a) { await tell(a.lines, me); await wait(400); await lapse(); if (a.kind === 'miss') { await wait(700); continue; } } else suggest(); root.classList.remove('deep'); lights = []; return null;
+  }
 }
 function close() { root.classList.add('hidden'); cancelAnimationFrame(raf); input.blur(); turn++; }
 function finish(v) { const d = done; done = null; d?.(v ?? null); }
