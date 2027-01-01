@@ -36,7 +36,7 @@ def play(tmp_path, mem):
         r = c.post(f"/api/w/{path}", json={"sid": sid, **body})
         assert (r.status_code == 200) == ok, r.text
         return r.json()
-    do.client, do.sid, do.refill = c, sid, refill
+    do.client, do.sid, do.refill, do.store = c, sid, refill, store
     return do
 
 
@@ -343,7 +343,7 @@ def test_the_night_between_two_and_three(play):
     play("lookback", ok=False)
     play("finish", confess=True)
     t = play("lookback")["look"]
-    assert "오세라에게 「안 놔줬대」라는 말을 들었다.\n단추를 떠올릴 때, 그 말이 같이 떠올랐다.\n「손」이라고 쳤다." in text_of(t) and "「…제가 그랬어요.」라고 말했다." in text_of(t)
+    assert all(x in text_of(t) for x in ("오세라에게 「안 놔줬대」라는 말을 들었다.", "단추를 떠올릴 때, 그 말이 같이 떠올랐다.", "처음에는 「손」이라고 썼다.")) and "「…제가 그랬어요.」라고 말했다." in text_of(t)
     assert [l["who"] for l in t["night"]["talk"]] == ["박말례", "오세라"] * 2
     m = t["night"]["map"]
     assert [(p["id"], p["told"]) for p in m["talk"]] == [("sunja", False), ("sera", True), ("doyun", False), ("mansu", False)]      # 나에게 말해 준 사람만
@@ -365,12 +365,36 @@ def test_looking_back_without_the_night(play):
     play("finish", culprit="mansu", proof="FOOT")
     assert play("finish", culprit="mansu", proof="FOOT", motive="RESTORE")["ending"] == "hold"
     r = play("lookback")["look"]
-    assert r["night"] is None and "처음에는 「최도윤」, 다음에는 「강만수」를 짚었다." in text_of(r) and "「신발」" not in text_of(r)
+    assert r["night"] is None and "처음에는 「최도윤」을 짚었다. 그러다 마음을 바꿔 「강만수」를 짚었다." in text_of(r) and "「신발」" not in text_of(r)
 
 
 def test_nothing_to_look_back_on(play):
     play("finish", confess=True)
-    assert text_of(play("lookback")["look"]) == "형사에게 「…제가 그랬어요.」라고 말했다."
+    assert text_of(play("lookback")["look"]) .startswith("형사에게 「…제가 그랬어요.」라고 말했다.")
+
+
+def test_second_note_tells_what_i_asked_and_which_lies_broke(play):
+    """둘째 장: 내가 친 말, 깨진 거짓말, 형사가 본 나. 못 깬 거짓말은 몇 개인지만 알려 준다"""
+    to_ch4(play)
+    play("talk", npc="doyun", topic="night"), play("talk", npc="doyun", present="GATE"), play("talk", npc="doyun", topic="first")
+    play("talk", npc="mansu", text="아저씨 그날 옥상에 오셨죠?"), play("talk", npc="det", present="BREATH")
+    s = play.store.load(play.sid)
+    s.flags["theory"] = {"lie": 50, "blank": 50, "other": 18, "why": None, "seen": 9, "used": [s.flags["said"][-1]["n"]], "lang": "ko"}
+    play.store.save(s)
+    play("finish", confess=True)
+    more = {m["tag"]: "\n".join(m["lines"]) for m in play("lookback")["look"]["more"]}
+    assert "1번 물었다. 강만수에게는 「아저씨 그날 옥상에 오셨죠?」라고 물었다." in more["내가 물은 말"]
+    lies = more["깨진 거짓말"]
+    assert "현관 기록 이야기가 나오자" in lies and "3개 더 있었다" in lies and "오세라" not in lies and "강만수" not in lies and "난간" not in lies
+    assert "「숨이 차지 않은 사람」을 보여 준 뒤로는" in more["형사가 본 나"]
+    assert not re.search(r"\{|\}|None", "".join(more.values()))
+
+
+def test_second_note_without_a_word_typed(play):
+    """단추로만 물은 판(공개 게임)에는 내가 친 말 칸이 없다"""
+    play("finish", confess=True)
+    more = play("lookback")["look"]["more"]
+    assert [m["tag"] for m in more] == ["깨진 거짓말"] and more[0]["lines"] == ["사람들이 한 말 가운데 거짓말이 4개 있었다. 나는 끝까지 몰랐다."]
 
 
 def test_a_later_memory_does_not_spoil_the_one_before(play):

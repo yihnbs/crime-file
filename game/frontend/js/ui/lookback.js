@@ -13,7 +13,7 @@ const LOOK = `
 #lookback .cork { position: absolute; left: calc(8 * var(--u)); right: calc(8 * var(--u)); top: calc(22 * var(--u)); bottom: calc(17 * var(--u)); background: var(--deep); box-shadow: inset 0 0 0 var(--u) var(--blue); }
 #lookback section { position: absolute; box-sizing: border-box; background: var(--ivory); box-shadow: calc(2 * var(--u)) calc(3 * var(--u)) 0 #04060f99; }
 #lookback section::before { content: ''; position: absolute; left: 50%; top: calc(2 * var(--u)); width: calc(7 * var(--u)); height: calc(7 * var(--u)); background: var(--red); }
-#lookback .days { left: calc(22 * var(--u)); top: calc(34 * var(--u)); width: calc(347 * var(--u)); height: calc(290 * var(--u)); padding: calc(20 * var(--u)) calc(18 * var(--u)); display: flex; flex-direction: column; gap: calc(9 * var(--u)); }
+#lookback .days { left: calc(22 * var(--u)); top: calc(34 * var(--u)); width: calc(347 * var(--u)); max-height: calc(290 * var(--u)); padding: calc(20 * var(--u)) calc(18 * var(--u)); display: flex; flex-direction: column; gap: calc(9 * var(--u)); }
 #lookback .night { right: calc(20 * var(--u)); top: calc(38 * var(--u)); width: calc(231 * var(--u)); padding: calc(16 * var(--u)) calc(14 * var(--u)) calc(10 * var(--u)); background: #dce4f2; display: grid; grid-template-columns: minmax(calc(34 * var(--u)), max-content) 1fr; column-gap: calc(8 * var(--u)); }
 #lookback .night > * { grid-column: 1 / -1; }
 #lookback .last { right: calc(22 * var(--u)); bottom: calc(22 * var(--u)); width: calc(224 * var(--u)); padding: calc(13 * var(--u)) calc(18 * var(--u)) calc(9 * var(--u)); font: var(--b) / calc(19 * var(--u)) var(--font); background: repeating-linear-gradient(transparent 0 calc(18 * var(--u)), #b8c4dc 0 calc(19 * var(--u))) 0 calc(11 * var(--u)), var(--ivory); }
@@ -29,7 +29,7 @@ const LOOK = `
 /** ask: 어느 서버 주소에 물을지 (목격자는 따로 있다) */
 export async function lookBack(ask = api.lookback) {
   const { look } = await ask().catch(() => ({})); if (!look) return;
-  const { title, moments, night, last } = look;
+  const { title, moments, more, night, last } = look;
   const d = document.createElement('div'); d.id = 'lookback'; const style = Object.assign(document.createElement('style'), { textContent: LOOK });
   document.getElementById('stage').append(d); let fast = false; let wake = () => {}; const wait = (ms) => new Promise((r) => { wake = r; if (ms) setTimeout(r, ms); });
   const press = (e) => { if (covered() || e.repeat || e.metaKey || e.ctrlKey || (e.type === 'keydown' && ![' ', 'Enter'].includes(e.key))) return; e.preventDefault(); e.stopPropagation(); fast = true; wake(); };
@@ -38,8 +38,10 @@ export async function lookBack(ask = api.lookback) {
   let todo = [];                                                   // 지금 장에서 칠 글 [[자리, 글]]
   const put = (at, done, rest) => at.replaceChildren(done, el('span', 'later', rest));
   const line = (text, cls) => { const at = el('p', cls); put(at, '', text); todo.push([at, text]); return at; };
+  const page = (rows) => () => el('section', 'days', ...rows.map((m) => el('div', 'row', el('b', '', m.tag), el('div', '', ...m.lines.map((t) => line(t))))));
   const cards = [
-    () => el('section', 'days', ...moments.map((m) => el('div', 'row', el('b', '', m.tag), el('div', '', ...m.lines.map((t) => line(t)))))),
+    page(moments),
+    more?.length ? () => { d.querySelector('.days').remove(); return page(more)(); } : null,      // 둘째 장은 첫 장을 떼고 같은 자리에 붙인다
     night?.map ? null : night && (() => el('section', 'night', line(night.before, 'dim'), ...night.talk.map((t) => el('div', 'said', el('b', '', t.who), line(t.text))), line(night.after, 'dim'))),
     () => el('section', 'last', ...last.map((t, i) => line(t, i ? 'dim' : ''))),
   ].filter(Boolean);

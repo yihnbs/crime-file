@@ -732,7 +732,31 @@ class Witness:
         return {"title": b["title"], "remark": b["remark"], "met": {"lead": c["lead"], "tail": c["tail"], "pairs": [[self.cast[n]["name"] for n in days.pair(p)] for p in c["pairs"]]}}
 
     def look_back(self, s: GameState) -> dict | None:
-        return lookback.look(replace(self.content, days={"lookback": self.eve["lookback"]}), s)
+        return lookback.look(replace(self.content, days={"lookback": self.eve["lookback"]}), s, self._together(s))
+
+    def _together(self, s: GameState) -> dict:
+        """되돌아보기 둘째 장에 쓸 것: 내 말로 물은 것, 깬 거짓말, 형사가 나를 어떻게 봤나. 남은 거짓말은 몇 개인지만 센다"""
+        name = lambda c: (self.clues.get(c) or self.mine.get(c) or {"name": ""})["name"].replace("「", "『").replace("」", "』")      # noqa: E731
+        said, who = s.flags.get("said", []), next((n["value"] for n in reversed(s.notes) if n["key"] == "who"), None)
+        typed = [x for x in said if x.get("text")]
+        best = max([x for x in typed if x["to"] == who] or typed, key=lambda x: min(len(x["text"]), 40), default=None)
+        lies = [l["id"] for c in self.cast.values() for l in c["lies"]]
+        broke = sum(len(s.npc[n].contradicted) for n in self.cast)
+        out = {"lies": True, "broke_n": broke, "left_n": len(lies) - broke, "saw_me": bool(self._seen_by_det(s)), "trust": detective.stance(self.det.file(s.sid)["belief"])}
+        if best:
+            out |= {"ask_n": max(s.flags["stats"]["asked"], len(typed)), "ask_who": self.cast[best["to"]]["name"], "ask_text": best["text"]}
+        keys = [n["key"] for n in s.notes]
+        if bad := next((n for n in s.notes[keys.index("who"):] if n["key"] == "show"), None) if "who" in keys else None:
+            out["bad_show"] = name(bad["value"])
+        turn = next((x for n in s.flags.get("theory", {}).get("used", [])[:1] for x in said if x["n"] == n), None)      # 다른 사람이 있었다고 보기 시작한 첫 근거
+        if turn:
+            out |= {"turn_clue": name(turn["clue"])} if turn.get("clue") else {"turn_text": turn["text"]}
+        return out
+
+    @staticmethod
+    def _seen_by_det(s: GameState) -> list:
+        """형사에게 직접 말했거나 보여 준 것. 하나도 없으면 형사 얘기는 안 적는다"""
+        return [x for x in s.flags.get("said", []) if x["to"] == "det"]
 
 
 def witness_routes(w: PerLang) -> APIRouter:

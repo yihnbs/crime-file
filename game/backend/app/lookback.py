@@ -56,15 +56,15 @@ def rumor(m: dict, s: GameState, f: dict, known: dict) -> dict:
     return {"title": m["title"], "talk": rows, "me": m["me"]["mixed" if f.get("mixed") else "heard" if told else "none"], "first": m["first"], "end": m["end"]}
 
 
-def look(content: Content, s: GameState) -> dict | None:
+def look(content: Content, s: GameState, extra: dict | None = None) -> dict | None:
     """화면에 보낼 세 덩어리: {title 제목, moments 순간들 [{tag 언제, lines}, ...], night 밤에 나눈 말 {before, talk: [{who, text}], after} 또는 null, last 마지막 줄들}"""
     spec = (content.days or {}).get("lookback")
     if not spec:
         return None
-    f = facts(content, s, spec)
+    f = facts(content, s, spec) | (extra or {})
     trial = s.model_copy(update={"flags": f})                        # 조건(when)의 낱말을 days.py 와 같이 쓰려고 깃발 자리에 얹는다
     f["clean"] = days.holds(spec["clean"], trial)
-    has = {n["key"] for n in s.notes} | {k for k in ("swap",) if f.get(k)}
+    has = {n["key"] for n in s.notes} | {k for k in ("swap", *(extra or {})) if f.get(k)}
     fits = [m for m in spec["moments"] if set(m["need"]) <= has and days.holds(m.get("when"), trial)]
     room = sum(not m.get("spare") for m in fits) < spec["most"]
     fits = [m for m in fits if room or not m.get("spare")][:spec["most"]]
@@ -74,4 +74,6 @@ def look(content: Content, s: GameState) -> dict | None:
         shown = {**({"map": rumor(night["map"] | {"close": night["close"]}, s, f, known)} if "map" in night else {}), "before": night["before"], "talk": [{"who": known[l["who"]]["name"], "text": l["text"]} for l in talk], "after": night["after"]}
     if not fits and not shown:                                       # 기록이 생기기 전에 끝낸 판이다
         return None
-    return {"title": spec["title"], "moments": [{"tag": m["tag"], "lines": [fill(l["text"], f) for l in m["lines"] if days.holds(l.get("when"), trial)]} for m in fits], "night": shown, "last": spec["last"]}
+    rows = lambda ms: [{"tag": m["tag"], "lines": [fill(l["text"], f) for l in m["lines"] if days.holds(l.get("when"), trial)]} for m in ms]      # noqa: E731
+    more = {"more": rows(m for m in spec["more"] if set(m["need"]) <= has)} if "more" in spec else {}      # 둘째 장 (목격자)
+    return {"title": spec["title"], "moments": rows(fits), **more, "night": shown, "last": spec["last"]}
