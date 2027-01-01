@@ -20,10 +20,18 @@ const LOUD = 0.5;         // 전체 음량이 끝까지일 때 master 의 크기
 /** 다른 창이나 탭을 보는 동안에는 소리를 멈춘다 (설정에서 끌 수 있다) */
 const away = () => { if (!ctx) return; if (document.hidden && settings.get('quiet')) ctx.suspend(); else ctx.resume(); };
 document.addEventListener('visibilitychange', away); settings.on('quiet', away);
+/** 브라우저가 소리를 멈춰 놓는 때가 있다 (스피커가 바뀜, 컴퓨터가 잠듦). 누를 때마다 살펴서 도로 켠다. 켜졌다는데 시계가 안 가면 껐다 켠다 */
+let beat = [0, -1];       // [살펴본 때, 그때 소리의 시계]
+function wake() {
+  if (!ctx || (document.hidden && settings.get('quiet'))) return; const now = performance.now();
+  if (ctx.state !== 'running') ctx.resume(); else if (now - beat[0] < 1000) return; else if (ctx.currentTime === beat[1]) ctx.suspend().then(away);
+  beat = [now, ctx.currentTime];
+}
+for (const t of ['keydown', 'pointerdown', 'focus']) window.addEventListener(t, wake, true);
 
 export function unlock() {
   if (ctx) return;
-  ctx = new AudioContext();
+  ctx = new AudioContext(); ctx.addEventListener('statechange', () => { if (ctx.state !== 'running') wake(); });
   master = new GainNode(ctx, { gain: LOUD * settings.get('volume') }); master.connect(ctx.destination);
   settings.on('volume', (v) => { master.gain.cancelScheduledValues(ctx.currentTime); master.gain.setTargetAtTime(LOUD * v, ctx.currentTime, 0.02); });
   const bus = (name, to = master) => {
