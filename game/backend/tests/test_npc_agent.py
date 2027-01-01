@@ -97,8 +97,8 @@ def test_recall_ranks_belief_aligned_memory_first_for_sunja(c, mem, s):
     assert boss_i < doubt_i
 
 
-def test_hidden_memories_do_not_push_out_the_others(mem, s):
-    q = "어젯밤 고함 소리"
+def test_hidden_memories_do_not_push_out_the_others(c, s, tmp_path):
+    mem, q = Memory(c, FakeEmbedder(), path=str(tmp_path)), "어젯밤 고함 소리"      # 넣은 것이 다른 시험에 안 남게 따로 만든다
     col = mem._col("mem_sunja")
     col.add(ids=[f"x{i}" for i in range(20)], documents=[q] * 20, embeddings=mem.embedder.embed([q] * 20), metadatas=[{"importance": 5, "belief_align": 0, "sid": mem.seed, "gate": "x"}] * 20)
     assert len(mem.recall("sunja", q, s.sid, 0.0, k=4, blocked={"x"})) == 4
