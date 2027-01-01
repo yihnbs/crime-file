@@ -145,6 +145,12 @@ def said_before(line: str, mine: list[str]) -> bool:
     return False
 
 
+def alike(a: str, b: str) -> int:
+    """두 말에 같이 든 세 글자 토막의 수"""
+    cut = lambda t: {t[i:i + 3] for i in range(len(t) - 2)}
+    return len(cut(a.lower()) & cut(b.lower()))
+
+
 def worn(motifs: list[list[str]], mine: list[str], asked: str) -> list[list[str]]:
     """요즘 너무 자주 꺼낸 얘깃거리 (강 씨의 죽, 할머니의 귤). 플레이어가 먼저 꺼냈으면 괜찮다."""
     return [m for m in motifs if any(w.lower() in l.lower() for l in mine for w in m) and not any(w.lower() in asked.lower() for w in m)]
@@ -449,7 +455,7 @@ class NpcAgent:
             lie = t["must_claim"]
             add_testimony(lie["id"], lie.get("testimony", lie["statement"]), lie["id"])
         elif reply.action == "lie" and t.get("optional_lies"):
-            lie = next((l for l in t["optional_lies"] if desk and l["id"] == desk.lie), t["optional_lies"][0])      # 도구를 쓰는 용의자는 무슨 거짓말인지 id 로 댄다
+            lie = next((l for l in t["optional_lies"] if desk and l["id"] == desk.lie), max(t["optional_lies"], key=lambda l: alike(line, l["statement"])))      # 도구를 쓰는 용의자는 무슨 거짓말인지 id 로 댄다. 아니면 한 말과 가장 닮은 것
             add_testimony(lie["id"], lie.get("testimony", lie["statement"]), lie["id"])
         if desk and desk.slipped and t.get("ok"):
             add_testimony(desk.slipped["id"], line)

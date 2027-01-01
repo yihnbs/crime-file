@@ -5,14 +5,15 @@
     "persona": "@",
     "speech_style": "@",
     "tells": ["@", "@"],
-    "ways": ["@", "@", "@", "@", "@", "@"], "evade": "@",
+    "motifs": "@",
+    "ways": ["@", "@", "@", "@", "@", "@", "@", "@"], "evade": "@",
     "unknown": ["@", "@", "@"],
     "press": ["@", "@", "@"],
     "deflects": ["@", "@", "@"],
     "emotions": ["normal", "nervous", "sad", "angry"],
     "belief_weight": 0.2,
     "topics": [
-      {"id": "scene", "label": "@", "prompt": "@", "lines": [[0, "@"], [0, "@"]], "testimony": "@", "re": [[0, "@"]]},
+      {"id": "scene", "mark": "@", "label": "@", "prompt": "@", "lines": [[0, "@"], [0, "@"]], "testimony": "@", "re": [[0, "@"]]},
       {"id": "dain", "label": "@", "prompt": "@", "lines": [[0, "@"], [0, "@"]], "re": [[0, "@"]]},
       {"id": "doubt", "label": "@", "prompt": "@", "lines": [[1, "@"], [0, "@"]], "re": [[1, "@"]], "then": {"after": "ch4", "lines": [[1, "@"]]}},
       {"id": "blank", "label": "@", "prompt": "@", "lines": [[0, "@"], [0, "@"]], "re": [[0, "@"]]},
@@ -67,7 +68,7 @@
     "persona": "@",
     "speech_style": "@",
     "tells": ["@", "@", "@"],
-    "ways": ["@", "@", "@", "@", "@", "@"], "evade": "@",
+    "ways": ["@", "@", "@", "@", "@", "@", "@"], "evade": "@",
     "unknown": ["@", "@", "@", "@"],
     "press": ["@", "@", "@"],
     "motifs": "@",
@@ -85,7 +86,7 @@
         "re": [[1, "@"]],
         "then": {"after": "NWA", "lines": [[2, "@"]]}
       },
-      {"id": "dain", "label": "@", "prompt": "@", "when": ["ch2"], "lines": [[2, "@"], [0, "@"]], "testimony": "@", "re": [[2, "@"]]},
+      {"id": "dain", "mark": "@", "label": "@", "prompt": "@", "when": ["ch2"], "lines": [[2, "@"], [0, "@"]], "testimony": "@", "re": [[2, "@"]]},
       {
         "id": "where", "leak": "창밖|outside (my|the) window",
         "label": "@",
@@ -95,7 +96,7 @@
         "clue": "NWA",
         "re": [[3, "@"]]
       },
-      {"id": "kang", "label": "@", "prompt": "@", "when": ["ch2"], "lines": [[0, "@"], [1, "@"]], "testimony": "@", "re": [[1, "@"]]},
+      {"id": "kang", "mark": "@", "label": "@", "prompt": "@", "when": ["ch2"], "lines": [[0, "@"], [1, "@"]], "testimony": "@", "re": [[1, "@"]]},
       {"id": "hold", "label": "@", "prompt": "@", "when": ["ch3", "flag:wc2_hold"], "say": "@", "lines": [[0, "@"]], "re": [[0, "@"]], "then": {"after": "NWA", "lines": [[0, "@"]]}},
       {"id": "ankle", "label": "@", "prompt": "@", "lines": [[0, "@"], [0, "@"]], "re": [[0, "@"]]},
       {"id": "know", "label": "@", "prompt": "@", "lines": [[0, "@"], [0, "@"]], "re": [[0, "@"]]},
@@ -116,7 +117,7 @@
     "scripted": {"greeting": "@", "fallback": "@", "deflect": "@"},
     "again": "@",
     "init": {"trust": 60, "suspicion": 0},
-    "hidden": [{"id": "tools", "when": ["ch3"], "key": "@", "text": "@", "testimony": "@"}],
+    "hidden": [{"id": "tools", "when": ["NWA"], "key": "@", "text": "@", "testimony": "@"}],
     "present": {
       "KEY": {"lines": [[0, "@"]]},
       "M6": {"lines": [[2, "@"], [2, "@"]]},
@@ -131,7 +132,7 @@
     "persona": "@",
     "speech_style": "@",
     "tells": ["@", "@"],
-    "ways": ["@", "@", "@", "@", "@", "@", "@"], "evade": "@",
+    "ways": ["@", "@", "@", "@", "@", "@", "@", "@", "@", "@"], "evade": "@",
     "unknown": ["@", "@", "@"],
     "press": ["@", "@", "@"],
     "motifs": "@",
@@ -140,7 +141,7 @@
     "belief_weight": 0.5,
     "topics": [
       {
-        "id": "us",
+        "id": "us", "mark": "@",
         "label": "@",
         "prompt": "@",
         "when": ["ch2"],
@@ -150,7 +151,7 @@
         "then": {"after": "doyun_night", "lines": [[2, "@"], [2, "@"]]}
       },
       {
-        "id": "night",
+        "id": "night", "mark": "@",
         "label": "@",
         "prompt": "@",
         "when": ["ch2"],
@@ -161,7 +162,7 @@
         "then": {"after": "doyun_night", "lines": [[2, "@"], [2, "@"]]}
       },
       {"id": "why", "label": "@", "prompt": "@", "when": ["BREATH"], "lines": [[2, "@"], [2, "@"]], "re": [[2, "@"], [2, "@"]]},
-      {"id": "hold", "label": "@", "prompt": "@", "when": ["ch3", "flag:wc2_hold"], "say": "@", "lines": [[1, "@"], [1, "@"]], "note": "heard", "testimony": "@", "re": [[1, "@"]], "then": {"after": "M7", "lines": [[1, "@"]]}},
+      {"id": "hold", "mark": "@", "label": "@", "prompt": "@", "when": ["ch3", "flag:wc2_hold"], "say": "@", "lines": [[1, "@"], [1, "@"]], "note": "heard", "testimony": "@", "re": [[1, "@"]], "then": {"after": "M7", "lines": [[1, "@"]]}},
       {"id": "sleep", "label": "@", "prompt": "@", "when": ["ch2"], "lines": [[1, "@"], [2, "@"]], "re": [[1, "@"]]},
       {"id": "blame", "label": "@", "prompt": "@", "when": ["ch3"], "lines": [[1, "@"], [2, "@"]], "re": [[1, "@"]], "then": {"after": "M7", "lines": [[2, "@"]]}},
       {"id": "saw", "label": "@", "prompt": "@", "when": ["ch4"], "lines": [[1, "@"], [2, "@"]], "re": [[1, "@"]]}
@@ -195,7 +196,7 @@
     "persona": "@",
     "speech_style": "@",
     "tells": ["@", "@"],
-    "ways": ["@", "@", "@", "@", "@", "@", "@"], "evade": "@",
+    "ways": ["@", "@", "@", "@", "@", "@", "@", "@", "@"], "evade": "@",
     "unknown": ["@", "@", "@"],
     "press": ["@", "@", "@"],
     "motifs": "@",
@@ -204,7 +205,7 @@
     "belief_weight": 0.5,
     "topics": [
       {
-        "id": "side",
+        "id": "side", "mark": "@",
         "label": "@",
         "prompt": "@",
         "when": ["ch2"],
@@ -214,7 +215,7 @@
         "then": {"after": "sera_sleep", "lines": [[2, "@"], [2, "@"]]}
       },
       {
-        "id": "night",
+        "id": "night", "mark": "@",
         "label": "@",
         "prompt": "@",
         "when": ["ch2"],
@@ -224,8 +225,8 @@
         "re": [[0, "@"]],
         "then": {"after": "sera_sleep", "lines": [[2, "@"], [2, "@"]]}
       },
-      {"id": "cake", "label": "@", "prompt": "@", "when": ["RESTORE"], "lines": [[2, "@"], [2, "@"]], "testimony": "@", "re": [[2, "@"]]},
-      {"id": "hold", "label": "@", "prompt": "@", "when": ["ch3", "flag:wc2_hold"], "say": "@", "lines": [[2, "@"], [2, "@"]], "note": "heard", "testimony": "@", "re": [[2, "@"]], "then": {"after": "M7", "lines": [[2, "@"]]}},
+      {"id": "cake", "mark": "@", "label": "@", "prompt": "@", "when": ["RESTORE"], "lines": [[2, "@"], [2, "@"]], "testimony": "@", "re": [[2, "@"]]},
+      {"id": "hold", "mark": "@", "label": "@", "prompt": "@", "when": ["ch3", "flag:wc2_hold"], "say": "@", "lines": [[2, "@"], [2, "@"]], "note": "heard", "testimony": "@", "re": [[2, "@"]], "then": {"after": "M7", "lines": [[2, "@"]]}},
       {"id": "home", "label": "@", "prompt": "@", "when": ["ch2"], "lines": [[0, "@"], [2, "@"]], "re": [[0, "@"]]},
       {"id": "us", "label": "@", "prompt": "@", "when": ["ch3"], "lines": [[2, "@"], [2, "@"]], "re": [[2, "@"]], "then": {"after": "sera_sleep", "lines": [[2, "@"]]}},
       {"id": "ifme", "label": "@", "prompt": "@", "when": ["ch4"], "lines": [[0, "@"], [1, "@"]], "re": [[0, "@"]], "then": {"after": "sera_sleep", "lines": [[2, "@"]]}}
@@ -270,7 +271,7 @@
       {"id": "porridge", "label": "@", "prompt": "@", "when": ["ch2"], "lines": [[0, "@"], [2, "@"]], "re": [[0, "@"]]},
       {"id": "roof", "label": "@", "prompt": "@", "when": ["ch2"], "lines": [[1, "@"], [0, "@"]], "clue": "KEY", "re": [[0, "@"]]},
       {
-        "id": "night",
+        "id": "night", "mark": "@",
         "label": "@",
         "prompt": "@",
         "when": ["ch2"],
@@ -281,7 +282,7 @@
         "then": {"after": "mansu_last", "lines": [[1, "@"], [1, "@"]]}
       },
       {
-        "id": "rail",
+        "id": "rail", "mark": "@",
         "label": "@",
         "prompt": "@",
         "when": ["ch3"],

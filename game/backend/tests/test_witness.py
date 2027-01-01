@@ -11,6 +11,7 @@ from app.llm import MockLLM
 from app.main import create_app
 from app.memory import FakeEmbedder, Memory
 from app.state import Store
+from app.npc_agent import alike
 from app.witness import MEMORY_IDS, Witness, _read
 
 
@@ -478,9 +479,13 @@ def test_a_typed_question_reaches_the_script_through_the_ai(tmp_path, mem, monke
             s.npc[npc].history += [{"who": "나", "text": kw["player_text"]}, {"who": npc, "text": line}]
             return {"line": line, "emotion": "normal", "panel": None, "told": [t for t in told if t in also]}
         monkeypatch.setattr(w.agent, "run", run)
+    says("강 씨야 뭐, 나는 몰러.", ["kang"])                     # 들려줬다면서 그 얘기를 안 했으면 수첩에 안 적고, 나중에 들을 수 있다
+    assert w.talk(s, "sunja", None, "관리인 아저씨가 했어요?", None)["noted"] == [] and "공구통" not in seen["extra"]
+    assert "kang" in w.unsaid(s, "sunja")
+    s.npc["sunja"].history.clear()
     says("그게, 뭐 들었더라.", ["sound"])
     r = w.talk(s, "sunja", None, "그날 시끄러웠어요?", None)
-    assert "sound" in seen["also"] and "'놔!'" not in seen["extra"] and "공구통" in seen["extra"]
+    assert "sound" in seen["also"] and "'놔!'" not in seen["extra"]
     assert r["clue"]["id"] == "FIGHT" and "'놔!'" in str(r["lines"])      # AI 의 말 대신 대본의 말
     assert len(s.npc["sunja"].history) == 2 and "그게, 뭐" not in str(s.npc["sunja"].history)
     t = w.new()
@@ -488,11 +493,18 @@ def test_a_typed_question_reaches_the_script_through_the_ai(tmp_path, mem, monke
     says("어느 쪽인지는 몰러. '놔!' 하는 건 들었는디.", [])                     # AI 가 단서를 먼저 말해 버려도 수첩에는 남는다
     assert w.talk(t, "sunja", None, "어느 쪽에서 났어요?", None)["clue"]["id"] == "FIGHT"
     says("새벽에 공구통 들고 올라가더라고.", [])
-    assert w.talk(s, "sunja", None, "관리인 아저씨 봤어요?", None)["noted"] == ["w_sunja_tools"]
+    s.clues.append("NWA")
+    assert w.talk(s, "sunja", None, "관리인 아저씨 봤어요?", None)["noted"] == ["w_sunja_tools"] and "공구통" in seen["extra"]
     assert w.talk(s, "sunja", None, "정말요?", None)["noted"] == [] and "공구통" not in seen["extra"]      # 한 번만 적고, 더 안 시킨다
     says("안 만났어.", ["night"])
     r = w.talk(s, "doyun", None, "너 뭐 했어?", None)
     assert r["lines"][0]["text"] == "안 만났어." and "night" in s.flags["heard"]["doyun"] and [t.lie_id for t in s.testimonies if t.id in r["noted"]] == ["doyun_night"]
+
+
+def test_the_lie_closest_to_the_line_is_the_one_written_down():
+    """AI 가 거짓말을 했다고만 알려 오면, 한 말과 가장 닮은 거짓말을 적는다"""
+    last, rail = "관리실에 있었지. 소리 듣고 올라갔어. 내가 제일 나중이야.", "난간은 멀쩡했어. 누가 고쳐 달란 말도 없었고."
+    assert alike("난간? 멀쩡했어. 누가 고쳐 달란 말도 없었지.", rail) > alike("난간? 멀쩡했어. 누가 고쳐 달란 말도 없었지.", last)
 
 
 def test_pieces_lead_to_memories_without_saying_which(play):

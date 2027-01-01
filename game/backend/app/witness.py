@@ -415,6 +415,8 @@ class Witness:
             return out | {"failed": True, "lines": []}
         told = {*r.get("told", []), *(t["id"] for t in ch["topics"] if t["id"] in also and "leak" in t and re.search(t["leak"], r["line"]))}      # leak: AI 가 이 말을 해 버렸으면 그 화제를 들은 것이다
         for t in (t for t in ch["topics"] if t["id"] in told):      # 직접 친 말로 화제를 물었다
+            if "mark" in t and not re.search(t["mark"], r["line"], re.I):      # 들려줬다면서 그 얘기를 안 했다. 안 들은 것으로 두어 나중에 물을 수 있다
+                continue
             if t.get("clue") and t["clue"] not in s.clues:       # 증거가 걸린 얘기는 대본이 한다. AI 의 답은 없던 말로 한다
                 del s.npc[npc].history[-2:]
                 return self._answer(s, npc, t["id"], text, None, None)

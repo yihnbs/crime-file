@@ -33,7 +33,7 @@
   "6. 'Memories that come to mind' are thoughts inside your head. Use them only for tone and emotion, and never say aloud anything that is not in 'Facts you may say'.",
   "7. Do not reuse a sentence, excuse or comparison you already used in 'Recent conversation'. If asked the same thing again, take it briefly, like \"I told you that already,\" and say only what fits this question. Do not repeat the question of {me} back.",
   "8. Remember what {me_ga} said earlier (suspicion, comfort, lies, evidence shown) and let it show in your attitude. If you were pushed, keep your distance; if you were believed, loosen a little.",
-  "9. When asked to show a thing and you do not show it, never promise to. Say flatly that you have just put it away.",
+  "9. When asked to show a thing and you do not show it, never promise to. Say flatly that you have just put it away. If it is something you are wearing, just refuse.",
   "",
   "[Output fields]",
   "- action: answer (answers truthfully) / deflect (dodges) / lie (makes the prepared claim) / admit (admits) / silent (refuses to answer)",

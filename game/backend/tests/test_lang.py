@@ -65,7 +65,7 @@ def test_the_same_numbers_and_times_in_english():
             continue
         ko, en = book("ko", name), book("en", name)
         for k, v in ko.items():
-            if k.rsplit(".", 1)[-1] in ("say", "not", "hear", "cues", "keywords", "motifs") or not isinstance(v, str):
+            if k.rsplit(".", 1)[-1] in ("say", "not", "hear", "mark", "key", "cues", "keywords", "motifs") or not isinstance(v, str):
                 continue
             a, b = numbers(v), numbers(en[k])
             spelled = {WORDS[w] for w in re.findall(r"[a-z]+", en[k].lower()) if w in WORDS}
