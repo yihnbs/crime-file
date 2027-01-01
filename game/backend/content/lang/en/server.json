@@ -369,6 +369,8 @@
  "npc.fix.stage": "You wrote an action in parentheses or asterisks. Leave only the spoken words and call reply again.",
  "npc.fix.long": "It is over three sentences. Shorten it and call reply again.",
  "step.search_memory": "Thought back to it",
+ "step.recalled": "Remembered what you said before: \"{said}\"",
+ "step.recalled.find": "said '(.+?)', and I answered",
  "step.look_evidence": "Looked over the evidence shown",
  "step.check_statements": "Checked against earlier answers",
  "guard.blame": "^(?!.*(\\?|\\bnot\\b|n['’]t|\\bnever\\b|\\bno\\b|\\bif\\b|\\bwhether\\b|\\bthink\\b)).*\\b(Kang( Taeo)?|the CEO|Baek( Sua)?|Sua|Sunja|Mr\\. Kang|he|she|they)('s| is| was)? (killed|murdered|hit the director|the (killer|murderer|culprit))",

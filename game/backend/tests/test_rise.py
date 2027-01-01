@@ -141,3 +141,15 @@ def test_only_those_who_stood_come_to_the_stone():
         come += [set(r["come"]) for r in q[0] if "come" in r]
         days.answer(V, s, s.at, 0)
     assert come == [{"gapsu", "malsuk", "chunho"}]
+
+
+def test_the_trail_shows_my_own_words_when_they_were_used():
+    from app.lang import tr
+    from app.suspect import Suspect
+    desk = object.__new__(Suspect)
+    desk.steps = [{"tool": "search_memory", "text": tr("step.search_memory")}]
+    desk.tags = {tr("npc.remember", me_ga="손님이", asked="감자 좋아해요", line="좋지!"): "m1", "감자를 캤다.": "m2"}
+    desk.sources = [{"from": "m2"}]
+    assert desk.shown() == desk.steps
+    desk.sources = [{"from": "m1"}]
+    assert "감자 좋아해요" in desk.shown()[0]["text"] and "좋지!" not in desk.shown()[0]["text"]
