@@ -236,9 +236,14 @@ class Witness:
                 and (past or t["id"] not in s.flags.get("bygone", {}).get("heard", {}).get(npc, []) or "then" in t and self._past(s, t["then"]["after"]))]
 
     def calls(self, s: GameState, npc: str) -> bool:
-        """머리 위에 말풍선을 띄울 사람인가: 마지막으로 말을 건 뒤에 물어볼 것이 새로 생겼다. 무엇인지는 안 알려 준다"""
-        seen = s.flags.get("saw", {}).get(npc, [])
-        return any(t["new"] and t["id"] not in seen for t in self.topics(s, npc)) or npc == "det" and self.ready(s)
+        """머리 위에 말풍선을 띄울 사람인가: 마지막으로 말을 건 뒤에 수사에 쓸 얘기가 새로 생겼다. 무엇인지는 안 알려 준다"""
+        seen, by = s.flags.get("saw", {}).get(npc, []), {t["id"]: t for t in self.cast[npc]["topics"]}
+        return any(not t["heard"] and t["id"] not in seen and self._weighty(s, by[t["id"]]) for t in self.topics(s, npc)) or npc == "det" and self.ready(s)
+
+    @staticmethod
+    def _weighty(s: GameState, t: dict) -> bool:
+        """단서를 주거나, 다음에 물을 사람이 떠오르거나, 알아낸 것 때문에 물을 수 있게 된 얘기. 장이 바뀌어 늘어난 잡담은 아니다"""
+        return bool(t.get("clue") and t["clue"] not in s.clues or "mine" in t or any(not k.startswith(("ch", "flag:")) for k in t.get("when", [])))
 
     def ready(self, s: GameState) -> bool:
         """마지막 진술을 할 수 있나"""
