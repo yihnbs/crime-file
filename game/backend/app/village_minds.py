@@ -12,7 +12,7 @@ import hashlib
 import re
 from threading import Lock
 
-from . import days, extras
+from . import days, extras, jian
 from .content import Content
 from .lang import BASE, now, read, tr
 from .memory import Memory, grams
@@ -68,8 +68,12 @@ def character(data: dict, s: GameState, npc: str) -> dict:
                          f"손님을 부를 때는 '{call}'." if call else "손님을 이름으로 부르지 않는다.", "물은 것을 모른다고 하기 전에 네 기억부터 찾아본다. 기억에 있으면 모른다고 하지 말고 거기 적힌 일로 답한다.",
                          "이럴 때는 이렇게 받는다(본보기):", cases,
                          "너는 이렇게 하지 않는다:", *(f"- {r['text']}" for r in PEOPLE[npc]["never"] if days.holds(r.get("when"), s)), *(["너는 이런 식으로 말한다(보기. 같은 것을 물으면 이대로, 다른 것을 물으면 이 말투로):", shows] if shows else [])])
+    if day >= 2:
+        persona += f"\n손님이 앞에 살던 아가씨(그 아가씨, 그 언니, 전에 살던 사람)가 어떤 사람이었는지, 친했는지, 같이 무엇을 했는지, 마지막에 어땠는지를 물으면, 다른 기억보다 이 얘기를 먼저, 빠뜨리는 내용 없이 들려준다: \"{' '.join(jian.book()[npc]['lines'])}\" 묻기 전에 먼저 꺼내지는 않는다."
     open_ = lambda rows: [r for r in rows if days.holds(r.get("when"), s)]      # noqa: E731
     facts = [{"id": f["id"], "text": f["text"], "reveal": {"always": True}} for f in open_(p["facts"])]
+    if day >= 2:                                  # 직접 물어야 들려주는 얘기 (jian.py)
+        facts.append({"id": jian.ID, "text": " ".join(jian.book()[npc]["lines"]), "reveal": {"always": True}})
     words = [w for k in ("who", "pit", "mail", "name") for w in data["words"][k]]
     words += [w for h in open_(p["hide"]) for w in data["words"][h["words"]]]
     facts.append({"id": "hidden", "text": "", "keywords": [w for w in words if w not in p.get("spare", [])], "reveal": {"never": True}})

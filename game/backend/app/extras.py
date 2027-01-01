@@ -6,7 +6,7 @@ AI가 아니라 사람이 쓴 대사만 말한다. 물어볼 화제 목록이 �
 """
 import re
 
-from . import days, weave
+from . import days, jian, weave
 from .content import Content
 from .hear import fits
 from .state import GameState, Testimony
@@ -27,6 +27,8 @@ def _broken(s: GameState, npc: str) -> list[str]:
 def _open(t: dict, s: GameState, npc: str) -> bool:
     u = t.get("unlock")
     if t.get("gone"):                            # 그날은 안 묻는 화제 (days.json)
+        return False
+    if t.get("typed") and jian.typed(s) and jian.left(s, npc):      # 직접 물어야 들을 수 있는 얘기. 한 번 들으면 단추로 다시 듣는다 (jian.py)
         return False
     if not u:
         return True

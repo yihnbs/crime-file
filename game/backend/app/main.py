@@ -10,9 +10,9 @@ from fastapi import FastAPI, HTTPException
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 
-from . import closing, days, extras, hear, lives, lookback, records, rules, slips, village_minds, weave
+from . import closing, days, extras, hear, jian, lives, lookback, records, rules, rumor, slips, village_minds, weave
 from .content import Content, load_content, load_village
-from .lang import BASE, LangHeader, PerLang, tr
+from .lang import BASE, LangHeader, PerLang, read, tr
 from .lang import now as lang_now
 from .llm import Health, MockLLM, get_llm
 from .memory import FastEmbedder, Memory
@@ -132,7 +132,7 @@ def met(content: Content, s: GameState) -> list[str]:
 def callers(content: Content, s: GameState) -> list[str]:
     """머리 위에 말풍선을 띄울 사람: 아직 안 누른 물음이 남았다. 무엇인지는 안 알려 준다. 문지호는 정해진 대화만 한다"""
     asks = {n: open_topics(ch, s) for n, ch in content.characters.items()} | {n: extras.topics(content, s, n) for n in content.extras if n != "jiho"}
-    return [n for n, rows in asks.items() if any(not t["heard"] for t in rows)]
+    return [n for n, rows in asks.items() if any(not t["heard"] for t in rows) or jian.left(s, n)]
 
 
 def lead(content: Content, s: GameState) -> str:
@@ -277,6 +277,7 @@ def create_app(content: Content | None = None, store: Store | None = None, memor
     for kit in (agent, witness, said, near):
         kit._get()
     app = FastAPI(title="WHO LIED?")
+    app.add_middleware(jian.OwnWords, check=lambda: desk and health.on)
     app.add_middleware(LangHeader)
     app.include_router(witness_routes(witness))      # 「기억을 잃은 목격자」
     app.include_router(slot_routes(store, {"ipo": (lambda s: public_state(content._get(), s), memory), "village": (lambda s: public_state(village._get(), s), memory), "witness": (lambda s: witness.public(s), witness.memory)}))
@@ -507,7 +508,7 @@ def create_app(content: Content | None = None, store: Store | None = None, memor
         if req.reply is not None and not (woven and woven.waits(req.reply)):
             stuck()
         own = bool(desk and text and village_minds.able(s, req.npc) and s.flags.get("ai_calls", 0) < GAME_CALLS)      # 스스로 답할 수 있으면 비슷한 화제로 넘겨짚지 않는다
-        topic = req.topic or (extras.guess(content, s, req.npc, text, None if own else witness.memory) if text else None)
+        topic = req.topic or (extras.guess(content, s, req.npc, text, None if own else witness.memory) if text and not (own and jian.about(s, req.npc, text)) else None)
         if own and not req.topic and topic in s.flags.get("heard", {}).get(req.npc, []):      # 이미 들려준 얘기를 통째로 또 하지 않는다. 그 얘기를 아는 AI 가 물은 것에만 답한다
             topic = None
         aimed = next((l for l in content.extras[req.npc].get("lies", []) if req.present and l["id"] == req.present.get("lie_id")), None)
@@ -534,14 +535,16 @@ def create_app(content: Content | None = None, store: Store | None = None, memor
         if aimed and not broke and not out["contradiction"] and not out["new_testimonies"] and not out["then"] and "enter" not in out:      # 거짓말에 맞대 봤는데 안 맞는다
             lives.lose(s)
         records.asked(s, out.get("weave") or [{"noted": out["new_testimonies"]}], text)
-        after = days.run(content, s, out.pop("then"), name=req.npc) + let_go(out.pop("put_away", None))
+        told = " ".join(r if isinstance(r, str) else r["text"] for r in (out.get("weave") or out["lines"]) if isinstance(r, str) or r.get("who") == req.npc)
+        after = days.run(content, s, out.pop("then"), name=req.npc) + let_go(out.pop("put_away", None)) + (days.run(content, s, jian.catch(s, req.npc, told)) if said or topic == jian.ID else [])
         go = out.pop("enter", None)
         if go:
             days.enter(book(s), s, go)
         content = now(s)
         event = {"type": "scene"} if go else day_event(s)
         store.save(s)
-        return {**out, "topics": extras.topics(content, s, req.npc), "after": after, "event": event, "state": public_state(content, s), **({"ai": health.public()} if tried else {}),
+        mind = {"mind": read("village/jian")["mind"]} if jian.typed(s) and jian.left(s, req.npc) else {}
+        return {**out, **mind, "topics": extras.topics(content, s, req.npc), "after": after, "event": event, "state": public_state(content, s), **({"ai": health.public()} if tried else {}),
                 "typed": bool(desk and health.on and village_minds.able(s, req.npc) and s.flags.get("ai_calls", 0) < GAME_CALLS)}      # 정해진 말만 할 수 있으면 화면이 말 치는 칸을 안 내놓는다
 
     @app.post("/api/interrogate")
@@ -730,6 +733,8 @@ def create_app(content: Content | None = None, store: Store | None = None, memor
         s = load(req.sid)
         try:
             out = days.answer(now(s), s, req.at, req.pick)
+            if out.pop("spread", None):                 # 소문이 퍼진다 (rumor.py)
+                rumor.spread(s, llm, health)
         except days.Stuck:
             stuck()
         except KeyError:

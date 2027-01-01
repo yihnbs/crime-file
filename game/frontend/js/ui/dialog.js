@@ -477,7 +477,7 @@ export async function chatExtra(id) {
     while (!event) {
       if (!r.after?.length) { nameEl.textContent = x.name; setPortrait(`${id}_f0`); }      // 뒤따르는 줄이 있었으면 그 줄이 그대로 남아 있다. 지문이 이 사람 말로 보이지 않게
       el.classList.toggle('told', r.typed === false);      // 정해진 말만 할 수 있는 사람: 말 치는 칸을 안 내놓는다
-      const pick = await topicMenu(r.topics);
+      const pick = await topicMenu(r.topics, r.mind && [r.mind, tr('talk.what')]);      // 아직 직접 물어야 들을 얘기가 남은 사람
       if (!pick) break;
       let ask;
       if (pick.present) {
@@ -571,10 +571,10 @@ export async function answer({ id, name, face: mood = 0, text, options, stay = f
   return got?.topic ?? null;
 }
 /** 직접 쓰기: 물음 아래에 글자 칸 하나. 비워 둬도 된다. 친 글은 서버가 그대로 적어 둔다 */
-export async function write({ id, name, face: mood = 0, text, label, max }) {
+export async function write({ id, name, face: mood = 0, text, label, max, wait }) {
   const face = cell(mood); open(); el.classList.add('plain', 'pen'); nameEl.textContent = name; setPortrait(id ? `${id}_f${face}` : null); if (text) { talkEl.classList.add('hidden'); await type(text, id, `f${face}`); }
   choicesEl.replaceChildren(); talkEl.classList.remove('hidden'); freeInput.value = ''; freeInput.placeholder = label; const was = freeInput.maxLength; freeInput.maxLength = max; freeInput.focus({ preventScroll: true });
-  const got = await new Promise((r) => { penned = r; }); penned = null; freeInput.blur(); freeInput.value = ''; freeInput.maxLength = was; el.classList.remove('plain', 'pen'); talkEl.classList.add('hidden'); sfx.click(); return [...got].slice(0, max).join('');
+  const got = await new Promise((r) => { penned = r; }); penned = null; freeInput.blur(); freeInput.value = ''; freeInput.maxLength = was; el.classList.remove('plain', 'pen'); talkEl.classList.add('hidden'); sfx.click(); if (wait) { nameEl.textContent = ''; textEl.textContent = wait; } return [...got].slice(0, max).join('');
 }
 export { close as closeDialog };
 

@@ -36,6 +36,8 @@ class Content:
 def load_village(lang: str = BASE) -> Content:
     """「수상한 마을」. 처음부터 끝까지 정해진 대사라 AI 로 말하는 인물도, 찾아볼 문서도 없다"""
     put = {n: fill(f"village/{n}", lang) for n in ("clues", "objects", "extras", "places", "days")}
+    from .jian import patch                 # jian.py 가 npc_agent 를 거쳐 여기를 부르므로 돌고 돌지 않게
+    put["days"] = {**put["days"], "patches": [*put["days"]["patches"], patch()]}
     return Content(lang=lang, characters={}, docs=[], scenes={}, **put)
 
 

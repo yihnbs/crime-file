@@ -7,11 +7,12 @@ from types import SimpleNamespace as NS
 import pytest
 from fastapi.testclient import TestClient
 
-from app import days, village_minds
+from app import days, rumor, village_minds
 from app.content import load_village
 from app.state import GameState, Store, new_state
 from tests.test_days import Play as Base
 from app.content import load_content
+from app.lang import read
 from app.main import callers, create_app
 from app.memory import FakeEmbedder, Memory
 from app.npc_agent import GAME_CALLS, contains_secret
@@ -19,7 +20,7 @@ from tests.test_suspect import DOWN, Fake, look, say
 from tests.test_api import told
 
 V = load_village()
-FIRST = {"V_LETTER", "V_MOM", "V_BUS", "V_REPORT", "V_SEEN", "V_SCARF", "V_CALLS", "V_PHOTO", "V_BUNDLE", "V_GRAN", "V_GIFT", "V_BOOK", "V_STAMP", "V_OLD"}
+FIRST = {"V_LETTER", "V_MOM", "V_BUS", "V_REPORT", "V_SEEN", "V_SCARF", "V_CALLS", "V_PHOTO", "V_BUNDLE", "V_GRAN", "V_GIFT", "V_BOOK", "V_STAMP", "V_OLD", "V_JIAN", "V_RUMOR"}
 ENDS = {"rice": "수상한 마을 · 다 오면 먹어야지", "empty": "수상한 마을 · 빈 마을", "line": "수상한 마을 · 어서 와요"}
 
 
@@ -924,3 +925,98 @@ def test_bubbles_over_people_with_buttons_left():
     s.flags["asked"] = {"sua": [t["id"] for t in c.characters["sua"]["topics"]]}
     up = callers(c, s)
     assert "owner" in up and "boss" in up and not {"guard", "sua", "jiho"} & set(up)
+
+
+# ------------------------------------------------------------------ 지안의 기억 (app/jian.py)
+MEMORY = read("village/jian")["people"]
+
+
+def test_every_villager_has_one_memory_that_counts_itself():
+    assert set(MEMORY) == set(EVERY)
+    for n, p in MEMORY.items():
+        line = " ".join(p["lines"])
+        assert re.search(p["keys"], line) and len(p["lines"]) == 1 and line.count(". ") + line.count("! ") <= 1, n
+        s = fresh(2)
+        who = village_minds.character(MINDS, s, n)
+        assert line in who["persona"] and not contains_secret(line, who["facts"][-1:]), n
+    for n, p in MEMORY.items():                              # 남의 얘기로 세지 않는다
+        assert not any(re.search(p["keys"], " ".join(q["lines"])) for m, q in MEMORY.items() if m != n), n
+
+
+def test_a_memory_is_heard_only_by_asking(tmp_path):
+    """AI 가 켜져 있으면 단추로 안 나온다. 대답에 그 얘기가 들어 있어야 적힌다"""
+    g = talker(tmp_path, reply("글쎄, 좋은 애였지."), reply(MEMORY["malsuk"]["lines"][0]), reply(MEMORY["malsuk"]["lines"][0]))
+    g.put(day=2, at=0, beat="v2_day", lives=3)
+    first = g.tell("malsuk", "안녕하세요")
+    assert first["mind"] and "jian" not in {t["id"] for t in first["topics"]} and not g.load().flags.get("jian")
+    got = g.tell("malsuk", "앞에 살던 아가씨랑 친했어요?")
+    assert g.load().flags["jian"] == ["malsuk"] and "V_JIAN" in g.load().clues and g.load().lives == 4
+    assert "mind" not in got and MEMORY["malsuk"]["after"] in [r["text"] for r in got["after"]]
+    assert "jian" in {t["id"] for t in got["topics"]}        # 들은 뒤에는 단추로 다시 들을 수 있다
+    again = g.tell("malsuk", "그 얘기 또 해 주세요")
+    assert g.load().flags["jian"] == ["malsuk"] and g.load().lives == 4 and not again["after"]
+
+
+def test_without_ai_a_memory_is_a_button(tmp_path):
+    g = Play(tmp_path / "b.db")
+    s = g.store.load(g.sid)
+    s.day, s.beat, s.at = 2, "v2_day", 0
+    g.store.save(s)
+    r = g.post("/api/extra", npc="gapsu")
+    assert "jian" in {t["id"] for t in r["topics"]} and "mind" not in r and "gapsu" in callers(V, g.store.load(g.sid))
+    g.post("/api/extra", npc="gapsu", topic="jian")
+    assert g.store.load(g.sid).flags["jian"] == ["gapsu"]
+    assert "감자" in next(c for c in g.post("/api/extra", npc="gapsu")["state"]["clues"] if c["id"] == "V_JIAN")["text"]
+
+
+# ------------------------------------------------------------------ 소문 내기 (app/rumor.py)
+RUMOR = read("village/rumor")
+
+
+def fresh(day):
+    s = new_state(load_content())
+    s.day, s.flags = day, {"case": "village"}
+    return s
+
+
+class Gossip:
+    def __init__(self, out):
+        self.out = out
+
+    def say(self, system, prompt, wait):
+        if isinstance(self.out, Exception):
+            raise self.out
+        return self.out
+
+
+def spread(text, out="", to="gapsu", live=True):
+    s = fresh(3)
+    s.flags.update(rumor_to=to, wrote={"rumor": text} if text else {})
+    rumor.spread(s, Gossip(out), NS(on=live, ok=lambda: None))
+    return s
+
+
+@pytest.mark.parametrize("text,kind", [("편지가 나왔대요", "thing"), ("누가 찾아온대요", "body"), ("노란 걸 주웠어요", "thing"), ("밤에 사람을 봤어요", "body"), ("배고파요", "other"), ("", "body")])
+def test_a_rumor_is_sorted_and_always_spreads(text, kind):
+    s = spread(text, live=False)
+    assert s.flags["rumor_is"] == kind and [r["who"] for r in s.flags["rows"]["rumor"]] == ["gapsu", "malsuk", "suncheol"]
+    assert s.flags["wrote"]["rumor_last"] == s.flags["rows"]["rumor"][-1]["text"] and not s.flags.get("ai_calls")
+
+
+def test_ai_bends_the_rumor_but_not_past_the_rules():
+    good = "다른 말\n소담이가 배고프대!\n소담이가 밥을 세 그릇 먹는대.\n소담이네 집이 밥집이라던데."
+    assert spread("배고파요", good).flags["wrote"]["rumor_last"] == "소담이네 집이 밥집이라던데."
+    for bad in ("다른 말\n한 줄뿐", good.replace("밥집이라던데", "선희가 범인이라던데"), OSError("끊김")):
+        s = spread("배고파요", bad)
+        assert s.flags["wrote"]["rumor_last"] == RUMOR["lines"]["other"][-1] and s.flags["ai_calls"] == 1
+
+
+def test_i_stop_myself_from_saying_police():
+    s = spread("경찰에 신고했어요")
+    assert s.flags["rumor_held"] and s.flags["wrote"]["rumor"] == RUMOR["blank"]
+
+
+def test_every_kind_of_rumor_makes_someone_move():
+    b = next(b for b in V.days["beats"] if b["id"] == "v3_rumor")
+    for o in next(l for l in b["lines"] if l.get("count"))["look"]:
+        assert {l["when"]["is"]["rumor_is"] for l in o["then"] if "when" in l} == set(RUMOR["sort"].values()), o["id"]
