@@ -103,6 +103,7 @@
  "psych.face": "Face",
  "ai.network": "couldn't reach the internet or the AI server",
  "ai.rate": "too many requests for a moment",
+ "ai.limit": "today's AI answers have run out",
  "ai.api 401": "the API key is not valid",
  "ai.api 403": "this key isn't allowed to use it",
  "ai.api 400": "the request was refused (balance or model name)",

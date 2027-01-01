@@ -268,7 +268,7 @@ def create_app(content: Content | None = None, store: Store | None = None, memor
     words = words or (memory.embedder if memory else FastEmbedder(WORD_MODEL))
     first = memory or Memory(days.shelf(base), FastEmbedder(), path=str(BACKEND / "data" / "chroma"))
     llm = llm or get_llm()
-    health = Health(llm)
+    health = getattr(llm, "health", Health)(llm)
     # 아래는 언어마다 하나씩이다. 모델과 DB 는 같이 쓰고, 글만 다르다. 한국어가 아닌 것은 처음 쓰일 때 만든다
     content = PerLang(lambda l: base if l == BASE else load_content(l))
     village = PerLang(load_village)
