@@ -93,6 +93,11 @@ function waitAdvance() {
   return new Promise((r) => { advance = () => { advance = null; nextEl.classList.add('hidden'); r(); }; });
 }
 
+/** 내가 치거나 고른 말은 이미 아는 말이다. 다 나오면 잠깐 뒤에 저절로 넘어간다. 그 사이에 눌러도 넘어간다 */
+async function passBy(text) {
+  await Promise.race([wait(400 + 20 * text.length), new Promise((r) => { advance = r; })]); advance = null;
+}
+
 /** 스페이스/엔터/클릭: 타자 중이면 완성, 대기 중이면 다음 줄. 처리했으면 true. */
 export function press() {
   if (typing) { typing(); return true; }
@@ -135,7 +140,7 @@ export async function say(lines, { keepOpen = false } = {}) {
     if (l.sfx) sfx[l.sfx]?.();
     await type(l.text, id, face?.split('_')[1]);
     if (skip) continue;
-    await waitAdvance();                     // 저절로 넘어가는 줄은 없다. 늘 플레이어가 넘긴다
+    await (l.picked ? passBy(l.text) : waitAdvance());      // 방금 내가 고른 말(picked)만 저절로 넘어가고, 나머지는 늘 플레이어가 넘긴다
   }
   if (!keepOpen) close();
 }
@@ -157,7 +162,7 @@ export async function tale(lines, where = 'world') {
     const { id } = l; const man = id && id !== 'me' && id !== 'senior';
     if (where === 'room' && man) view()?.setEmotion?.(l.face ?? 'normal');
     const portrait = l.show ? `${l.show}_${l.face ?? 'normal'}` : man && where !== 'room' ? `${id}_${l.face ?? 'normal'}` : id === 'me' && (where === 'world' || ME === 'sodam') ? (l.face ? `${ME}_${l.face}` : undefined) : null;      // show: 지문인데 이 사람 얼굴을 띄워 둔다
-    await say([{ who: id === 'me' ? tr('me') : id === 'senior' ? tr('who.senior') : l.who, id: man ? id : undefined, text: l.text, sfx: hold || l.sfx === 'pickup' ? undefined : l.sfx, portrait }], { keepOpen: true }); sfx.still();      // 넘기면 그 줄의 긴 소리(전화벨, 두드림)도 멈춘다
+    await say([{ who: id === 'me' ? tr('me') : id === 'senior' ? tr('who.senior') : l.who, id: man ? id : undefined, text: l.text, sfx: hold || l.sfx === 'pickup' ? undefined : l.sfx, portrait, picked: l.picked }], { keepOpen: true }); sfx.still();      // 넘기면 그 줄의 긴 소리(전화벨, 두드림)도 멈춘다
     if (l.clue) { sfx.clue(); tellClues([l.clue, ...(l.more ?? [])]); }
   }
 }
@@ -205,7 +210,7 @@ async function trade(r, { id, name }, send, room = null, late = false) {
   for (;;) {
     let last = null;
     for (const l of r.weave) {
-      if (last) await waitAdvance();
+      if (last) await (last === r.weave[0] && last.who === 'me' ? passBy(last.text) : waitAdvance());      // 첫 줄이 내 말이면 방금 내가 고른 말이다
       const me = l.who === 'me'; const his = l.who === id; const face = typeof l.face === 'number' ? `f${l.face}` : l.face ?? 'normal'; last = l;
       talkEl.classList.add('hidden'); if (l.clash) await strike(id); else if (me) calm();
       nameEl.textContent = me ? tr('me') : his ? name : ''; setPortrait(me ? `${ME}_${l.face ?? 'think'}` : his && !room ? `${id}_${face}` : null); if (room && his) room.setEmotion(face);
@@ -249,19 +254,19 @@ async function ask(opts, echo) {
   await showReply(r.weave ? { ...r, choice: opts.choice } : r);
 }
 
-/** 내 말을 하고 대답을 받는다. 대답이 먼저 와 있어도 내 말을 읽고 넘긴 다음에 나온다. 아직이면 think 로 생각하는 모습을 보여 준다 */
+/** 내 말을 하고 대답을 받는다. 대답이 먼저 와 있어도 내 말이 끝난 다음에 나온다. 아직이면 think 로 생각하는 모습을 보여 준다 */
 async function hear(reply, echo, face, think) {
   let back = false; reply.then(() => { back = true; }, () => { back = true; });
   if (echo) { await question(echo, face); if (!back) think(); }
   return reply;
 }
 
-/** 형사가 묻는다. 카메라가 형사 쪽으로 가고, 말을 읽고 넘길 때까지 기다린다 */
+/** 내가 묻는다. 카메라가 내 쪽으로 가고, 말이 끝나면 대답으로 넘어간다 */
 async function question(text, face) {
   nameEl.textContent = tr('me');
   setPortrait(`${ME}_${face}`); talkEl.classList.add('hidden'); calm(); look('me');
   await type(text, 'me', face);
-  await waitAdvance();
+  await passBy(text);
 }
 
 /** 조연과 목격자의 사람들. 답을 기다리는 점(■■■) */
@@ -508,6 +513,7 @@ export async function chatExtra(id, { opening = null, mine = null } = {}) {
       if (r.contradiction && !r.weave) { notebook.proven(ask.body.present); await strike(id); }
       if (r.weave) { r = await trade(r, { id, name: x.name }, (reply) => api.extra(id, { topic: pick.topic, reply }), null, true); }
       else { if (r.lines.length && r.steps) { nameEl.textContent = x.name; textEl.textContent = ''; await trail(r.steps); } await speakLines(id, x.name, r.lines, r.face); if (!r.after?.length) jot(r.new_testimonies); }
+      if (pick.topic && !r.weave && !r.lines.length && r.after?.[0]?.id === 'me') r.after[0].picked = true;
       if (r.after?.length) { await tale(r.after); jot(r.new_testimonies); if (r.dig?.length) { nameEl.textContent = x.name; setPortrait(`${id}_f${r.face}`); textEl.textContent = r.lines.at(-1); } }      // 걸리는 낱말이 있으면 그 말을 다시 보여 준다
       await lapse(); event = r.event ?? null;        // 이 말을 듣고 다음 장면으로 넘어간다
       tellClues(store.state.clues);   // 조연이 증거를 건네줄 때도 있다
