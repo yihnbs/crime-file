@@ -84,7 +84,7 @@ export class World {
     dt = Math.min(dt, 0.1); this.time += dt;
     const free = !store.busy && !this.leaving && !document.querySelector('.modal:not(.hidden)');
     this.calm = free ? this.calm + dt : 0; if (!free) this.halt();
-    let [dx, dy] = free ? heading() : [0, 0]; if (dx || dy) { this.halt(); this.hold = null; mouse = null; } 
+    let [dx, dy] = free ? heading() : [0, 0]; if (dx || dy) { this.halt(); this.hold = null; mouse = null; this.budge(); }      // 걸어온 사람과 겹쳐 서서 끼었으면 먼저 비킨다
     const me = this.me;
     if (this.path) for (let n = Math.max(1, Math.ceil(dt * 60 - 1e-6)), i = 0; i < n; i++) { if (this.path) [dx, dy] = this.follow(dt / n); walk(me, dx, dy, dt / n, this.hit); if (!this.path) dx = dy = 0; } else walk(me, dx, dy, dt, this.hit);
     if (dx || dy) { me.row = Math.abs(dx) > Math.abs(dy) ? 'side' : dy < 0 ? 'up' : 'down'; if (me.row === 'side') me.flip = dx < 0; }
@@ -158,7 +158,7 @@ export class World {
     if (store.busy || this.leaving || this.calm < 0.25) return;                              // 대사를 넘기던 클릭으로 걷지 않게 한 박자 쉰다
     this.hold = null; this.goal = t; this.tries = 3; this.lag = 0; this.lay(t ?? { x, y }, t?.r);
   }
-  lay(to, r) { this.path = route(this.hit, this.me, to, r); }
+  lay(to, r) { this.budge(); this.path = route(this.hit, this.me, to, r); }
   /** 길을 따라가는 방향. 다 왔으면 대상을 붙들고 알린다 (main.js · witness/main.js 가 듣고 말을 걸거나 조사한다) */
   follow(dt) {
     const me = this.me; while (this.path.length && Math.hypot(this.path[0][0] - me.x, this.path[0][1] - me.y) < 1.3) { const [x, y] = this.path.shift(); if (!this.hit(x, y)) { me.x = x; me.y = y; } }   // 꺾이는 점에는 딱 맞춰 선다. 좁은 틈에서 모서리에 걸리지 않게
