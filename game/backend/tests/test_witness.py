@@ -711,15 +711,20 @@ def test_why_she_told_me_to_let_go_opens_by_meaning(tmp_path, mem, lang, words):
         assert w.recall(s, word, None, "NWA").get("id") == "M6", word
 
 
-def test_bubble_when_something_new_to_ask(play):
-    """물어볼 것이 새로 생기면 말풍선이 뜨고, 말을 걸면 사라진다. 무엇이 새것인지는 안 알려 준다"""
+def test_bubble_while_something_is_left_to_ask(play):
+    """안 누른 물음이 남은 사람에게 말풍선이 뜨고, 다 물으면 사라진다. 무엇이 남았는지는 안 알려 준다"""
     to_ch4(play)
     call = lambda r, n: r["state"]["people"][n]["call"]
-    r = play("talk", npc="doyun", topic="blame")
-    assert not call(r, "doyun")
+    def ask_all(n):
+        r = play("talk", npc=n, topic="blame" if n == "doyun" else "rail")
+        while left := [t["id"] for t in r["state"]["people"][n]["topics"] if not t["heard"]]:
+            assert call(r, n)
+            r = play("talk", npc=n, topic=left[0])
+        return r
+    assert not call(ask_all("doyun"), "doyun")
     r = play("talk", npc="mansu", topic="rail")
-    assert call(r, "doyun") and not call(r, "mansu")
-    assert not call(play("talk", npc="doyun", topic="blame"), "doyun")
+    assert call(r, "doyun")
+    assert not call(ask_all("mansu"), "mansu")
 
 
 def test_bubble_stays_on_detective_until_the_statement(play):

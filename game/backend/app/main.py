@@ -129,6 +129,12 @@ def met(content: Content, s: GameState) -> list[str]:
     return [n for n, v in s.npc.items() if v.history] + s.flags.get("met", [])
 
 
+def callers(content: Content, s: GameState) -> list[str]:
+    """머리 위에 말풍선을 띄울 사람: 아직 안 누른 물음이 남았다. 무엇인지는 안 알려 준다. 문지호는 정해진 대화만 한다"""
+    asks = {n: open_topics(ch, s) for n, ch in content.characters.items()} | {n: extras.topics(content, s, n) for n in content.extras if n != "jiho"}
+    return [n for n, rows in asks.items() if any(not t["heard"] for t in rows)]
+
+
 def lead(content: Content, s: GameState) -> str:
     """지금 무엇을 할 때인지 (형사의 혼잣말). 할 일만 말한다: 누가 수상한지, 무엇이 어긋나는지는 말하지 않는다"""
     if s.beat:
@@ -164,7 +170,7 @@ def can_interrogate(s: GameState) -> bool:
 
 
 def enough(content: Content, s: GameState) -> str:
-    """낮에 얼마나 했나. '' 꼭 할 것이 남았다 · 'ready' 꼭 할 것은 다 했다 (마을은 talk 에 적힌 화제를 아직 안 물은 사람이 있다) · 'all' 물을 것과 얻을 것까지 다 했다.
+    """낮에 얼마나 했나. '' 꼭 할 것이 남았다 · 'ready' 꼭 할 것은 다 했다 (마을은 말풍선이 남은 사람이 있다) · 'all' 물을 것과 얻을 것까지 다 했다.
     'all' 은 깰 수 있는 거짓말까지 다 깬 때다. 아무것도 안 나오는 물건과 노트북은 안 친다. 무엇이 남았는지는 화면에 안 보낸다"""
     if not days.ready(content, s):
         return ""
@@ -172,8 +178,7 @@ def enough(content: Content, s: GameState) -> str:
     if s.flags.get("case") == "village":                              # 마을은 꼭 할 것을 다 하면 저절로 넘어간다. 갈 곳이 하나뿐이던 때(go)는 말없이 넘긴다
         if b.get("kind") != "free":
             return ""
-        late = [n for n in content.extras if any(t["id"] == b.get("talk") and not t["heard"] for t in extras.topics(content, s, n))]
-        return "ready" if late else "all" if len(b["must"]) > 1 else "go"
+        return "go" if len(b["must"]) == 1 else "ready" if callers(content, s) else "all"
     stand = {**{n: "office" for n in content.characters}, **{n: x["place"] for n, x in content.extras.items()}}
     for place, m in (content.stage or {}).items():                    # 날마다 달라지는 자리
         for p in m.get("npcs", []) + m.get("extras", []):
@@ -237,7 +242,7 @@ def public_state(content: Content, s: GameState) -> dict:
         "suspects": {nid: {"greeting": ch["scripted"]["night" if s.phase == "evening" else "greeting"],
                            "topics": open_topics(ch, s)}
                      for nid, ch in content.characters.items()},
-        "met": met(content, s), "lead": lead(content, s), "enough": enough(content, s),
+        "met": met(content, s), "calls": callers(content, s), "lead": lead(content, s), "enough": enough(content, s),
         "interro": s.interro, "can_interrogate": can_interrogate(s), "pages": records.public(content, s),
         **days.public(content, s), "lives": s.lives, **(village_people(content) if s.flags.get("case") == "village" else {}),
     }

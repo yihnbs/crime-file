@@ -9,10 +9,10 @@ from fastapi.testclient import TestClient
 
 from app import days, village_minds
 from app.content import load_village
-from app.state import GameState, Store
+from app.state import GameState, Store, new_state
 from tests.test_days import Play as Base
 from app.content import load_content
-from app.main import create_app
+from app.main import callers, create_app
 from app.memory import FakeEmbedder, Memory
 from app.npc_agent import GAME_CALLS, contains_secret
 from tests.test_suspect import DOWN, Fake, look, say
@@ -403,7 +403,7 @@ def test_tak_confesses_only_when_pressed(tmp_path, how):
 
 
 def test_the_day_ends_by_itself_when_everything_is_done(tmp_path):
-    """꼭 할 것이 남았으면 빈 말, 아직 안 물은 사람이 있으면 ready (묻고 넘긴다), 다 했으면 all (저절로 넘긴다)"""
+    """꼭 할 것이 남았으면 빈 말, 말풍선이 남은 사람이 있으면 ready (묻고 넘긴다), 다 했으면 all (저절로 넘긴다)"""
     p = Play(tmp_path)
     p.run("v2_day")
     enough = lambda: p.post("/api/extra", npc="gapsu")["state"]["enough"]      # noqa: E731
@@ -411,14 +411,22 @@ def test_the_day_ends_by_itself_when_everything_is_done(tmp_path):
     assert enough() == ""
     p.edit(clues=[*p.clues, "V_BOOK", "V_STAMP", "V_OLD"], flags={**p.store.load(p.sid).flags, "heard": {}})
     assert enough() == "ready"
-    for npc in V.extras:
-        if any(t["id"] == "girl" for t in p.post("/api/extra", npc=npc)["topics"]):
-            p.post("/api/extra", npc=npc, topic="girl")
+
+    def ask_all():
+        for _ in range(4):                                      # 물으면 새로 열리는 것도 있다
+            for npc in p.post("/api/extra", npc="gapsu")["state"]["calls"]:
+                for t in p.post("/api/extra", npc=npc)["topics"]:
+                    if not t["heard"]:
+                        p.post("/api/extra", npc=npc, topic=t["id"])
+        assert not p.post("/api/extra", npc="gapsu")["state"]["calls"]
+    ask_all()
     assert enough() == "all"
     p.run("v3_day")
     p.edit(clues=[*p.clues, "V_BUS", "V_REPORT", "V_SEEN"], flags={**p.store.load(p.sid).flags, "tak_told": True})
     assert enough() == ""
     p.edit(clues=[*p.clues, "V_SCARF"])
+    assert enough() == "ready"
+    ask_all()
     assert enough() == "all"
 
 
@@ -906,3 +914,13 @@ def test_the_door_stays_shut_until_the_player_opens_it(tmp_path, pick, first):
     assert len(doors) == 1 and doors[0].startswith(first)
     assert (p.heard.index(doors[0]) > next(i for i, h in enumerate(p.heard) if "에취" in h)) == (pick != "문을 연다")
     assert p.s["day"] == 3 and "셋째 날, 일요일" not in p.said
+
+
+def test_bubbles_over_people_with_buttons_left():
+    """상장 전야도 같다: 안 누른 물음이 남은 사람 머리 위에만 말풍선이 뜨고, 다 물으면 사라진다"""
+    c = load_content()
+    s = new_state(c)
+    s.flags["heard"] = {"guard": [t["id"] for t in c.extras["guard"]["topics"]]}
+    s.flags["asked"] = {"sua": [t["id"] for t in c.characters["sua"]["topics"]]}
+    up = callers(c, s)
+    assert "owner" in up and "boss" in up and not {"guard", "sua", "jiho"} & set(up)

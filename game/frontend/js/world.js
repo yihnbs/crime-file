@@ -27,7 +27,7 @@ const FRONT = 0.5;              // 보고 있는 쪽의 것은 이만큼 가깝�
 const promptEl = document.getElementById('prompt'); const box = document.getElementById('game');
 const aimEl = document.createElement('div'); aimEl.id = 'aim'; aimEl.className = 'hidden'; const marks = document.createElement('div'); marks.id = 'marks'; const flag = document.createElement('div'); flag.id = 'flag'; flag.className = 'hidden';
 const bulbs = document.createElement('div'); bulbs.id = 'bulbs'; const legend = document.createElement('div'); legend.id = 'agents'; legend.className = 'hidden'; promptEl.before(marks, bulbs, aimEl, flag, legend);
-function tellAgents() { legend.innerHTML = `<i></i><b>AGENT</b><span></span>`; legend.lastChild.textContent = tr(ai.state === 'off' || ai.state === 'lost' ? 'agent.off' : 'agent.what'); bulbs.classList.toggle('off', ai.state === 'off' || ai.state === 'lost'); } tellAgents(); bus.addEventListener('ai', tellAgents);
+let inTown = false; function tellAgents() { legend.innerHTML = `<i></i><b>AGENT</b><span></span>`; legend.lastChild.textContent = tr(ai.state === 'off' || ai.state === 'lost' ? 'agent.off' : store.state?.case === 'village' ? 'agent.town' : 'agent.what'); bulbs.classList.toggle('off', ai.state === 'off' || ai.state === 'lost'); } tellAgents(); bus.addEventListener('ai', tellAgents);
 let live = null;                 // 지금 화면에 보이는 세계 (마우스가 여기에 말한다)
 let mouse = null; let moved = 0;  // 마우스가 가리키는 자리 [가로, 세로] (0~1) 와 마지막으로 움직인 때. 가만히 두거나 방향키로 걷기 시작하면 잊는다
 
@@ -206,7 +206,8 @@ export class World {
     // AI 가 붙은 사람 머리 위의 전구. 혼자 수사하는 동안(store.digging)은 빠르게 깜빡인다
     const smart = off ? [] : this.cast.filter((n) => n.kind === 'npc'); while (bulbs.children.length < smart.length) bulbs.append(document.createElement('i')); while (bulbs.children.length > smart.length) bulbs.lastChild.remove();
     smart.forEach((n, i) => { const [x0, y0, x1] = v.bounds(n); const b = bulbs.children[i]; b.style.left = `${((x0 + x1) / 2) * 100}%`; b.style.top = `${y0 * 100}%`; b.classList.toggle('busy', store.digging === n.id); });
-    legend.classList.toggle('hidden', !smart.length);
+    const town = !off && store.state?.case === 'village'; if (town !== inTown) { inTown = town; tellAgents(); }      // 마을은 아홉 명이 모두 agent 라서 사람마다 전구를 안 붙이고 설명만 띄운다
+    legend.classList.toggle('hidden', !smart.length && !town);
   }
 
   /** 화면의 그 자리에 있는 대상. 사람이 먼저고, 물건은 작은 것이 먼저다. 사람 앞을 가린 물건(places.js 의 behind)은 그려진 모양 위에서만 사람보다 먼저다 */

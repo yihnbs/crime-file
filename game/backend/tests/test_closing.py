@@ -198,7 +198,7 @@ def test_looking_back_after_signing(tmp_path):
     p = Play(tmp_path, picks=["모르겠다", "이름을 쓴다"])
     assert p.run()["id"] == "v_fin_line"
     t = look(p)
-    assert "그다음, 이름을 썼다." in t and "월요일, 경찰에게 「너구리래요.」라고 말했다." in t and "셋째 날, 수첩에서 「" in t and "진흙" not in t
+    assert "그다음, 이름을 썼다." in t and "월요일, 경찰에게 「너구리 소리래요.」라고 말했다." in t and "셋째 날, 수첩에서 「" in t and "진흙" not in t
 
 
 def test_starting_over_does_not_erase_what_was_chosen(tmp_path):
