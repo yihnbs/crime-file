@@ -276,7 +276,7 @@ def test_malsuk_comes_after_the_first_find(tmp_path):
     q = r["ask"]
     assert "t_malsuk" in [o["id"] for o in q["look"]]
     p.post("/api/answer", at=q["at"], pick="t_malsuk")
-    assert p.beat == "v2_hall" and "영감, 그 아가씨 얘기 해? 여섯 시 반에 우리 집에 왔지. 내 손을 꼭 잡고 갔어." in [l["text"] for l in r["lines"]] and r["ask"]["look"]
+    assert p.beat == "v2_hall" and "어제 떠난 아가씨 얘기 하고 있었어? 가기 전에 우리 집에 왔었어. 아침 여섯 시 반에. 내 손을 꼭 잡고 갔지." in [l["text"] for l in r["lines"]] and r["ask"]["look"]
     assert "clock" in [t["id"] for t in p.post("/api/extra", npc="malsuk")["topics"]]
 
 

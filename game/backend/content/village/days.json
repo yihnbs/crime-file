@@ -6266,7 +6266,8 @@
      "enter": "v1_bus"
     },
     "inn": {
-     "talk": "hyesuk"
+     "talk": "hyesuk",
+     "text": "혜숙 아주머니가 마루에서 이불을 걷고 있다. 민박집 주인이다."
     },
     "pot": {
      "then": null,
@@ -6682,6 +6683,11 @@
   {
    "when": {
     "day": 2
+   },
+   "objects": {
+    "inn": {
+     "text": "혜숙 아주머니가 부엌에서 죽을 데우고 있다."
+    }
    },
    "extras": {
     "jeongsik": {
@@ -7427,7 +7433,7 @@
     },
     "inn": {
      "talk": "hyesuk",
-     "text": ""
+     "text": "혜숙 아주머니가 마루에 앉아 호박을 썰고 있다."
     },
     "v_hall": {
      "talk": null,

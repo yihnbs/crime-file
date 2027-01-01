@@ -247,6 +247,7 @@ def enter(content: Content, s: GameState, bid: str) -> None:
             s.flags.pop("shield", None)
             s.phase, s.talk_session, s.interro = KINDS[b["kind"]], None, None
             if b["kind"] == "free":
+                s.flags["roam"] = b["id"]                    # 곁길 장면이 끝나면 여기로 돌아온다
                 s.flags.pop("once", None)
                 if b.get("once"):                        # 한 가지만 할 수 있다 (rules.once)
                     s.flags["once"] = ""
@@ -531,7 +532,10 @@ def forward(content: Content, s: GameState, met: str | None = None) -> None:
             raise Stuck(b["id"])
         play(content, s)
     beats = _beats(content)
-    enter(content, s, beats[_after(beats, beats.index(b))]["id"])
+    to = beats[_after(beats, beats.index(b))]
+    if "to" in b and to["kind"] == "free" and to["id"] != (was := s.flags.get("roam")):      # 저녁에 들른 뒷마당에서 나와도 저녁이다
+        to = next((x for x in beats if x["id"] == was and x.get("day", s.day) == s.day), to)
+    enter(content, s, to["id"])
 
 
 # ------------------------------------------------------------------ 지목

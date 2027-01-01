@@ -429,6 +429,21 @@ def test_the_hall_is_searched_by_hand(tmp_path):
     assert "v2_mal" in p.store.load(p.sid).flags
 
 
+@pytest.mark.parametrize("spot", ["yard", "cop"])
+def test_a_side_scene_in_the_evening_comes_back_to_the_evening(tmp_path, spot):
+    """둘째 날 저녁에 뒷마당이나 파출소에 들렀다 나와도 낮으로 안 돌아간다"""
+    p = Play(tmp_path)
+    p.run("v2_eve")
+    s = p.store.load(p.sid)
+    s.flags.pop("v2_cop_in", None)
+    p.store.save(s)
+    p.post("/api/investigate", object=spot)
+    assert p.beat == "v2_" + spot
+    p.scene()
+    p.next()
+    assert p.beat == "v2_eve"
+
+
 def test_the_second_evening_is_quiet(tmp_path):
     """저녁에는 낮 사람들이 없고 네 곳만 열린다. 낮에 들른 파출소는 창문만 보이고, 안 들렀으면 들어간다"""
     p = Play(tmp_path)
