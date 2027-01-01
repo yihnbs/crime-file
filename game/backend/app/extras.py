@@ -31,19 +31,19 @@ def _open(t: dict, s: GameState, npc: str) -> bool:
     if not u:
         return True
     if "heard" in u:
-        return u["heard"] in _heard(s, npc)
+        return u["heard"] in s.flags.get("heard", {}).get(npc, [])
     if "flag" in u:
         return bool(s.flags.get(u["flag"]))
     if "clue" in u:
         return u["clue"] in s.clues
     if "broken" in u:
-        return u["broken"] in _broken(s, npc)
+        return u["broken"] in s.flags.get("xbroken", {}).get(npc, [])
     return False
 
 
 def topics(content: Content, s: GameState, npc: str) -> list[dict]:
     """열린 화제. new = 뒤늦게 열렸는데 아직 안 들은 화제 (✦ 표시)."""
-    heard = _heard(s, npc)
+    heard = s.flags.get("heard", {}).get(npc, [])      # 읽기만 한다. 화면에 알릴 것을 세다가 저장 기록이 바뀌지 않게
     return [{"id": t["id"], "label": t["label"], "heard": t["id"] in heard,
              "new": bool(t.get("unlock")) and t["id"] not in heard}
             for t in content.extras[npc]["topics"] if _open(t, s, npc) and not days.stale(s, npc, t["id"])]
