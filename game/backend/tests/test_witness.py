@@ -63,6 +63,7 @@ def to_ch4(do):
     assert r["id"] == "M3" and r["event"] is None
     r = do("next", n=3)
     assert r["event"]["n"] == 4 and not r["state"]["leave"]
+    do("look", spot="w_hand")                                   # 거울 앞에서 파스를 뗀다
 
 
 def to_final(do):
@@ -125,7 +126,8 @@ def test_confess_ending(play):
 def test_lies_break(play):
     to_ch4(play)
     r = play("talk", npc="doyun", present="GATE")
-    assert r["contradiction"] and r["clue"]["id"] == "BREATH"
+    assert r["contradiction"] and r["clue"] is None
+    assert play("talk", npc="doyun", topic="first")["clue"]["id"] == "BREATH"
     assert not play("talk", npc="doyun", present="GATE")["contradiction"]       # 두 번째는 쾅 하지 않는다
     play("talk", npc="det", topic="restore")
     assert play("talk", npc="det", topic="rail")["clue"]["id"] == "RAIL"
@@ -138,7 +140,8 @@ def test_spoken_evidence_breaks_lies(play):
     to_ch4(play)
     assert not play("talk", npc="mansu", text="숨이 하나도 안 찼다던데요")["contradiction"]          # 아직 도윤에게 못 들었다
     r = play("talk", npc="doyun", text="현관 기록에 아홉 시에 들어온 걸로 찍혀 있어")
-    assert r["contradiction"] and r["clue"]["id"] == "BREATH"
+    assert r["contradiction"] and r["clue"] is None
+    assert play("talk", npc="doyun", text="너 나한테 말 안 한 거 있지?")["clue"]["id"] == "BREATH"
     assert play("talk", npc="mansu", text="도윤이가 그러는데 아저씨가 먼저 와 있었대요")["contradiction"]
     play("talk", npc="det", topic="restore")
     assert not play("talk", npc="mansu", text="아저씨가 제 문자 지웠죠")["contradiction"]             # 넘겨짚기
@@ -224,13 +227,13 @@ def test_recall_proof_must_be_owned(play):
 
 def test_content_refs():
     clues, mems, cast, final = _read("clues"), _read("memories"), _read("cast"), _read("final")
-    known = set(clues) | set(mems) | {f"ch{n}" for n in range(1, 5)} | {"flag:" + _read("close")["close"]["close"]["flag"]} | {f"said:{n}.{t['id']}" for n, c in cast.items() for t in c["topics"]}
+    known = {"bare", "flag:guard"} | {l["id"] for c in cast.values() for l in c["lies"]} | set(clues) | set(mems) | {f"ch{n}" for n in range(1, 5)} | {"flag:" + _read("close")["close"]["close"]["flag"]} | {f"said:{n}.{t['id']}" for n, c in cast.items() for t in c["topics"]}
     assert set(mems) == set(MEMORY_IDS)
     for m in mems.values():
         assert set(m["need"]) <= known and (not m["need"] or m["hint"])
         if why := m.get("why"):
             assert set(why["proof"]) | set(why.get("near", {})) <= known and not set(why["proof"]) & set(why.get("near", {}))
-    given = {"BUTTON", "MSG", "GATE"} | {o["clue"] for o in _read("spots").values() if "clue" in o}
+    given = {"PATCH", "BUTTON", "MSG", "GATE"} | {o["clue"] for o in _read("spots").values() if "clue" in o}
     every_lie = {l["id"] for c in cast.values() for l in c["lies"]}
     for c in cast.values():
         lies = {l["id"] for l in c["lies"]}
@@ -433,7 +436,7 @@ def test_a_chapter_knows_when_there_is_nothing_left(play):
     ask_all(play("look", spot="w_window"))
     assert play("recall", text="손")["state"]["enough"] == "ready"      # 현관 기록으로 깰 수 있는 거짓말이 남았다
     assert "doyun_night" in play("talk", npc="doyun", present="GATE")["state"]["people"]["doyun"]["contradicted"]
-    play("talk", npc="mansu", present="BREATH")                          # 도윤이가 새로 한 말로 만수의 거짓말도 깰 수 있다
+    assert "BREATH" not in have(play("look", spot="w_monitor"))         # 먼저 와 있던 사람 얘기는 4장에 나온다
     ask_all(play("look", spot="w_window"))
     r = play("look", spot="w_window")
     assert r["state"]["enough"] == "all"
@@ -570,6 +573,7 @@ def test_every_piece_has_a_way_that_lands(tmp_path, mem, lang):
             s = w.new()
             s.flags |= {"chapter": 4, "ch2": True, "ch3": True, "ch4": True}
             s.clues = [c for c in [*w.clues, *w.mine] if c != p.get("until") and not (p.get("until") in ("M3", "M6") and c in ("M7", "M8")) and not (p.get("until") == "M7" and c == "M8")]
+            s.flags["peeled"] = True
             r = w.recall(s, way["t"], None, p["id"])
             if "no" in way:
                 assert r["kind"] == "none" and r["lines"] == [way["no"]]
@@ -626,6 +630,51 @@ def test_deposit_comes_up_before_the_phone(play):
     to_ch4(play)
     r = play("talk", npc="sera", topic="deposit")
     assert r["mine"] and "RESTORE" not in [c["id"] for c in r["state"]["clues"]]
+
+
+def test_someone_comes_while_my_eyes_are_closed(play):
+    """손등의 파스: 2장에 붙어 있고, 모두 아니라고 한다. 4장에 맹기우에게 들어야 강만수가 인정하고, 떼어 봐야 마지막 기억이 열린다"""
+    play("look", spot="w_hand")
+    play("recall", text="비")
+    r = play("next", n=1)
+    assert "PATCH" in have(r) and "파스" in "".join(play("look", spot="w_hand")["lines"])
+    ids = lambda r, n: [t["id"] for t in r["state"]["people"][n]["topics"]]      # noqa: E731
+    assert all("patch" in ids(r, n) for n in ("sunja", "doyun", "sera", "mansu"))
+    assert "간호사" in play("talk", npc="mansu", text="이 파스 누가 붙였어요?")["lines"][0]["text"]
+    play("talk", npc="sera", topic="patch")                               # 두 사람이면 된다
+    play("recall", text="싸웠다"), play("recall", text="문자")
+    r = play("next", n=2)
+    assert all("came" in ids(r, n) for n in ("doyun", "sera", "mansu"))
+    assert play("look", spot="w_monitor")["clue"]["id"] == "HAIRTIE"
+    assert "의심" in play("talk", npc="sera", present="HAIRTIE")["lines"][1]["text"]
+    play("recall", text="소매를 잡았다"), play("recall", text="손")
+    r = play("next", n=3)
+    assert "patch2" not in ids(r, "mansu") and "first" not in ids(r, "doyun")      # 아직 도윤의 거짓말을 안 깼다
+    assert "죽" in "".join(l["text"] for l in play("corridor")["lines"])
+    r = play("talk", npc="mansu", text="밤에 죽 놓고 가신 분이 아저씨죠?")
+    assert "내가 붙였어" in r["lines"][0]["text"] and r["mine"]
+    assert "first" in ids(play("talk", npc="doyun", present="GATE"), "doyun")
+    for n, t in (("sound", None), ("where", "너까지 떨어져")):
+        play("talk", npc="sunja", topic=n)
+        t and play("recall", text=t)
+    r = play("recall", text="붙잡았다", proof="NWA")
+    assert r["id"] == "M7" and "거울" in r["state"]["lead"]
+    assert play("recall", text="누가 내 손을 밟았다")["kind"] == "locked"
+    assert not play("look", spot="h_floor").get("match")
+    assert "떼었다" in play("look", spot="w_hand")["lines"][0] and "떼었다" not in play("look", spot="w_hand")["lines"][0]
+    assert play("recall", text="누가 내 손을 밟았다")["kind"] == "ask" and play("look", spot="h_floor")["match"]
+
+
+@pytest.mark.parametrize("lang,words", [("ko", ["나까지 떨어질까 봐", "내가 떨어질까봐 그랬다", "위험해서", "같이 떨어지니까", "나를 걱정한 거다", "나 살리려고", "너까지 떨어져"]),
+                                        ("en", ["because I'd fall too", "it was dangerous", "she was worried about me", "we would both fall"])])
+def test_why_she_told_me_to_let_go_opens_by_meaning(tmp_path, mem, lang, words):
+    """다인이가 하려던 말을 글자 그대로 맞히지 않아도 된다"""
+    w = Witness(Store(tmp_path / "t.db"), mem, MockLLM(), lang=lang)
+    for word in words:
+        s = w.new()
+        s.flags |= {"chapter": 4, "ch2": True, "ch3": True, "ch4": True}
+        s.clues = ["BRUISE", "M1", "M2", "M4", "M5", "M3", "FIGHT", "NWA"]
+        assert w.recall(s, word, None, "NWA").get("id") == "M6", word
 
 
 def test_bubble_when_something_new_to_ask(play):

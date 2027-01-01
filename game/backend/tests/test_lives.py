@@ -253,6 +253,6 @@ def test_witness_back_to_the_start_of_the_chapter(w):
     w.store.save(s)
     assert w.http.post("/api/back", json={"sid": w.sid, "to": "dawn"}).status_code == 200
     r = w.http.get("/api/w/state", params={"sid": w.sid}).json()["state"]
-    assert r["chapter"] == 2 and r["lives"] == 5 and not r["people"]["doyun"]["met"] and {c["id"] for c in r["clues"]} == {"BRUISE", "M1"}
+    assert r["chapter"] == 2 and r["lives"] == 5 and not r["people"]["doyun"]["met"] and {c["id"] for c in r["clues"]} == {"BRUISE", "M1", "PATCH"}
     assert w.store.casefile(w.sid) == {"gone": 2}                        # 형사가 그동안 적은 것도 없던 일이 된다
     assert len(w.http.get("/api/w/scene/over").json()["lines"]) == 3

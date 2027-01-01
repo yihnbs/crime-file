@@ -36,7 +36,7 @@ SAME_TOPIC = 0.6                  # 직접 친 말이 화제와 이만큼 가까
 MEMORY_IDS = ("M1", "M2", "M3", "M4", "M5", "M6", "M7", "M8")
 PLAYER = Player("witness")
 # 4장에서 지금 마음에 걸리는 것. 안 끝난 첫 줄이 나온다 (글은 server.json 의 lead.4.<무엇>). 1~3장은 must.json: 장마다 늘 같은 한 줄이고, 남은 것은 힌트로만 나간다
-LEADS = {4: ("FIGHT", "NWA", "M6", "M7", "BRUISE", "M8", "RESTORE", "FOOT", "end")}
+LEADS = {4: ("FIGHT", "NWA", "M6", "M7", "BRUISE", "bare", "M8", "RESTORE", "FOOT", "end")}
 
 
 def _read(name: str, lang: str = BASE):
@@ -186,7 +186,7 @@ class Witness:
         self.scraps, self.spots, self.scenes, self.final = (_read(n, lang) for n in ("scraps", "spots", "scenes", "final"))
         self.pieces = _read("pieces", lang)                        # 떠올리기에 떠 있는 조각: 내가 들은 말과 본 물건에서 기억을 더듬는다
         self.odd = _read("odd", lang)                              # 이상하게 들리는 말. 거짓말도 있고 진짜도 있어서, 떴다고 거짓말은 아니다
-        self.rookie = _read("rookie", lang)                        # 문 앞을 지키는 신입 형사 맹기우. 웃기기만 하고 단서도 힌트도 안 준다
+        self.rookie = _read("rookie", lang)                        # 문 앞을 지키는 신입 형사 맹기우. 웃기기만 한다. 4장에 처음 만났을 때만, 밤에 누가 들어왔는지 말해 준다
         self.must = _read("must", lang)                            # 장마다 꼭 할 것
         self.eve = _read("close", lang)                            # 2장과 3장 사이의 하루 마감과, 결말 뒤의 되돌아보기 (대본/목격자_하루마감과_되돌아보기.md)
         both = self.clues | {k: {"name": tr("w.memory", lang, name=m["name"]), "text": m["text"]} for k, m in self.mine.items()}
@@ -226,13 +226,15 @@ class Witness:
         if key.startswith("said:"):                       # 누구에게 무엇을 물어 들었다 (said:mansu.rail)
             who, topic = key[5:].split(".")
             return topic in s.flags["heard"].get(who, [])
+        if key == "bare":                                 # 손등의 멍이 그대로 보인다: 파스를 떼었거나 붙은 적이 없다
+            return "PATCH" not in s.clues or bool(s.flags.get("peeled"))
         return bool(s.flags.get(key)) if key.startswith("ch") else key in s.clues
 
     def topics(self, s: GameState, npc: str, past: bool = False) -> list[dict]:
         """고를 수 있는 화제. 지난날 들은 얘기는 뺀다. 그새 거짓말이 깨져 대답이 달라졌으면 남긴다. past: 뺀 것까지 다"""
         heard = s.flags["heard"].get(npc, [])
         return [{"id": t["id"], "label": t["label"], "heard": t["id"] in heard, "new": bool(t.get("when")) and t["id"] not in heard}
-                for t in self.cast[npc]["topics"] if all(self.has(s, k) for k in t.get("when", []))
+                for t in self.cast[npc]["topics"] if all(self._past(s, k) for k in t.get("when", []))
                 and (past or t["id"] not in s.flags.get("bygone", {}).get("heard", {}).get(npc, []) or "then" in t and self._past(s, t["then"]["after"]))]
 
     def calls(self, s: GameState, npc: str) -> bool:
@@ -291,7 +293,7 @@ class Witness:
     def lead(self, s: GameState) -> str:
         if here := self._here(s):
             return here["lead"]
-        return next((tr(f"lead.{s.flags['chapter']}.{key}") for key in LEADS[s.flags["chapter"]] if key not in s.clues), "")
+        return next((tr(f"lead.{s.flags['chapter']}.{key}") for key in LEADS[s.flags["chapter"]] if not self.has(s, key)), "")
 
     def left(self, s: GameState) -> list[dict]:
         """이 장에서 꼭 할 것 가운데 남은 것. 「눈을 감는다」는 늘 누를 수 있고, 남았으면 막는다"""
@@ -301,7 +303,7 @@ class Witness:
         """「힌트를 본다」를 눌렀다. 지금 할 것 하나만. 꼭 할 것이 적혀 있지 않은 마지막 날은 안내(lead)와 같은 차례를 따른다"""
         if self._here(s):
             return next((m["hint"] for m in self.left(s)), tr("hint.done"))
-        return next((tr(f"hint.{s.flags['chapter']}.{k}") for k in LEADS[s.flags["chapter"]] if k not in s.clues), "")
+        return next((tr(f"hint.{s.flags['chapter']}.{k}") for k in LEADS[s.flags["chapter"]] if not self.has(s, k)), "")
 
     def enough(self, s: GameState) -> str:
         """이 장에서 얼마나 했나 (상장 전야는 main.py 의 enough). '' 꼭 할 것이 남았다 · 'ready' 꼭 할 것은 다 했다 · 'all' 물을 것과 얻을 것까지 다 했다.
@@ -321,6 +323,8 @@ class Witness:
         s.flags["chapter"] = n + 1
         days.bygone(s)
         s.flags[f"ch{n + 1}"] = True
+        if n + 1 == 2:
+            add_clue(s, "PATCH")                         # 눈을 감은 사이에 누가 붙여 놓았다
         if n + 1 == 3:
             for c in ("BUTTON", "MSG", "GATE"):
                 add_clue(s, c)
@@ -347,8 +351,12 @@ class Witness:
         ch = s.flags["chapter"]
         clue = o.get("clue") if ch >= o.get("from", 1) else None
         if clue and clue not in s.clues and "before" in o and not fit:      # 보기만 해서는 단서가 안 된다. 멍을 대 봐야 안다
-            return {"name": o["name"], "lines": o["before"], "clue": None, "aside": [], "match": "BRUISE" in s.clues}
+            return {"name": o["name"], "lines": o["before"], "clue": None, "aside": [], "match": "BRUISE" in s.clues and self.has(s, "bare")}
         lines = o["found"] if clue and "found" in o else o["late"] if ch == 4 and "late" in o else o["lines"]
+        if "peel" in o and "PATCH" in s.clues:              # 파스는 4장에서, 누가 왜 붙였는지가 궁금해진 다음에 뗀다
+            lines = o["peeled"] if s.flags.get("peeled") else o["peel"] if ch == 4 else o["patched"]
+            if ch == 4:
+                s.flags["peeled"] = True
         new = add_clue(s, clue)
         return {"name": o["name"], "lines": lines, "clue": {"id": clue, **self.clues[clue]} if new else None, "aside": self._aside(s, spot, new)}
 
@@ -367,6 +375,8 @@ class Witness:
             return []
         s.flags.setdefault("rookie", []).append(name)
         s.flags["hush"] = True
+        if name == "hall4":
+            s.flags["guard"] = True                      # 밤에 누가 다녀갔는지 맹기우에게 들었다
         return self._maeng(self.rookie["scenes"][name])
 
     def chat(self, s: GameState) -> list[dict]:

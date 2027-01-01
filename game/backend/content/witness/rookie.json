@@ -4,7 +4,7 @@
   "me": "@",
   "scenes": {
     "meet": [{"text": "@"}, {"face": 1, "text": "@"}, {"me": 0, "text": "@"}, {"face": 2, "text": "@"}, {"text": "@", "sfx": "splash"}, {"face": 2, "text": "@"}, {"face": 0, "text": "@"}, {"face": 1, "text": "@"}],
-    "hall4": [{"text": "@"}, {"face": 3, "text": "@"}, {"face": 2, "text": "@"}, {"text": "@"}, {"me": 0, "text": "@"}, {"face": 0, "text": "@"}]
+    "hall4": [{"text": "@"}, {"face": 3, "text": "@"}, {"face": 2, "text": "@"}, {"text": "@"}, {"me": 0, "text": "@"}, {"face": 0, "text": "@"}, {"face": 1, "text": "@"}, {"me": 0, "text": "@"}, {"face": 0, "text": "@"}, {"face": 2, "text": "@"}]
   },
   "say": [
     {"id": "clock", "spot": "h_clock", "ch": [2, 3], "lines": [{"face": 1, "text": "@"}, {"face": 2, "text": "@"}]},

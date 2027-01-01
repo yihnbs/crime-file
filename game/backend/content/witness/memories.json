@@ -46,7 +46,7 @@
   "M8": {
     "name": "@",
     "art": "m8",
-    "need": ["ch4", "M7", "BRUISE"],
+    "need": ["ch4", "M7", "BRUISE", "bare"],
     "order": 8,
     "hint": "@",
     "why": {"q": ["@", "@"], "proof": {"BRUISE": "@"}, "near": {"FOOT": "@", "M3": "@", "CLOTHES": "@"}},
@@ -54,7 +54,7 @@
     "faint": {"cues": "@", "line": "@"},
     "lines": ["@", "@", "@", "@"],
     "text": "@",
-    "wait": {"M7": "@"},
+    "wait": {"M7": "@", "bare": "@"},
     "early": {"say": "@", "lines": ["@", "@"]}
   }
 }

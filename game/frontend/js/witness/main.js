@@ -76,7 +76,7 @@ async function goOn(ask) {
 }
 /** 내가 눈을 감은 사이: 그동안 인물끼리 만난다. 화면에는 누가 만났는지만 나온다 */
 async function asleep({ title, remark, met }) {
-  const s = store.state; prompt.classList.add('hidden'); await fadeOut(); stopBgm(0.6); hud.classList.add('hidden'); showLives(false);
+  const s = store.state; prompt.classList.add('hidden'); await fadeOut(); hud.classList.add('hidden'); showLives(false); await night(3);
   let wake = null; const on = new Promise((r) => { wake = r; }); const n = (k) => s.clues.filter((c) => c.kind === k).length;
   const off = dayEnd({ title, remark, met, sum: [['quill', tr('sum.memories', n('memory'), s.memories_total)], ['quill', tr('sum.said', s.testimonies.length)]], acts: [[tr('witness.wake'), wake], [tr('pause.save'), saveNow], [tr('go.home'), goHome]] });
   $('#lids').className = ''; await on; await fadeOut(); off(); hud.classList.remove('hidden'); showLives();
@@ -149,9 +149,12 @@ async function confront() {
 /** 지금 장에 맞는 곡과 빗소리 */
 function tune() { if (!store.state) return; const n = store.state.chapter; bgm(n >= 4 ? 'maze' : n === 3 ? 'interro' : 'ward'); sfx.rain(n >= 4 ? 0.25 : 0.55); }
 
+/** 눈을 감은 사이 누가 다녀간다. 까만 화면에 소리와 글만 나온다 (2장과 3장 사이는 하루 마감 화면 앞, asleep) */
+async function night(n) { stopBgm(0.6); rest(); $('#black').classList.remove('hidden'); $('#lids').className = ''; await wait(500); await tell(`night${n}`); await wait(300); await fadeOut(0); $('#black').classList.add('hidden'); }
 async function chapter(n) {
   playing = false; store.busy = true; prompt.classList.add('hidden'); await wait(300); await fadeOut();   // 대사가 나올 때까지 못 걷게
   if (n > 2) stopBgm(0.6);
+  if (n !== 3) await night(n);
   seat(n); await reopen('ward', BED); await wait(500); await fadeIn(); view().face('det');
   if (n === 4) { sfx.heart(); shake(); }
   await tell(`ch${n}`);

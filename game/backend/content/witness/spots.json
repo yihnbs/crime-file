@@ -1,8 +1,8 @@
 {
-  "w_hand": {"name": "@", "lines": ["@", "@", "@"], "clue": "BRUISE"},
+  "w_hand": {"name": "@", "lines": ["@", "@", "@"], "clue": "BRUISE", "patched": ["@", "@"], "peel": ["@", "@", "@"], "peeled": ["@"]},
   "w_locker": {"name": "@", "lines": ["@", "@"], "clue": "CLOTHES"},
   "w_window": {"name": "@", "lines": ["@"], "late": ["@"]},
-  "w_monitor": {"name": "@", "lines": ["@"]},
+  "w_monitor": {"name": "@", "lines": ["@"], "clue": "HAIRTIE", "from": 3, "found": ["@", "@"]},
   "w_charger": {"name": "@", "lines": ["@", "@"], "late": ["@", "@"]},
   "w_food": {"name": "@", "lines": ["@", "@"], "from": 2},
   "h_vending": {"name": "@", "lines": ["@", "@"]},
