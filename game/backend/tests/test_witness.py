@@ -501,6 +501,34 @@ def test_a_typed_question_reaches_the_script_through_the_ai(tmp_path, mem, monke
     assert r["lines"][0]["text"] == "안 만났어." and "night" in s.flags["heard"]["doyun"] and [t.lie_id for t in s.testimonies if t.id in r["noted"]] == ["doyun_night"]
 
 
+def test_an_odd_line_can_be_dug_into_in_my_own_words(play):
+    """이상하게 들린 말: 거짓말에도 진짜에도 뜨고, 무엇이 이상한지는 안 알려 준다. 짚으면 말이 더 새고, 빗나가면 그냥 대답이다"""
+    play("look", spot="w_hand"); play("recall", text="비"); play("next", n=1)
+    r = play("talk", npc="doyun", topic="sleep")                      # 진짜인데 이상하게 들린다
+    while r.get("ask"):
+        r = play("talk", npc="doyun", topic="sleep", reply=0)
+    assert r["odd"]["id"] == "stairs" and "계단" in r["odd"]["text"]
+    off = play("talk", npc="doyun", text="오늘 밥은 먹었어?", odd="stairs")
+    assert not off.get("hit") and not off.get("odd")
+    hit = play("talk", npc="doyun", text="왜 하필 계단이야?", odd="stairs")
+    assert hit["hit"] and hit["noted"] == ["w_doyun_odd_stairs"]
+    assert not play("talk", npc="doyun", text="계단이 왜?", odd="passing").get("hit")      # 아직 안 들은 말은 못 짚는다
+
+
+def test_odd_lines_are_lies_and_truths_and_each_can_really_be_heard():
+    import re
+    odd, cast = _read("odd"), _read("cast")
+    rows = [(n, o) for n, r in odd.items() for o in r]
+    assert sum("lie" in o for _, o in rows) >= 3 and sum("lie" not in o for _, o in rows) >= 6
+    for lang in ("ko", "en"):
+        odd, cast = _read("odd", lang), _read("cast", lang)
+        for n, r in odd.items():
+            said = [" ".join(t for _, t in topic["lines"]) for topic in cast[n]["topics"]] + [x["text"] for x in cast[n].get("ways", []) if isinstance(x, dict)]
+            for o in r:
+                assert any(re.search(o["key"], t, re.I) for t in said), (lang, n, o["id"])
+                assert not any(re.search(o["key"], t, re.I) for _, t in o["lines"]), (lang, n, o["id"])
+
+
 def test_the_lie_closest_to_the_line_is_the_one_written_down():
     """AI 가 거짓말을 했다고만 알려 오면, 한 말과 가장 닮은 거짓말을 적는다"""
     last, rail = "관리실에 있었지. 소리 듣고 올라갔어. 내가 제일 나중이야.", "난간은 멀쩡했어. 누가 고쳐 달란 말도 없었고."

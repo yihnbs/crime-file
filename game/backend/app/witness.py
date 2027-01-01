@@ -62,6 +62,7 @@ class TalkReq(Sid):
     text: str | None = None
     present: str | None = None
     reply: int | None = None          # 이어지는 대화(weave.py)에서 고른 내 말. topic 과 같이 온다
+    odd: str | None = None            # 이상하게 들린 말을 더 묻는 중이면 그 말 (odd.json). text 와 같이 온다
 
 
 class RecallReq(Sid):
@@ -146,6 +147,7 @@ class Witness:
         self.cast, self.clues, self.mine = weave.graft(_read("cast", lang), "witness/talks", lang), _read("clues", lang), _read("memories", lang)
         self.scraps, self.spots, self.scenes, self.final = (_read(n, lang) for n in ("scraps", "spots", "scenes", "final"))
         self.pieces = _read("pieces", lang)                        # 떠올리기에 떠 있는 조각: 내가 들은 말과 본 물건에서 기억을 더듬는다
+        self.odd = _read("odd", lang)                              # 이상하게 들리는 말. 거짓말도 있고 진짜도 있어서, 떴다고 거짓말은 아니다
         self.rookie = _read("rookie", lang)                        # 문 앞을 지키는 신입 형사 맹기우. 웃기기만 하고 단서도 힌트도 안 준다
         self.must = _read("must", lang)                            # 장마다 꼭 할 것
         self.eve = _read("close", lang)                            # 2장과 3장 사이의 하루 마감과, 결말 뒤의 되돌아보기 (대본/목격자_하루마감과_되돌아보기.md)
@@ -344,10 +346,31 @@ class Witness:
         if text and not any(t.id == tid or lie and t.lie_id == lie for t in s.testimonies):
             s.testimonies.append(Testimony(id=tid, npc=npc, text=text, lie_id=lie))
 
-    def talk(self, s: GameState, npc: str, topic: str | None, text: str | None, present: str | None) -> dict:
+    def sounds_odd(self, s: GameState, npc: str, lines: list[dict]) -> dict | None:
+        """방금 한 말에 이상하게 들리는 데가 있나. 무엇이 이상한지는 안 알려 준다. 파고들어 들은 말은 다시 안 뜨고, 넘긴 말은 한 번 더 뜬다"""
+        seen = s.flags.setdefault("odd", {})
+        for o in self.odd.get(npc, []):
+            said = next((l["text"] for l in lines if re.search(o["key"], l["text"], re.I)), None)
+            if said and seen.get(o["id"], 0) < 2 and o.get("lie") not in s.npc[npc].contradicted:
+                seen[o["id"]] = seen.get(o["id"], 0) + 1
+                return {"id": o["id"], "text": said}           # text: 묻는 동안 화면에 남겨 둘 그 말
+        return None
+
+    def _odd(self, s: GameState, npc: str, odd: str | None) -> dict | None:
+        return next((o for o in self.odd.get(npc, []) if o["id"] == odd and s.flags.get("odd", {}).get(odd)), None)
+
+    def _dug(self, s: GameState, npc: str, o: dict, text: str) -> dict:
+        """이상한 데를 제대로 짚었다. 정해 둔 말이 조금 더 새어 나온다"""
+        s.flags["odd"][o["id"]] = 9
+        self._testify(s, npc, f"odd_{o['id']}", o["testimony"])
+        s.npc[npc].history += [{"who": PLAYER.me, "text": text}, {"who": self.cast[npc]["name"], "text": " ".join(t for _, t in o["lines"])}]
+        s.npc[npc].history[:] = s.npc[npc].history[-12:]
+        return {"contradiction": False, "clue": None, "panel": None, "hit": True, "lines": [{"face": f, "text": t} for f, t in o["lines"]]}
+
+    def talk(self, s: GameState, npc: str, topic: str | None, text: str | None, present: str | None, odd: str | None = None) -> dict:
         """한 마디. 직접 한 말과 보여 준 것은 적어 둔다 (형사가 나중에 되짚는다). 형사가 따져 물은 뒤라면 그 대답이기도 하다"""
         asked, had = npc == "det" and not topic and self.det.file(s.sid)["ask"], len(s.testimonies)
-        out = self._answer(s, npc, topic, text, present, asked)
+        out = self._answer(s, npc, topic, text, present, asked, self._odd(s, npc, odd) if text and not topic and not present else None)
         out["noted"] = [t.id for t in s.testimonies[had:]]
         if not topic and not out.get("failed"):
             detective.hear(s, npc, text, present)
@@ -357,7 +380,7 @@ class Witness:
                 self.det.settle(s, "told")
         return out
 
-    def _answer(self, s: GameState, npc: str, topic: str | None, text: str | None, present: str | None, asked) -> dict:
+    def _answer(self, s: GameState, npc: str, topic: str | None, text: str | None, present: str | None, asked, odd: dict | None = None) -> dict:
         ch = self.cast[npc]
         out = {"contradiction": False, "clue": None, "panel": None}
         script = None
@@ -365,7 +388,9 @@ class Witness:
             self._count(s, "asked")
             script = self._cited(s, npc, text)
             if not script and not (present := self._spoken(s, npc, text)) and not asked:
-                topic = self._same_topic(s, npc, text)
+                if odd and not self.agent.health.on and re.search(odd["say"], text, re.I):      # AI 가 켜져 있으면 짚었는지는 AI 가 본다
+                    return self._dug(s, npc, odd, text)
+                topic = None if odd else self._same_topic(s, npc, text)
         elif present:
             self._count(s, "shown")
         if present:
@@ -410,9 +435,17 @@ class Witness:
                 think = self.det.talk(s, text, present)
                 extra += think.brief()
         also = self.unsaid(s, npc) if text and self.agent.health.on and not asked else []
+        if odd and self.agent.health.on:
+            extra.append(tr("w.odd", id=odd["id"], about=odd["about"], me=PLAYER.me, me_ga=PLAYER.me_ga))
+            also = [*also, odd["id"]]
+            if think:
+                think.odd = {odd["id"]}
         r = self.agent.run(s, npc, player_text=text or "", present={"clue": present, "lie_id": None} if present else None, extra=extra, think=think, blank=bool(text) and not self.agent.health.on, also=also)
         if r.get("failed"):
             return out | {"failed": True, "lines": []}
+        if odd and odd["id"] in r.get("told", []):         # 제대로 짚었다. AI 의 답은 없던 말로 하고 정해 둔 말이 나온다
+            del s.npc[npc].history[-2:]
+            return self._dug(s, npc, odd, text)
         told = {*r.get("told", []), *(t["id"] for t in ch["topics"] if t["id"] in also and "leak" in t and re.search(t["leak"], r["line"]))}      # leak: AI 가 이 말을 해 버렸으면 그 화제를 들은 것이다
         for t in (t for t in ch["topics"] if t["id"] in told):      # 직접 친 말로 화제를 물었다
             if "mark" in t and not re.search(t["mark"], r["line"], re.I):      # 들려줬다면서 그 얘기를 안 했다. 안 들은 것으로 두어 나중에 물을 수 있다
@@ -745,10 +778,12 @@ def witness_routes(w: PerLang) -> APIRouter:
         woven = weave.Talk("witness/talks", s, req.npc, req.topic, w._holds(s)) if req.topic else None
         if req.reply is not None and not (woven and woven.waits(req.reply)):
             raise HTTPException(409, {"error": "stuck", "message": tr("err.stuck")})
-        out = w.trade(s, req.npc, req.topic, woven, req.reply) if woven else w.ask(s, req.npc, req.topic) if req.topic and not (text or req.present) else w.talk(s, req.npc, req.topic, text, req.present)
+        out = w.trade(s, req.npc, req.topic, woven, req.reply) if woven else w.ask(s, req.npc, req.topic) if req.topic and not (text or req.present) else w.talk(s, req.npc, req.topic, text, req.present, req.odd)
         ai = {"ai": w.agent.health.public()}
         if out.get("failed"):                     # 답을 못 들은 질문은 없던 일로 (저장하지 않는다)
             return {**out, **ai, "event": None, "state": w.public(load(req.sid))}
+        if not (req.odd or out.get("ask") or out["clue"] or out["contradiction"]):
+            out["odd"] = w.sounds_odd(s, req.npc, [*out["lines"], *(l for l in out.get("weave", []) if l["who"] == req.npc)])
         return done(s, out | ai)
 
     @r.post("/recall")

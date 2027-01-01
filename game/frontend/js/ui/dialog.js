@@ -519,17 +519,20 @@ export async function chatExtra(id) {
  *  says: 단추에 적힌 것이 그대로 내 말이다. 아니면 내 말도 답과 같이 온다 (weave).
  *  이야기를 끊는 일(event)이 생기면 그 말까지 듣고 끝난다 */
 export async function converse(c) {
-  const { id, name } = c; let event = null;
+  const { id, name } = c; let event = null; let odd = null; let off = 0;      // odd: 이상하게 들린 말을 내 말로 더 묻는 중
+  const inside = (text) => speakLines(id, name, [{ text }], 0);
   open(); sfx.open(); el.classList.add('plain');
   $('.bye span').textContent = tr('talk.bye');
   const first = async (text) => { nameEl.textContent = name; setPortrait(`${id}_f0`); talkEl.classList.add('hidden'); look(id); await type(text, id); await waitAdvance(); };
   try {
     await first(c.greeting);
     while (!event) {
-      const got = await topicMenu(c.topics(), c.asks?.()); if (!got) break;
+      if (odd) { nameEl.textContent = name; textEl.textContent = odd.text; }      // 묻는 동안 그 말이 위에 남아 있다
+      const got = await (odd ? topicMenu([{ id: 'skip', label: tr('odd.skip') }], [tr('odd.ask'), tr('talk.what')]) : topicMenu(c.topics(), c.asks?.())); if (!got) break;
+      if (odd && got.topic) { odd = null; continue; }
       let ask; let echo; let face = 'think';
       if (got.present) { const sel = await c.pick(); if (!sel) continue; ask = { present: sel.id }; echo = tr('talk.shown', sel.name); face = 'normal'; closeUp(c.picture(sel.id), sel.name, { ms: 1100, away: 'them' }); }
-      else if (got.text) { ask = { text: got.text }; echo = got.text; face = 'normal'; } else { ask = { topic: got.topic }; echo = c.says ? got.label : null; }
+      else if (got.text) { ask = { text: got.text, ...(odd && { odd: odd.id }) }; echo = got.text; face = 'normal'; } else { ask = { topic: got.topic }; echo = c.says ? got.label : null; }
       setBusy(true); let r;
       try { r = await hear(c.send(ask), echo, face, () => mull(id, name)); }
       catch (e) { setBusy(false); sfx.deny(); toast(e.message, 'warn'); await first(c.greeting); if (got.text) freeInput.value = got.text; continue; }
@@ -541,6 +544,14 @@ export async function converse(c) {
       for (const l of r.lines) await speakLines(id, name, [l.text], l.face);
       if (r.mine) await speakLines(id, name, [{ text: r.mine }], 0);
       c.after?.(r); jot(r.noted); event = r.event;
+      if (event) break;
+      if (odd && (r.hit || r.contradiction || r.clue)) { odd = null; if (r.hit) await inside(tr('odd.hit')); }
+      else if (ask.odd) await inside(tr(off++ % 2 ? 'odd.off2' : 'odd.off'));
+      else if (r.odd && !odd) {                              // 방금 그 말이 이상하게 들렸다. 무엇이 이상한지는 내가 생각한다
+        await inside(tr('odd.feel')); el.classList.add('answer', 'stay');
+        const more = await topicMenu(['more', 'skip'].map((k) => ({ id: k, label: tr(`odd.${k}`) }))); el.classList.remove('answer', 'stay');
+        if (more?.topic === 'more') { odd = r.odd; off = 0; }
+      }
     }
   } finally {
     extraPick = null; setBusy(false); el.classList.remove('plain'); sfx.close(); close();

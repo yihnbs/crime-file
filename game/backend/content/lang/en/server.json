@@ -168,6 +168,7 @@
  "w.showed": "(Shows {name})",
  "w.knows": "[Things you are already ready to say. Use one, in your own words, only when it connects to what was asked. If it doesn't connect, leave it out. If you told one that starts with a (name), put that name in reveals]\n{list}",
  "w.kept": "[Things you will tell separately when asked. If the question is exactly about one of these, just put its (name) in reveals. Do not make up what it says in your answer]\n{list}",
+ "w.odd": "[What is bothering {me}] Of what you just said, this strikes {me} as odd: {about}\nIf {me}'s words this time ask about or point at exactly this, put {id} in reveals. If they ask about something else, leave it out and answer only what was asked.",
  "w.deep": "[Things you have told no one yet. If the question touches one of these, open up about it in your own words. If it doesn't, don't bring it up and don't hint that you are hiding anything]\n{list}",
  "w.asked": "(Asks about: {label})",
  "det.system": [

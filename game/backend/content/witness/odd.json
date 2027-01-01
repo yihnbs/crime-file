@@ -1,0 +1,26 @@
+{
+  "doyun": [
+    {"id": "passing", "lie": "doyun_night", "key": "@", "about": "@", "say": "@", "lines": [[1, "@"], [2, "@"]], "testimony": "@"},
+    {"id": "stairs", "key": "@", "about": "@", "say": "@", "lines": [[1, "@"], [2, "@"]], "testimony": "@"},
+    {"id": "after", "key": "@", "about": "@", "say": "@", "lines": [[1, "@"], [2, "@"]], "testimony": "@"}
+  ],
+  "sera": [
+    {"id": "asleep", "lie": "sera_sleep", "key": "@", "about": "@", "say": "@", "lines": [[1, "@"], [1, "@"]], "testimony": "@"},
+    {"id": "onpurpose", "key": "@", "about": "@", "say": "@", "lines": [[2, "@"], [2, "@"]], "testimony": "@"},
+    {"id": "sorry", "key": "@", "about": "@", "say": "@", "lines": [[2, "@"], [1, "@"]], "testimony": "@"}
+  ],
+  "mansu": [
+    {"id": "last", "lie": "mansu_last", "key": "@", "about": "@", "say": "@", "lines": [[1, "@"], [1, "@"]], "testimony": "@"},
+    {"id": "fine", "lie": "mansu_rail", "key": "@", "about": "@", "say": "@", "lines": [[1, "@"], [2, "@"]], "testimony": "@"},
+    {"id": "living", "key": "@", "about": "@", "say": "@", "lines": [[2, "@"], [0, "@"]], "testimony": "@"}
+  ],
+  "sunja": [
+    {"id": "quiet", "key": "@", "about": "@", "say": "@", "lines": [[1, "@"], [2, "@"]], "testimony": "@"},
+    {"id": "thrown", "key": "@", "about": "@", "say": "@", "lines": [[1, "@"], [2, "@"]], "testimony": "@"},
+    {"id": "neither", "key": "@", "about": "@", "say": "@", "lines": [[0, "@"], [1, "@"]], "testimony": "@"}
+  ],
+  "det": [
+    {"id": "ownwords", "key": "@", "about": "@", "say": "@", "lines": [[1, "@"], [0, "@"]], "testimony": "@"},
+    {"id": "confession", "key": "@", "about": "@", "say": "@", "lines": [[2, "@"], [0, "@"]], "testimony": "@"}
+  ]
+}
