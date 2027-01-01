@@ -349,10 +349,13 @@ class Witness:
     def sounds_odd(self, s: GameState, npc: str, lines: list[dict]) -> dict | None:
         """방금 한 말에 이상하게 들리는 데가 있나. 무엇이 이상한지는 안 알려 준다. 파고들어 들은 말은 다시 안 뜨고, 넘긴 말은 한 번 더 뜬다"""
         seen = s.flags.setdefault("odd", {})
+        if s.flags.pop("odd_rest", None):                      # 방금 떴으면 바로 다음 대답에는 안 뜬다. 같은 질문을 돌아가며 할 때마다 뜨면 뻔해진다
+            return None
         for o in self.odd.get(npc, []):
             said = next((l["text"] for l in lines if re.search(o["key"], l["text"], re.I)), None)
             if said and seen.get(o["id"], 0) < 2 and o.get("lie") not in s.npc[npc].contradicted:
                 seen[o["id"]] = seen.get(o["id"], 0) + 1
+                s.flags["odd_rest"] = True
                 return {"id": o["id"], "text": said}           # text: 묻는 동안 화면에 남겨 둘 그 말
         return None
 

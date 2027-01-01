@@ -44,7 +44,7 @@
  "mansu.fine.key": "(railing|it).* (was|is) fine",
  "mansu.fine.about": "Says the railing was fine. How he knows, why someone fell if it was fine, why he changes the subject",
  "mansu.fine.say": "how.*know|why.*(fall|fell|bent|subject)|really|check|when.*(see|look)|bent|loose|shak",
- "mansu.fine.lines.0.1": "It was, I tell you. I gave it a shake every time I went by.",
+ "mansu.fine.lines.0.1": "I gave it a shake every time I went by, didn't I.",
  "mansu.fine.lines.1.1": "...No, it's just a habit. If I see a thing, my hand goes to it.",
  "mansu.fine.testimony": "Mr. Kang: \"I gave the railing a shake every time I went by.\"",
  "mansu.living.key": "(the living|living).*eat",

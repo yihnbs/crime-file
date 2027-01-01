@@ -512,6 +512,8 @@ def test_an_odd_line_can_be_dug_into_in_my_own_words(play):
     assert not off.get("hit") and not off.get("odd")
     hit = play("talk", npc="doyun", text="왜 하필 계단이야?", odd="stairs")
     assert hit["hit"] and hit["noted"] == ["w_doyun_odd_stairs"]
+    assert not play("talk", npc="sera", topic="night").get("odd")      # 연달아 뜨지 않는다
+    assert play("talk", npc="sera", topic="night").get("odd")["id"] == "asleep"
     assert not play("talk", npc="doyun", text="계단이 왜?", odd="passing").get("hit")      # 아직 안 들은 말은 못 짚는다
 
 
