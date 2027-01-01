@@ -430,7 +430,7 @@
  "mansu.topics.roof.label": "The roof door",
  "mansu.topics.roof.prompt": "whether the roof door was locked, and who has the key",
  "mansu.topics.roof.lines.0.1": "I know I locked that roof door. It's a strange thing.",
- "mansu.topics.roof.lines.1.1": "The key? Just this one. It's never left my waist.",
+ "mansu.topics.roof.lines.1.1": "And this is the only key. It's never left my waist.",
  "mansu.topics.roof.re.0.1": "This is the only key, I told you.",
  "mansu.topics.night.label": "Mr. Kang, that night",
  "mansu.topics.night.prompt": "when you went up to the roof that night, and where you were",
