@@ -20,6 +20,8 @@
  "balloons.name": "Balloons",
  "balloons.text": "'Congratulations on the IPO' balloons. Behind them, half hidden, is the notice I put up when I came to give a lecture last month. Only one line shows.\n'If something seems off, call me. I answer the phone myself until 12 midnight.' ...So that's why the call came to me.",
  "server_door.name": "Server Room",
+ "server_door.again.0.text": "Moon Jiho doesn't take his eyes off the monitor.",
+ "server_door.again.1.text": "I already told you everything. I finished at 10:30 and went straight home.",
  "server_door.then.0.text": "A man in red headphones turns around. Moon Jiho, development team lead.",
  "server_door.then.1.text": "What were you doing last night?",
  "server_door.then.2.text": "Last night? Server expansion, until 10:30.",

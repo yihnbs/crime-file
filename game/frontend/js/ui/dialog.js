@@ -549,7 +549,7 @@ export async function converse(c) {
       if (odd && (r.hit || r.contradiction || r.clue)) { odd = null; if (r.hit) await inside(tr('odd.hit')); }
       else if (ask.odd) await inside(tr(off++ % 2 ? 'odd.off2' : 'odd.off'));
       else if (r.odd && !odd) {                              // 방금 그 말이 이상하게 들렸다. 무엇이 이상한지는 내가 생각한다
-        await inside(tr('odd.feel')); el.classList.add('answer', 'stay');
+        await inside(tr('odd.feel', r.odd.text)); el.classList.add('answer', 'stay');
         const more = await topicMenu(['more', 'skip'].map((k) => ({ id: k, label: tr(`odd.${k}`) }))); el.classList.remove('answer', 'stay');
         if (more?.topic === 'more') { odd = r.odd; off = 0; }
       }

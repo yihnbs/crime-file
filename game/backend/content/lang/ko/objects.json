@@ -20,6 +20,8 @@
  "balloons.name": "풍선",
  "balloons.text": "'상장 축하' 풍선. 뒤에 지난달 내가 강의하러 왔다가 붙인 안내문이 가려 있다. 한 줄만 보인다.\n'이상하면 전화 주세요. 밤 12시까지 제가 직접 받습니다.' …그래서 나한테 걸었구나.",
  "server_door.name": "서버실",
+ "server_door.again.0.text": "문지호는 모니터에서 눈을 떼지 않는다.",
+ "server_door.again.1.text": "아까 말씀드린 게 다예요. 10시 반에 일을 마치고 바로 집에 갔어요.",
  "server_door.then.0.text": "빨간 헤드폰을 쓴 남자가 돌아본다. 개발팀장 문지호.",
  "server_door.then.1.text": "어젯밤에는 뭐 하셨어요?",
  "server_door.then.2.text": "어젯밤요? 10시 반까지 서버 증설요.",
