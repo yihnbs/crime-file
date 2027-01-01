@@ -366,10 +366,10 @@ class Witness:
             return out
         if asked and not self.agent.health.on:             # AI 가 없으면 따져 물은 데 대한 대답을 적어 두기만 한다
             return out | {"lines": [{"face": 0, "text": self.case["reply"]["told"]}]}
-        extra = think = None
+        extra, think = self.knows(s, npc), None
         if npc == "det":
             s.npc["det"].trust = self.det.file(s.sid)["belief"]
-            extra = self.det.mind(s)
+            extra += self.det.mind(s)
             if self.agent.health.on:                       # 바로 답하지 않고, 도구로 확인하고 나서 답한다
                 think = self.det.talk(s, text, present)
                 extra += think.brief()
@@ -396,6 +396,16 @@ class Witness:
         """다른 사람에게 들은 말을 옮겼나"""
         return next((c for c in self.cast[npc].get("cites", []) if c["breaks"] not in s.npc[npc].contradicted
                      and self._past(s, c["after"]) and re.search(c["say"], text, re.I)), None)
+
+    def knows(self, s: GameState, npc: str) -> list[str]:
+        """AI 가 답할 때 더 보는 것: 이럴 때 이 사람은 이렇게 받는다, 지금 물으면 들려줄 화제의 대사. 아직 안 준 단서가 걸린 화제는 뺀다"""
+        ch, rows = self.cast[npc], []
+        open_ = {t["id"] for t in self.topics(s, npc, past=True)}
+        for t in ch["topics"]:
+            if t["id"] in open_ and t["lines"] and (not t.get("clue") or t["clue"] in s.clues):
+                then = t.get("then")
+                rows.append(f"- {t['label']}: " + " ".join(x for _, x in (then if then and self._past(s, then["after"]) else t)["lines"]))
+        return [tr("npc.ways", list="\n".join(f"- {w}" for w in ch["ways"]))] + ([tr("w.knows", list="\n".join(rows))] if rows else [])
 
     def _same_topic(self, s: GameState, npc: str, text: str) -> str | None:
         """직접 친 말이 아직 안 들은 화제를 묻는 것이면 그 화제. 이미 들은 얘기는 AI 가 이어서 답한다"""

@@ -89,7 +89,7 @@ def aide(data: dict, content: Content, s: GameState, npc: str) -> dict:
     touchy = [r["text"] for r in p["touchy"] if days.holds(r["when"], s)]
     day = tr(f"npc.aide.day{min(s.day, 3)}")
     return {**{k: p[k] for k in ("speech_style", "tells", "evade", "unknown", "press", "motifs")}, "id": npc, "name": x["name"], "role": x["role"],
-            "persona": "\n".join([day, *p["persona"], *touchy]), "emotions": ["normal"], "belief_weight": 0,
+            "persona": "\n".join([day, *p["persona"], *touchy, tr("npc.ways", list="\n".join(f"- {w}" for w in p["ways"]))]), "emotions": ["normal"], "belief_weight": 0,
             "facts": [{"id": i, "text": text, "reveal": {"always": True}} for i, text in rows if text] + [{"id": "hidden", "text": "", "keywords": [], "reveal": {"never": True}}],
             "lies": [], "topics": [], "broken": [], "offtopic": [p["offtopic"]], "deflects": x["blank"], "scripted": {"greeting": said(x["greet"]), "night": said(x["greet"]), "fallback": x["blank"][0], "deflect": x["blank"][-1]},
             "memories": [{"text": m, "importance": 2, "belief_align": 0} for m in p["memories"]]}

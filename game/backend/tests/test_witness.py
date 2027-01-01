@@ -422,3 +422,15 @@ def test_a_chapter_knows_when_there_is_nothing_left(play):
     r = play("look", spot="w_window")
     assert r["state"]["enough"] == "all"
     assert play("next", n=3)["state"]["enough"] == ""                    # 4장은 저절로 안 끝난다
+
+
+def test_ai_knows_what_the_person_would_say_but_not_the_clue(tmp_path, mem):
+    """AI 에게 그 사람의 성격과 지금 들려줄 화제의 대사를 준다. 아직 안 준 단서가 걸린 대사는 빼고, 안 열린 화제도 뺀다"""
+    w = Witness(Store(tmp_path / "t.db"), mem, MockLLM())
+    s = w.new()
+    s.flags |= {"chapter": 2, "ch2": True}
+    knows = lambda n: "\n".join(w.knows(s, n))      # noqa: E731
+    assert w.cast["sunja"]["ways"][1] in knows("sunja") and "'놔!'" not in knows("sunja")
+    s.clues.append("FIGHT")
+    assert "'놔!'" in knows("sunja")
+    assert "안 만났어" in knows("doyun") and "지하 계단" not in knows("doyun")

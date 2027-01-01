@@ -156,6 +156,7 @@
  "w.near": "It's hazy. I can almost catch it.",
  "w.none": "Nothing comes to mind.",
  "w.showed": "(Shows {name})",
+ "w.knows": "[Things you are already ready to say. Use one, in your own words, only when it connects to what was asked. If it doesn't connect, leave it out]\n{list}",
  "w.asked": "(Asks about: {label})",
  "det.system": [
   "You are Min Sanghyeok (38), the detective in the mystery game \"The Witness Who Forgot\". Jung Dain (21) fell from the roof of her building and died, and Han Yeoreum (21, a female university student) was found collapsed on that roof. Yeoreum says she has no memory. The player is Yeoreum.",
