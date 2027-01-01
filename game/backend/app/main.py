@@ -564,7 +564,7 @@ def create_app(content: Content | None = None, store: Store | None = None, memor
         if req.npc not in content.characters and req.npc not in content.extras:
             raise HTTPException(404, tr("err.no_person"))
         waiting.pop(req.sid, None)
-        x = moves.decide(moves.side(content, s), req.npc, req.near, llm, health)
+        x = moves.decide(moves.side(content, s), req.npc, req.near, llm, health, memory)
         if x:
             waiting[req.sid] = x
         return {"who": x["to"] if x and x.get("line") else None, "some": bool(x), "ai": health.public()}

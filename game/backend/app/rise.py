@@ -1,6 +1,6 @@
 """마지막 저녁상 (수상한 마을 넷째 밤). 내가 친 말을 듣고 여섯 사람이 저마다 일어설지 말지를 스스로 정한다.
 
-사람마다 AI 를 따로 부른다. 저마다 제 성격, 걸리는 것, 이 손님과 나눈 말, VectorDB 서랍에서 떠올린 기억만 보고 정한다. 남의 속마음은 모른다.
+사람마다 에이전트가 하나씩 돈다. 제 기억을 뒤질지(VectorDB 서랍), 이 손님과 나눈 말을 되짚을지, 상에 앉은 이웃이 한 말을 살필지, 바로 정할지를 저마다 고르고, 본 것이 모자라면 더 본다. 남의 속마음은 모른다.
 몇 명이 일어섰는지로 그 밤과 결말이 갈린다 (days.json 의 stand_is: many · few · none). 범인과 지안이 있는 곳은 안 바뀐다.
 AI 가 꺼져 있으면 이 장면은 안 나오고(rise 깃발이 없다) 정해진 이야기로 간다. 도중에 다 끊겨도 그렇다.
 
@@ -19,8 +19,17 @@ from .state import GameState
 
 WAIT = 30.0                         # 한 사람을 기다리는 시간. 한 번 더 해 보므로 반씩이다
 ORDER = {"up": 0, "wait": 1, "no": 2}
-SHAPE = {"type": "object", "properties": {"why": {"type": "string"}, "choice": {"type": "string", "enum": ["일어선다", "망설인다", "안 간다"]}, "line": {"type": "string"}},
-         "required": ["why", "choice", "line"], "additionalProperties": False}
+LOOKS, TURNS = 2, 4                  # 한 사람이 몇 번까지 살피나, AI 를 몇 번까지 부르나
+_text = {"type": "string"}
+
+
+def _tool(name: str, props: dict) -> dict:
+    return {"name": name, "strict": True, "description": book()["tools"][name], "input_schema": {"type": "object", "properties": props, "required": list(props), "additionalProperties": False}}
+
+
+def _tools() -> list[dict]:
+    look = {"query": _text, "why": _text}
+    return [_tool("recall", look), _tool("our_talk", look), _tool("look_around", {"why": _text}), _tool("decide", {"why": _text, "choice": {"type": "string", "enum": list(book()["choices"])}, "line": _text})]
 
 
 def book() -> dict:
@@ -29,7 +38,7 @@ def book() -> dict:
 
 def open_(s: GameState, llm, health) -> None:
     """어디를 열지 고른 바로 뒤. 이 장면을 할 수 있으면 깃발을 세운다"""
-    if s.flags.get("v4_who") == "hyesuk" and s.flags.get("v4_spot") == "yard" and now.get() == BASE and health.on and hasattr(llm, "judge") and s.flags.get("ai_calls", 0) + 20 <= GAME_CALLS:
+    if s.flags.get("v4_who") == "hyesuk" and s.flags.get("v4_spot") == "yard" and now.get() == BASE and health.on and hasattr(llm, "investigate") and s.flags.get("ai_calls", 0) + 6 * TURNS <= GAME_CALLS:
         s.flags |= {"rise": True, "stand": [], "rise_left": book()["chances"]}
 
 
@@ -49,18 +58,16 @@ def _names(ids: list[str], josa: str) -> str:
 def _system(s: GameState, npc: str) -> str:
     """이 사람의 칸. 그 판에서 실제로 나눈 말이 들어간다"""
     data, p, me = book(), book()["people"][npc], read("village/minds")["people"][npc]
-    talk = s.flags.get("ai_talk", {}).get(npc, {}).get("history", [])[-10:]
     told = npc in s.flags.get("jian", [])
     shy = not told and npc not in s.flags.get("inner", []) and not s.flags.get("rise_log")      # 첫 부탁에는 속사정을 안 흘린다. 미리 친해져서 들은 사람이 앞서 간다
     return "\n\n".join(filter(None, [
         f"너는 시골 마을 사람 {me['name']}이다. {me['role']}. {me['persona']}", f"말투: {me['speech_style']}", data["scene"],
         f"너에게 걸리는 것: {p['stuck']}", f"네가 아끼는 얘기: {p['move']}" + (" 이 얘기는 네가 소담에게 직접 들려줬다." if told else ""),
-        "사흘 동안 소담과 나눈 말:\n" + "\n".join(f"- {r['who']}: {r['text']}" for r in talk) if talk else "소담과는 거의 얘기해 본 적이 없다. 그래서 아직 서먹하다.",
         read("village/jian")["heart"][mood]["table"] if (mood := village_minds.heart(s, npc)) else "",
         f"너는 소담에게만 이 얘기를 털어놓았다: \"{jian.book()[npc]['inner']['line']}\" 소담이 그 마음을 알아주는 말을 하면 크게 움직인다." if npc in s.flags.get("inner", []) else "", "정하는 법:\n" + "\n".join(f"- {r}" for r in data["rules"]), data["say"].format(no=data["shy"].format(dodge=p["dodge"]) if shy else data["leak"])]))
 
 
-def _prompt(s: GameState, npc: str, text: str, memories: list[str]) -> str:
+def _prompt(s: GameState, npc: str, text: str) -> str:
     log, names = s.flags.get("rise_log", []), read("village/minds")["people"]
     past = [f"- 소담: \"{r['text']}\" → 너: \"{r['said'][npc]['line']}\"" for r in log if npc in r["said"]]
     mood = log[-1]["said"][npc]["mood"] if past else "wait"
@@ -68,8 +75,7 @@ def _prompt(s: GameState, npc: str, text: str, memories: list[str]) -> str:
     up = [names[n]["name"] for n in s.flags["stand"]]
     return "\n\n".join(filter(None, [
         "이 저녁상에서 앞서 오간 말:\n" + "\n".join(past) if past else "", "이미 일어선 사람: " + ", ".join(up) if up else "아직 아무도 안 일어섰다.",
-        "방금 들은 말에 떠오른 네 기억:\n" + "\n".join(f"- {m}" for m in memories) if memories else "",
-        f"지금 네 마음: {word}", f"소담이 여섯 사람 앞에서 한 말: \"{text}\"", "너는 어떻게 하나. why, choice, line 을 정해라."]))
+        f"지금 네 마음: {word}", f"소담이 여섯 사람 앞에서 한 말: \"{text}\"", book()["ask"].format(looks=LOOKS)]))
 
 
 def _recall(s: GameState, npc: str, text: str, memory) -> list[str]:
@@ -87,17 +93,52 @@ def _clean(line: str) -> str:
     return line
 
 
+def _talk(s: GameState, npc: str) -> str:
+    """사흘 동안 이 손님과 나눈 말"""
+    rows = s.flags.get("ai_talk", {}).get(npc, {}).get("history", [])[-10:]
+    return "\n".join(f"- {r['who']}: {r['text']}" for r in rows) or "소담과는 거의 얘기해 본 적이 없다. 그래서 아직 서먹하다."
+
+
+def _around(s: GameState, npc: str) -> str:
+    """상에서 들린 말과 보이는 모습. 속마음(why)은 안 나온다"""
+    names, log = read("village/minds")["people"], s.flags.get("rise_log", [])
+    last = {n: r["said"][n]["line"] for r in log for n in r["said"] if n != npc}
+    return "\n".join(f"- {names[n]['name']}: {'일어서 있다' if n in s.flags['stand'] else '앉아 있다'}" + (f". 아까 한 말: \"{last[n]}\"" if n in last else "") for n in book()["people"] if n != npc)
+
+
 def _decide(s: GameState, npc: str, text: str, llm, memory) -> dict:
-    """한 사람이 정한다. 말만 어긋났으면 정한 것은 그대로 두고 미리 써 둔 말로 바꾼다"""
-    start, data = time.monotonic(), book()
-    seen = _recall(s, npc, text, memory)
-    got = json.loads(llm.judge(_system(s, npc), _prompt(s, npc, text, seen), SHAPE, WAIT))
-    mood = data["choices"][got["choice"]]
+    """한 사람이 살피고 정한다. 말만 어긋났으면 한 번 다시 말하게 하고, 또 어긋나면 정한 것은 그대로 두고 미리 써 둔 말로 바꾼다"""
+    start, data, got, steps = time.monotonic(), book(), {}, []
+
+    def use(name: str, args: dict) -> tuple[str, bool]:
+        out, wrong = "", False
+        if name == "decide":
+            try:
+                got.update(why=args["why"], mood=data["choices"][args["choice"]], line=_clean(args["line"]))
+                out = "ok"
+            except LLMError:
+                if any(x["tool"] == "decide" for x in steps):
+                    got.update(line=data["people"][npc]["lines"][got["was"]], mood=got["was"])
+                else:
+                    got.update(was=data["choices"][args["choice"]], why=args["why"])
+                    out, wrong = data["bad"], True
+        elif sum(x["tool"] != "decide" for x in steps) >= LOOKS:
+            out, wrong = data["enough"], True
+        elif name == "recall":
+            out = "\n".join(f"- (m{i}) {m}" for i, m in enumerate(_recall(s, npc, args["query"], memory), 1)) or data["nothing"]
+        else:
+            out = _talk(s, npc) if name == "our_talk" else _around(s, npc)
+        steps.append({"tool": name, "at": round(time.monotonic() - start, 2), "input": args, "wrong": wrong, "result": out})
+        return out or "ok", wrong
+
+    calls = []
     try:
-        line = _clean(got["line"])
+        llm.investigate(_system(s, npc), _prompt(s, npc, text), _tools(), use, lambda: "line" in got, TURNS, data["enough"], data["enough"], until=start + WAIT, watch=lambda *a: calls.append(a))
     except LLMError:
-        line = data["people"][npc]["lines"][mood]
-    return {"mood": mood, "line": line, "why": got["why"], "seen": seen, "sec": round(time.monotonic() - start, 2)}
+        if "was" not in got:
+            raise
+        got.update(line=data["people"][npc]["lines"][got["was"]], mood=got["was"])      # 마음은 정했는데 말을 못 고쳤다
+    return {"mood": got["mood"], "line": got["line"], "why": got["why"], "steps": steps, "calls": len(calls), "sec": round(time.monotonic() - start, 2)}
 
 
 def _each(jobs: list, run) -> list:
@@ -114,11 +155,10 @@ def _each(jobs: list, run) -> list:
 
 def _trace(path, s: GameState, npc: str, text: str, got: dict, model) -> None:
     """AI 생각 과정 화면(app/mind.py)이 읽는 기록에 한 줄"""
-    steps = [{"tool": "recall", "at": 0, "input": {"query": text, "why": "이 말에 무엇이 떠오르나"}, "wrong": False, "result": "[내 기억]\n" + "\n".join(f"- (m{i}) {m}" for i, m in enumerate(got["seen"], 1))}] if got["seen"] else []
-    steps.append({"tool": "reply", "at": got["sec"], "input": {"line": got["line"], "thought": got["why"]}, "wrong": False, "result": ""})
+    steps = [x if x["tool"] != "decide" else x | {"tool": "reply", "input": {"line": got["line"], "thought": got["why"]}} for x in got["steps"]]
     word = {v: k for k, v in book()["choices"].items()}[got["mood"]]
     row = {"at": time.strftime("%Y-%m-%d %H:%M:%S"), "sid": s.sid, "lang": now.get(), "day": s.day, "npc": npc, "name": read("village/minds")["people"][npc]["name"], "asked": text, "truth": {"lie": False}, "steps": steps, "caught": [],
-           "line": f"[{word}] {got['line']}", "action": "rise", "why": got["why"], "model": model, "ai_calls": 1, "tokens": {}, "cost": None, "sec": got["sec"]}
+           "line": f"[{word}] {got['line']}", "action": "rise", "why": got["why"], "model": model, "ai_calls": got["calls"], "tokens": {}, "cost": None, "sec": got["sec"]}
     try:
         with path.open("a", encoding="utf-8") as f:
             f.write(json.dumps(row, ensure_ascii=False) + "\n")
@@ -130,8 +170,8 @@ def ask(s: GameState, llm, health, memory=None, trace=None) -> None:
     """내가 한 말에 아직 앉아 있는 사람들이 저마다 답한다"""
     f, data = s.flags, book()
     text, sitting = f["wrote"].get("rise") or "…", [n for n in data["people"] if n not in f["stand"]]
-    f["ai_calls"] = f.get("ai_calls", 0) + len(sitting)
     got = dict(zip(sitting, _each(sitting, lambda n: _decide(s, n, text, llm, memory))))
+    f["ai_calls"] = f.get("ai_calls", 0) + sum(1 if isinstance(g, Exception) else g["calls"] for g in got.values())
     rows = f.setdefault("rows", {})
     if all(isinstance(g, Exception) for g in got.values()):      # AI 가 끊겼다. 정해진 이야기로 간다
         health.lost(next(iter(got.values())))
@@ -144,7 +184,7 @@ def ask(s: GameState, llm, health, memory=None, trace=None) -> None:
     for n, g in got.items():
         if isinstance(g, Exception):
             mood = log[-1]["said"][n]["mood"] if log and n in log[-1]["said"] else "wait"
-            got[n] = {"mood": mood, "line": data["people"][n]["lines"][mood], "why": "", "seen": [], "sec": 0}
+            got[n] = {"mood": mood, "line": data["people"][n]["lines"][mood], "why": ""}
         elif trace:
             _trace(trace, s, n, text, g, getattr(llm, "model", None))
     log.append({"text": text, "said": {n: {"mood": g["mood"], "line": g["line"]} for n, g in got.items()}})

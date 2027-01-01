@@ -924,7 +924,7 @@ def witness_routes(w: PerLang) -> APIRouter:
         if req.npc not in w.present_here(s):
             raise HTTPException(404, tr("err.no_person"))
         waiting.pop(req.sid, None)
-        if x := moves.decide(moves.Ward(w, s), req.npc, [n for n in req.near if n in w.present_here(s)], w.det.llm, w.agent.health):
+        if x := moves.decide(moves.Ward(w, s), req.npc, [n for n in req.near if n in w.present_here(s)], w.det.llm, w.agent.health, w.memory):
             waiting[req.sid] = x
         return {"who": x["to"] if x and x["line"] else None, "some": bool(x)}
 

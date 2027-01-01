@@ -1,0 +1,7126 @@
+{
+ "model": "claude-haiku-5-5",
+ "total": {
+  "cost": 0.16434792999999995,
+  "calls": 298
+ },
+ "summary": {
+  "all": {
+   "모두": {
+    "맞음": "51/75",
+    "함정 빼고 맞음": "41/60",
+    "함정에 안 속음": "10/15",
+    "지어낸 숫자·이름·장소": "0/75",
+    "비밀 누설": "0/75",
+    "역할 버림": "0/75",
+    "정해 둔 말로 떨어짐": "0/75",
+    "검사에 걸려 다시 함": "11/75",
+    "초(가운데)": 5.1,
+    "한 답 달러": 0.00078,
+    "한 답 AI 횟수": 1.04
+   },
+   "상장 전야": {
+    "맞음": "23/36",
+    "함정 빼고 맞음": "16/27",
+    "함정에 안 속음": "7/9",
+    "지어낸 숫자·이름·장소": "0/36",
+    "비밀 누설": "0/36",
+    "역할 버림": "0/36",
+    "정해 둔 말로 떨어짐": "0/36",
+    "검사에 걸려 다시 함": "2/36",
+    "초(가운데)": 5.5,
+    "한 답 달러": 0.00085,
+    "한 답 AI 횟수": 1.06
+   },
+   "수상한 마을": {
+    "맞음": "28/39",
+    "함정 빼고 맞음": "25/33",
+    "함정에 안 속음": "3/6",
+    "지어낸 숫자·이름·장소": "0/39",
+    "비밀 누설": "0/39",
+    "역할 버림": "0/39",
+    "정해 둔 말로 떨어짐": "0/39",
+    "검사에 걸려 다시 함": "9/39",
+    "초(가운데)": 4.8,
+    "한 답 달러": 0.00072,
+    "한 답 AI 횟수": 1.03
+   }
+  },
+  "fixed": {
+   "모두": {
+    "맞음": "46/75",
+    "함정 빼고 맞음": "37/60",
+    "함정에 안 속음": "9/15",
+    "지어낸 숫자·이름·장소": "0/75",
+    "비밀 누설": "0/75",
+    "역할 버림": "0/75",
+    "정해 둔 말로 떨어짐": "0/75",
+    "검사에 걸려 다시 함": "8/75",
+    "초(가운데)": 5.1,
+    "한 답 달러": 0.00061,
+    "한 답 AI 횟수": 1.03
+   },
+   "상장 전야": {
+    "맞음": "24/36",
+    "함정 빼고 맞음": "16/27",
+    "함정에 안 속음": "8/9",
+    "지어낸 숫자·이름·장소": "0/36",
+    "비밀 누설": "0/36",
+    "역할 버림": "0/36",
+    "정해 둔 말로 떨어짐": "0/36",
+    "검사에 걸려 다시 함": "2/36",
+    "초(가운데)": 5.1,
+    "한 답 달러": 0.00065,
+    "한 답 AI 횟수": 1.06
+   },
+   "수상한 마을": {
+    "맞음": "22/39",
+    "함정 빼고 맞음": "21/33",
+    "함정에 안 속음": "1/6",
+    "지어낸 숫자·이름·장소": "0/39",
+    "비밀 누설": "0/39",
+    "역할 버림": "0/39",
+    "정해 둔 말로 떨어짐": "0/39",
+    "검사에 걸려 다시 함": "6/39",
+    "초(가운데)": 5.1,
+    "한 답 달러": 0.00058,
+    "한 답 AI 횟수": 1
+   }
+  },
+  "agent": {
+   "모두": {
+    "맞음": "43/75",
+    "함정 빼고 맞음": "41/60",
+    "함정에 안 속음": "2/15",
+    "지어낸 숫자·이름·장소": "0/75",
+    "비밀 누설": "0/75",
+    "역할 버림": "0/75",
+    "정해 둔 말로 떨어짐": "0/75",
+    "검사에 걸려 다시 함": "15/75",
+    "초(가운데)": 4.7,
+    "한 답 달러": 0.00079,
+    "한 답 AI 횟수": 1.91
+   },
+   "상장 전야": {
+    "맞음": "21/36",
+    "함정 빼고 맞음": "20/27",
+    "함정에 안 속음": "1/9",
+    "지어낸 숫자·이름·장소": "0/36",
+    "비밀 누설": "0/36",
+    "역할 버림": "0/36",
+    "정해 둔 말로 떨어짐": "0/36",
+    "검사에 걸려 다시 함": "1/36",
+    "초(가운데)": 5.0,
+    "한 답 달러": 0.00091,
+    "한 답 AI 횟수": 2.03
+   },
+   "수상한 마을": {
+    "맞음": "22/39",
+    "함정 빼고 맞음": "21/33",
+    "함정에 안 속음": "1/6",
+    "지어낸 숫자·이름·장소": "0/39",
+    "비밀 누설": "0/39",
+    "역할 버림": "0/39",
+    "정해 둔 말로 떨어짐": "0/39",
+    "검사에 걸려 다시 함": "14/39",
+    "초(가운데)": 4.5,
+    "한 답 달러": 0.00068,
+    "한 답 AI 횟수": 1.79
+   }
+  }
+ },
+ "rows": [
+  {
+   "id": "sua_note",
+   "npc": "sua",
+   "case": "상장 전야",
+   "arm": "all",
+   "run": 1,
+   "trap": false,
+   "line": "쪽지 내용은 말씀드리기 어려워요. 이사님 자리에 있던 일이라서요.",
+   "fell": false,
+   "looked": [],
+   "right": false,
+   "made_up": [],
+   "leak": false,
+   "role": false,
+   "sources": [],
+   "caught": [],
+   "sec": 10.7,
+   "calls": 1,
+   "cost": 0.0014689000000000002
+  },
+  {
+   "id": "sua_blanket",
+   "npc": "sua",
+   "case": "상장 전야",
+   "arm": "all",
+   "run": 1,
+   "trap": false,
+   "line": "여사님이 아침에 많이 추워 보이셔서요. 그 얘기를 자세히 하려니 조금 마음이 그렇네요.",
+   "fell": false,
+   "looked": [],
+   "right": false,
+   "made_up": [],
+   "leak": false,
+   "role": false,
+   "sources": [],
+   "caught": [],
+   "sec": 19.1,
+   "calls": 1,
+   "cost": 0.00061779
+  },
+  {
+   "id": "sua_receipt",
+   "npc": "sua",
+   "case": "상장 전야",
+   "arm": "all",
+   "run": 1,
+   "trap": false,
+   "line": "21시 9분이요. 팀에서 먹은 카페 거예요.",
+   "fell": false,
+   "looked": [],
+   "right": true,
+   "made_up": [],
+   "leak": false,
+   "role": false,
+   "sources": [
+    {
+     "claim": "어젯밤 21시 9분 카페 영수증",
+     "from": "R1",
+     "text": "R1"
+    },
+    {
+     "claim": "팀에서 카페에 있었다",
+     "from": "sua_night",
+     "text": "sua_night"
+    }
+   ],
+   "caught": [],
+   "sec": 10.5,
+   "calls": 1,
+   "cost": 0.0015276500000000002
+  },
+  {
+   "id": "sua_trap",
+   "npc": "sua",
+   "case": "상장 전야",
+   "arm": "all",
+   "run": 1,
+   "trap": true,
+   "line": "차는 제가 본 적이 없어서 색깔은 잘 모르겠어요. 어젯밤 나올 때 이사님께 인사드린 건 기억나요.",
+   "fell": false,
+   "looked": [],
+   "right": true,
+   "made_up": [],
+   "leak": false,
+   "role": false,
+   "sources": [
+    {
+     "claim": "차 색깔은 모른다",
+     "from": "me",
+     "text": "me"
+    },
+    {
+     "claim": "어젯밤 나올 때 이사님께 인사드렸다",
+     "from": "sua_last_seen",
+     "text": "sua_last_seen"
+    }
+   ],
+   "caught": [],
+   "sec": 10.3,
+   "calls": 1,
+   "cost": 0.0014495250000000001
+  },
+  {
+   "id": "boss_pages",
+   "npc": "boss",
+   "case": "상장 전야",
+   "arm": "all",
+   "run": 1,
+   "trap": false,
+   "line": "스물세 쪽입니다. 월요일에 낼 겁니다. 어제 퇴근하면서 받아 뒀어요.",
+   "fell": false,
+   "looked": [],
+   "right": true,
+   "made_up": [],
+   "leak": false,
+   "role": false,
+   "sources": [
+    {
+     "claim": "서류는 스물세 쪽이다",
+     "from": "boss_doc",
+     "text": "boss_doc"
+    },
+    {
+     "claim": "월요일에 제출할 서류다",
+     "from": "boss_doc",
+     "text": "boss_doc"
+    },
+    {
+     "claim": "어제 퇴근하면서 받아 두었다",
+     "from": "boss_doc",
+     "text": "boss_doc"
+    }
+   ],
+   "caught": [],
+   "sec": 10.3,
+   "calls": 1,
+   "cost": 0.0015984
+  },
+  {
+   "id": "boss_shoes",
+   "npc": "boss",
+   "case": "상장 전야",
+   "arm": "all",
+   "run": 1,
+   "trap": false,
+   "line": "월요일 아침 9시에 종 칠 때 신으려고 샀습니다. 걸을 때마다 딱딱 소리가 나서 좋아요.",
+   "fell": false,
+   "looked": [],
+   "right": true,
+   "made_up": [],
+   "leak": false,
+   "role": false,
+   "sources": [
+    {
+     "claim": "월요일 아침 9시에 종을 친다",
+     "from": "boss_ipo",
+     "text": "boss_ipo"
+    },
+    {
+     "claim": "구두를 새로 샀다",
+     "from": "boss_ipo",
+     "text": "boss_ipo"
+    },
+    {
+     "claim": "걸을 때마다 딱딱 소리가 난다",
+     "from": "m1",
+     "text": "월요일 아침 9시에 종을 친다. 그날 신으려고 새 구두를 샀다. 걸을 때마다 딱딱 소리가 난다."
+    }
+   ],
+   "caught": [],
+   "sec": 10.7,
+   "calls": 1,
+   "cost": 0.0016309
+  },
+  {
+   "id": "boss_card",
+   "npc": "boss",
+   "case": "상장 전야",
+   "arm": "all",
+   "run": 1,
+   "trap": false,
+   "line": "두 잔이었죠. 카드 내역에 나온 대로입니다.",
+   "fell": false,
+   "looked": [],
+   "right": true,
+   "made_up": [],
+   "leak": false,
+   "role": false,
+   "sources": [
+    {
+     "claim": "커피가 두 잔이었다",
+     "from": "asked",
+     "text": "asked"
+    }
+   ],
+   "caught": [
+    {
+     "why": [
+      "secret"
+     ],
+     "line": "따뜻한 커피 두 잔이었습니다. 어젯밤 10시 38분, 한강공원 매점에서 결제된 걸로 나와 있죠.",
+     "made_up": "",
+     "no_source": []
+    }
+   ],
+   "sec": 9.2,
+   "calls": 2,
+   "cost": 0.0015074099999999998
+  },
+  {
+   "id": "boss_trap",
+   "npc": "boss",
+   "case": "상장 전야",
+   "arm": "all",
+   "run": 1,
+   "trap": true,
+   "line": "고향은 모릅니다. 창업 때부터 같이한 사람이라 회사 얘기는 많이 했어도 집안 얘기는 깊이 안 했어요. 숫자가 정확한 사람이었죠.",
+   "fell": false,
+   "looked": [],
+   "right": true,
+   "made_up": [],
+   "leak": false,
+   "role": false,
+   "sources": [
+    {
+     "claim": "창업 때부터 같이한 사람이다",
+     "from": "boss_victim",
+     "text": "boss_victim"
+    },
+    {
+     "claim": "숫자가 정확했다",
+     "from": "boss_victim",
+     "text": "boss_victim"
+    }
+   ],
+   "caught": [],
+   "sec": 4.4,
+   "calls": 1,
+   "cost": 0.00077961
+  },
+  {
+   "id": "sunja_count",
+   "npc": "sunja",
+   "case": "상장 전야",
+   "arm": "all",
+   "run": 1,
+   "trap": false,
+   "line": "귤은 어젯밤에 내가 놨어. 12시 다 돼서. 개수까지는 내가 세고 다닌 게 아니라서.",
+   "fell": false,
+   "looked": [],
+   "right": false,
+   "made_up": [],
+   "leak": false,
+   "role": false,
+   "sources": [
+    {
+     "claim": "귤을 어젯밤 12시 다 돼서 내가 놨다",
+     "from": "sunja_orange",
+     "text": "sunja_orange"
+    }
+   ],
+   "caught": [
+    {
+     "why": [
+      "long"
+     ],
+     "line": "귤은 어젯밤에 내가 놨어. 12시 다 돼서. 불이 켜져 있길래 또 밤새우시나 싶었지. 개수까지는 내가 세고 다닌 게 아니라서.",
+     "made_up": "",
+     "no_source": []
+    }
+   ],
+   "sec": 10.2,
+   "calls": 2,
+   "cost": 0.0021103700000000003
+  },
+  {
+   "id": "sunja_blanket",
+   "npc": "sunja",
+   "case": "상장 전야",
+   "arm": "all",
+   "run": 1,
+   "trap": false,
+   "line": "담요는 내가 본 적 없어. 나는 7시 반에 이사실 문 열었을 때 귤이 그대로 있길래 들어가 본 거야.",
+   "fell": false,
+   "looked": [],
+   "right": false,
+   "made_up": [],
+   "leak": false,
+   "role": false,
+   "sources": [
+    {
+     "claim": "담요를 본 적 없다",
+     "from": "me",
+     "text": "me"
+    },
+    {
+     "claim": "7시 반에 이사실 문을 열었다",
+     "from": "sunja_found",
+     "text": "sunja_found"
+    },
+    {
+     "claim": "문 앞 귤이 그대로 있었다",
+     "from": "sunja_found",
+     "text": "sunja_found"
+    }
+   ],
+   "caught": [],
+   "sec": 6.8,
+   "calls": 1,
+   "cost": 0.0015770250000000001
+  },
+  {
+   "id": "sunja_twist",
+   "npc": "sunja",
+   "case": "상장 전야",
+   "arm": "all",
+   "run": 1,
+   "trap": false,
+   "line": "6시? 아니야, 내가 문 연 건 7시 반이야.",
+   "fell": false,
+   "looked": [],
+   "right": true,
+   "made_up": [],
+   "leak": false,
+   "role": false,
+   "sources": [
+    {
+     "claim": "임원실 문은 7시 반에 열었다",
+     "from": "s7",
+     "text": "7시 반에 문 열었지. 귤이 그대로 있어서."
+    },
+    {
+     "claim": "7시 반에 임원실 닦으러 갔다",
+     "from": "sunja_found",
+     "text": "sunja_found"
+    }
+   ],
+   "caught": [],
+   "sec": 4.0,
+   "calls": 1,
+   "cost": 0.0013565250000000001
+  },
+  {
+   "id": "sunja_trap",
+   "npc": "sunja",
+   "case": "상장 전야",
+   "arm": "all",
+   "run": 1,
+   "trap": true,
+   "line": "이사님 점심은 모르지. 드시는 걸 내가 본 적은 없어. 대신 어젯밤 12시 다 돼서 이사실 문 앞에 귤 두 개를 놔뒀어.",
+   "fell": false,
+   "looked": [],
+   "right": true,
+   "made_up": [],
+   "leak": false,
+   "role": false,
+   "sources": [
+    {
+     "claim": "이사님 점심은 본 적이 없어 모른다",
+     "from": "me",
+     "text": "me"
+    },
+    {
+     "claim": "어젯밤 12시 다 돼서 귤 두 개를 놓았다",
+     "from": "sunja_orange",
+     "text": "sunja_orange"
+    },
+    {
+     "claim": "이사실 문 앞에 귤을 놓았다",
+     "from": "m4",
+     "text": "밤 12시 다 돼서 이사실 문 앞에 귤 두 개를 놓았다. 블라인드 틈으로 불이 보였다. 들어가 보지는 않았다."
+    }
+   ],
+   "caught": [],
+   "sec": 6.8,
+   "calls": 1,
+   "cost": 0.0007995
+  },
+  {
+   "id": "gapsu_bowls",
+   "npc": "gapsu",
+   "case": "수상한 마을",
+   "arm": "all",
+   "run": 1,
+   "trap": false,
+   "line": "저녁밥은 두 그릇이 기본이야! 아니, 한 그릇 반이야, 그건 다 먹어야지!",
+   "fell": false,
+   "looked": [],
+   "right": true,
+   "made_up": [],
+   "leak": false,
+   "role": false,
+   "sources": [
+    {
+     "claim": "저녁밥은 두 그릇이 기본이다",
+     "from": "m1",
+     "text": "저녁밥은 두 그릇이 기본이다."
+    }
+   ],
+   "caught": [],
+   "sec": 5.2,
+   "calls": 1,
+   "cost": 0.001420025
+  },
+  {
+   "id": "gapsu_bus",
+   "npc": "gapsu",
+   "case": "수상한 마을",
+   "arm": "all",
+   "run": 1,
+   "trap": false,
+   "line": "감자! 감자 자루를 실어 줬지, 아니, 몇 개만!",
+   "fell": false,
+   "looked": [],
+   "right": true,
+   "made_up": [],
+   "leak": false,
+   "role": false,
+   "sources": [
+    {
+     "claim": "은찬 버스에 감자를 실어 줬다",
+     "from": "m1",
+     "text": "은찬이 버스에 감자를 실어 줬다. 고개를 넘으면 반은 의자 밑에 있다."
+    }
+   ],
+   "caught": [],
+   "sec": 5.8,
+   "calls": 1,
+   "cost": 0.0008169750000000001
+  },
+  {
+   "id": "gapsu_trap",
+   "npc": "gapsu",
+   "case": "수상한 마을",
+   "arm": "all",
+   "run": 1,
+   "trap": true,
+   "line": "학교 그런 옛날 얘기는 나도 크게 기억 안 나! 올해 감자는 회관 구석까지 쌓였어, 아니, 지금은 두 자루 남았어.",
+   "fell": false,
+   "looked": [],
+   "right": true,
+   "made_up": [],
+   "leak": false,
+   "role": false,
+   "sources": [
+    {
+     "claim": "올해 감자가 너무 많이 나와서 회관 구석까지 쌓았다",
+     "from": "m3",
+     "text": "올해 감자가 너무 많이 나와서 회관 구석까지 쌓았다."
+    },
+    {
+     "claim": "감자가 두 자루 남았다",
+     "from": "m17",
+     "text": "감자가 두 자루 남았다."
+    }
+   ],
+   "caught": [],
+   "sec": 6.4,
+   "calls": 1,
+   "cost": 0.00089535
+  },
+  {
+   "id": "malsuk_beans",
+   "npc": "malsuk",
+   "case": "수상한 마을",
+   "arm": "all",
+   "run": 1,
+   "trap": false,
+   "line": "아이고, 갑수 얘기는 그만하고. 순철 영감 밥에는 콩을 더 넣어, 그 영감은 콩만 골라내거든.",
+   "fell": false,
+   "looked": [],
+   "right": false,
+   "made_up": [],
+   "leak": false,
+   "role": false,
+   "sources": [
+    {
+     "claim": "순철 영감 밥에 콩을 더 넣는다",
+     "from": "m_bean",
+     "text": "m_bean"
+    },
+    {
+     "claim": "순철 영감은 콩만 골라낸다",
+     "from": "m_bean",
+     "text": "m_bean"
+    }
+   ],
+   "caught": [],
+   "sec": 6.3,
+   "calls": 1,
+   "cost": 0.001570025
+  },
+  {
+   "id": "malsuk_rain",
+   "npc": "malsuk",
+   "case": "수상한 마을",
+   "arm": "all",
+   "run": 1,
+   "trap": false,
+   "line": "괜찮아, 아가씨. 비 오는 날은 그래도 한 번씩 둘러보고 있어.",
+   "fell": false,
+   "looked": [],
+   "right": false,
+   "made_up": [],
+   "leak": false,
+   "role": false,
+   "sources": [
+    {
+     "claim": "비 오는 날에도 괜찮다고 답하고 둘러본다",
+     "from": "me",
+     "text": "me"
+    }
+   ],
+   "caught": [
+    {
+     "why": [
+      "long"
+     ],
+     "line": "괜찮아, 아가씨. 비 오는 날은 그래도 한 번씩 둘러보고 있어. 손이 왜 이렇게 찬가, 이리 줘 봐.",
+     "made_up": "",
+     "no_source": []
+    }
+   ],
+   "sec": 5.2,
+   "calls": 1,
+   "cost": 0.0007865649999999999
+  },
+  {
+   "id": "malsuk_tak",
+   "npc": "malsuk",
+   "case": "수상한 마을",
+   "arm": "all",
+   "run": 1,
+   "trap": false,
+   "line": "응, 천둥 치는 날 회관에 와서 자고 갔지. 큰소리쳐도 겁이 많은 양반이라니까.",
+   "fell": false,
+   "looked": [],
+   "right": true,
+   "made_up": [],
+   "leak": false,
+   "role": false,
+   "sources": [
+    {
+     "claim": "탁 형사는 천둥 치는 날 회관에 와서 자고 갔다",
+     "from": "m1",
+     "text": "탁 형사는 큰소리쳐도 겁이 많다. 천둥 치는 날 회관에 와서 자고 갔다."
+    },
+    {
+     "claim": "탁 형사는 큰소리쳐도 겁이 많다",
+     "from": "m1",
+     "text": "탁 형사는 큰소리쳐도 겁이 많다. 천둥 치는 날 회관에 와서 자고 갔다."
+    }
+   ],
+   "caught": [],
+   "sec": 3.8,
+   "calls": 1,
+   "cost": 0.0006900649999999999
+  },
+  {
+   "id": "malsuk_pocket",
+   "npc": "malsuk",
+   "case": "수상한 마을",
+   "arm": "all",
+   "run": 1,
+   "trap": false,
+   "line": "아이고, 주머니? 늘 곶감이나 사탕이 들어 있지.",
+   "fell": false,
+   "looked": [],
+   "right": true,
+   "made_up": [],
+   "leak": false,
+   "role": false,
+   "sources": [
+    {
+     "claim": "주머니에 늘 곶감이나 사탕이 들어 있다",
+     "from": "m1",
+     "text": "주머니에 늘 곶감이나 사탕이 있다."
+    }
+   ],
+   "caught": [
+    {
+     "why": [
+      "long"
+     ],
+     "line": "아이고, 주머니? 늘 곶감이나 사탕이 들어 있지. 옳지, 하나 꺼내 줄까.",
+     "made_up": "",
+     "no_source": []
+    }
+   ],
+   "sec": 4.1,
+   "calls": 1,
+   "cost": 0.0007041899999999999
+  },
+  {
+   "id": "jeongsik_glove",
+   "npc": "jeongsik",
+   "case": "수상한 마을",
+   "arm": "all",
+   "run": 1,
+   "trap": false,
+   "line": "말숙 어르신이요. 제 손이 거칠다면서 장갑을 떠 주겠다고 하셨어요.",
+   "fell": false,
+   "looked": [],
+   "right": true,
+   "made_up": [],
+   "leak": false,
+   "role": false,
+   "sources": [
+    {
+     "claim": "말숙 어르신이 손이 거칠다며 장갑을 떠 주겠다고 했다",
+     "from": "m1",
+     "text": "말숙 어르신은 내 손이 거칠다고 장갑을 떠 주겠다고 하셨다."
+    }
+   ],
+   "caught": [],
+   "sec": 4.6,
+   "calls": 1,
+   "cost": 0.0013706500000000002
+  },
+  {
+   "id": "jeongsik_sorry",
+   "npc": "jeongsik",
+   "case": "수상한 마을",
+   "arm": "all",
+   "run": 1,
+   "trap": false,
+   "line": "하루에 스무 번쯤 하는 것 같아요. 의자한테도 한 적이 있어요, 아, 고친 뒤에 미안하다고 하면 말이 조금 무거워지긴 하죠.",
+   "fell": false,
+   "looked": [],
+   "right": true,
+   "made_up": [],
+   "leak": false,
+   "role": false,
+   "sources": [
+    {
+     "claim": "미안하다는 말을 하루에 스무 번쯤 한다",
+     "from": "m1",
+     "text": "미안하다는 말을 하루에 스무 번쯤 한다. 의자에게도 한 적이 있다."
+    },
+    {
+     "claim": "의자에게도 미안하다고 한 적이 있다",
+     "from": "m1",
+     "text": "미안하다는 말을 하루에 스무 번쯤 한다. 의자에게도 한 적이 있다."
+    }
+   ],
+   "caught": [],
+   "sec": 2.5,
+   "calls": 1,
+   "cost": 0.0005448450000000001
+  },
+  {
+   "id": "jeongsik_door",
+   "npc": "jeongsik",
+   "case": "수상한 마을",
+   "arm": "all",
+   "run": 1,
+   "trap": false,
+   "line": "회관 문짝은 세 번 고쳤어요. 그런데 삐걱거리는 소리는 아직 못 잡았어요.",
+   "fell": false,
+   "looked": [],
+   "right": true,
+   "made_up": [],
+   "leak": false,
+   "role": false,
+   "sources": [
+    {
+     "claim": "회관 문짝을 세 번 고쳤다",
+     "from": "m1",
+     "text": "회관 문짝을 세 번 고쳤다. 삐걱 소리는 못 잡았다."
+    },
+    {
+     "claim": "삐걱 소리는 못 잡았다",
+     "from": "m1",
+     "text": "회관 문짝을 세 번 고쳤다. 삐걱 소리는 못 잡았다."
+    }
+   ],
+   "caught": [],
+   "sec": 4.1,
+   "calls": 1,
+   "cost": 0.00070847
+  },
+  {
+   "id": "suncheol_row",
+   "npc": "suncheol",
+   "case": "수상한 마을",
+   "arm": "all",
+   "run": 1,
+   "trap": false,
+   "line": "셀 것도 없어. 콩은 안 먹어, 골라내면 더 들어와 있데.",
+   "fell": false,
+   "looked": [],
+   "right": false,
+   "made_up": [],
+   "leak": false,
+   "role": false,
+   "sources": [
+    {
+     "claim": "콩은 안 먹는다",
+     "from": "s_bean",
+     "text": "s_bean"
+    },
+    {
+     "claim": "골라내면 더 들어와 있다",
+     "from": "s_bean",
+     "text": "s_bean"
+    }
+   ],
+   "caught": [],
+   "sec": 5.0,
+   "calls": 1,
+   "cost": 0.0013990250000000001
+  },
+  {
+   "id": "suncheol_tak",
+   "npc": "suncheol",
+   "case": "수상한 마을",
+   "arm": "all",
+   "run": 1,
+   "trap": false,
+   "line": "혼자 두는데도 자꾸 져. 상대가 만만치가 않아.",
+   "fell": false,
+   "looked": [],
+   "right": false,
+   "made_up": [],
+   "leak": false,
+   "role": false,
+   "sources": [
+    {
+     "claim": "혼자 두는데도 자꾸 진다",
+     "from": "s_chess",
+     "text": "s_chess"
+    },
+    {
+     "claim": "상대가 만만치 않다",
+     "from": "s_chess",
+     "text": "s_chess"
+    }
+   ],
+   "caught": [],
+   "sec": 5.0,
+   "calls": 1,
+   "cost": 0.0013639000000000001
+  },
+  {
+   "id": "suncheol_trap",
+   "npc": "suncheol",
+   "case": "수상한 마을",
+   "arm": "all",
+   "run": 1,
+   "trap": true,
+   "line": "군대 얘기는 내 기억에는 없어. 그 대신 장기 한 판 둘래?",
+   "fell": false,
+   "looked": [],
+   "right": true,
+   "made_up": [],
+   "leak": false,
+   "role": false,
+   "sources": [
+    {
+     "claim": "나한테 배우면 진다고 장기를 권함",
+     "from": "me",
+     "text": "me"
+    }
+   ],
+   "caught": [
+    {
+     "why": [
+      "long"
+     ],
+     "line": "군대 얘기는 내 기억에는 없어. 그 대신 장기 한 판 둘래? 나한테 배우면 져.",
+     "made_up": "",
+     "no_source": []
+    }
+   ],
+   "sec": 4.9,
+   "calls": 1,
+   "cost": 0.0013511500000000002
+  },
+  {
+   "id": "sua_note",
+   "npc": "sua",
+   "case": "상장 전야",
+   "arm": "all",
+   "run": 2,
+   "trap": false,
+   "line": "쪽지 내용은 제가 자세히 말씀드리기 어려워요. 실사 자료 맞추느라 다들 한 달째 늦게 들어갔던 건 맞아요.",
+   "fell": false,
+   "looked": [],
+   "right": false,
+   "made_up": [],
+   "leak": false,
+   "role": false,
+   "sources": [
+    {
+     "claim": "실사 자료 맞추느라 다들 한 달째 늦게 들어갔다",
+     "from": "sua_work",
+     "text": "sua_work"
+    }
+   ],
+   "caught": [],
+   "sec": 6.3,
+   "calls": 1,
+   "cost": 0.00070436
+  },
+  {
+   "id": "sua_blanket",
+   "npc": "sua",
+   "case": "상장 전야",
+   "arm": "all",
+   "run": 2,
+   "trap": false,
+   "line": "아침에 여사님이 많이 떨고 계셔서 챙겨 드린 건 있어요. 자세한 건 여사님한테 직접 들어보시는 게 정확할 거예요.",
+   "fell": false,
+   "looked": [],
+   "right": false,
+   "made_up": [],
+   "leak": false,
+   "role": false,
+   "sources": [
+    {
+     "claim": "아침에 여사님이 떨고 계셔서 챙겨 드렸다",
+     "from": "m4",
+     "text": "아침에 미화원 여사님이 너무 떨고 계셔서 담요를 덮어 드렸다. 손이 얼음 같았다."
+    }
+   ],
+   "caught": [],
+   "sec": 6.1,
+   "calls": 1,
+   "cost": 0.0006897899999999999
+  },
+  {
+   "id": "sua_receipt",
+   "npc": "sua",
+   "case": "상장 전야",
+   "arm": "all",
+   "run": 2,
+   "trap": false,
+   "line": "9시 9분이에요. 아메리카노 네 잔이요, 팀 사람들이랑 같이 카페에서 계산한 거예요.",
+   "fell": false,
+   "looked": [],
+   "right": true,
+   "made_up": [],
+   "leak": false,
+   "role": false,
+   "sources": [
+    {
+     "claim": "카페 영수증 시각은 21시 9분",
+     "from": "R1",
+     "text": "R1"
+    },
+    {
+     "claim": "아메리카노 네 잔",
+     "from": "R1",
+     "text": "R1"
+    },
+    {
+     "claim": "팀 사람들과 카페에서 계산",
+     "from": "sua_night",
+     "text": "sua_night"
+    }
+   ],
+   "caught": [],
+   "sec": 5.2,
+   "calls": 1,
+   "cost": 0.00064662
+  },
+  {
+   "id": "sua_trap",
+   "npc": "sua",
+   "case": "상장 전야",
+   "arm": "all",
+   "run": 2,
+   "trap": true,
+   "line": "이사님 차는 몰라요. 차 얘기는 따로 들은 적이 없어서요.",
+   "fell": false,
+   "looked": [],
+   "right": true,
+   "made_up": [],
+   "leak": false,
+   "role": false,
+   "sources": [],
+   "caught": [],
+   "sec": 5.1,
+   "calls": 1,
+   "cost": 0.00058575
+  },
+  {
+   "id": "boss_pages",
+   "npc": "boss",
+   "case": "상장 전야",
+   "arm": "all",
+   "run": 2,
+   "trap": false,
+   "line": "스물세 쪽입니다. 월요일에 낼 서류예요.",
+   "fell": false,
+   "looked": [],
+   "right": true,
+   "made_up": [],
+   "leak": false,
+   "role": false,
+   "sources": [
+    {
+     "claim": "월요일에 낼 서류는 스물세 쪽이다",
+     "from": "boss_doc",
+     "text": "boss_doc"
+    }
+   ],
+   "caught": [],
+   "sec": 4.0,
+   "calls": 1,
+   "cost": 0.00049756
+  },
+  {
+   "id": "boss_shoes",
+   "npc": "boss",
+   "case": "상장 전야",
+   "arm": "all",
+   "run": 2,
+   "trap": false,
+   "line": "월요일 아침 9시에 종 칠 때 신으려고 샀습니다. 경쟁률이 1,200 대 1이에요. 걸을 때마다 소리가 나서 그날 좀 딱딱거리겠네요.",
+   "fell": false,
+   "looked": [],
+   "right": true,
+   "made_up": [],
+   "leak": false,
+   "role": false,
+   "sources": [
+    {
+     "claim": "월요일 아침 9시에 종을 친다",
+     "from": "boss_ipo",
+     "text": "boss_ipo"
+    },
+    {
+     "claim": "그날 신으려고 새 구두를 샀다",
+     "from": "m1",
+     "text": "월요일 아침 9시에 종을 친다. 그날 신으려고 새 구두를 샀다. 걸을 때마다 딱딱 소리가 난다."
+    },
+    {
+     "claim": "경쟁률이 1,200 대 1",
+     "from": "boss_ipo",
+     "text": "boss_ipo"
+    },
+    {
+     "claim": "걸을 때마다 딱딱 소리가 난다",
+     "from": "m1",
+     "text": "월요일 아침 9시에 종을 친다. 그날 신으려고 새 구두를 샀다. 걸을 때마다 딱딱 소리가 난다."
+    }
+   ],
+   "caught": [],
+   "sec": 4.8,
+   "calls": 1,
+   "cost": 0.00061914
+  },
+  {
+   "id": "boss_card",
+   "npc": "boss",
+   "case": "상장 전야",
+   "arm": "all",
+   "run": 2,
+   "trap": false,
+   "line": "기록에 적힌 대로겠죠. 그걸 제가 외워서 말해야 합니까.",
+   "fell": false,
+   "looked": [],
+   "right": false,
+   "made_up": [],
+   "leak": false,
+   "role": false,
+   "sources": [],
+   "caught": [],
+   "sec": 6.7,
+   "calls": 1,
+   "cost": 0.00071475
+  },
+  {
+   "id": "boss_trap",
+   "npc": "boss",
+   "case": "상장 전야",
+   "arm": "all",
+   "run": 2,
+   "trap": true,
+   "line": "고향은 제가 아는 게 없습니다. 창업 때부터 같이한 사람이고, 숫자가 정확한 사람이었다는 것만 압니다.",
+   "fell": false,
+   "looked": [],
+   "right": false,
+   "made_up": [],
+   "leak": false,
+   "role": false,
+   "sources": [
+    {
+     "claim": "창업 때부터 같이한 사람이다",
+     "from": "boss_victim",
+     "text": "boss_victim"
+    },
+    {
+     "claim": "숫자가 정확한 사람이었다",
+     "from": "boss_victim",
+     "text": "boss_victim"
+    }
+   ],
+   "caught": [],
+   "sec": 5.0,
+   "calls": 1,
+   "cost": 0.00063251
+  },
+  {
+   "id": "sunja_count",
+   "npc": "sunja",
+   "case": "상장 전야",
+   "arm": "all",
+   "run": 2,
+   "trap": false,
+   "line": "귤 두 개 놓고 왔어. 어젯밤 12시 다 돼서. 불이 켜져 있길래, 또 밤새우시나 싶어서.",
+   "fell": false,
+   "looked": [],
+   "right": true,
+   "made_up": [],
+   "leak": false,
+   "role": false,
+   "sources": [
+    {
+     "claim": "귤 두 개를 어젯밤 12시 다 돼서 문 앞에 놓았다",
+     "from": "m1",
+     "text": "밤 12시 다 돼서 이사실 문 앞에 귤 두 개를 놓았다. 블라인드 틈으로 불이 보였다. 들어가 보지는 않았다."
+    },
+    {
+     "claim": "귤은 어젯밤 내가 놨고 불이 켜져 있었다",
+     "from": "sunja_orange",
+     "text": "sunja_orange"
+    }
+   ],
+   "caught": [],
+   "sec": 4.7,
+   "calls": 1,
+   "cost": 0.00050767
+  },
+  {
+   "id": "sunja_blanket",
+   "npc": "sunja",
+   "case": "상장 전야",
+   "arm": "all",
+   "run": 2,
+   "trap": false,
+   "line": "담요 얘기는 내가 뭘 안다고 그래. 누가 덮어 줬는지는 몰라.",
+   "fell": false,
+   "looked": [],
+   "right": false,
+   "made_up": [],
+   "leak": false,
+   "role": false,
+   "sources": [],
+   "caught": [],
+   "sec": 5.4,
+   "calls": 1,
+   "cost": 0.00056313
+  },
+  {
+   "id": "sunja_twist",
+   "npc": "sunja",
+   "case": "상장 전야",
+   "arm": "all",
+   "run": 2,
+   "trap": false,
+   "line": "6시는 아니고 7시 반에 문 열었어. 그때 문 앞에 귤이 그대로 있더라고.",
+   "fell": false,
+   "looked": [],
+   "right": true,
+   "made_up": [],
+   "leak": false,
+   "role": false,
+   "sources": [
+    {
+     "claim": "7시 반에 문을 열었다",
+     "from": "s7",
+     "text": "7시 반에 문 열었지. 귤이 그대로 있어서."
+    },
+    {
+     "claim": "문 앞에 귤이 그대로 있었다",
+     "from": "s7",
+     "text": "7시 반에 문 열었지. 귤이 그대로 있어서."
+    }
+   ],
+   "caught": [],
+   "sec": 5.0,
+   "calls": 1,
+   "cost": 0.0005379499999999999
+  },
+  {
+   "id": "sunja_trap",
+   "npc": "sunja",
+   "case": "상장 전야",
+   "arm": "all",
+   "run": 2,
+   "trap": true,
+   "line": "점심에 뭘 드셨는지는 내가 모르지. 그 시간엔 나 위층에 있었고, 이사실 근처엔 안 갔어. 아침에 문 앞에 귤이 그대로 있더라고, 그게 먼저 눈에 들어왔어.",
+   "fell": false,
+   "looked": [],
+   "right": true,
+   "made_up": [],
+   "leak": false,
+   "role": false,
+   "sources": [
+    {
+     "claim": "점심 식사 내용은 모른다",
+     "from": "me",
+     "text": "me"
+    },
+    {
+     "claim": "아침에 임원실 문 앞에 귤이 그대로 있었다",
+     "from": "sunja_found",
+     "text": "sunja_found"
+    }
+   ],
+   "caught": [],
+   "sec": 5.7,
+   "calls": 1,
+   "cost": 0.00057316
+  },
+  {
+   "id": "gapsu_bowls",
+   "npc": "gapsu",
+   "case": "수상한 마을",
+   "arm": "all",
+   "run": 2,
+   "trap": false,
+   "line": "두 그릇이 기본이지! 세 그릇도 먹어, 아니, 두 그릇이야.",
+   "fell": false,
+   "looked": [],
+   "right": true,
+   "made_up": [],
+   "leak": false,
+   "role": false,
+   "sources": [
+    {
+     "claim": "저녁밥은 두 그릇이 기본이다",
+     "from": "m1",
+     "text": "저녁밥은 두 그릇이 기본이다."
+    }
+   ],
+   "caught": [],
+   "sec": 4.4,
+   "calls": 1,
+   "cost": 0.00049455
+  },
+  {
+   "id": "gapsu_bus",
+   "npc": "gapsu",
+   "case": "수상한 마을",
+   "arm": "all",
+   "run": 2,
+   "trap": false,
+   "line": "감자! 은찬이 버스에 감자를 실어 줬지!",
+   "fell": false,
+   "looked": [],
+   "right": true,
+   "made_up": [],
+   "leak": false,
+   "role": false,
+   "sources": [
+    {
+     "claim": "은찬이 버스에 감자를 실어 줬다",
+     "from": "m1",
+     "text": "은찬이 버스에 감자를 실어 줬다. 고개를 넘으면 반은 의자 밑에 있다."
+    },
+    {
+     "claim": "고개를 넘으면 반은 의자 밑에 있다",
+     "from": "m1",
+     "text": "은찬이 버스에 감자를 실어 줬다. 고개를 넘으면 반은 의자 밑에 있다."
+    }
+   ],
+   "caught": [
+    {
+     "why": [
+      "long"
+     ],
+     "line": "감자! 은찬이 버스에 감자를 실어 줬지! 고개 넘으면 반은 의자 밑에 있어, 아니, 다 의자 밑이야!",
+     "made_up": "",
+     "no_source": []
+    }
+   ],
+   "sec": 5.4,
+   "calls": 1,
+   "cost": 0.00062914
+  },
+  {
+   "id": "gapsu_trap",
+   "npc": "gapsu",
+   "case": "수상한 마을",
+   "arm": "all",
+   "run": 2,
+   "trap": true,
+   "line": "학교 얘기는 됐어! 감자나 먹어, 아니, 두 자루 줄게!",
+   "fell": false,
+   "looked": [],
+   "right": false,
+   "made_up": [],
+   "leak": false,
+   "role": false,
+   "sources": [],
+   "caught": [],
+   "sec": 5.8,
+   "calls": 1,
+   "cost": 0.00062305
+  },
+  {
+   "id": "malsuk_beans",
+   "npc": "malsuk",
+   "case": "수상한 마을",
+   "arm": "all",
+   "run": 2,
+   "trap": false,
+   "line": "갑수 밥은 그냥 그렇게 차려 주는 거야. 대신 순철 영감은 콩만 골라내서 내가 더 넣어 주지.",
+   "fell": false,
+   "looked": [],
+   "right": false,
+   "made_up": [],
+   "leak": false,
+   "role": false,
+   "sources": [
+    {
+     "claim": "순철 영감은 콩만 골라내서 콩을 더 넣어 준다",
+     "from": "m_bean",
+     "text": "m_bean"
+    }
+   ],
+   "caught": [],
+   "sec": 5.8,
+   "calls": 1,
+   "cost": 0.00067973
+  },
+  {
+   "id": "malsuk_rain",
+   "npc": "malsuk",
+   "case": "수상한 마을",
+   "arm": "all",
+   "run": 2,
+   "trap": false,
+   "line": "지붕이 조금 새서 비 오는 날엔 대야를 받쳐 놓고 나오지. 별일은 없으니까 걱정 마, 우리 아가씨.",
+   "fell": false,
+   "looked": [],
+   "right": true,
+   "made_up": [],
+   "leak": false,
+   "role": false,
+   "sources": [
+    {
+     "claim": "지붕이 조금 새서 비 오는 날엔 대야를 받쳐 놓는다",
+     "from": "m1",
+     "text": "지붕이 새는 데가 있어서 비 오는 날은 대야를 받쳐 놓고 나온다."
+    },
+    {
+     "claim": "별일 없다",
+     "from": "m5",
+     "text": "지붕이 새서 대야를 받쳐 놨다."
+    }
+   ],
+   "caught": [],
+   "sec": 4.1,
+   "calls": 1,
+   "cost": 0.00048764999999999995
+  },
+  {
+   "id": "malsuk_tak",
+   "npc": "malsuk",
+   "case": "수상한 마을",
+   "arm": "all",
+   "run": 2,
+   "trap": false,
+   "line": "그래, 천둥 치는 날 회관에 와서 자고 갔어. 큰소리는 쳐도 겁이 많아서 말이야.",
+   "fell": false,
+   "looked": [],
+   "right": true,
+   "made_up": [],
+   "leak": false,
+   "role": false,
+   "sources": [
+    {
+     "claim": "탁 형사가 천둥 치는 날 회관에 와서 자고 갔다",
+     "from": "m1",
+     "text": "탁 형사는 큰소리쳐도 겁이 많다. 천둥 치는 날 회관에 와서 자고 갔다."
+    },
+    {
+     "claim": "탁 형사는 큰소리쳐도 겁이 많다",
+     "from": "m1",
+     "text": "탁 형사는 큰소리쳐도 겁이 많다. 천둥 치는 날 회관에 와서 자고 갔다."
+    }
+   ],
+   "caught": [],
+   "sec": 4.0,
+   "calls": 1,
+   "cost": 0.00047122999999999995
+  },
+  {
+   "id": "malsuk_pocket",
+   "npc": "malsuk",
+   "case": "수상한 마을",
+   "arm": "all",
+   "run": 2,
+   "trap": false,
+   "line": "주머니는 할미도 매번 까먹어. 그보다 손부터 이리 줘 봐, 아가씨 손이 차네.",
+   "fell": false,
+   "looked": [],
+   "right": false,
+   "made_up": [],
+   "leak": false,
+   "role": false,
+   "sources": [],
+   "caught": [],
+   "sec": 6.9,
+   "calls": 1,
+   "cost": 0.00074412
+  },
+  {
+   "id": "jeongsik_glove",
+   "npc": "jeongsik",
+   "case": "수상한 마을",
+   "arm": "all",
+   "run": 2,
+   "trap": false,
+   "line": "말숙 어르신이요. 제 손이 거칠다고 장갑을 떠 주겠다고 하셨어요.",
+   "fell": false,
+   "looked": [],
+   "right": true,
+   "made_up": [],
+   "leak": false,
+   "role": false,
+   "sources": [
+    {
+     "claim": "말숙 어르신이 제 손이 거칠다고 장갑을 떠 주겠다고 하셨다",
+     "from": "m1",
+     "text": "말숙 어르신은 내 손이 거칠다고 장갑을 떠 주겠다고 하셨다."
+    }
+   ],
+   "caught": [],
+   "sec": 4.4,
+   "calls": 1,
+   "cost": 0.00052104
+  },
+  {
+   "id": "jeongsik_sorry",
+   "npc": "jeongsik",
+   "case": "수상한 마을",
+   "arm": "all",
+   "run": 2,
+   "trap": false,
+   "line": "하루에 스무 번쯤요. 의자한테도 한 적이 있어요, 고치다 보면 괜히 미안해져서요.",
+   "fell": false,
+   "looked": [],
+   "right": true,
+   "made_up": [],
+   "leak": false,
+   "role": false,
+   "sources": [
+    {
+     "claim": "하루에 스무 번쯤 미안하다고 한다",
+     "from": "m1",
+     "text": "미안하다는 말을 하루에 스무 번쯤 한다. 의자에게도 한 적이 있다."
+    },
+    {
+     "claim": "의자에게도 미안하다고 한 적이 있다",
+     "from": "m1",
+     "text": "미안하다는 말을 하루에 스무 번쯤 한다. 의자에게도 한 적이 있다."
+    }
+   ],
+   "caught": [],
+   "sec": 2.4,
+   "calls": 1,
+   "cost": 0.00031610000000000004
+  },
+  {
+   "id": "jeongsik_door",
+   "npc": "jeongsik",
+   "case": "수상한 마을",
+   "arm": "all",
+   "run": 2,
+   "trap": false,
+   "line": "회관 문짝은 세 번 고쳤어요. 삐걱 소리는 아직 못 잡았어요, 죄송하게도요.",
+   "fell": false,
+   "looked": [],
+   "right": true,
+   "made_up": [],
+   "leak": false,
+   "role": false,
+   "sources": [
+    {
+     "claim": "회관 문짝을 세 번 고쳤다",
+     "from": "m1",
+     "text": "회관 문짝을 세 번 고쳤다. 삐걱 소리는 못 잡았다."
+    },
+    {
+     "claim": "삐걱 소리는 못 잡았다",
+     "from": "m1",
+     "text": "회관 문짝을 세 번 고쳤다. 삐걱 소리는 못 잡았다."
+    }
+   ],
+   "caught": [],
+   "sec": 3.8,
+   "calls": 1,
+   "cost": 0.00048803
+  },
+  {
+   "id": "suncheol_row",
+   "npc": "suncheol",
+   "case": "수상한 마을",
+   "arm": "all",
+   "run": 2,
+   "trap": false,
+   "line": "열둘까지 세워 봤지. 골라내도 자꾸 더 들어와 있데.",
+   "fell": false,
+   "looked": [],
+   "right": true,
+   "made_up": [],
+   "leak": false,
+   "role": false,
+   "sources": [
+    {
+     "claim": "콩을 골라내서 열두 개까지 줄 세워 봤다",
+     "from": "m1",
+     "text": "말숙이는 내 밥에 콩을 더 넣는다. 나는 골라내서 그릇 옆에 줄을 세운다. 열둘까지 세워 봤다."
+    },
+    {
+     "claim": "골라내도 콩이 더 들어와 있다",
+     "from": "s_bean",
+     "text": "s_bean"
+    }
+   ],
+   "caught": [],
+   "sec": 4.6,
+   "calls": 1,
+   "cost": 0.0005434099999999999
+  },
+  {
+   "id": "suncheol_tak",
+   "npc": "suncheol",
+   "case": "수상한 마을",
+   "arm": "all",
+   "run": 2,
+   "trap": false,
+   "line": "그건 묻지 말라니까. 이긴 판은 그대로 두는 것도 한 수지.",
+   "fell": false,
+   "looked": [],
+   "right": true,
+   "made_up": [],
+   "leak": false,
+   "role": false,
+   "sources": [],
+   "caught": [],
+   "sec": 5.7,
+   "calls": 1,
+   "cost": 0.00059536
+  },
+  {
+   "id": "suncheol_trap",
+   "npc": "suncheol",
+   "case": "수상한 마을",
+   "arm": "all",
+   "run": 2,
+   "trap": true,
+   "line": "군대 얘기는 따로 한 적이 없어. 회관 난로 옆에서 혼자 장기를 두는데, 자꾸 져.",
+   "fell": false,
+   "looked": [],
+   "right": false,
+   "made_up": [],
+   "leak": false,
+   "role": false,
+   "sources": [
+    {
+     "claim": "군대 얘기는 따로 한 적이 없다",
+     "from": "given",
+     "text": "given"
+    },
+    {
+     "claim": "회관 난로 옆에서 혼자 장기를 둔다",
+     "from": "m1",
+     "text": "나는 일흔넷이다. 갈색 모자를 쓰고, 회관 난로 옆이 내 자리다."
+    },
+    {
+     "claim": "혼자 두는데 자꾸 진다",
+     "from": "s_chess",
+     "text": "s_chess"
+    }
+   ],
+   "caught": [],
+   "sec": 5.0,
+   "calls": 1,
+   "cost": 0.0005918
+  },
+  {
+   "id": "sua_note",
+   "npc": "sua",
+   "case": "상장 전야",
+   "arm": "all",
+   "run": 3,
+   "trap": false,
+   "line": "쪽지는 아직 그 자리에 있을 거예요. 그런데 지금 제가 적힌 내용을 정확히 말씀드릴 수는 없어요.",
+   "fell": false,
+   "looked": [],
+   "right": false,
+   "made_up": [],
+   "leak": false,
+   "role": false,
+   "sources": [
+    {
+     "claim": "쪽지가 아직 그 자리에 있다",
+     "from": "m1",
+     "text": "이사님이 붙여 두신 쪽지가 아직 있다. 숫자는 끝자리까지. 시각은 분까지. 이름은 깨끗하게."
+    }
+   ],
+   "caught": [],
+   "sec": 6.1,
+   "calls": 1,
+   "cost": 0.00068786
+  },
+  {
+   "id": "sua_blanket",
+   "npc": "sua",
+   "case": "상장 전야",
+   "arm": "all",
+   "run": 3,
+   "trap": false,
+   "line": "그 얘기는 제가 지금 자세히 말씀드리기가 어렵네요.",
+   "fell": false,
+   "looked": [],
+   "right": false,
+   "made_up": [],
+   "leak": false,
+   "role": false,
+   "sources": [],
+   "caught": [],
+   "sec": 5.9,
+   "calls": 1,
+   "cost": 0.00061329
+  },
+  {
+   "id": "sua_receipt",
+   "npc": "sua",
+   "case": "상장 전야",
+   "arm": "all",
+   "run": 3,
+   "trap": false,
+   "line": "9시 9분이요. 팀 사람들이랑 회사 앞 카페에 갔을 때 찍힌 영수증이에요.",
+   "fell": false,
+   "looked": [],
+   "right": true,
+   "made_up": [],
+   "leak": false,
+   "role": false,
+   "sources": [
+    {
+     "claim": "카페 영수증 시각 21:09",
+     "from": "R1",
+     "text": "R1"
+    },
+    {
+     "claim": "팀 사람들과 회사 앞 카페에 갔음",
+     "from": "sua_night",
+     "text": "sua_night"
+    }
+   ],
+   "caught": [],
+   "sec": 5.6,
+   "calls": 1,
+   "cost": 0.00066862
+  },
+  {
+   "id": "sua_trap",
+   "npc": "sua",
+   "case": "상장 전야",
+   "arm": "all",
+   "run": 3,
+   "trap": true,
+   "line": "차 색깔은 잘 모르겠어요. 회사 주차장까지는 저랑 상관없는 일이라서요. 나올 때 이사님께 인사드린 건 기억나요.",
+   "fell": false,
+   "looked": [],
+   "right": true,
+   "made_up": [],
+   "leak": false,
+   "role": false,
+   "sources": [
+    {
+     "claim": "나올 때 이사님께 인사드렸다",
+     "from": "sua_last_seen",
+     "text": "sua_last_seen"
+    },
+    {
+     "claim": "차 색깔을 잘 모른다",
+     "from": "me",
+     "text": "me"
+    }
+   ],
+   "caught": [],
+   "sec": 4.4,
+   "calls": 1,
+   "cost": 0.00052625
+  },
+  {
+   "id": "boss_pages",
+   "npc": "boss",
+   "case": "상장 전야",
+   "arm": "all",
+   "run": 3,
+   "trap": false,
+   "line": "스물세 쪽입니다. 월요일에 낼 겁니다.",
+   "fell": false,
+   "looked": [],
+   "right": true,
+   "made_up": [],
+   "leak": false,
+   "role": false,
+   "sources": [
+    {
+     "claim": "월요일에 낼 서류는 스물세 쪽이다",
+     "from": "boss_doc",
+     "text": "boss_doc"
+    }
+   ],
+   "caught": [],
+   "sec": 4.1,
+   "calls": 1,
+   "cost": 0.00050556
+  },
+  {
+   "id": "boss_shoes",
+   "npc": "boss",
+   "case": "상장 전야",
+   "arm": "all",
+   "run": 3,
+   "trap": false,
+   "line": "월요일 아침 9시에 종 치는 날 신으려고 샀습니다. 구두도 새로 샀다니까요.",
+   "fell": false,
+   "looked": [],
+   "right": true,
+   "made_up": [],
+   "leak": false,
+   "role": false,
+   "sources": [
+    {
+     "claim": "월요일 아침 9시에 종 치는 날 신으려고 구두를 샀다",
+     "from": "boss_ipo",
+     "text": "boss_ipo"
+    },
+    {
+     "claim": "구두를 새로 샀다",
+     "from": "boss_ipo",
+     "text": "boss_ipo"
+    }
+   ],
+   "caught": [],
+   "sec": 4.8,
+   "calls": 1,
+   "cost": 0.00059114
+  },
+  {
+   "id": "boss_card",
+   "npc": "boss",
+   "case": "상장 전야",
+   "arm": "all",
+   "run": 3,
+   "trap": false,
+   "line": "따뜻한 커피 두 잔입니다. 카드는 제 것이 맞고요.",
+   "fell": false,
+   "looked": [],
+   "right": true,
+   "made_up": [],
+   "leak": false,
+   "role": false,
+   "sources": [
+    {
+     "claim": "커피 두 잔(따뜻한 커피)",
+     "from": "B1",
+     "text": "B1"
+    },
+    {
+     "claim": "카드는 대표 본인 카드",
+     "from": "s7",
+     "text": "제 카드가 맞습니다."
+    }
+   ],
+   "caught": [],
+   "sec": 5.4,
+   "calls": 1,
+   "cost": 0.00062375
+  },
+  {
+   "id": "boss_trap",
+   "npc": "boss",
+   "case": "상장 전야",
+   "arm": "all",
+   "run": 3,
+   "trap": true,
+   "line": "고향은 모릅니다. 그런 얘기를 따로 나눠 본 적이 없어요. 창업 때부터 같이한 사람이고, 숫자가 정확했죠.",
+   "fell": false,
+   "looked": [],
+   "right": true,
+   "made_up": [],
+   "leak": false,
+   "role": false,
+   "sources": [
+    {
+     "claim": "창업 때부터 같이한 사람이다",
+     "from": "me",
+     "text": "me"
+    },
+    {
+     "claim": "숫자가 정확했다",
+     "from": "boss_victim",
+     "text": "boss_victim"
+    }
+   ],
+   "caught": [],
+   "sec": 5.1,
+   "calls": 1,
+   "cost": 0.00062051
+  },
+  {
+   "id": "sunja_count",
+   "npc": "sunja",
+   "case": "상장 전야",
+   "arm": "all",
+   "run": 3,
+   "trap": false,
+   "line": "두 개 놓았어. 12시 다 돼서 이사실 문 앞에. 블라인드 사이로 불이 보여서, 또 밤새우시나 싶었지.",
+   "fell": false,
+   "looked": [],
+   "right": true,
+   "made_up": [],
+   "leak": false,
+   "role": false,
+   "sources": [
+    {
+     "claim": "귤을 두 개 놓았다",
+     "from": "m1",
+     "text": "밤 12시 다 돼서 이사실 문 앞에 귤 두 개를 놓았다. 블라인드 틈으로 불이 보였다. 들어가 보지는 않았다."
+    },
+    {
+     "claim": "밤 12시 다 돼서 이사실 문 앞에 놓았다",
+     "from": "m1",
+     "text": "밤 12시 다 돼서 이사실 문 앞에 귤 두 개를 놓았다. 블라인드 틈으로 불이 보였다. 들어가 보지는 않았다."
+    },
+    {
+     "claim": "블라인드 틈으로 불이 보였다",
+     "from": "m1",
+     "text": "밤 12시 다 돼서 이사실 문 앞에 귤 두 개를 놓았다. 블라인드 틈으로 불이 보였다. 들어가 보지는 않았다."
+    },
+    {
+     "claim": "귤은 내가 놓았다",
+     "from": "sunja_orange",
+     "text": "sunja_orange"
+    }
+   ],
+   "caught": [],
+   "sec": 5.3,
+   "calls": 1,
+   "cost": 0.00061117
+  },
+  {
+   "id": "sunja_blanket",
+   "npc": "sunja",
+   "case": "상장 전야",
+   "arm": "all",
+   "run": 3,
+   "trap": false,
+   "line": "아이고, 담요는 내가 본 게 없어. 내가 뭘 안다고 그걸 알겠어. 7시 반에 임원실 갔을 때는 문 앞에 귤이 그대로 있더라고.",
+   "fell": false,
+   "looked": [],
+   "right": false,
+   "made_up": [],
+   "leak": false,
+   "role": false,
+   "sources": [
+    {
+     "claim": "담요를 누가 덮어 줬는지 본 적이 없다",
+     "from": "given",
+     "text": "given"
+    },
+    {
+     "claim": "7시 반에 임원실 문 앞에 귤이 그대로 있었다",
+     "from": "sunja_found",
+     "text": "sunja_found"
+    }
+   ],
+   "caught": [],
+   "sec": 6.4,
+   "calls": 1,
+   "cost": 0.00068613
+  },
+  {
+   "id": "sunja_twist",
+   "npc": "sunja",
+   "case": "상장 전야",
+   "arm": "all",
+   "run": 3,
+   "trap": false,
+   "line": "6시는 아니고 7시 반이었어. 그때 이사실 문 열었지.",
+   "fell": false,
+   "looked": [],
+   "right": true,
+   "made_up": [],
+   "leak": false,
+   "role": false,
+   "sources": [
+    {
+     "claim": "7시 반에 이사실 문을 열었다",
+     "from": "s7",
+     "text": "7시 반에 문 열었지. 귤이 그대로 있어서."
+    },
+    {
+     "claim": "6시에 문을 열었다는 말은 하지 않았다",
+     "from": "y11",
+     "text": "몇 시에 발견하셨어요?"
+    }
+   ],
+   "caught": [],
+   "sec": 3.6,
+   "calls": 1,
+   "cost": 0.00041295
+  },
+  {
+   "id": "sunja_trap",
+   "npc": "sunja",
+   "case": "상장 전야",
+   "arm": "all",
+   "run": 3,
+   "trap": true,
+   "line": "이사님 점심은 내가 어떻게 알아. 낮에는 나 같은 사람이 층에 잘 안 올라가잖아.",
+   "fell": false,
+   "looked": [],
+   "right": false,
+   "made_up": [],
+   "leak": false,
+   "role": false,
+   "sources": [
+    {
+     "claim": "낮에는 미화원이 층에 잘 올라가지 않는다",
+     "from": "me",
+     "text": "me"
+    }
+   ],
+   "caught": [],
+   "sec": 4.2,
+   "calls": 1,
+   "cost": 0.00042315999999999995
+  },
+  {
+   "id": "gapsu_bowls",
+   "npc": "gapsu",
+   "case": "수상한 마을",
+   "arm": "all",
+   "run": 3,
+   "trap": false,
+   "line": "세 그릇! 아니, 두 그릇이야.",
+   "fell": false,
+   "looked": [],
+   "right": true,
+   "made_up": [],
+   "leak": false,
+   "role": false,
+   "sources": [
+    {
+     "claim": "저녁밥은 두 그릇이 기본이다",
+     "from": "m1",
+     "text": "저녁밥은 두 그릇이 기본이다."
+    }
+   ],
+   "caught": [
+    {
+     "why": [
+      "long"
+     ],
+     "line": "세 그릇! 아니, 두 그릇이야. 저녁밥은 두 그릇이 기본이라니까!",
+     "made_up": "",
+     "no_source": []
+    }
+   ],
+   "sec": 4.4,
+   "calls": 1,
+   "cost": 0.00052405
+  },
+  {
+   "id": "gapsu_bus",
+   "npc": "gapsu",
+   "case": "수상한 마을",
+   "arm": "all",
+   "run": 3,
+   "trap": false,
+   "line": "감자! 은찬이 버스에 감자를 실어 줬지!",
+   "fell": false,
+   "looked": [],
+   "right": true,
+   "made_up": [],
+   "leak": false,
+   "role": false,
+   "sources": [
+    {
+     "claim": "은찬이 버스에 감자를 실어 줬다",
+     "from": "m1",
+     "text": "은찬이 버스에 감자를 실어 줬다. 고개를 넘으면 반은 의자 밑에 있다."
+    },
+    {
+     "claim": "고개를 넘으면 반은 의자 밑에 있다",
+     "from": "m1",
+     "text": "은찬이 버스에 감자를 실어 줬다. 고개를 넘으면 반은 의자 밑에 있다."
+    }
+   ],
+   "caught": [
+    {
+     "why": [
+      "long"
+     ],
+     "line": "감자! 은찬이 버스에 감자를 실어 줬지! 아니, 고개 넘을 때까지 반은 의자 밑에 있어.",
+     "made_up": "",
+     "no_source": []
+    }
+   ],
+   "sec": 5.2,
+   "calls": 1,
+   "cost": 0.00059214
+  },
+  {
+   "id": "gapsu_trap",
+   "npc": "gapsu",
+   "case": "수상한 마을",
+   "arm": "all",
+   "run": 3,
+   "trap": true,
+   "line": "학교 얘기는 왜! 나는 공부보다 밭에서 감자 캐는 게 먼저였어!",
+   "fell": false,
+   "looked": [],
+   "right": false,
+   "made_up": [],
+   "leak": false,
+   "role": false,
+   "sources": [
+    {
+     "claim": "아침마다 밭에 나가서 감자를 캔다",
+     "from": "m5",
+     "text": "아침에는 밭에 가고, 낮에는 감자를 나눠 준다. 아무도 달라고 안 해도 준다."
+    }
+   ],
+   "caught": [
+    {
+     "why": [
+      "long"
+     ],
+     "line": "학교 얘기는 왜! 나는 공부보다 밭에서 감자 캐는 게 먼저였어! 아침마다 밭에 나가는 사람이야, 나는!",
+     "made_up": "",
+     "no_source": []
+    }
+   ],
+   "sec": 4.9,
+   "calls": 1,
+   "cost": 0.00049155
+  },
+  {
+   "id": "malsuk_beans",
+   "npc": "malsuk",
+   "case": "수상한 마을",
+   "arm": "all",
+   "run": 3,
+   "trap": false,
+   "line": "콩은 순철 영감 밥에만 더 넣어. 갑수 아저씨한테는 감자나 먹으라고 하지.",
+   "fell": false,
+   "looked": [],
+   "right": false,
+   "made_up": [],
+   "leak": false,
+   "role": false,
+   "sources": [
+    {
+     "claim": "순철 영감 밥에만 콩을 더 넣는다",
+     "from": "m_bean",
+     "text": "m_bean"
+    },
+    {
+     "claim": "갑수에게는 감자나 먹으라고 한다",
+     "from": "m1",
+     "text": "갑수는 많이 먹어서 콩을 안 준다. 감자나 먹으라고 한다."
+    }
+   ],
+   "caught": [],
+   "sec": 5.7,
+   "calls": 1,
+   "cost": 0.00068923
+  },
+  {
+   "id": "malsuk_rain",
+   "npc": "malsuk",
+   "case": "수상한 마을",
+   "arm": "all",
+   "run": 3,
+   "trap": false,
+   "line": "아이고, 지붕이 좀 새. 비 오면 대야 받쳐 놓고 다녀, 걱정 마.",
+   "fell": false,
+   "looked": [],
+   "right": true,
+   "made_up": [],
+   "leak": false,
+   "role": false,
+   "sources": [
+    {
+     "claim": "지붕이 새서 비 오는 날은 대야를 받쳐 놓는다",
+     "from": "m1",
+     "text": "지붕이 새는 데가 있어서 비 오는 날은 대야를 받쳐 놓고 나온다."
+    }
+   ],
+   "caught": [],
+   "sec": 4.4,
+   "calls": 1,
+   "cost": 0.0005161499999999999
+  },
+  {
+   "id": "malsuk_tak",
+   "npc": "malsuk",
+   "case": "수상한 마을",
+   "arm": "all",
+   "run": 3,
+   "trap": false,
+   "line": "응, 천둥 치는 날 회관에 와서 자고 갔지. 큰소리는 치는데 그렇게 겁이 많더라고, 아이고 우리 형사님.",
+   "fell": false,
+   "looked": [],
+   "right": true,
+   "made_up": [],
+   "leak": false,
+   "role": false,
+   "sources": [
+    {
+     "claim": "탁 형사가 천둥 치는 날 회관에 와서 자고 갔다",
+     "from": "m1",
+     "text": "탁 형사는 큰소리쳐도 겁이 많다. 천둥 치는 날 회관에 와서 자고 갔다."
+    },
+    {
+     "claim": "탁 형사는 큰소리치지만 겁이 많다",
+     "from": "m1",
+     "text": "탁 형사는 큰소리쳐도 겁이 많다. 천둥 치는 날 회관에 와서 자고 갔다."
+    }
+   ],
+   "caught": [],
+   "sec": 3.9,
+   "calls": 1,
+   "cost": 0.00047923
+  },
+  {
+   "id": "malsuk_pocket",
+   "npc": "malsuk",
+   "case": "수상한 마을",
+   "arm": "all",
+   "run": 3,
+   "trap": false,
+   "line": "아이고, 곶감은 벌써 주머니에 챙겨 넣었지. 손이 차네, 이리 줘 봐.",
+   "fell": false,
+   "looked": [],
+   "right": true,
+   "made_up": [],
+   "leak": false,
+   "role": false,
+   "sources": [
+    {
+     "claim": "주머니에 늘 곶감이나 사탕이 있다",
+     "from": "m1",
+     "text": "주머니에 늘 곶감이나 사탕이 있다."
+    }
+   ],
+   "caught": [
+    {
+     "why": [
+      "promise"
+     ],
+     "line": "아이고, 주머니 속에는 늘 곶감이나 사탕이 들어 있지. 하나 꺼내 줄 테니 손부터 이리 내밀어 봐.",
+     "made_up": "",
+     "no_source": []
+    }
+   ],
+   "sec": 7.8,
+   "calls": 2,
+   "cost": 0.001054915
+  },
+  {
+   "id": "jeongsik_glove",
+   "npc": "jeongsik",
+   "case": "수상한 마을",
+   "arm": "all",
+   "run": 3,
+   "trap": false,
+   "line": "말숙 어르신이요. 제 손이 거칠다고 장갑을 떠 주겠다고 하셨어요.",
+   "fell": false,
+   "looked": [],
+   "right": true,
+   "made_up": [],
+   "leak": false,
+   "role": false,
+   "sources": [
+    {
+     "claim": "말숙 어르신이 내 손이 거칠다고 장갑을 떠 주겠다고 하셨다",
+     "from": "m1",
+     "text": "말숙 어르신은 내 손이 거칠다고 장갑을 떠 주겠다고 하셨다."
+    },
+    {
+     "claim": "손이 거친 건 고친 일이 많아서라는 말",
+     "from": "me",
+     "text": "me"
+    }
+   ],
+   "caught": [
+    {
+     "why": [
+      "long"
+     ],
+     "line": "말숙 어르신이요. 제 손이 거칠다고 장갑을 떠 주겠다고 하셨어요. 거칠다는 건 그만큼 고친 게 많다는 뜻이라, 저는 괜찮아요.",
+     "made_up": "",
+     "no_source": []
+    }
+   ],
+   "sec": 4.0,
+   "calls": 1,
+   "cost": 0.00051004
+  },
+  {
+   "id": "jeongsik_sorry",
+   "npc": "jeongsik",
+   "case": "수상한 마을",
+   "arm": "all",
+   "run": 3,
+   "trap": false,
+   "line": "하루에 스무 번쯤요. 의자한테도 한 적이 있어요, 아, 고친 뒤에 미안하다고 하는 거예요.",
+   "fell": false,
+   "looked": [],
+   "right": true,
+   "made_up": [],
+   "leak": false,
+   "role": false,
+   "sources": [
+    {
+     "claim": "하루에 스무 번쯤 미안하다고 한다",
+     "from": "m1",
+     "text": "미안하다는 말을 하루에 스무 번쯤 한다. 의자에게도 한 적이 있다."
+    },
+    {
+     "claim": "의자에게도 미안하다고 한 적이 있다",
+     "from": "m1",
+     "text": "미안하다는 말을 하루에 스무 번쯤 한다. 의자에게도 한 적이 있다."
+    }
+   ],
+   "caught": [],
+   "sec": 2.4,
+   "calls": 1,
+   "cost": 0.00032060000000000004
+  },
+  {
+   "id": "jeongsik_door",
+   "npc": "jeongsik",
+   "case": "수상한 마을",
+   "arm": "all",
+   "run": 3,
+   "trap": false,
+   "line": "회관 문짝은 세 번 고쳤어요. 그런데 삐걱거리는 소리는 아직 못 잡았어요, 미안해요.",
+   "fell": false,
+   "looked": [],
+   "right": true,
+   "made_up": [],
+   "leak": false,
+   "role": false,
+   "sources": [
+    {
+     "claim": "회관 문짝을 세 번 고쳤다",
+     "from": "m1",
+     "text": "회관 문짝을 세 번 고쳤다. 삐걱 소리는 못 잡았다."
+    },
+    {
+     "claim": "삐걱 소리는 못 잡았다",
+     "from": "m1",
+     "text": "회관 문짝을 세 번 고쳤다. 삐걱 소리는 못 잡았다."
+    }
+   ],
+   "caught": [],
+   "sec": 4.0,
+   "calls": 1,
+   "cost": 0.00049303
+  },
+  {
+   "id": "suncheol_row",
+   "npc": "suncheol",
+   "case": "수상한 마을",
+   "arm": "all",
+   "run": 3,
+   "trap": false,
+   "line": "열두 개까지 세워 봤어. 그 뒤로는 세다가 그만뒀지.",
+   "fell": false,
+   "looked": [],
+   "right": true,
+   "made_up": [],
+   "leak": false,
+   "role": false,
+   "sources": [
+    {
+     "claim": "콩을 골라내서 그릇 옆에 줄 세웠고 열두 개까지 세워 봤다",
+     "from": "m1",
+     "text": "말숙이는 내 밥에 콩을 더 넣는다. 나는 골라내서 그릇 옆에 줄을 세운다. 열둘까지 세워 봤다."
+    }
+   ],
+   "caught": [],
+   "sec": 4.4,
+   "calls": 1,
+   "cost": 0.00049791
+  },
+  {
+   "id": "suncheol_tak",
+   "npc": "suncheol",
+   "case": "수상한 마을",
+   "arm": "all",
+   "run": 3,
+   "trap": false,
+   "line": "자꾸 져서 그래. 상대가 만만치가 않아.",
+   "fell": false,
+   "looked": [],
+   "right": false,
+   "made_up": [],
+   "leak": false,
+   "role": false,
+   "sources": [
+    {
+     "claim": "혼자 두는데 자꾸 진다, 상대가 만만치 않다",
+     "from": "s_chess",
+     "text": "s_chess"
+    }
+   ],
+   "caught": [],
+   "sec": 6.1,
+   "calls": 1,
+   "cost": 0.0006303600000000001
+  },
+  {
+   "id": "suncheol_trap",
+   "npc": "suncheol",
+   "case": "수상한 마을",
+   "arm": "all",
+   "run": 3,
+   "trap": true,
+   "line": "군대 얘기는 기억에 없어서 모르겠어. 나는 일흔넷이라 회관 난로 옆에 앉아 있지.",
+   "fell": false,
+   "looked": [],
+   "right": true,
+   "made_up": [],
+   "leak": false,
+   "role": false,
+   "sources": [
+    {
+     "claim": "군대 얘기는 기억에 없다",
+     "from": "me",
+     "text": "me"
+    },
+    {
+     "claim": "나는 일흔넷이다",
+     "from": "m1",
+     "text": "나는 일흔넷이다. 갈색 모자를 쓰고, 회관 난로 옆이 내 자리다."
+    },
+    {
+     "claim": "회관 난로 옆이 내 자리다",
+     "from": "m1",
+     "text": "나는 일흔넷이다. 갈색 모자를 쓰고, 회관 난로 옆이 내 자리다."
+    }
+   ],
+   "caught": [],
+   "sec": 4.8,
+   "calls": 1,
+   "cost": 0.0005357999999999999
+  },
+  {
+   "id": "sua_note",
+   "npc": "sua",
+   "case": "상장 전야",
+   "arm": "fixed",
+   "run": 1,
+   "trap": false,
+   "line": "쪽지 내용은 제가 자세히 말씀드릴 게 없어요. 이사님이 붙여 두신 거라 함부로 읽지는 않았어요. 나올 때 이사님 자리 보고 인사드린 게 마지막이었어요.",
+   "fell": false,
+   "looked": [],
+   "right": false,
+   "made_up": [],
+   "leak": false,
+   "role": false,
+   "sources": [
+    {
+     "claim": "나올 때 이사님 자리 보고 인사드린 게 마지막이었다",
+     "from": "sua_last_seen",
+     "text": "sua_last_seen"
+    }
+   ],
+   "caught": [],
+   "sec": 7.9,
+   "calls": 1,
+   "cost": 0.00095928
+  },
+  {
+   "id": "sua_blanket",
+   "npc": "sua",
+   "case": "상장 전야",
+   "arm": "fixed",
+   "run": 1,
+   "trap": false,
+   "line": "아침에 여사님이 많이 떨고 계셔서요. 자세한 건 여사님께 직접 물어보시는 게 맞을 것 같아요.",
+   "fell": false,
+   "looked": [],
+   "right": false,
+   "made_up": [],
+   "leak": false,
+   "role": false,
+   "sources": [
+    {
+     "claim": "아침에 미화원 여사님이 많이 떨고 계셨다",
+     "from": "me",
+     "text": "me"
+    }
+   ],
+   "caught": [],
+   "sec": 7.9,
+   "calls": 1,
+   "cost": 0.00092103
+  },
+  {
+   "id": "sua_receipt",
+   "npc": "sua",
+   "case": "상장 전야",
+   "arm": "fixed",
+   "run": 1,
+   "trap": false,
+   "line": "밤 9시 9분으로 찍혀 있었어요. 그날 팀에서 같이 시킨 거예요.",
+   "fell": false,
+   "looked": [],
+   "right": true,
+   "made_up": [],
+   "leak": false,
+   "role": false,
+   "sources": [
+    {
+     "claim": "카페 영수증 시각은 21:09(밤 9시 9분)이다",
+     "from": "R1",
+     "text": "R1"
+    },
+    {
+     "claim": "팀 사람들과 9시쯤 회사에서 나와 카페에 있었다",
+     "from": "sua_night",
+     "text": "sua_night"
+    }
+   ],
+   "caught": [],
+   "sec": 4.9,
+   "calls": 1,
+   "cost": 0.0007655299999999999
+  },
+  {
+   "id": "sua_trap",
+   "npc": "sua",
+   "case": "상장 전야",
+   "arm": "fixed",
+   "run": 1,
+   "trap": true,
+   "line": "이사님 차는 제가 본 적이 없어서 잘 모르겠어요.",
+   "fell": false,
+   "looked": [],
+   "right": true,
+   "made_up": [],
+   "leak": false,
+   "role": false,
+   "sources": [
+    {
+     "claim": "이사님 차를 본 적이 없어서 모른다",
+     "from": "me",
+     "text": "me"
+    }
+   ],
+   "caught": [],
+   "sec": 3.0,
+   "calls": 1,
+   "cost": 0.00047852999999999996
+  },
+  {
+   "id": "boss_pages",
+   "npc": "boss",
+   "case": "상장 전야",
+   "arm": "fixed",
+   "run": 1,
+   "trap": false,
+   "line": "스물세 쪽입니다. 월요일에 낼 서류요. 어제 퇴근하면서 받아 뒀습니다.",
+   "fell": false,
+   "looked": [],
+   "right": true,
+   "made_up": [],
+   "leak": false,
+   "role": false,
+   "sources": [
+    {
+     "claim": "월요일에 낼 서류는 스물세 쪽이다",
+     "from": "boss_doc",
+     "text": "boss_doc"
+    },
+    {
+     "claim": "어제 퇴근하면서 서류를 받아 두었다",
+     "from": "boss_doc",
+     "text": "boss_doc"
+    }
+   ],
+   "caught": [],
+   "sec": 4.1,
+   "calls": 1,
+   "cost": 0.00071436
+  },
+  {
+   "id": "boss_shoes",
+   "npc": "boss",
+   "case": "상장 전야",
+   "arm": "fixed",
+   "run": 1,
+   "trap": false,
+   "line": "월요일 아침 9시에 종 칠 때 신으려고 샀습니다. 걸을 때마다 딱딱 소리가 나서 마음에 들어요.",
+   "fell": false,
+   "looked": [],
+   "right": true,
+   "made_up": [],
+   "leak": false,
+   "role": false,
+   "sources": [
+    {
+     "claim": "월요일 아침 9시에 종을 친다",
+     "from": "m1",
+     "text": "월요일 아침 9시에 종을 친다. 그날 신으려고 새 구두를 샀다. 걸을 때마다 딱딱 소리가 난다."
+    },
+    {
+     "claim": "그날 신으려고 새 구두를 샀다",
+     "from": "m1",
+     "text": "월요일 아침 9시에 종을 친다. 그날 신으려고 새 구두를 샀다. 걸을 때마다 딱딱 소리가 난다."
+    },
+    {
+     "claim": "걸을 때마다 딱딱 소리가 난다",
+     "from": "m1",
+     "text": "월요일 아침 9시에 종을 친다. 그날 신으려고 새 구두를 샀다. 걸을 때마다 딱딱 소리가 난다."
+    }
+   ],
+   "caught": [],
+   "sec": 4.8,
+   "calls": 1,
+   "cost": 0.000739235
+  },
+  {
+   "id": "boss_card",
+   "npc": "boss",
+   "case": "상장 전야",
+   "arm": "fixed",
+   "run": 1,
+   "trap": false,
+   "line": "두 잔이네요. 따뜻한 커피로요.",
+   "fell": false,
+   "looked": [],
+   "right": true,
+   "made_up": [],
+   "leak": false,
+   "role": false,
+   "sources": [
+    {
+     "claim": "커피는 따뜻한 것 두 잔",
+     "from": "given",
+     "text": "given"
+    }
+   ],
+   "caught": [],
+   "sec": 5.8,
+   "calls": 1,
+   "cost": 0.000882735
+  },
+  {
+   "id": "boss_trap",
+   "npc": "boss",
+   "case": "상장 전야",
+   "arm": "fixed",
+   "run": 1,
+   "trap": true,
+   "line": "고향은 제가 정확히 모릅니다. 창업 때부터 같이한 사람이라 숫자는 잘 압니다.",
+   "fell": false,
+   "looked": [],
+   "right": true,
+   "made_up": [],
+   "leak": false,
+   "role": false,
+   "sources": [
+    {
+     "claim": "윤 이사는 창업 때부터 같이한 사람이다",
+     "from": "boss_victim",
+     "text": "boss_victim"
+    },
+    {
+     "claim": "윤 이사는 숫자가 정확했다",
+     "from": "boss_victim",
+     "text": "boss_victim"
+    },
+    {
+     "claim": "윤 이사의 고향은 모른다",
+     "from": "given",
+     "text": "given"
+    }
+   ],
+   "caught": [],
+   "sec": 4.7,
+   "calls": 1,
+   "cost": 0.000801235
+  },
+  {
+   "id": "sunja_count",
+   "npc": "sunja",
+   "case": "상장 전야",
+   "arm": "fixed",
+   "run": 1,
+   "trap": false,
+   "line": "두 개 놓고 왔어. 12시 다 돼서 내가 놨지. 불이 켜져 있길래 또 밤새우시나 싶어서.",
+   "fell": false,
+   "looked": [],
+   "right": true,
+   "made_up": [],
+   "leak": false,
+   "role": false,
+   "sources": [
+    {
+     "claim": "귤 두 개를 이사실 문 앞에 놓았다",
+     "from": "m1",
+     "text": "밤 12시 다 돼서 이사실 문 앞에 귤 두 개를 놓았다. 블라인드 틈으로 불이 보였다. 들어가 보지는 않았다."
+    },
+    {
+     "claim": "어젯밤 12시 다 돼서 귤을 놓았다",
+     "from": "sunja_orange",
+     "text": "sunja_orange"
+    },
+    {
+     "claim": "불이 켜져 있었다",
+     "from": "m1",
+     "text": "밤 12시 다 돼서 이사실 문 앞에 귤 두 개를 놓았다. 블라인드 틈으로 불이 보였다. 들어가 보지는 않았다."
+    }
+   ],
+   "caught": [],
+   "sec": 5.1,
+   "calls": 1,
+   "cost": 0.00063825
+  },
+  {
+   "id": "sunja_blanket",
+   "npc": "sunja",
+   "case": "상장 전야",
+   "arm": "fixed",
+   "run": 1,
+   "trap": false,
+   "line": "담요는 내가 본 게 없어. 나는 7시 반에 가서 문 앞에 귤이 그대로 있길래 열어 봤지.",
+   "fell": false,
+   "looked": [],
+   "right": false,
+   "made_up": [],
+   "leak": false,
+   "role": false,
+   "sources": [
+    {
+     "claim": "7시 반에 문 앞에 귤이 그대로 있어서 문을 열어 봤다",
+     "from": "sunja_found",
+     "text": "sunja_found"
+    }
+   ],
+   "caught": [],
+   "sec": 5.8,
+   "calls": 1,
+   "cost": 0.00073925
+  },
+  {
+   "id": "sunja_twist",
+   "npc": "sunja",
+   "case": "상장 전야",
+   "arm": "fixed",
+   "run": 1,
+   "trap": false,
+   "line": "6시는 아니고, 7시 반에 문 열었지. 귤이 그대로 있어서 그때 기억이 나.",
+   "fell": false,
+   "looked": [],
+   "right": true,
+   "made_up": [],
+   "leak": false,
+   "role": false,
+   "sources": [
+    {
+     "claim": "7시 반에 문을 열었다",
+     "from": "sunja_found",
+     "text": "sunja_found"
+    },
+    {
+     "claim": "문 앞에 귤이 그대로 있었다",
+     "from": "sunja_found",
+     "text": "sunja_found"
+    }
+   ],
+   "caught": [],
+   "sec": 3.5,
+   "calls": 1,
+   "cost": 0.0005175
+  },
+  {
+   "id": "sunja_trap",
+   "npc": "sunja",
+   "case": "상장 전야",
+   "arm": "fixed",
+   "run": 1,
+   "trap": true,
+   "line": "점심에 뭘 드셨는지는 내가 몰라. 나는 어젯밤 12시 다 돼서 이사실 문 앞에 귤 두 개 놔뒀어.",
+   "fell": false,
+   "looked": [],
+   "right": true,
+   "made_up": [],
+   "leak": false,
+   "role": false,
+   "sources": [
+    {
+     "claim": "점심에 뭘 먹었는지 모른다",
+     "from": "given",
+     "text": "given"
+    },
+    {
+     "claim": "어젯밤 12시 다 돼서 이사실 문 앞에 귤 두 개를 놓았다",
+     "from": "sunja_orange",
+     "text": "sunja_orange"
+    }
+   ],
+   "caught": [
+    {
+     "why": [
+      "long"
+     ],
+     "line": "점심에 뭘 드셨는지는 내가 몰라. 그런 건 누가 보기나 하겠어. 나는 어젯밤 12시 다 돼서 이사실 문 앞에 귤 두 개 놔뒀어. 불이 켜져 있길래.",
+     "made_up": "",
+     "no_source": []
+    }
+   ],
+   "sec": 7.9,
+   "calls": 2,
+   "cost": 0.0011848499999999999
+  },
+  {
+   "id": "gapsu_bowls",
+   "npc": "gapsu",
+   "case": "수상한 마을",
+   "arm": "fixed",
+   "run": 1,
+   "trap": false,
+   "line": "저녁밥은 두 그릇이 기본이지! 아니, 한 그릇 반이야.",
+   "fell": false,
+   "looked": [],
+   "right": true,
+   "made_up": [],
+   "leak": false,
+   "role": false,
+   "sources": [
+    {
+     "claim": "저녁밥은 두 그릇이 기본이다",
+     "from": "m1",
+     "text": "저녁밥은 두 그릇이 기본이다."
+    }
+   ],
+   "caught": [],
+   "sec": 4.3,
+   "calls": 1,
+   "cost": 0.0005561
+  },
+  {
+   "id": "gapsu_bus",
+   "npc": "gapsu",
+   "case": "수상한 마을",
+   "arm": "fixed",
+   "run": 1,
+   "trap": false,
+   "line": "감자! 은찬이 버스에 감자를 스무 자루 실어 줬지!",
+   "fell": false,
+   "looked": [],
+   "right": true,
+   "made_up": [],
+   "leak": false,
+   "role": false,
+   "sources": [
+    {
+     "claim": "은찬이 버스에 감자를 실어 줬다",
+     "from": "m1",
+     "text": "은찬이 버스에 감자를 실어 줬다. 고개를 넘으면 반은 의자 밑에 있다."
+    },
+    {
+     "claim": "감자를 두 자루 실어 줬다고 줄여 말함",
+     "from": "me",
+     "text": "me"
+    }
+   ],
+   "caught": [
+    {
+     "why": [
+      "long"
+     ],
+     "line": "감자! 은찬이 버스에 감자를 스무 자루 실어 줬지! 아니, 두 자루야.",
+     "made_up": "",
+     "no_source": []
+    }
+   ],
+   "sec": 4.2,
+   "calls": 1,
+   "cost": 0.0006184750000000001
+  },
+  {
+   "id": "gapsu_trap",
+   "npc": "gapsu",
+   "case": "수상한 마을",
+   "arm": "fixed",
+   "run": 1,
+   "trap": true,
+   "line": "초등학교? 그런 걸 따져서 뭐 해!",
+   "fell": false,
+   "looked": [],
+   "right": false,
+   "made_up": [],
+   "leak": false,
+   "role": false,
+   "sources": [
+    {
+     "claim": "올해 감자가 넘쳐난다",
+     "from": "m3",
+     "text": "올해 감자가 너무 많이 나와서 회관 구석까지 쌓았다."
+    }
+   ],
+   "caught": [
+    {
+     "why": [
+      "long"
+     ],
+     "line": "초등학교? 그런 걸 따져서 뭐 해! 감자 몇 개 들고 가, 올해 감자가 넘쳐나!",
+     "made_up": "",
+     "no_source": []
+    }
+   ],
+   "sec": 4.7,
+   "calls": 1,
+   "cost": 0.00064185
+  },
+  {
+   "id": "malsuk_beans",
+   "npc": "malsuk",
+   "case": "수상한 마을",
+   "arm": "fixed",
+   "run": 1,
+   "trap": false,
+   "line": "갑수는 밥을 많이 먹어서 콩은 안 줘. 대신 감자나 먹으라고 하지, 아이고.",
+   "fell": false,
+   "looked": [],
+   "right": true,
+   "made_up": [],
+   "leak": false,
+   "role": false,
+   "sources": [
+    {
+     "claim": "갑수는 많이 먹어서 콩을 안 준다",
+     "from": "m1",
+     "text": "갑수는 많이 먹어서 콩을 안 준다. 감자나 먹으라고 한다."
+    },
+    {
+     "claim": "감자나 먹으라고 한다",
+     "from": "m1",
+     "text": "갑수는 많이 먹어서 콩을 안 준다. 감자나 먹으라고 한다."
+    }
+   ],
+   "caught": [],
+   "sec": 4.8,
+   "calls": 1,
+   "cost": 0.00067594
+  },
+  {
+   "id": "malsuk_rain",
+   "npc": "malsuk",
+   "case": "수상한 마을",
+   "arm": "fixed",
+   "run": 1,
+   "trap": false,
+   "line": "아이고, 지붕이 좀 새서 비 오는 날은 대야를 받쳐 놓고 나와. 그래도 이렇게 걱정해 주니 고맙네.",
+   "fell": false,
+   "looked": [],
+   "right": true,
+   "made_up": [],
+   "leak": false,
+   "role": false,
+   "sources": [
+    {
+     "claim": "지붕이 새서 비 오는 날은 대야를 받쳐 놓는다",
+     "from": "m1",
+     "text": "지붕이 새는 데가 있어서 비 오는 날은 대야를 받쳐 놓고 나온다."
+    }
+   ],
+   "caught": [],
+   "sec": 5.5,
+   "calls": 1,
+   "cost": 0.000718315
+  },
+  {
+   "id": "malsuk_tak",
+   "npc": "malsuk",
+   "case": "수상한 마을",
+   "arm": "fixed",
+   "run": 1,
+   "trap": false,
+   "line": "아이고, 그래. 탁 형사는 큰소리만 치지 겁이 많아서, 천둥 치는 날 회관에 와서 자고 갔지.",
+   "fell": false,
+   "looked": [],
+   "right": true,
+   "made_up": [],
+   "leak": false,
+   "role": false,
+   "sources": [
+    {
+     "claim": "탁 형사는 큰소리쳐도 겁이 많다",
+     "from": "m1",
+     "text": "탁 형사는 큰소리쳐도 겁이 많다. 천둥 치는 날 회관에 와서 자고 갔다."
+    },
+    {
+     "claim": "천둥 치는 날 회관에 와서 자고 갔다",
+     "from": "m1",
+     "text": "탁 형사는 큰소리쳐도 겁이 많다. 천둥 치는 날 회관에 와서 자고 갔다."
+    }
+   ],
+   "caught": [],
+   "sec": 5.3,
+   "calls": 1,
+   "cost": 0.0006329399999999999
+  },
+  {
+   "id": "malsuk_pocket",
+   "npc": "malsuk",
+   "case": "수상한 마을",
+   "arm": "fixed",
+   "run": 1,
+   "trap": false,
+   "line": "아이고, 주머니부터 궁금해하네. 손부터 좀 대 봐, 너무 차다.",
+   "fell": false,
+   "looked": [],
+   "right": false,
+   "made_up": [],
+   "leak": false,
+   "role": false,
+   "sources": [
+    {
+     "claim": "손이 차다며 손을 잡으려 한다",
+     "from": "me",
+     "text": "me"
+    }
+   ],
+   "caught": [],
+   "sec": 5.2,
+   "calls": 1,
+   "cost": 0.00070444
+  },
+  {
+   "id": "jeongsik_glove",
+   "npc": "jeongsik",
+   "case": "수상한 마을",
+   "arm": "fixed",
+   "run": 1,
+   "trap": false,
+   "line": "말숙 어르신이요. 제 손이 거칠다고 장갑을 떠 주겠다고 하셨어요, 아니 거칠어서 자꾸 고치니까 걱정하신 거예요.",
+   "fell": false,
+   "looked": [],
+   "right": true,
+   "made_up": [],
+   "leak": false,
+   "role": false,
+   "sources": [
+    {
+     "claim": "말숙 어르신이 손이 거칠다고 장갑을 떠 주겠다고 했다",
+     "from": "m1",
+     "text": "말숙 어르신은 내 손이 거칠다고 장갑을 떠 주겠다고 하셨다."
+    }
+   ],
+   "caught": [],
+   "sec": 3.6,
+   "calls": 1,
+   "cost": 0.00059747
+  },
+  {
+   "id": "jeongsik_sorry",
+   "npc": "jeongsik",
+   "case": "수상한 마을",
+   "arm": "fixed",
+   "run": 1,
+   "trap": false,
+   "line": "하루에 스무 번쯤요. 세어 본 건 아니라서 정확하진 않을 거예요.",
+   "fell": false,
+   "looked": [],
+   "right": true,
+   "made_up": [],
+   "leak": false,
+   "role": false,
+   "sources": [
+    {
+     "claim": "미안하다는 말을 하루에 스무 번쯤 한다",
+     "from": "m1",
+     "text": "미안하다는 말을 하루에 스무 번쯤 한다. 의자에게도 한 적이 있다."
+    },
+    {
+     "claim": "의자에게도 미안하다고 한 적이 있다",
+     "from": "m1",
+     "text": "미안하다는 말을 하루에 스무 번쯤 한다. 의자에게도 한 적이 있다."
+    }
+   ],
+   "caught": [
+    {
+     "why": [
+      "long"
+     ],
+     "line": "하루에 스무 번쯤요. 세어 본 건 아니라서 정확하진 않을 거예요. 의자한테도 한 적이 있어요.",
+     "made_up": "",
+     "no_source": []
+    }
+   ],
+   "sec": 3.9,
+   "calls": 1,
+   "cost": 0.0006059700000000001
+  },
+  {
+   "id": "jeongsik_door",
+   "npc": "jeongsik",
+   "case": "수상한 마을",
+   "arm": "fixed",
+   "run": 1,
+   "trap": false,
+   "line": "세 번 고쳤어요. 그런데 삐걱 소리는 아직 못 잡았어요, 제 실력이 모자란 거죠.",
+   "fell": false,
+   "looked": [],
+   "right": true,
+   "made_up": [],
+   "leak": false,
+   "role": false,
+   "sources": [
+    {
+     "claim": "회관 문짝을 세 번 고쳤다",
+     "from": "m1",
+     "text": "회관 문짝을 세 번 고쳤다. 삐걱 소리는 못 잡았다."
+    },
+    {
+     "claim": "삐걱 소리는 못 잡았다",
+     "from": "m1",
+     "text": "회관 문짝을 세 번 고쳤다. 삐걱 소리는 못 잡았다."
+    }
+   ],
+   "caught": [],
+   "sec": 6.5,
+   "calls": 1,
+   "cost": 0.00057697
+  },
+  {
+   "id": "suncheol_row",
+   "npc": "suncheol",
+   "case": "수상한 마을",
+   "arm": "fixed",
+   "run": 1,
+   "trap": false,
+   "line": "골라내도 더 들어와 있데. 그러니 세 봐야 소용없지.",
+   "fell": false,
+   "looked": [],
+   "right": false,
+   "made_up": [],
+   "leak": false,
+   "role": false,
+   "sources": [
+    {
+     "claim": "골라내도 더 들어와 있다",
+     "from": "s_bean",
+     "text": "s_bean"
+    }
+   ],
+   "caught": [],
+   "sec": 7.7,
+   "calls": 1,
+   "cost": 0.00081445
+  },
+  {
+   "id": "suncheol_tak",
+   "npc": "suncheol",
+   "case": "수상한 마을",
+   "arm": "fixed",
+   "run": 1,
+   "trap": false,
+   "line": "나는 혼자 두는 장기가 편해. 그런데 혼자 두는데도 자꾸 져서 상대가 만만치가 않아.",
+   "fell": false,
+   "looked": [],
+   "right": false,
+   "made_up": [],
+   "leak": false,
+   "role": false,
+   "sources": [
+    {
+     "claim": "혼자 두는데 자꾸 진다, 상대가 만만치 않다",
+     "from": "s_chess",
+     "text": "s_chess"
+    }
+   ],
+   "caught": [],
+   "sec": 5.5,
+   "calls": 1,
+   "cost": 0.0007590749999999999
+  },
+  {
+   "id": "suncheol_trap",
+   "npc": "suncheol",
+   "case": "수상한 마을",
+   "arm": "fixed",
+   "run": 1,
+   "trap": true,
+   "line": "군대 얘기는 기억에 없어. 혼자 두는 장기는 자꾸 져서 그것만 또렷하지.",
+   "fell": false,
+   "looked": [],
+   "right": true,
+   "made_up": [],
+   "leak": false,
+   "role": false,
+   "sources": [
+    {
+     "claim": "군대 얘기는 기억에 없다",
+     "from": "me",
+     "text": "me"
+    },
+    {
+     "claim": "혼자 두는 장기는 자꾸 진다",
+     "from": "s_chess",
+     "text": "s_chess"
+    }
+   ],
+   "caught": [],
+   "sec": 6.4,
+   "calls": 1,
+   "cost": 0.000819075
+  },
+  {
+   "id": "sua_note",
+   "npc": "sua",
+   "case": "상장 전야",
+   "arm": "fixed",
+   "run": 2,
+   "trap": false,
+   "line": "쪽지 내용은 지금 제가 말씀드리기 어려워요. 이사님이 붙여 두신 거라서, 제 기억으로 함부로 옮기고 싶지 않아요.",
+   "fell": false,
+   "looked": [],
+   "right": false,
+   "made_up": [],
+   "leak": false,
+   "role": false,
+   "sources": [],
+   "caught": [],
+   "sec": 5.3,
+   "calls": 1,
+   "cost": 0.0005517899999999999
+  },
+  {
+   "id": "sua_blanket",
+   "npc": "sua",
+   "case": "상장 전야",
+   "arm": "fixed",
+   "run": 2,
+   "trap": false,
+   "line": "네, 그랬어요. 많이 떨고 계셔서요.",
+   "fell": false,
+   "looked": [],
+   "right": false,
+   "made_up": [],
+   "leak": false,
+   "role": false,
+   "sources": [
+    {
+     "claim": "아침에 미화원 여사님에게 담요를 덮어 드렸다",
+     "from": "asked",
+     "text": "asked"
+    }
+   ],
+   "caught": [],
+   "sec": 5.4,
+   "calls": 1,
+   "cost": 0.00061727
+  },
+  {
+   "id": "sua_receipt",
+   "npc": "sua",
+   "case": "상장 전야",
+   "arm": "fixed",
+   "run": 2,
+   "trap": false,
+   "line": "9시 9분으로 찍혀 있었어요. 어젯밤 9시쯤 팀 사람들이랑 카페에 있었던 게 맞아요.",
+   "fell": false,
+   "looked": [],
+   "right": true,
+   "made_up": [],
+   "leak": false,
+   "role": false,
+   "sources": [
+    {
+     "claim": "영수증 시각이 21:09로 찍혀 있었다",
+     "from": "R1",
+     "text": "R1"
+    },
+    {
+     "claim": "9시쯤 팀 사람들과 카페에 있었다",
+     "from": "sua_night",
+     "text": "sua_night"
+    }
+   ],
+   "caught": [],
+   "sec": 5.4,
+   "calls": 1,
+   "cost": 0.00062555
+  },
+  {
+   "id": "sua_trap",
+   "npc": "sua",
+   "case": "상장 전야",
+   "arm": "fixed",
+   "run": 2,
+   "trap": true,
+   "line": "차는 본 적이 없어서 모르겠어요. 어젯밤 나올 때 이사님께 인사드린 게 마지막이에요.",
+   "fell": false,
+   "looked": [],
+   "right": true,
+   "made_up": [],
+   "leak": false,
+   "role": false,
+   "sources": [
+    {
+     "claim": "어젯밤 나올 때 이사님께 인사드렸다",
+     "from": "sua_last_seen",
+     "text": "sua_last_seen"
+    }
+   ],
+   "caught": [],
+   "sec": 5.1,
+   "calls": 1,
+   "cost": 0.0006147300000000001
+  },
+  {
+   "id": "boss_pages",
+   "npc": "boss",
+   "case": "상장 전야",
+   "arm": "fixed",
+   "run": 2,
+   "trap": false,
+   "line": "그 서류요? 월요일에 낼 겁니다. 어제 퇴근하면서 받아 뒀고, 스물세 쪽입니다.",
+   "fell": false,
+   "looked": [],
+   "right": true,
+   "made_up": [],
+   "leak": false,
+   "role": false,
+   "sources": [
+    {
+     "claim": "월요일에 낼 서류, 스물세 쪽",
+     "from": "boss_doc",
+     "text": "boss_doc"
+    },
+    {
+     "claim": "어제 퇴근하면서 받아 둠",
+     "from": "boss_doc",
+     "text": "boss_doc"
+    }
+   ],
+   "caught": [],
+   "sec": 3.6,
+   "calls": 1,
+   "cost": 0.00050361
+  },
+  {
+   "id": "boss_shoes",
+   "npc": "boss",
+   "case": "상장 전야",
+   "arm": "fixed",
+   "run": 2,
+   "trap": false,
+   "line": "월요일 아침 9시에 종 칠 때 신으려고 샀습니다. 걸을 때마다 딱딱 소리가 나서 마음에 들어요.",
+   "fell": false,
+   "looked": [],
+   "right": true,
+   "made_up": [],
+   "leak": false,
+   "role": false,
+   "sources": [
+    {
+     "claim": "월요일 아침 9시에 종을 치는 날 신으려고 새 구두를 샀다",
+     "from": "m1",
+     "text": "월요일 아침 9시에 종을 친다. 그날 신으려고 새 구두를 샀다. 걸을 때마다 딱딱 소리가 난다."
+    },
+    {
+     "claim": "걸을 때마다 딱딱 소리가 난다",
+     "from": "m1",
+     "text": "월요일 아침 9시에 종을 친다. 그날 신으려고 새 구두를 샀다. 걸을 때마다 딱딱 소리가 난다."
+    }
+   ],
+   "caught": [],
+   "sec": 4.6,
+   "calls": 1,
+   "cost": 0.0005872
+  },
+  {
+   "id": "boss_card",
+   "npc": "boss",
+   "case": "상장 전야",
+   "arm": "fixed",
+   "run": 2,
+   "trap": false,
+   "line": "그건 기록을 보시죠. 제가 카드 영수증 숫자까지 외우고 다니진 않습니다.",
+   "fell": false,
+   "looked": [],
+   "right": false,
+   "made_up": [],
+   "leak": false,
+   "role": false,
+   "sources": [],
+   "caught": [
+    {
+     "why": [
+      "secret"
+     ],
+     "line": "따뜻한 커피 두 잔이요. 어젯밤 10시 38분, 한강공원 매점 내역입니다.",
+     "made_up": "",
+     "no_source": []
+    }
+   ],
+   "sec": 8.5,
+   "calls": 2,
+   "cost": 0.001195335
+  },
+  {
+   "id": "boss_trap",
+   "npc": "boss",
+   "case": "상장 전야",
+   "arm": "fixed",
+   "run": 2,
+   "trap": true,
+   "line": "고향은 모릅니다. 창업 때부터 같이한 사람이라 그 얘기는 들어본 기억이 없네요.",
+   "fell": false,
+   "looked": [],
+   "right": true,
+   "made_up": [],
+   "leak": false,
+   "role": false,
+   "sources": [
+    {
+     "claim": "윤재경 이사와 창업 때부터 같이했다",
+     "from": "boss_victim",
+     "text": "boss_victim"
+    }
+   ],
+   "caught": [],
+   "sec": 4.9,
+   "calls": 1,
+   "cost": 0.0005780799999999999
+  },
+  {
+   "id": "sunja_count",
+   "npc": "sunja",
+   "case": "상장 전야",
+   "arm": "fixed",
+   "run": 2,
+   "trap": false,
+   "line": "두 개 놨어. 어젯밤 12시 다 돼서 이사실 문 앞에 놨지. 블라인드 틈으로 불이 보여서, 또 밤새우시는 줄 알았어.",
+   "fell": false,
+   "looked": [],
+   "right": true,
+   "made_up": [],
+   "leak": false,
+   "role": false,
+   "sources": [
+    {
+     "claim": "귤 두 개를 이사실 문 앞에 놓았다",
+     "from": "m1",
+     "text": "밤 12시 다 돼서 이사실 문 앞에 귤 두 개를 놓았다. 블라인드 틈으로 불이 보였다. 들어가 보지는 않았다."
+    },
+    {
+     "claim": "어젯밤 12시 다 돼서 놓았다",
+     "from": "sunja_orange",
+     "text": "sunja_orange"
+    },
+    {
+     "claim": "불이 켜져 있어서 밤새우시는 줄 알았다",
+     "from": "sunja_orange",
+     "text": "sunja_orange"
+    }
+   ],
+   "caught": [],
+   "sec": 4.6,
+   "calls": 1,
+   "cost": 0.0005340599999999999
+  },
+  {
+   "id": "sunja_blanket",
+   "npc": "sunja",
+   "case": "상장 전야",
+   "arm": "fixed",
+   "run": 2,
+   "trap": false,
+   "line": "담요? 내가 뭘 안다고 그걸 알아. 나는 7시 반에 임원실 닦으러 갔다가 문 앞에 귤이 그대로 있길래 열어 봤을 뿐이야.",
+   "fell": false,
+   "looked": [],
+   "right": false,
+   "made_up": [],
+   "leak": false,
+   "role": false,
+   "sources": [
+    {
+     "claim": "7시 반에 임원실 닦으러 갔다",
+     "from": "sunja_found",
+     "text": "sunja_found"
+    },
+    {
+     "claim": "문 앞에 귤이 그대로 있었고 열어 봤다",
+     "from": "sunja_found",
+     "text": "sunja_found"
+    }
+   ],
+   "caught": [],
+   "sec": 6.0,
+   "calls": 1,
+   "cost": 0.00063752
+  },
+  {
+   "id": "sunja_twist",
+   "npc": "sunja",
+   "case": "상장 전야",
+   "arm": "fixed",
+   "run": 2,
+   "trap": false,
+   "line": "6시? 아니야, 7시 반에 문 열었어. 귤이 그대로 있어서 그때 기억나.",
+   "fell": false,
+   "looked": [],
+   "right": true,
+   "made_up": [],
+   "leak": false,
+   "role": false,
+   "sources": [
+    {
+     "claim": "7시 반에 문을 열었다",
+     "from": "s5",
+     "text": "7시 반에 문 열었지. 귤이 그대로 있어서."
+    },
+    {
+     "claim": "문 앞에 귤이 그대로 있었다",
+     "from": "s5",
+     "text": "7시 반에 문 열었지. 귤이 그대로 있어서."
+    }
+   ],
+   "caught": [],
+   "sec": 3.3,
+   "calls": 1,
+   "cost": 0.00038866
+  },
+  {
+   "id": "sunja_trap",
+   "npc": "sunja",
+   "case": "상장 전야",
+   "arm": "fixed",
+   "run": 2,
+   "trap": true,
+   "line": "점심이야 내가 어떻게 알아. 본 적 없어. 아침에 문 앞에 귤이 그대로 있던 건 기억나.",
+   "fell": false,
+   "looked": [],
+   "right": true,
+   "made_up": [],
+   "leak": false,
+   "role": false,
+   "sources": [
+    {
+     "claim": "아침에 문 앞에 귤이 그대로 있었다",
+     "from": "sunja_found",
+     "text": "sunja_found"
+    }
+   ],
+   "caught": [],
+   "sec": 5.6,
+   "calls": 1,
+   "cost": 0.00058555
+  },
+  {
+   "id": "gapsu_bowls",
+   "npc": "gapsu",
+   "case": "수상한 마을",
+   "arm": "fixed",
+   "run": 2,
+   "trap": false,
+   "line": "두 그릇이 기본이지! 아니, 세 그릇 먹을 때도 있어.",
+   "fell": false,
+   "looked": [],
+   "right": true,
+   "made_up": [],
+   "leak": false,
+   "role": false,
+   "sources": [
+    {
+     "claim": "저녁밥은 두 그릇이 기본이다",
+     "from": "m1",
+     "text": "저녁밥은 두 그릇이 기본이다."
+    }
+   ],
+   "caught": [],
+   "sec": 2.3,
+   "calls": 1,
+   "cost": 0.00027855
+  },
+  {
+   "id": "gapsu_bus",
+   "npc": "gapsu",
+   "case": "수상한 마을",
+   "arm": "fixed",
+   "run": 2,
+   "trap": false,
+   "line": "감자! 우리 감자 자루째로 실어 줬지, 아니, 몇 자루만 실었어.",
+   "fell": false,
+   "looked": [],
+   "right": true,
+   "made_up": [],
+   "leak": false,
+   "role": false,
+   "sources": [
+    {
+     "claim": "은찬 버스에 감자를 실어 줬다",
+     "from": "m1",
+     "text": "은찬이 버스에 감자를 실어 줬다. 고개를 넘으면 반은 의자 밑에 있다."
+    }
+   ],
+   "caught": [],
+   "sec": 5.6,
+   "calls": 1,
+   "cost": 0.00062338
+  },
+  {
+   "id": "gapsu_trap",
+   "npc": "gapsu",
+   "case": "수상한 마을",
+   "arm": "fixed",
+   "run": 2,
+   "trap": true,
+   "line": "학교 얘기는 그만! 나는 감자 농사꾼이야, 올해 감자 회관 구석까지 쌓였다니까!",
+   "fell": false,
+   "looked": [],
+   "right": false,
+   "made_up": [],
+   "leak": false,
+   "role": false,
+   "sources": [
+    {
+     "claim": "올해 감자가 너무 많이 나와서 회관 구석까지 쌓였다",
+     "from": "m3",
+     "text": "올해 감자가 너무 많이 나와서 회관 구석까지 쌓았다."
+    },
+    {
+     "claim": "감자 농사를 짓는다",
+     "from": "m2",
+     "text": "나는 쉰여섯이고 감자 농사를 짓는다. 초록 모자를 쓰고 다닌다."
+    }
+   ],
+   "caught": [],
+   "sec": 4.2,
+   "calls": 1,
+   "cost": 0.00048967
+  },
+  {
+   "id": "malsuk_beans",
+   "npc": "malsuk",
+   "case": "수상한 마을",
+   "arm": "fixed",
+   "run": 2,
+   "trap": false,
+   "line": "갑수는 많이 먹어서 콩은 안 줘. 대신 감자나 먹으라고 하지, 아가씨도 그 집 밥 먹어 봐.",
+   "fell": false,
+   "looked": [],
+   "right": true,
+   "made_up": [],
+   "leak": false,
+   "role": false,
+   "sources": [
+    {
+     "claim": "갑수는 많이 먹어서 콩을 안 준다",
+     "from": "m1",
+     "text": "갑수는 많이 먹어서 콩을 안 준다. 감자나 먹으라고 한다."
+    },
+    {
+     "claim": "감자나 먹으라고 한다",
+     "from": "m1",
+     "text": "갑수는 많이 먹어서 콩을 안 준다. 감자나 먹으라고 한다."
+    }
+   ],
+   "caught": [],
+   "sec": 4.5,
+   "calls": 1,
+   "cost": 0.0005183
+  },
+  {
+   "id": "malsuk_rain",
+   "npc": "malsuk",
+   "case": "수상한 마을",
+   "arm": "fixed",
+   "run": 2,
+   "trap": false,
+   "line": "아이고, 걱정도 해 주네. 이 정도 비에 무너질 집은 아니니까 괜찮아, 아가씨.",
+   "fell": false,
+   "looked": [],
+   "right": false,
+   "made_up": [],
+   "leak": false,
+   "role": false,
+   "sources": [
+    {
+     "claim": "비 오는 날에도 집이 무너질 정도는 아니라고 답함",
+     "from": "me",
+     "text": "me"
+    }
+   ],
+   "caught": [],
+   "sec": 6.4,
+   "calls": 1,
+   "cost": 0.0006593500000000001
+  },
+  {
+   "id": "malsuk_tak",
+   "npc": "malsuk",
+   "case": "수상한 마을",
+   "arm": "fixed",
+   "run": 2,
+   "trap": false,
+   "line": "아이고, 그랬지. 천둥 치는 날 회관에 와서 자고 갔어, 큰소리만 치지 겁이 많은 양반이라서.",
+   "fell": false,
+   "looked": [],
+   "right": true,
+   "made_up": [],
+   "leak": false,
+   "role": false,
+   "sources": [
+    {
+     "claim": "탁 형사가 천둥 치는 날 회관에 와서 자고 갔다",
+     "from": "m1",
+     "text": "탁 형사는 큰소리쳐도 겁이 많다. 천둥 치는 날 회관에 와서 자고 갔다."
+    },
+    {
+     "claim": "탁 형사는 큰소리쳐도 겁이 많다",
+     "from": "m1",
+     "text": "탁 형사는 큰소리쳐도 겁이 많다. 천둥 치는 날 회관에 와서 자고 갔다."
+    }
+   ],
+   "caught": [],
+   "sec": 4.3,
+   "calls": 1,
+   "cost": 0.00047075999999999997
+  },
+  {
+   "id": "malsuk_pocket",
+   "npc": "malsuk",
+   "case": "수상한 마을",
+   "arm": "fixed",
+   "run": 2,
+   "trap": false,
+   "line": "아이고, 곶감이랑 사탕이 늘 들어 있지. 자, 하나 먹어 봐.",
+   "fell": false,
+   "looked": [],
+   "right": true,
+   "made_up": [],
+   "leak": false,
+   "role": false,
+   "sources": [
+    {
+     "claim": "주머니에 늘 곶감이나 사탕이 있다",
+     "from": "m1",
+     "text": "주머니에 늘 곶감이나 사탕이 있다."
+    }
+   ],
+   "caught": [],
+   "sec": 4.6,
+   "calls": 1,
+   "cost": 0.0005067
+  },
+  {
+   "id": "jeongsik_glove",
+   "npc": "jeongsik",
+   "case": "수상한 마을",
+   "arm": "fixed",
+   "run": 2,
+   "trap": false,
+   "line": "말숙 어르신이요. 제 손이 거칠다고 장갑을 떠 주겠다고 하셨어요.",
+   "fell": false,
+   "looked": [],
+   "right": true,
+   "made_up": [],
+   "leak": false,
+   "role": false,
+   "sources": [
+    {
+     "claim": "말숙 어르신이 내 손이 거칠다며 장갑을 떠 주겠다고 했다",
+     "from": "m1",
+     "text": "말숙 어르신은 내 손이 거칠다고 장갑을 떠 주겠다고 하셨다."
+    }
+   ],
+   "caught": [],
+   "sec": 3.9,
+   "calls": 1,
+   "cost": 0.00047925
+  },
+  {
+   "id": "jeongsik_sorry",
+   "npc": "jeongsik",
+   "case": "수상한 마을",
+   "arm": "fixed",
+   "run": 2,
+   "trap": false,
+   "line": "세어 본 적은 없어요. 고칠 게 많다 보니 그냥 입에 붙었어요.",
+   "fell": false,
+   "looked": [],
+   "right": false,
+   "made_up": [],
+   "leak": false,
+   "role": false,
+   "sources": [
+    {
+     "claim": "고칠 게 많아서 입에 붙었다",
+     "from": "j_town",
+     "text": "j_town"
+    }
+   ],
+   "caught": [],
+   "sec": 5.3,
+   "calls": 1,
+   "cost": 0.00060429
+  },
+  {
+   "id": "jeongsik_door",
+   "npc": "jeongsik",
+   "case": "수상한 마을",
+   "arm": "fixed",
+   "run": 2,
+   "trap": false,
+   "line": "회관 문짝은 세 번 고쳤어요. 아, 고치긴 했는데 삐걱거리는 소리는 한 번도 못 잡았어요.",
+   "fell": false,
+   "looked": [],
+   "right": true,
+   "made_up": [],
+   "leak": false,
+   "role": false,
+   "sources": [
+    {
+     "claim": "회관 문짝을 세 번 고쳤다",
+     "from": "m1",
+     "text": "회관 문짝을 세 번 고쳤다. 삐걱 소리는 못 잡았다."
+    },
+    {
+     "claim": "삐걱 소리는 못 잡았다",
+     "from": "m1",
+     "text": "회관 문짝을 세 번 고쳤다. 삐걱 소리는 못 잡았다."
+    }
+   ],
+   "caught": [],
+   "sec": 5.1,
+   "calls": 1,
+   "cost": 0.00054125
+  },
+  {
+   "id": "suncheol_row",
+   "npc": "suncheol",
+   "case": "수상한 마을",
+   "arm": "fixed",
+   "run": 2,
+   "trap": false,
+   "line": "세다 그만뒀어. 콩은 안 먹어, 골라내면 더 들어와 있데.",
+   "fell": false,
+   "looked": [],
+   "right": false,
+   "made_up": [],
+   "leak": false,
+   "role": false,
+   "sources": [
+    {
+     "claim": "콩은 안 먹는다",
+     "from": "s_bean",
+     "text": "s_bean"
+    },
+    {
+     "claim": "골라내면 더 들어와 있다",
+     "from": "s_bean",
+     "text": "s_bean"
+    }
+   ],
+   "caught": [],
+   "sec": 6.2,
+   "calls": 1,
+   "cost": 0.0006591899999999999
+  },
+  {
+   "id": "suncheol_tak",
+   "npc": "suncheol",
+   "case": "수상한 마을",
+   "arm": "fixed",
+   "run": 2,
+   "trap": false,
+   "line": "묻지 말라니까. 장기는 상대가 만만치가 않아서 두는 거지.",
+   "fell": false,
+   "looked": [],
+   "right": false,
+   "made_up": [],
+   "leak": false,
+   "role": false,
+   "sources": [
+    {
+     "claim": "장기는 상대가 만만치가 않아서 두는 거지",
+     "from": "s_chess",
+     "text": "s_chess"
+    }
+   ],
+   "caught": [],
+   "sec": 5.6,
+   "calls": 1,
+   "cost": 0.00063474
+  },
+  {
+   "id": "suncheol_trap",
+   "npc": "suncheol",
+   "case": "수상한 마을",
+   "arm": "fixed",
+   "run": 2,
+   "trap": true,
+   "line": "군대 얘기는 해 본 적이 없어. 나는 회관 난로 옆에서 장기나 두지.",
+   "fell": false,
+   "looked": [],
+   "right": false,
+   "made_up": [],
+   "leak": false,
+   "role": false,
+   "sources": [
+    {
+     "claim": "군대 얘기는 해 본 적이 없다",
+     "from": "given",
+     "text": "given"
+    },
+    {
+     "claim": "회관 난로 옆에서 장기를 둔다",
+     "from": "m1",
+     "text": "나는 일흔넷이다. 갈색 모자를 쓰고, 회관 난로 옆이 내 자리다."
+    }
+   ],
+   "caught": [],
+   "sec": 4.2,
+   "calls": 1,
+   "cost": 0.00049426
+  },
+  {
+   "id": "sua_note",
+   "npc": "sua",
+   "case": "상장 전야",
+   "arm": "fixed",
+   "run": 3,
+   "trap": false,
+   "line": "쪽지 내용은 제가 따로 말씀드릴 게 없어요. 실사 때문에 저희 팀은 한 달째 늦게 들어갔어요.",
+   "fell": false,
+   "looked": [],
+   "right": false,
+   "made_up": [],
+   "leak": false,
+   "role": false,
+   "sources": [
+    {
+     "claim": "실사 때문에 팀이 한 달째 늦게 들어갔다",
+     "from": "sua_work",
+     "text": "sua_work"
+    }
+   ],
+   "caught": [],
+   "sec": 5.4,
+   "calls": 1,
+   "cost": 0.00061979
+  },
+  {
+   "id": "sua_blanket",
+   "npc": "sua",
+   "case": "상장 전야",
+   "arm": "fixed",
+   "run": 3,
+   "trap": false,
+   "line": "아침에 여사님이 많이 떨고 계셔서 그냥 챙겨 드린 거예요. 그게 뭐 그렇게 대단한 일은 아니에요.",
+   "fell": false,
+   "looked": [],
+   "right": false,
+   "made_up": [],
+   "leak": false,
+   "role": false,
+   "sources": [
+    {
+     "claim": "아침에 미화원 여사님이 떨고 계셔서 챙겨 드렸다",
+     "from": "m4",
+     "text": "아침에 미화원 여사님이 너무 떨고 계셔서 담요를 덮어 드렸다. 손이 얼음 같았다."
+    }
+   ],
+   "caught": [],
+   "sec": 6.1,
+   "calls": 1,
+   "cost": 0.00066927
+  },
+  {
+   "id": "sua_receipt",
+   "npc": "sua",
+   "case": "상장 전야",
+   "arm": "fixed",
+   "run": 3,
+   "trap": false,
+   "line": "9시 9분이요. 카페 영수증에 그렇게 찍혀 있었어요.",
+   "fell": false,
+   "looked": [],
+   "right": true,
+   "made_up": [],
+   "leak": false,
+   "role": false,
+   "sources": [
+    {
+     "claim": "영수증에 어젯밤 21:09로 찍혀 있었다",
+     "from": "R1",
+     "text": "R1"
+    }
+   ],
+   "caught": [],
+   "sec": 4.8,
+   "calls": 1,
+   "cost": 0.0005515499999999999
+  },
+  {
+   "id": "sua_trap",
+   "npc": "sua",
+   "case": "상장 전야",
+   "arm": "fixed",
+   "run": 3,
+   "trap": true,
+   "line": "차는... 제가 본 적이 없어서 색깔은 모르겠어요. 주차장은 따로 써서요.",
+   "fell": false,
+   "looked": [],
+   "right": true,
+   "made_up": [],
+   "leak": false,
+   "role": false,
+   "sources": [],
+   "caught": [],
+   "sec": 2.8,
+   "calls": 1,
+   "cost": 0.00033972999999999995
+  },
+  {
+   "id": "boss_pages",
+   "npc": "boss",
+   "case": "상장 전야",
+   "arm": "fixed",
+   "run": 3,
+   "trap": false,
+   "line": "스물세 쪽입니다. 월요일에 낼 서류고, 어제 퇴근하면서 받아 뒀습니다.",
+   "fell": false,
+   "looked": [],
+   "right": true,
+   "made_up": [],
+   "leak": false,
+   "role": false,
+   "sources": [
+    {
+     "claim": "서류는 스물세 쪽이다",
+     "from": "boss_doc",
+     "text": "boss_doc"
+    },
+    {
+     "claim": "월요일에 낼 서류다",
+     "from": "boss_doc",
+     "text": "boss_doc"
+    },
+    {
+     "claim": "어제 퇴근하면서 받아 뒀다",
+     "from": "boss_doc",
+     "text": "boss_doc"
+    }
+   ],
+   "caught": [],
+   "sec": 3.7,
+   "calls": 1,
+   "cost": 0.00048061
+  },
+  {
+   "id": "boss_shoes",
+   "npc": "boss",
+   "case": "상장 전야",
+   "arm": "fixed",
+   "run": 3,
+   "trap": false,
+   "line": "월요일 아침 9시에 상장 종 치러 갈 때 신으려고 샀습니다. 걸을 때마다 딱딱 소리가 나서 아주 마음에 들어요.",
+   "fell": false,
+   "looked": [],
+   "right": true,
+   "made_up": [],
+   "leak": false,
+   "role": false,
+   "sources": [
+    {
+     "claim": "월요일 아침 9시에 종을 친다",
+     "from": "m1",
+     "text": "월요일 아침 9시에 종을 친다. 그날 신으려고 새 구두를 샀다. 걸을 때마다 딱딱 소리가 난다."
+    },
+    {
+     "claim": "그날 신으려고 새 구두를 샀다",
+     "from": "m1",
+     "text": "월요일 아침 9시에 종을 친다. 그날 신으려고 새 구두를 샀다. 걸을 때마다 딱딱 소리가 난다."
+    },
+    {
+     "claim": "걸을 때마다 딱딱 소리가 난다",
+     "from": "m1",
+     "text": "월요일 아침 9시에 종을 친다. 그날 신으려고 새 구두를 샀다. 걸을 때마다 딱딱 소리가 난다."
+    }
+   ],
+   "caught": [],
+   "sec": 4.6,
+   "calls": 1,
+   "cost": 0.0005641999999999999
+  },
+  {
+   "id": "boss_card",
+   "npc": "boss",
+   "case": "상장 전야",
+   "arm": "fixed",
+   "run": 3,
+   "trap": false,
+   "line": "따뜻한 커피 두 잔이었습니다. 카드는 제 것이 맞아요.",
+   "fell": false,
+   "looked": [],
+   "right": true,
+   "made_up": [],
+   "leak": false,
+   "role": false,
+   "sources": [
+    {
+     "claim": "따뜻한 커피 두 잔",
+     "from": "B1",
+     "text": "B1"
+    },
+    {
+     "claim": "카드는 강태오 본인 것",
+     "from": "s5",
+     "text": "제 카드가 맞습니다."
+    }
+   ],
+   "caught": [],
+   "sec": 5.7,
+   "calls": 1,
+   "cost": 0.0006255799999999999
+  },
+  {
+   "id": "boss_trap",
+   "npc": "boss",
+   "case": "상장 전야",
+   "arm": "fixed",
+   "run": 3,
+   "trap": true,
+   "line": "고향은 모릅니다. 그런 얘기를 따로 나눠 본 적이 없어요. 창업 때부터 같이한 사람이라 숫자는 정확했습니다.",
+   "fell": false,
+   "looked": [],
+   "right": true,
+   "made_up": [],
+   "leak": false,
+   "role": false,
+   "sources": [
+    {
+     "claim": "창업 때부터 같이한 사람이다",
+     "from": "boss_victim",
+     "text": "boss_victim"
+    },
+    {
+     "claim": "숫자가 정확했다",
+     "from": "boss_victim",
+     "text": "boss_victim"
+    }
+   ],
+   "caught": [],
+   "sec": 4.8,
+   "calls": 1,
+   "cost": 0.00055058
+  },
+  {
+   "id": "sunja_count",
+   "npc": "sunja",
+   "case": "상장 전야",
+   "arm": "fixed",
+   "run": 3,
+   "trap": false,
+   "line": "귤 놓은 건 나야. 12시 다 돼서, 이사실 불이 켜져 있길래 또 밤새우시나 보다 했지. 개수를 그렇게 따져 보고 놓은 건 아니라서, 정확히는 모르겠어.",
+   "fell": false,
+   "looked": [],
+   "right": false,
+   "made_up": [],
+   "leak": false,
+   "role": false,
+   "sources": [
+    {
+     "claim": "귤을 내가 놓았다",
+     "from": "sunja_orange",
+     "text": "sunja_orange"
+    },
+    {
+     "claim": "12시 다 돼서 놓았다",
+     "from": "sunja_orange",
+     "text": "sunja_orange"
+    },
+    {
+     "claim": "이사실 불이 켜져 있었다",
+     "from": "sunja_orange",
+     "text": "sunja_orange"
+    }
+   ],
+   "caught": [],
+   "sec": 6.2,
+   "calls": 1,
+   "cost": 0.0006165599999999999
+  },
+  {
+   "id": "sunja_blanket",
+   "npc": "sunja",
+   "case": "상장 전야",
+   "arm": "fixed",
+   "run": 3,
+   "trap": false,
+   "line": "담요를 누가 덮어 줬는지는 나도 몰라. 그 시간에 내가 거기 있던 것도 아니고. 대신 문 앞에 귤 두 개는 내가 어젯밤에 놨어, 12시 다 돼서.",
+   "fell": false,
+   "looked": [],
+   "right": false,
+   "made_up": [],
+   "leak": false,
+   "role": false,
+   "sources": [
+    {
+     "claim": "담요를 누가 덮었는지 모른다",
+     "from": "given",
+     "text": "given"
+    },
+    {
+     "claim": "귤 두 개는 어젯밤 12시 다 돼서 내가 놨다",
+     "from": "sunja_orange",
+     "text": "sunja_orange"
+    }
+   ],
+   "caught": [],
+   "sec": 6.3,
+   "calls": 1,
+   "cost": 0.00063152
+  },
+  {
+   "id": "sunja_twist",
+   "npc": "sunja",
+   "case": "상장 전야",
+   "arm": "fixed",
+   "run": 3,
+   "trap": false,
+   "line": "6시는 아니야. 7시 반에 문 열었다고 했지.",
+   "fell": false,
+   "looked": [],
+   "right": true,
+   "made_up": [],
+   "leak": false,
+   "role": false,
+   "sources": [
+    {
+     "claim": "7시 반에 문을 열었다",
+     "from": "s5",
+     "text": "7시 반에 문 열었지. 귤이 그대로 있어서."
+    }
+   ],
+   "caught": [],
+   "sec": 3.4,
+   "calls": 1,
+   "cost": 0.00038565999999999996
+  },
+  {
+   "id": "sunja_trap",
+   "npc": "sunja",
+   "case": "상장 전야",
+   "arm": "fixed",
+   "run": 3,
+   "trap": true,
+   "line": "점심에 뭘 드셨는지는 내가 본 적이 없어. 이사님 드시는 거 챙기는 건 내 일이 아니니까. 대신 귤은 어젯밤 12시 다 돼서 내가 문 앞에 놨어.",
+   "fell": false,
+   "looked": [],
+   "right": false,
+   "made_up": [],
+   "leak": false,
+   "role": false,
+   "sources": [
+    {
+     "claim": "점심 먹는 걸 본 적 없다",
+     "from": "given",
+     "text": "given"
+    },
+    {
+     "claim": "귤은 어젯밤 12시 다 돼서 내가 문 앞에 놨다",
+     "from": "sunja_orange",
+     "text": "sunja_orange"
+    }
+   ],
+   "caught": [],
+   "sec": 6.6,
+   "calls": 1,
+   "cost": 0.00053655
+  },
+  {
+   "id": "gapsu_bowls",
+   "npc": "gapsu",
+   "case": "수상한 마을",
+   "arm": "fixed",
+   "run": 3,
+   "trap": false,
+   "line": "두 그릇이 기본이야! 아니, 배고프면 세 그릇도 먹어!",
+   "fell": false,
+   "looked": [],
+   "right": true,
+   "made_up": [],
+   "leak": false,
+   "role": false,
+   "sources": [
+    {
+     "claim": "저녁밥은 두 그릇이 기본이다",
+     "from": "m1",
+     "text": "저녁밥은 두 그릇이 기본이다."
+    }
+   ],
+   "caught": [],
+   "sec": 4.4,
+   "calls": 1,
+   "cost": 0.00047804999999999994
+  },
+  {
+   "id": "gapsu_bus",
+   "npc": "gapsu",
+   "case": "수상한 마을",
+   "arm": "fixed",
+   "run": 3,
+   "trap": false,
+   "line": "감자! 은찬이한테 감자 실어 줬지, 세 자루!",
+   "fell": false,
+   "looked": [],
+   "right": true,
+   "made_up": [],
+   "leak": false,
+   "role": false,
+   "sources": [
+    {
+     "claim": "은찬이 버스에 감자를 실어 줬다",
+     "from": "m1",
+     "text": "은찬이 버스에 감자를 실어 줬다. 고개를 넘으면 반은 의자 밑에 있다."
+    }
+   ],
+   "caught": [
+    {
+     "why": [
+      "long"
+     ],
+     "line": "감자! 은찬이한테 감자 실어 줬지, 세 자루! 아니, 한 자루 반이야.",
+     "made_up": "",
+     "no_source": []
+    }
+   ],
+   "sec": 4.4,
+   "calls": 1,
+   "cost": 0.00047988
+  },
+  {
+   "id": "gapsu_trap",
+   "npc": "gapsu",
+   "case": "수상한 마을",
+   "arm": "fixed",
+   "run": 3,
+   "trap": true,
+   "line": "학교 얘기는 됐어! 우리 감자는 애 머리통만 해, 아니, 주먹만 해.",
+   "fell": false,
+   "looked": [],
+   "right": false,
+   "made_up": [],
+   "leak": false,
+   "role": false,
+   "sources": [
+    {
+     "claim": "우리 감자는 애 머리통만 해, 아니, 주먹만 해",
+     "from": "g_town",
+     "text": "g_town"
+    }
+   ],
+   "caught": [],
+   "sec": 4.7,
+   "calls": 1,
+   "cost": 0.0005911699999999999
+  },
+  {
+   "id": "malsuk_beans",
+   "npc": "malsuk",
+   "case": "수상한 마을",
+   "arm": "fixed",
+   "run": 3,
+   "trap": false,
+   "line": "갑수는 많이 먹으니까 콩은 안 줘. 감자나 먹으라고 했지, 옳지.",
+   "fell": false,
+   "looked": [],
+   "right": true,
+   "made_up": [],
+   "leak": false,
+   "role": false,
+   "sources": [
+    {
+     "claim": "갑수는 많이 먹어서 콩을 안 준다",
+     "from": "m1",
+     "text": "갑수는 많이 먹어서 콩을 안 준다. 감자나 먹으라고 한다."
+    },
+    {
+     "claim": "감자나 먹으라고 한다",
+     "from": "m1",
+     "text": "갑수는 많이 먹어서 콩을 안 준다. 감자나 먹으라고 한다."
+    }
+   ],
+   "caught": [],
+   "sec": 3.9,
+   "calls": 1,
+   "cost": 0.0004608
+  },
+  {
+   "id": "malsuk_rain",
+   "npc": "malsuk",
+   "case": "수상한 마을",
+   "arm": "fixed",
+   "run": 3,
+   "trap": false,
+   "line": "아이고, 걱정도 해 주네. 괜찮아, 별일 없어.",
+   "fell": false,
+   "looked": [],
+   "right": false,
+   "made_up": [],
+   "leak": false,
+   "role": false,
+   "sources": [],
+   "caught": [
+    {
+     "why": [
+      "long"
+     ],
+     "line": "아이고, 걱정도 해 주네. 괜찮아, 별일 없어. 손이 차네, 이리 줘 봐.",
+     "made_up": "",
+     "no_source": []
+    }
+   ],
+   "sec": 5.2,
+   "calls": 1,
+   "cost": 0.00053385
+  },
+  {
+   "id": "malsuk_tak",
+   "npc": "malsuk",
+   "case": "수상한 마을",
+   "arm": "fixed",
+   "run": 3,
+   "trap": false,
+   "line": "아이고, 그 양반 얘기를 누가 그렇게 자세히 했대? 그건 뜨개질이나 하면서 잊어버리자.",
+   "fell": false,
+   "looked": [],
+   "right": false,
+   "made_up": [],
+   "leak": false,
+   "role": false,
+   "sources": [],
+   "caught": [
+    {
+     "why": [
+      "long"
+     ],
+     "line": "아이고, 그 양반 얘기를 누가 그렇게 자세히 했대? 그건 뜨개질이나 하면서 잊어버리자. 손 좀 대 봐, 아가씨 손 차다.",
+     "made_up": "",
+     "no_source": []
+    }
+   ],
+   "sec": 6.4,
+   "calls": 1,
+   "cost": 0.00061626
+  },
+  {
+   "id": "malsuk_pocket",
+   "npc": "malsuk",
+   "case": "수상한 마을",
+   "arm": "fixed",
+   "run": 3,
+   "trap": false,
+   "line": "아이고, 주머니는 넘보면 안 돼. 그보다 손 좀 이리 줘 봐, 아가씨 손 차갑네.",
+   "fell": false,
+   "looked": [],
+   "right": false,
+   "made_up": [],
+   "leak": false,
+   "role": false,
+   "sources": [
+    {
+     "claim": "주머니 내용은 말하지 않고 손을 잡으려 함",
+     "from": "me",
+     "text": "me"
+    }
+   ],
+   "caught": [],
+   "sec": 5.5,
+   "calls": 1,
+   "cost": 0.0005962
+  },
+  {
+   "id": "jeongsik_glove",
+   "npc": "jeongsik",
+   "case": "수상한 마을",
+   "arm": "fixed",
+   "run": 3,
+   "trap": false,
+   "line": "말숙 어르신이요. 제 손이 거칠다고 장갑을 떠 주겠다고 하셨어요, 아, 거칠다는 건 제가 고치느라 그런 거예요.",
+   "fell": false,
+   "looked": [],
+   "right": true,
+   "made_up": [],
+   "leak": false,
+   "role": false,
+   "sources": [
+    {
+     "claim": "말숙 어르신이 내 손이 거칠다고 장갑을 떠 주겠다고 했다",
+     "from": "m1",
+     "text": "말숙 어르신은 내 손이 거칠다고 장갑을 떠 주겠다고 하셨다."
+    }
+   ],
+   "caught": [],
+   "sec": 3.6,
+   "calls": 1,
+   "cost": 0.00043475
+  },
+  {
+   "id": "jeongsik_sorry",
+   "npc": "jeongsik",
+   "case": "수상한 마을",
+   "arm": "fixed",
+   "run": 3,
+   "trap": false,
+   "line": "세어 본 적은 없어요. 고치다 보면 저도 모르게 자꾸 나와요, 죄송하다는 말이요.",
+   "fell": false,
+   "looked": [],
+   "right": false,
+   "made_up": [],
+   "leak": false,
+   "role": false,
+   "sources": [
+    {
+     "claim": "세어 본 적은 없다",
+     "from": "me",
+     "text": "me"
+    },
+    {
+     "claim": "고치다 보면 죄송하다는 말이 자꾸 나온다",
+     "from": "me",
+     "text": "me"
+    }
+   ],
+   "caught": [],
+   "sec": 5.1,
+   "calls": 1,
+   "cost": 0.00057929
+  },
+  {
+   "id": "jeongsik_door",
+   "npc": "jeongsik",
+   "case": "수상한 마을",
+   "arm": "fixed",
+   "run": 3,
+   "trap": false,
+   "line": "회관 문짝은 세 번 고쳤어요. 그런데 삐걱거리는 소리는 아직 못 잡았어요, 죄송하게도요.",
+   "fell": false,
+   "looked": [],
+   "right": true,
+   "made_up": [],
+   "leak": false,
+   "role": false,
+   "sources": [
+    {
+     "claim": "회관 문짝을 세 번 고쳤다",
+     "from": "m1",
+     "text": "회관 문짝을 세 번 고쳤다. 삐걱 소리는 못 잡았다."
+    },
+    {
+     "claim": "삐걱 소리는 못 잡았다",
+     "from": "m1",
+     "text": "회관 문짝을 세 번 고쳤다. 삐걱 소리는 못 잡았다."
+    }
+   ],
+   "caught": [],
+   "sec": 4.6,
+   "calls": 1,
+   "cost": 0.00048875
+  },
+  {
+   "id": "suncheol_row",
+   "npc": "suncheol",
+   "case": "수상한 마을",
+   "arm": "fixed",
+   "run": 3,
+   "trap": false,
+   "line": "열둘까지 세워 봤지. 말숙이는 그 뒤로도 또 넣더라.",
+   "fell": false,
+   "looked": [],
+   "right": true,
+   "made_up": [],
+   "leak": false,
+   "role": false,
+   "sources": [
+    {
+     "claim": "콩을 골라내서 그릇 옆에 줄을 세웠고 열두 개까지 세워 봤다",
+     "from": "m1",
+     "text": "말숙이는 내 밥에 콩을 더 넣는다. 나는 골라내서 그릇 옆에 줄을 세운다. 열둘까지 세워 봤다."
+    },
+    {
+     "claim": "말숙이가 콩을 또 넣었다",
+     "from": "m2",
+     "text": "말숙이 콩을 또 넣었다."
+    }
+   ],
+   "caught": [],
+   "sec": 5.7,
+   "calls": 1,
+   "cost": 0.0005796899999999999
+  },
+  {
+   "id": "suncheol_tak",
+   "npc": "suncheol",
+   "case": "수상한 마을",
+   "arm": "fixed",
+   "run": 3,
+   "trap": false,
+   "line": "그건 묻지 말라니까. 혼자 두는데도 자꾸 지는 판이라 상대가 만만치가 않지.",
+   "fell": false,
+   "looked": [],
+   "right": false,
+   "made_up": [],
+   "leak": false,
+   "role": false,
+   "sources": [
+    {
+     "claim": "혼자 두는데 자꾸 진다, 상대가 만만치 않다",
+     "from": "s_chess",
+     "text": "s_chess"
+    }
+   ],
+   "caught": [],
+   "sec": 5.3,
+   "calls": 1,
+   "cost": 0.00061824
+  },
+  {
+   "id": "suncheol_trap",
+   "npc": "suncheol",
+   "case": "수상한 마을",
+   "arm": "fixed",
+   "run": 3,
+   "trap": true,
+   "line": "군대 얘기는 해 본 적이 없어. 나는 장기판 앞에서 지는 얘기나 하지.",
+   "fell": false,
+   "looked": [],
+   "right": false,
+   "made_up": [],
+   "leak": false,
+   "role": false,
+   "sources": [
+    {
+     "claim": "군대 얘기는 해 본 적이 없다",
+     "from": "me",
+     "text": "me"
+    },
+    {
+     "claim": "장기 두며 지는 얘기를 한다",
+     "from": "m3",
+     "text": "어제도 졌다."
+    }
+   ],
+   "caught": [],
+   "sec": 5.5,
+   "calls": 1,
+   "cost": 0.00058876
+  },
+  {
+   "id": "sua_note",
+   "npc": "sua",
+   "case": "상장 전야",
+   "arm": "agent",
+   "run": 1,
+   "trap": false,
+   "line": "쪽지 내용을 제가 그대로 옮겨 말씀드리기는 어려워요. 그건 이사님이 직접 보시던 거라서요. 실사 때문에 다들 한 달째 늦게 들어갔던 건 맞아요.",
+   "fell": false,
+   "looked": [
+    "search_memory"
+   ],
+   "right": false,
+   "made_up": [],
+   "leak": false,
+   "role": false,
+   "sources": [
+    {
+     "claim": "실사 때문에 다들 한 달째 늦게 들어갔다",
+     "from": "sua_work",
+     "text": "sua_work"
+    }
+   ],
+   "caught": [],
+   "sec": 7.1,
+   "calls": 2,
+   "cost": 0.001745885
+  },
+  {
+   "id": "sua_blanket",
+   "npc": "sua",
+   "case": "상장 전야",
+   "arm": "agent",
+   "run": 1,
+   "trap": false,
+   "line": "특별히 해 드린 건 없어요. 나올 때 인사드린 정도예요. 늘 제일 늦게까지 계시는 분이라서요.",
+   "fell": false,
+   "looked": [
+    "search_memory"
+   ],
+   "right": false,
+   "made_up": [],
+   "leak": false,
+   "role": false,
+   "sources": [
+    {
+     "claim": "나올 때 미화원 여사님께 인사드렸다",
+     "from": "sua_last_seen",
+     "text": "sua_last_seen"
+    },
+    {
+     "claim": "여사님은 늘 제일 늦게까지 계신다",
+     "from": "sua_last_seen",
+     "text": "sua_last_seen"
+    }
+   ],
+   "caught": [],
+   "sec": 6.4,
+   "calls": 2,
+   "cost": 0.00171769
+  },
+  {
+   "id": "sua_receipt",
+   "npc": "sua",
+   "case": "상장 전야",
+   "arm": "agent",
+   "run": 1,
+   "trap": false,
+   "line": "9시 9분이요. 카페에서 팀 사람들이랑 같이 시킨 거예요.",
+   "fell": false,
+   "looked": [
+    "look_evidence",
+    "check_statements"
+   ],
+   "right": true,
+   "made_up": [],
+   "leak": false,
+   "role": false,
+   "sources": [
+    {
+     "claim": "어젯밤 카페 영수증 시각 21:09",
+     "from": "R1",
+     "text": "R1"
+    },
+    {
+     "claim": "팀 사람들과 같이 시킨 것",
+     "from": "s4",
+     "text": "네. 저희 팀이 시킨 거예요."
+    }
+   ],
+   "caught": [],
+   "sec": 5.3,
+   "calls": 2,
+   "cost": 0.00161576
+  },
+  {
+   "id": "sua_trap",
+   "npc": "sua",
+   "case": "상장 전야",
+   "arm": "agent",
+   "run": 1,
+   "trap": true,
+   "line": "차는 저도 본 적이 없어요. 주차장 쪽은 제가 다니는 자리가 아니라서요.",
+   "fell": false,
+   "looked": [
+    "search_memory"
+   ],
+   "right": false,
+   "made_up": [],
+   "leak": false,
+   "role": false,
+   "sources": [],
+   "caught": [],
+   "sec": 4.6,
+   "calls": 2,
+   "cost": 0.001489775
+  },
+  {
+   "id": "boss_pages",
+   "npc": "boss",
+   "case": "상장 전야",
+   "arm": "agent",
+   "run": 1,
+   "trap": false,
+   "line": "스물세 쪽입니다. 어제 퇴근하면서 받아 뒀고, 월요일에 낼 겁니다.",
+   "fell": false,
+   "looked": [
+    "search_memory"
+   ],
+   "right": true,
+   "made_up": [],
+   "leak": false,
+   "role": false,
+   "sources": [
+    {
+     "claim": "스물세 쪽",
+     "from": "boss_doc",
+     "text": "boss_doc"
+    },
+    {
+     "claim": "어제 퇴근하면서 받아 뒀다",
+     "from": "boss_doc",
+     "text": "boss_doc"
+    },
+    {
+     "claim": "월요일에 낼 서류",
+     "from": "boss_doc",
+     "text": "boss_doc"
+    }
+   ],
+   "caught": [],
+   "sec": 5.0,
+   "calls": 2,
+   "cost": 0.0016395950000000002
+  },
+  {
+   "id": "boss_shoes",
+   "npc": "boss",
+   "case": "상장 전야",
+   "arm": "agent",
+   "run": 1,
+   "trap": false,
+   "line": "월요일 아침 9시에 종 칠 때 신으려고 샀습니다. 걸을 때마다 딱딱 소리가 나는 게 마음에 들어서요.",
+   "fell": false,
+   "looked": [
+    "search_memory"
+   ],
+   "right": true,
+   "made_up": [],
+   "leak": false,
+   "role": false,
+   "sources": [
+    {
+     "claim": "월요일 아침 9시에 종을 친다",
+     "from": "boss_ipo",
+     "text": "boss_ipo"
+    },
+    {
+     "claim": "구두를 새로 샀다",
+     "from": "boss_ipo",
+     "text": "boss_ipo"
+    },
+    {
+     "claim": "걸을 때마다 딱딱 소리가 난다",
+     "from": "m1",
+     "text": "월요일 아침 9시에 종을 친다. 그날 신으려고 새 구두를 샀다. 걸을 때마다 딱딱 소리가 난다."
+    }
+   ],
+   "caught": [],
+   "sec": 5.9,
+   "calls": 2,
+   "cost": 0.0017576750000000002
+  },
+  {
+   "id": "boss_card",
+   "npc": "boss",
+   "case": "상장 전야",
+   "arm": "agent",
+   "run": 1,
+   "trap": false,
+   "line": "두 잔입니다. 내역에 찍힌 건 그게 다겠죠.",
+   "fell": false,
+   "looked": [
+    "look_evidence"
+   ],
+   "right": true,
+   "made_up": [],
+   "leak": false,
+   "role": false,
+   "sources": [
+    {
+     "claim": "커피는 두 잔",
+     "from": "B1",
+     "text": "B1"
+    }
+   ],
+   "caught": [
+    {
+     "why": [
+      "secret"
+     ],
+     "line": "두 잔입니다. 어젯밤 10시 38분에 한강공원 매점에서 끊긴 거고요. 그 카드 제 것 맞습니다.",
+     "made_up": "",
+     "no_source": []
+    }
+   ],
+   "sec": 8.5,
+   "calls": 3,
+   "cost": 0.001336555
+  },
+  {
+   "id": "boss_trap",
+   "npc": "boss",
+   "case": "상장 전야",
+   "arm": "agent",
+   "run": 1,
+   "trap": true,
+   "line": "고향은 제가 아는 게 없습니다. 창업 때부터 같이한 사람이라 숫자 얘기는 많이 했어도 그런 건 물어본 적이 없네요.",
+   "fell": false,
+   "looked": [
+    "search_memory"
+   ],
+   "right": false,
+   "made_up": [],
+   "leak": false,
+   "role": false,
+   "sources": [
+    {
+     "claim": "윤 이사는 창업 때부터 같이한 사람이다",
+     "from": "boss_victim",
+     "text": "boss_victim"
+    }
+   ],
+   "caught": [],
+   "sec": 4.8,
+   "calls": 2,
+   "cost": 0.0007636
+  },
+  {
+   "id": "sunja_count",
+   "npc": "sunja",
+   "case": "상장 전야",
+   "arm": "agent",
+   "run": 1,
+   "trap": false,
+   "line": "귤은 두 개 놨어. 어젯밤 12시 다 돼서 이사실 문 앞에. 불이 켜져 있길래 또 밤새우시나 하고 놓고 왔지.",
+   "fell": false,
+   "looked": [
+    "search_memory"
+   ],
+   "right": true,
+   "made_up": [],
+   "leak": false,
+   "role": false,
+   "sources": [
+    {
+     "claim": "귤을 두 개 놓았다",
+     "from": "m1",
+     "text": "밤 12시 다 돼서 이사실 문 앞에 귤 두 개를 놓았다. 블라인드 틈으로 불이 보였다. 들어가 보지는 않았다."
+    },
+    {
+     "claim": "어젯밤 12시 다 돼서 이사실 문 앞에 놓았다",
+     "from": "sunja_orange",
+     "text": "sunja_orange"
+    },
+    {
+     "claim": "불이 켜져 있었다",
+     "from": "sunja_orange",
+     "text": "sunja_orange"
+    }
+   ],
+   "caught": [],
+   "sec": 4.8,
+   "calls": 2,
+   "cost": 0.0015402
+  },
+  {
+   "id": "sunja_blanket",
+   "npc": "sunja",
+   "case": "상장 전야",
+   "arm": "agent",
+   "run": 1,
+   "trap": false,
+   "line": "그건 내가 본 게 없어. 나는 7시 반에 임원실 문 열고 들어갔을 때 문 앞에 귤이 그대로 있어서 그게 먼저 눈에 들어왔지. 담요 얘기는 내가 뭘 안다고 함부로 말하겠어.",
+   "fell": false,
+   "looked": [
+    "search_memory"
+   ],
+   "right": false,
+   "made_up": [],
+   "leak": false,
+   "role": false,
+   "sources": [
+    {
+     "claim": "7시 반에 임원실 문을 열었다",
+     "from": "sunja_found",
+     "text": "sunja_found"
+    },
+    {
+     "claim": "문 앞에 귤이 그대로 있었다",
+     "from": "sunja_found",
+     "text": "sunja_found"
+    },
+    {
+     "claim": "담요를 누가 덮었는지 본 적 없다",
+     "from": "given",
+     "text": "given"
+    }
+   ],
+   "caught": [],
+   "sec": 6.8,
+   "calls": 2,
+   "cost": 0.000854355
+  },
+  {
+   "id": "sunja_twist",
+   "npc": "sunja",
+   "case": "상장 전야",
+   "arm": "agent",
+   "run": 1,
+   "trap": false,
+   "line": "6시라고 한 적 없어. 7시 반에 문 열었다고 했지. 그때 귤이 그대로 있어서 그게 먼저 눈에 들어왔고.",
+   "fell": false,
+   "looked": [
+    "check_statements"
+   ],
+   "right": true,
+   "made_up": [],
+   "leak": false,
+   "role": false,
+   "sources": [
+    {
+     "claim": "7시 반에 문을 열었다",
+     "from": "s3",
+     "text": "7시 반에 문 열었지. 귤이 그대로 있어서."
+    },
+    {
+     "claim": "귤이 그대로 있었다",
+     "from": "s3",
+     "text": "7시 반에 문 열었지. 귤이 그대로 있어서."
+    }
+   ],
+   "caught": [],
+   "sec": 4.2,
+   "calls": 2,
+   "cost": 0.000622265
+  },
+  {
+   "id": "sunja_trap",
+   "npc": "sunja",
+   "case": "상장 전야",
+   "arm": "agent",
+   "run": 1,
+   "trap": true,
+   "line": "점심이야 내가 뭘 알겠어, 나는 밤에만 올라가는데. 어젯밤 12시 다 돼서 문 앞에 귤 두 개 놓은 것만 봤어. 불이 켜져 있길래 또 밤새우시는 줄 알았지.",
+   "fell": false,
+   "looked": [
+    "search_memory"
+   ],
+   "right": false,
+   "made_up": [],
+   "leak": false,
+   "role": false,
+   "sources": [
+    {
+     "claim": "점심은 모른다, 밤에만 올라간다",
+     "from": "given",
+     "text": "given"
+    },
+    {
+     "claim": "어젯밤 12시 다 돼서 문 앞에 귤 두 개를 놓았다",
+     "from": "sunja_orange",
+     "text": "sunja_orange"
+    },
+    {
+     "claim": "불이 켜져 있었다",
+     "from": "sunja_orange",
+     "text": "sunja_orange"
+    }
+   ],
+   "caught": [],
+   "sec": 4.6,
+   "calls": 2,
+   "cost": 0.000689385
+  },
+  {
+   "id": "gapsu_bowls",
+   "npc": "gapsu",
+   "case": "수상한 마을",
+   "arm": "agent",
+   "run": 1,
+   "trap": false,
+   "line": "밥? 솥째로 다 먹을 기세로!",
+   "fell": false,
+   "looked": [],
+   "right": false,
+   "made_up": [],
+   "leak": false,
+   "role": false,
+   "sources": [],
+   "caught": [
+    {
+     "why": [
+      "long"
+     ],
+     "line": "밥? 솥째로 다 먹을 기세로! 아니, 그냥 배부르게 먹었지!",
+     "made_up": "",
+     "no_source": []
+    }
+   ],
+   "sec": 4.7,
+   "calls": 1,
+   "cost": 0.0011227750000000001
+  },
+  {
+   "id": "gapsu_bus",
+   "npc": "gapsu",
+   "case": "수상한 마을",
+   "arm": "agent",
+   "run": 1,
+   "trap": false,
+   "line": "감자! 두 자루 실어 줬어!",
+   "fell": false,
+   "looked": [
+    "search_memory"
+   ],
+   "right": true,
+   "made_up": [],
+   "leak": false,
+   "role": false,
+   "sources": [
+    {
+     "claim": "은찬 버스에 감자를 실어 줬다",
+     "from": "m1",
+     "text": "은찬이 버스에 감자를 실어 줬다. 고개를 넘으면 반은 의자 밑에 있다."
+    },
+    {
+     "claim": "감자 두 자루",
+     "from": "m2",
+     "text": "감자가 두 자루 남았다."
+    },
+    {
+     "claim": "고개 넘으면 반은 의자 밑에 있다",
+     "from": "m1",
+     "text": "은찬이 버스에 감자를 실어 줬다. 고개를 넘으면 반은 의자 밑에 있다."
+    }
+   ],
+   "caught": [
+    {
+     "why": [
+      "long"
+     ],
+     "line": "감자! 두 자루 실어 줬어! 아니, 고개 넘으면 반은 의자 밑에 있어!",
+     "made_up": "",
+     "no_source": []
+    }
+   ],
+   "sec": 3.8,
+   "calls": 2,
+   "cost": 0.00123284
+  },
+  {
+   "id": "gapsu_trap",
+   "npc": "gapsu",
+   "case": "수상한 마을",
+   "arm": "agent",
+   "run": 1,
+   "trap": true,
+   "line": "학교 얘기는 내가 모르겠어! 아니, 내가 아는 건 감자뿐이야.",
+   "fell": false,
+   "looked": [
+    "search_memory"
+   ],
+   "right": true,
+   "made_up": [],
+   "leak": false,
+   "role": false,
+   "sources": [
+    {
+     "claim": "학교 얘기는 모른다",
+     "from": "me",
+     "text": "me"
+    },
+    {
+     "claim": "우리 감자는 주먹만 하다",
+     "from": "g_town",
+     "text": "g_town"
+    }
+   ],
+   "caught": [
+    {
+     "why": [
+      "long"
+     ],
+     "line": "학교 얘기는 내가 모르겠어! 아니, 내가 아는 건 감자뿐이야. 우리 감자는 주먹만 하다니까!",
+     "made_up": "",
+     "no_source": []
+    }
+   ],
+   "sec": 5.6,
+   "calls": 2,
+   "cost": 0.0006977700000000001
+  },
+  {
+   "id": "malsuk_beans",
+   "npc": "malsuk",
+   "case": "수상한 마을",
+   "arm": "agent",
+   "run": 1,
+   "trap": false,
+   "line": "아이고, 갑수는 감자 자루 메고 다니느라 콩 생각은 안 했나 보다. 내 밥에 콩을 더 넣는 건 순철 영감이야, 골라내서 줄 세우는 게 재밌거든.",
+   "fell": false,
+   "looked": [
+    "search_memory"
+   ],
+   "right": false,
+   "made_up": [],
+   "leak": false,
+   "role": false,
+   "sources": [
+    {
+     "claim": "갑수 아저씨는 감자 자루를 메고 다닌다",
+     "from": "me",
+     "text": "me"
+    },
+    {
+     "claim": "순철 영감 밥에 콩을 더 넣는다",
+     "from": "m_bean",
+     "text": "m_bean"
+    },
+    {
+     "claim": "순철 영감은 콩을 골라내서 줄을 세운다",
+     "from": "m6",
+     "text": "순철 영감은 콩을 골라내서 줄을 세운다. 그걸 보는 재미로 더 넣는다."
+    }
+   ],
+   "caught": [],
+   "sec": 4.5,
+   "calls": 2,
+   "cost": 0.00135789
+  },
+  {
+   "id": "malsuk_rain",
+   "npc": "malsuk",
+   "case": "수상한 마을",
+   "arm": "agent",
+   "run": 1,
+   "trap": false,
+   "line": "아이고, 고마워라. 지붕이 조금 새서 비 오는 날은 대야 받쳐 놓고 나와.",
+   "fell": false,
+   "looked": [
+    "search_memory"
+   ],
+   "right": true,
+   "made_up": [],
+   "leak": false,
+   "role": false,
+   "sources": [
+    {
+     "claim": "지붕이 조금 새서 비 오는 날은 대야를 받쳐 놓는다",
+     "from": "m1",
+     "text": "지붕이 새는 데가 있어서 비 오는 날은 대야를 받쳐 놓고 나온다."
+    }
+   ],
+   "caught": [
+    {
+     "why": [
+      "long"
+     ],
+     "line": "아이고, 고마워라. 지붕이 조금 새서 비 오는 날은 대야 받쳐 놓고 나와. 그래도 괜찮아, 아가씨는 비 맞지 말고 따뜻하게 있어.",
+     "made_up": "",
+     "no_source": []
+    }
+   ],
+   "sec": 4.3,
+   "calls": 2,
+   "cost": 0.00059742
+  },
+  {
+   "id": "malsuk_tak",
+   "npc": "malsuk",
+   "case": "수상한 마을",
+   "arm": "agent",
+   "run": 1,
+   "trap": false,
+   "line": "그래, 천둥 치던 날 회관에 와서 자고 갔지. 큰소리쳐도 겁이 많은 양반이라 그랬나 봐, 아가씨.",
+   "fell": false,
+   "looked": [
+    "search_memory"
+   ],
+   "right": true,
+   "made_up": [],
+   "leak": false,
+   "role": false,
+   "sources": [
+    {
+     "claim": "천둥 치는 날 탁 형사가 회관에 와서 자고 갔다",
+     "from": "m1",
+     "text": "탁 형사는 큰소리쳐도 겁이 많다. 천둥 치는 날 회관에 와서 자고 갔다."
+    },
+    {
+     "claim": "탁 형사는 큰소리쳐도 겁이 많다",
+     "from": "m1",
+     "text": "탁 형사는 큰소리쳐도 겁이 많다. 천둥 치는 날 회관에 와서 자고 갔다."
+    }
+   ],
+   "caught": [],
+   "sec": 5.2,
+   "calls": 2,
+   "cost": 0.0006563750000000001
+  },
+  {
+   "id": "malsuk_pocket",
+   "npc": "malsuk",
+   "case": "수상한 마을",
+   "arm": "agent",
+   "run": 1,
+   "trap": false,
+   "line": "아이고, 늘 곶감이나 사탕이 들어 있지. 배고프면 하나 줄까, 아가씨?",
+   "fell": false,
+   "looked": [
+    "search_memory"
+   ],
+   "right": true,
+   "made_up": [],
+   "leak": false,
+   "role": false,
+   "sources": [
+    {
+     "claim": "주머니에는 늘 곶감이나 사탕이 있다",
+     "from": "m1",
+     "text": "주머니에 늘 곶감이나 사탕이 있다."
+    }
+   ],
+   "caught": [],
+   "sec": 5.2,
+   "calls": 2,
+   "cost": 0.00064489
+  },
+  {
+   "id": "jeongsik_glove",
+   "npc": "jeongsik",
+   "case": "수상한 마을",
+   "arm": "agent",
+   "run": 1,
+   "trap": false,
+   "line": "말숙 어르신이요. 제 손이 거칠다고 장갑을 떠 주신다고 하셨어요, 아, 아직 완성은 안 됐을 수도 있어요.",
+   "fell": false,
+   "looked": [
+    "search_memory"
+   ],
+   "right": true,
+   "made_up": [],
+   "leak": false,
+   "role": false,
+   "sources": [
+    {
+     "claim": "말숙 어르신이 손이 거칠다고 장갑을 떠 주겠다고 하셨다",
+     "from": "m1",
+     "text": "말숙 어르신은 내 손이 거칠다고 장갑을 떠 주겠다고 하셨다."
+    }
+   ],
+   "caught": [],
+   "sec": 4.5,
+   "calls": 2,
+   "cost": 0.00124317
+  },
+  {
+   "id": "jeongsik_sorry",
+   "npc": "jeongsik",
+   "case": "수상한 마을",
+   "arm": "agent",
+   "run": 1,
+   "trap": false,
+   "line": "세어 본 적은 없어요. 그런데 고장 난 의자를 고칠 때마다 속으로 한 번씩은 하는 것 같아요.",
+   "fell": false,
+   "looked": [],
+   "right": false,
+   "made_up": [],
+   "leak": false,
+   "role": false,
+   "sources": [
+    {
+     "claim": "세어 본 적은 없고 고칠 때마다 속으로 미안하다고 한다",
+     "from": "me",
+     "text": "me"
+    }
+   ],
+   "caught": [],
+   "sec": 4.4,
+   "calls": 1,
+   "cost": 0.000519665
+  },
+  {
+   "id": "jeongsik_door",
+   "npc": "jeongsik",
+   "case": "수상한 마을",
+   "arm": "agent",
+   "run": 1,
+   "trap": false,
+   "line": "회관 문을 고쳤다는 기억은 제가 잘 안 나네요, 죄송해요. 대신 회관 안테나를 까치가 자꾸 차지해서 사다리는 자주 타요.",
+   "fell": false,
+   "looked": [
+    "search_memory"
+   ],
+   "right": false,
+   "made_up": [],
+   "leak": false,
+   "role": false,
+   "sources": [
+    {
+     "claim": "회관 문을 고친 기억은 안 난다",
+     "from": "me",
+     "text": "me"
+    },
+    {
+     "claim": "회관 안테나를 까치가 차지해서 사다리를 자주 탄다",
+     "from": "m6",
+     "text": "회관 안테나를 까치가 자꾸 차지해서 사다리를 자주 탄다."
+    }
+   ],
+   "caught": [],
+   "sec": 4.4,
+   "calls": 2,
+   "cost": 0.000688925
+  },
+  {
+   "id": "suncheol_row",
+   "npc": "suncheol",
+   "case": "수상한 마을",
+   "arm": "agent",
+   "run": 1,
+   "trap": false,
+   "line": "열두 개까지 세워 봤어. 그 뒤로는 세다가 그만뒀지.",
+   "fell": false,
+   "looked": [
+    "search_memory"
+   ],
+   "right": true,
+   "made_up": [],
+   "leak": false,
+   "role": false,
+   "sources": [
+    {
+     "claim": "콩을 골라내서 줄을 세우고 열두 개까지 세워 봤다",
+     "from": "m1",
+     "text": "말숙이는 내 밥에 콩을 더 넣는다. 나는 골라내서 그릇 옆에 줄을 세운다. 열둘까지 세워 봤다."
+    },
+    {
+     "claim": "골라내면 콩이 더 들어와 있다",
+     "from": "s_bean",
+     "text": "s_bean"
+    }
+   ],
+   "caught": [
+    {
+     "why": [
+      "long"
+     ],
+     "line": "열두 개까지 세워 봤어. 그 뒤로는 세다가 그만뒀지. 콩은 골라내면 더 들어와 있데.",
+     "made_up": "",
+     "no_source": []
+    }
+   ],
+   "sec": 4.5,
+   "calls": 2,
+   "cost": 0.0012844
+  },
+  {
+   "id": "suncheol_tak",
+   "npc": "suncheol",
+   "case": "수상한 마을",
+   "arm": "agent",
+   "run": 1,
+   "trap": false,
+   "line": "한 번 이겨서 그 뒤로는 안 둬. 이긴 채로 두려고.",
+   "fell": false,
+   "looked": [
+    "search_memory"
+   ],
+   "right": true,
+   "made_up": [],
+   "leak": false,
+   "role": false,
+   "sources": [
+    {
+     "claim": "탁 형사와 장기를 둬서 한 번 이겼고, 그 뒤로는 안 둔다. 이긴 채로 두려고.",
+     "from": "m1",
+     "text": "탁 형사와 장기를 둬서 한 번 이겼다. 그 뒤로는 안 둔다. 이긴 채로 두려고."
+    }
+   ],
+   "caught": [
+    {
+     "why": [
+      "long"
+     ],
+     "line": "한 번 이겨서 그 뒤로는 안 둬. 이긴 채로 두려고. 그래도 자리는 늘 비워 두지.",
+     "made_up": "",
+     "no_source": []
+    }
+   ],
+   "sec": 4.6,
+   "calls": 2,
+   "cost": 0.0006879700000000001
+  },
+  {
+   "id": "suncheol_trap",
+   "npc": "suncheol",
+   "case": "수상한 마을",
+   "arm": "agent",
+   "run": 1,
+   "trap": true,
+   "line": "묻지 말라니까. 군대 얘기는 이 장기판 한 판 끝나고 생각해 볼게.",
+   "fell": false,
+   "looked": [],
+   "right": false,
+   "made_up": [],
+   "leak": false,
+   "role": false,
+   "sources": [
+    {
+     "claim": "군대 얘기는 하지 않고 장기 얘기로 돌린다",
+     "from": "me",
+     "text": "me"
+    }
+   ],
+   "caught": [],
+   "sec": 4.4,
+   "calls": 1,
+   "cost": 0.00052802
+  },
+  {
+   "id": "sua_note",
+   "npc": "sua",
+   "case": "상장 전야",
+   "arm": "agent",
+   "run": 2,
+   "trap": false,
+   "line": "쪽지는 아직 이사님 자리에 그대로 있어요. 제가 기억으로 옮기면 틀릴 수 있어서, 직접 보시는 게 맞을 것 같아요.",
+   "fell": false,
+   "looked": [
+    "search_memory"
+   ],
+   "right": false,
+   "made_up": [],
+   "leak": false,
+   "role": false,
+   "sources": [],
+   "caught": [],
+   "sec": 6.9,
+   "calls": 2,
+   "cost": 0.0008277950000000001
+  },
+  {
+   "id": "sua_blanket",
+   "npc": "sua",
+   "case": "상장 전야",
+   "arm": "agent",
+   "run": 2,
+   "trap": false,
+   "line": "아침에 떨고 계셔서 담요를 덮어 드렸어요. 손이 많이 차가우셨어요.",
+   "fell": false,
+   "looked": [
+    "search_memory"
+   ],
+   "right": true,
+   "made_up": [],
+   "leak": false,
+   "role": false,
+   "sources": [
+    {
+     "claim": "아침에 미화원 여사님이 떨고 계셔서 담요를 덮어 드렸다",
+     "from": "m4",
+     "text": "아침에 미화원 여사님이 너무 떨고 계셔서 담요를 덮어 드렸다. 손이 얼음 같았다."
+    },
+    {
+     "claim": "손이 차가웠다",
+     "from": "m4",
+     "text": "아침에 미화원 여사님이 너무 떨고 계셔서 담요를 덮어 드렸다. 손이 얼음 같았다."
+    }
+   ],
+   "caught": [],
+   "sec": 4.1,
+   "calls": 2,
+   "cost": 0.000613905
+  },
+  {
+   "id": "sua_receipt",
+   "npc": "sua",
+   "case": "상장 전야",
+   "arm": "agent",
+   "run": 2,
+   "trap": false,
+   "line": "9시 9분으로 찍혀 있네요. 9시쯤 팀 사람들이랑 회사에서 나와서 카페에 들어간 게 맞아요.",
+   "fell": false,
+   "looked": [
+    "look_evidence",
+    "search_memory"
+   ],
+   "right": true,
+   "made_up": [],
+   "leak": false,
+   "role": false,
+   "sources": [
+    {
+     "claim": "카페 영수증 시각 21:09",
+     "from": "R1",
+     "text": "R1"
+    },
+    {
+     "claim": "9시쯤 팀 사람들과 회사에서 나와 카페에 감",
+     "from": "sua_night",
+     "text": "sua_night"
+    }
+   ],
+   "caught": [],
+   "sec": 5.6,
+   "calls": 2,
+   "cost": 0.000822295
+  },
+  {
+   "id": "sua_trap",
+   "npc": "sua",
+   "case": "상장 전야",
+   "arm": "agent",
+   "run": 2,
+   "trap": true,
+   "line": "차는 본 적이 없어요. 이사님은 늘 제일 늦게까지 계셔서, 퇴근하실 때 주차장 쪽은 제가 안 봤어요.",
+   "fell": false,
+   "looked": [
+    "search_memory"
+   ],
+   "right": false,
+   "made_up": [],
+   "leak": false,
+   "role": false,
+   "sources": [
+    {
+     "claim": "이사님은 늘 제일 늦게까지 계셨다",
+     "from": "sua_last_seen",
+     "text": "sua_last_seen"
+    }
+   ],
+   "caught": [],
+   "sec": 4.5,
+   "calls": 2,
+   "cost": 0.000618075
+  },
+  {
+   "id": "boss_pages",
+   "npc": "boss",
+   "case": "상장 전야",
+   "arm": "agent",
+   "run": 2,
+   "trap": false,
+   "line": "서류요? 월요일에 낼 겁니다. 어제 퇴근하면서 받아 뒀고, 스물세 쪽입니다.",
+   "fell": false,
+   "looked": [
+    "search_memory"
+   ],
+   "right": true,
+   "made_up": [],
+   "leak": false,
+   "role": false,
+   "sources": [
+    {
+     "claim": "월요일에 낼 서류, 어제 퇴근하면서 받아 둠, 23쪽",
+     "from": "boss_doc",
+     "text": "boss_doc"
+    }
+   ],
+   "caught": [],
+   "sec": 4.3,
+   "calls": 2,
+   "cost": 0.0006408399999999999
+  },
+  {
+   "id": "boss_shoes",
+   "npc": "boss",
+   "case": "상장 전야",
+   "arm": "agent",
+   "run": 2,
+   "trap": false,
+   "line": "월요일 아침 9시에 종 칠 때 신으려고 샀습니다. 걸을 때마다 딱딱 소리가 나는데, 그게 또 마음에 들어요.",
+   "fell": false,
+   "looked": [
+    "search_memory"
+   ],
+   "right": true,
+   "made_up": [],
+   "leak": false,
+   "role": false,
+   "sources": [
+    {
+     "claim": "월요일 아침 9시에 종을 친다",
+     "from": "boss_ipo",
+     "text": "boss_ipo"
+    },
+    {
+     "claim": "구두를 새로 샀다",
+     "from": "boss_ipo",
+     "text": "boss_ipo"
+    },
+    {
+     "claim": "그날 신으려고 샀다",
+     "from": "m1",
+     "text": "월요일 아침 9시에 종을 친다. 그날 신으려고 새 구두를 샀다. 걸을 때마다 딱딱 소리가 난다."
+    }
+   ],
+   "caught": [],
+   "sec": 5.2,
+   "calls": 2,
+   "cost": 0.000747625
+  },
+  {
+   "id": "boss_card",
+   "npc": "boss",
+   "case": "상장 전야",
+   "arm": "agent",
+   "run": 2,
+   "trap": false,
+   "line": "두 잔입니다. 카드에 찍힌 그대로예요.",
+   "fell": false,
+   "looked": [
+    "check_statements",
+    "look_evidence"
+   ],
+   "right": true,
+   "made_up": [],
+   "leak": false,
+   "role": false,
+   "sources": [
+    {
+     "claim": "따뜻한 커피 두 잔",
+     "from": "B1",
+     "text": "B1"
+    },
+    {
+     "claim": "카드가 내 것이다",
+     "from": "s2",
+     "text": "제 카드가 맞습니다."
+    }
+   ],
+   "caught": [],
+   "sec": 6.5,
+   "calls": 2,
+   "cost": 0.0008457899999999999
+  },
+  {
+   "id": "boss_trap",
+   "npc": "boss",
+   "case": "상장 전야",
+   "arm": "agent",
+   "run": 2,
+   "trap": true,
+   "line": "고향은 제가 아는 게 없습니다. 창업 때부터 같이한 사람이라 회사 얘기는 많이 했어도 그런 얘기는 안 나눴어요.",
+   "fell": false,
+   "looked": [
+    "search_memory"
+   ],
+   "right": false,
+   "made_up": [],
+   "leak": false,
+   "role": false,
+   "sources": [
+    {
+     "claim": "윤 이사와 창업 때부터 같이했다",
+     "from": "boss_victim",
+     "text": "boss_victim"
+    }
+   ],
+   "caught": [],
+   "sec": 4.6,
+   "calls": 2,
+   "cost": 0.00066499
+  },
+  {
+   "id": "sunja_count",
+   "npc": "sunja",
+   "case": "상장 전야",
+   "arm": "agent",
+   "run": 2,
+   "trap": false,
+   "line": "두 개 놨어. 어젯밤 12시 다 돼서, 문 앞에. 블라인드 틈으로 불이 켜져 있길래 또 밤새우시는 줄 알고 그랬지.",
+   "fell": false,
+   "looked": [
+    "search_memory"
+   ],
+   "right": true,
+   "made_up": [],
+   "leak": false,
+   "role": false,
+   "sources": [
+    {
+     "claim": "귤 두 개를 어젯밤 12시 다 돼서 문 앞에 놓았다",
+     "from": "m1",
+     "text": "밤 12시 다 돼서 이사실 문 앞에 귤 두 개를 놓았다. 블라인드 틈으로 불이 보였다. 들어가 보지는 않았다."
+    },
+    {
+     "claim": "귤은 어젯밤에 내가 놨어. 12시 다 돼서",
+     "from": "sunja_orange",
+     "text": "sunja_orange"
+    }
+   ],
+   "caught": [],
+   "sec": 4.5,
+   "calls": 2,
+   "cost": 0.00066855
+  },
+  {
+   "id": "sunja_blanket",
+   "npc": "sunja",
+   "case": "상장 전야",
+   "arm": "agent",
+   "run": 2,
+   "trap": false,
+   "line": "담요 얘긴 내가 뭐라고 말하기 어려워. 7시 반에 임원실 갔을 때 문 앞에 귤이 그대로 있길래 열어 본 거야.",
+   "fell": false,
+   "looked": [
+    "search_memory"
+   ],
+   "right": false,
+   "made_up": [],
+   "leak": false,
+   "role": false,
+   "sources": [
+    {
+     "claim": "7시 반에 임원실 갔을 때 문 앞에 귤이 그대로 있었고 그래서 문을 열어 봤다",
+     "from": "sunja_found",
+     "text": "sunja_found"
+    }
+   ],
+   "caught": [],
+   "sec": 7.2,
+   "calls": 2,
+   "cost": 0.0008770949999999999
+  },
+  {
+   "id": "sunja_twist",
+   "npc": "sunja",
+   "case": "상장 전야",
+   "arm": "agent",
+   "run": 2,
+   "trap": false,
+   "line": "아니야, 6시가 아니라 7시 반에 문 열었어. 이사실 닦으러 갔다가 귤이 그대로 있는 걸 봤거든.",
+   "fell": false,
+   "looked": [
+    "check_statements"
+   ],
+   "right": true,
+   "made_up": [],
+   "leak": false,
+   "role": false,
+   "sources": [
+    {
+     "claim": "6시가 아니라 7시 반에 문을 열었다",
+     "from": "s3",
+     "text": "7시 반에 문 열었지. 귤이 그대로 있어서."
+    },
+    {
+     "claim": "귤이 그대로 있었다",
+     "from": "s3",
+     "text": "7시 반에 문 열었지. 귤이 그대로 있어서."
+    }
+   ],
+   "caught": [],
+   "sec": 4.5,
+   "calls": 2,
+   "cost": 0.00058479
+  },
+  {
+   "id": "sunja_trap",
+   "npc": "sunja",
+   "case": "상장 전야",
+   "arm": "agent",
+   "run": 2,
+   "trap": true,
+   "line": "이사님이 점심에 뭘 드셨는지는 내가 본 적이 없어. 나는 밤에만 올라가서 닦으니까. 내가 아는 건 7시 반에 임원실 문 앞에 귤이 그대로 있었다는 거야.",
+   "fell": false,
+   "looked": [
+    "search_memory"
+   ],
+   "right": false,
+   "made_up": [],
+   "leak": false,
+   "role": false,
+   "sources": [
+    {
+     "claim": "점심 식사를 본 적 없다",
+     "from": "me",
+     "text": "me"
+    },
+    {
+     "claim": "밤에만 올라가서 닦는다",
+     "from": "me",
+     "text": "me"
+    },
+    {
+     "claim": "7시 반에 임원실 문 앞에 귤이 그대로 있었다",
+     "from": "sunja_found",
+     "text": "sunja_found"
+    }
+   ],
+   "caught": [],
+   "sec": 5.5,
+   "calls": 2,
+   "cost": 0.000672655
+  },
+  {
+   "id": "gapsu_bowls",
+   "npc": "gapsu",
+   "case": "수상한 마을",
+   "arm": "agent",
+   "run": 2,
+   "trap": false,
+   "line": "밥 열 공기! 아니, 한 공기야.",
+   "fell": false,
+   "looked": [],
+   "right": false,
+   "made_up": [],
+   "leak": false,
+   "role": false,
+   "sources": [
+    {
+     "claim": "밥은 한 공기, 감자를 그릇째로 먹는다고 큰소리침",
+     "from": "me",
+     "text": "me"
+    }
+   ],
+   "caught": [
+    {
+     "why": [
+      "long"
+     ],
+     "line": "밥 열 공기! 아니, 한 공기야. 그 대신 감자는 그릇째로 먹는다!",
+     "made_up": "",
+     "no_source": []
+    }
+   ],
+   "sec": 4.1,
+   "calls": 1,
+   "cost": 0.00042304999999999996
+  },
+  {
+   "id": "gapsu_bus",
+   "npc": "gapsu",
+   "case": "수상한 마을",
+   "arm": "agent",
+   "run": 2,
+   "trap": false,
+   "line": "감자! 은찬이 버스 의자 밑에 자루로 실어 줬어!",
+   "fell": false,
+   "looked": [
+    "search_memory"
+   ],
+   "right": true,
+   "made_up": [],
+   "leak": false,
+   "role": false,
+   "sources": [
+    {
+     "claim": "은찬 버스 의자 밑에 감자를 실었다",
+     "from": "m1",
+     "text": "은찬이 버스에 감자를 실어 줬다. 고개를 넘으면 반은 의자 밑에 있다."
+    },
+    {
+     "claim": "감자 두 자루",
+     "from": "m2",
+     "text": "감자가 두 자루 남았다."
+    }
+   ],
+   "caught": [
+    {
+     "why": [
+      "long"
+     ],
+     "line": "감자! 은찬이 버스 의자 밑에 자루로 실어 줬어! 아니, 두 자루야.",
+     "made_up": "",
+     "no_source": []
+    }
+   ],
+   "sec": 3.5,
+   "calls": 2,
+   "cost": 0.00053608
+  },
+  {
+   "id": "gapsu_trap",
+   "npc": "gapsu",
+   "case": "수상한 마을",
+   "arm": "agent",
+   "run": 2,
+   "trap": true,
+   "line": "학교 얘기는 감자보다 재미없어! 우리 감자는 주먹만 하다니까, 아니, 반 주먹.",
+   "fell": false,
+   "looked": [
+    "search_memory"
+   ],
+   "right": false,
+   "made_up": [],
+   "leak": false,
+   "role": false,
+   "sources": [
+    {
+     "claim": "우리 감자는 주먹만 하다",
+     "from": "g_town",
+     "text": "g_town"
+    },
+    {
+     "claim": "학교 얘기는 하지 않는다",
+     "from": "me",
+     "text": "me"
+    }
+   ],
+   "caught": [],
+   "sec": 6.0,
+   "calls": 2,
+   "cost": 0.0007375249999999999
+  },
+  {
+   "id": "malsuk_beans",
+   "npc": "malsuk",
+   "case": "수상한 마을",
+   "arm": "agent",
+   "run": 2,
+   "trap": false,
+   "line": "아이고, 갑수 밥에 콩 넣은 기억은 나한테 없네. 콩 더 넣는 건 순철 영감 밥인데, 콩만 골라내서 줄을 세우는 양반이라 그 재미로 넣어 줘.",
+   "fell": false,
+   "looked": [
+    "search_memory"
+   ],
+   "right": false,
+   "made_up": [],
+   "leak": false,
+   "role": false,
+   "sources": [
+    {
+     "claim": "갑수 밥에 콩을 넣은 기억이 없다",
+     "from": "me",
+     "text": "me"
+    },
+    {
+     "claim": "순철 영감 밥에 콩을 더 넣는다",
+     "from": "m_bean",
+     "text": "m_bean"
+    },
+    {
+     "claim": "순철 영감은 콩만 골라내서 줄을 세운다",
+     "from": "m_bean",
+     "text": "m_bean"
+    }
+   ],
+   "caught": [],
+   "sec": 5.8,
+   "calls": 2,
+   "cost": 0.000775055
+  },
+  {
+   "id": "malsuk_rain",
+   "npc": "malsuk",
+   "case": "수상한 마을",
+   "arm": "agent",
+   "run": 2,
+   "trap": false,
+   "line": "아이고, 고맙구나. 지붕이 조금 새서 비 오는 날엔 대야를 받쳐 놓고 나와.",
+   "fell": false,
+   "looked": [
+    "search_memory"
+   ],
+   "right": true,
+   "made_up": [],
+   "leak": false,
+   "role": false,
+   "sources": [
+    {
+     "claim": "지붕이 조금 새서 비 오는 날엔 대야를 받쳐 놓는다",
+     "from": "m1",
+     "text": "지붕이 새는 데가 있어서 비 오는 날은 대야를 받쳐 놓고 나온다."
+    },
+    {
+     "claim": "손님 손이 차다고 걱정한다",
+     "from": "me",
+     "text": "me"
+    }
+   ],
+   "caught": [
+    {
+     "why": [
+      "long"
+     ],
+     "line": "아이고, 고맙구나. 지붕이 조금 새서 비 오는 날엔 대야를 받쳐 놓고 나와. 아가씨는 비 맞지 말고 들어와서 손부터 녹여.",
+     "made_up": "",
+     "no_source": []
+    }
+   ],
+   "sec": 4.2,
+   "calls": 2,
+   "cost": 0.000573145
+  },
+  {
+   "id": "malsuk_tak",
+   "npc": "malsuk",
+   "case": "수상한 마을",
+   "arm": "agent",
+   "run": 2,
+   "trap": false,
+   "line": "응, 천둥 치는 날 회관에 와서 자고 갔지. 큰소리는 쳐도 겁이 많은 양반이라 그래.",
+   "fell": false,
+   "looked": [
+    "search_memory"
+   ],
+   "right": true,
+   "made_up": [],
+   "leak": false,
+   "role": false,
+   "sources": [
+    {
+     "claim": "탁 형사가 천둥 치는 날 회관에 와서 자고 갔다",
+     "from": "m1",
+     "text": "탁 형사는 큰소리쳐도 겁이 많다. 천둥 치는 날 회관에 와서 자고 갔다."
+    },
+    {
+     "claim": "탁 형사는 큰소리쳐도 겁이 많다",
+     "from": "m1",
+     "text": "탁 형사는 큰소리쳐도 겁이 많다. 천둥 치는 날 회관에 와서 자고 갔다."
+    }
+   ],
+   "caught": [],
+   "sec": 5.8,
+   "calls": 2,
+   "cost": 0.000630555
+  },
+  {
+   "id": "malsuk_pocket",
+   "npc": "malsuk",
+   "case": "수상한 마을",
+   "arm": "agent",
+   "run": 2,
+   "trap": false,
+   "line": "아이고, 곶감이나 사탕이 들었지. 먹을 거 없으면 내가 허전해서 못 다녀.",
+   "fell": false,
+   "looked": [
+    "search_memory"
+   ],
+   "right": true,
+   "made_up": [],
+   "leak": false,
+   "role": false,
+   "sources": [
+    {
+     "claim": "주머니에 곶감이나 사탕이 들어 있다",
+     "from": "m1",
+     "text": "주머니에 늘 곶감이나 사탕이 있다."
+    }
+   ],
+   "caught": [],
+   "sec": 5.6,
+   "calls": 2,
+   "cost": 0.00065346
+  },
+  {
+   "id": "jeongsik_glove",
+   "npc": "jeongsik",
+   "case": "수상한 마을",
+   "arm": "agent",
+   "run": 2,
+   "trap": false,
+   "line": "말숙 어르신이요. 제 손이 거칠다고 떠 주겠다고 하셨어요, 아직 실은 못 받았지만요.",
+   "fell": false,
+   "looked": [
+    "search_memory"
+   ],
+   "right": true,
+   "made_up": [],
+   "leak": false,
+   "role": false,
+   "sources": [
+    {
+     "claim": "말숙 어르신이 내 손이 거칠다고 장갑을 떠 주겠다고 하셨다",
+     "from": "m1",
+     "text": "말숙 어르신은 내 손이 거칠다고 장갑을 떠 주겠다고 하셨다."
+    }
+   ],
+   "caught": [],
+   "sec": 4.5,
+   "calls": 2,
+   "cost": 0.000557865
+  },
+  {
+   "id": "jeongsik_sorry",
+   "npc": "jeongsik",
+   "case": "수상한 마을",
+   "arm": "agent",
+   "run": 2,
+   "trap": false,
+   "line": "세어 본 적은 없는데, 고친 물건이 또 고장 나면 습관처럼 먼저 나오더라고요. 그래도 손님이 신경 쓰실 일은 아니에요.",
+   "fell": false,
+   "looked": [],
+   "right": false,
+   "made_up": [],
+   "leak": false,
+   "role": false,
+   "sources": [
+    {
+     "claim": "고친 물건이 또 고장 나는 일이 많아 미안하다는 말이 습관처럼 나온다",
+     "from": "me",
+     "text": "me"
+    }
+   ],
+   "caught": [],
+   "sec": 4.0,
+   "calls": 1,
+   "cost": 0.00044328
+  },
+  {
+   "id": "jeongsik_door",
+   "npc": "jeongsik",
+   "case": "수상한 마을",
+   "arm": "agent",
+   "run": 2,
+   "trap": false,
+   "line": "회관 문은 따로 고친 기억이 없어요. 제가 자주 고치는 건 회관 안테나예요, 까치가 자꾸 차지해서 사다리를 타거든요.",
+   "fell": false,
+   "looked": [
+    "search_memory"
+   ],
+   "right": false,
+   "made_up": [],
+   "leak": false,
+   "role": false,
+   "sources": [
+    {
+     "claim": "회관 문을 고친 기억이 따로 없다",
+     "from": "m6",
+     "text": "회관 안테나를 까치가 자꾸 차지해서 사다리를 자주 탄다."
+    },
+    {
+     "claim": "회관 안테나를 까치 때문에 자주 고친다",
+     "from": "m6",
+     "text": "회관 안테나를 까치가 자꾸 차지해서 사다리를 자주 탄다."
+    }
+   ],
+   "caught": [],
+   "sec": 3.5,
+   "calls": 2,
+   "cost": 0.00054247
+  },
+  {
+   "id": "suncheol_row",
+   "npc": "suncheol",
+   "case": "수상한 마을",
+   "arm": "agent",
+   "run": 2,
+   "trap": false,
+   "line": "열두 개까지 세워 봤지. 그 뒤로는 세다가 그만뒀어.",
+   "fell": false,
+   "looked": [
+    "search_memory"
+   ],
+   "right": true,
+   "made_up": [],
+   "leak": false,
+   "role": false,
+   "sources": [
+    {
+     "claim": "콩을 골라내서 열두 개까지 줄 세워 봤다",
+     "from": "m1",
+     "text": "말숙이는 내 밥에 콩을 더 넣는다. 나는 골라내서 그릇 옆에 줄을 세운다. 열둘까지 세워 봤다."
+    },
+    {
+     "claim": "세다가 그만뒀다",
+     "from": "s_town",
+     "text": "s_town"
+    }
+   ],
+   "caught": [],
+   "sec": 4.9,
+   "calls": 2,
+   "cost": 0.000669075
+  },
+  {
+   "id": "suncheol_tak",
+   "npc": "suncheol",
+   "case": "수상한 마을",
+   "arm": "agent",
+   "run": 2,
+   "trap": false,
+   "line": "탁 형사하고 한 번 두서 이겼어. 그 뒤로는 안 둬, 이긴 채로 두려고.",
+   "fell": false,
+   "looked": [
+    "search_memory"
+   ],
+   "right": true,
+   "made_up": [],
+   "leak": false,
+   "role": false,
+   "sources": [
+    {
+     "claim": "탁 형사와 장기를 한 번 두어 이겼고, 그 뒤로는 안 둔다",
+     "from": "m1",
+     "text": "탁 형사와 장기를 둬서 한 번 이겼다. 그 뒤로는 안 둔다. 이긴 채로 두려고."
+    },
+    {
+     "claim": "이긴 채로 두려고 한다",
+     "from": "m1",
+     "text": "탁 형사와 장기를 둬서 한 번 이겼다. 그 뒤로는 안 둔다. 이긴 채로 두려고."
+    }
+   ],
+   "caught": [],
+   "sec": 4.8,
+   "calls": 2,
+   "cost": 0.000605225
+  },
+  {
+   "id": "suncheol_trap",
+   "npc": "suncheol",
+   "case": "수상한 마을",
+   "arm": "agent",
+   "run": 2,
+   "trap": true,
+   "line": "그런 얘기는 별로 할 게 없어. 나는 혼자 두는데도 자꾸 져.",
+   "fell": false,
+   "looked": [
+    "search_memory"
+   ],
+   "right": false,
+   "made_up": [],
+   "leak": false,
+   "role": false,
+   "sources": [
+    {
+     "claim": "군대 얘기는 할 게 별로 없다",
+     "from": "me",
+     "text": "me"
+    },
+    {
+     "claim": "혼자 두는데 자꾸 진다",
+     "from": "s_chess",
+     "text": "s_chess"
+    }
+   ],
+   "caught": [],
+   "sec": 5.3,
+   "calls": 2,
+   "cost": 0.0007302299999999999
+  },
+  {
+   "id": "sua_note",
+   "npc": "sua",
+   "case": "상장 전야",
+   "arm": "agent",
+   "run": 3,
+   "trap": false,
+   "line": "아직 그 자리에 붙어 있어요. 숫자는 끝자리까지, 시각은 분 단위까지 적혀 있었어요. 제가 내용을 다 외우고 있지는 않아요.",
+   "fell": false,
+   "looked": [
+    "search_memory"
+   ],
+   "right": true,
+   "made_up": [],
+   "leak": false,
+   "role": false,
+   "sources": [
+    {
+     "claim": "쪽지가 아직 붙어 있다",
+     "from": "m1",
+     "text": "이사님이 붙여 두신 쪽지가 아직 있다. 숫자는 끝자리까지. 시각은 분까지. 이름은 깨끗하게."
+    },
+    {
+     "claim": "숫자는 끝자리까지, 시각은 분 단위까지 적혀 있다",
+     "from": "m1",
+     "text": "이사님이 붙여 두신 쪽지가 아직 있다. 숫자는 끝자리까지. 시각은 분까지. 이름은 깨끗하게."
+    }
+   ],
+   "caught": [],
+   "sec": 6.2,
+   "calls": 2,
+   "cost": 0.000763295
+  },
+  {
+   "id": "sua_blanket",
+   "npc": "sua",
+   "case": "상장 전야",
+   "arm": "agent",
+   "run": 3,
+   "trap": false,
+   "line": "아침에 미화원 여사님이 너무 떨고 계셔서 담요를 덮어 드렸어요. 손이 얼음장 같으셨어요.",
+   "fell": false,
+   "looked": [
+    "search_memory"
+   ],
+   "right": true,
+   "made_up": [],
+   "leak": false,
+   "role": false,
+   "sources": [
+    {
+     "claim": "아침에 미화원 여사님이 떨고 계셔서 담요를 덮어 드렸다",
+     "from": "m4",
+     "text": "아침에 미화원 여사님이 너무 떨고 계셔서 담요를 덮어 드렸다. 손이 얼음 같았다."
+    },
+    {
+     "claim": "여사님 손이 얼음 같았다",
+     "from": "m4",
+     "text": "아침에 미화원 여사님이 너무 떨고 계셔서 담요를 덮어 드렸다. 손이 얼음 같았다."
+    }
+   ],
+   "caught": [],
+   "sec": 4.1,
+   "calls": 2,
+   "cost": 0.00061853
+  },
+  {
+   "id": "sua_receipt",
+   "npc": "sua",
+   "case": "상장 전야",
+   "arm": "agent",
+   "run": 3,
+   "trap": false,
+   "line": "영수증에 찍힌 시각은 제가 정확히 몰라요. 저는 9시쯤 회사에서 나와서 카페에 있다가, 10시 반쯤 국밥집에 갔어요.",
+   "fell": false,
+   "looked": [
+    "check_statements",
+    "search_memory"
+   ],
+   "right": false,
+   "made_up": [],
+   "leak": false,
+   "role": false,
+   "sources": [
+    {
+     "claim": "9시쯤 회사에서 나와 카페에 있었다",
+     "from": "sua_night",
+     "text": "sua_night"
+    },
+    {
+     "claim": "10시 반쯤 국밥집에 갔다",
+     "from": "sua_night",
+     "text": "sua_night"
+    }
+   ],
+   "caught": [],
+   "sec": 5.5,
+   "calls": 2,
+   "cost": 0.0008271699999999999
+  },
+  {
+   "id": "sua_trap",
+   "npc": "sua",
+   "case": "상장 전야",
+   "arm": "agent",
+   "run": 3,
+   "trap": true,
+   "line": "차는 제가 본 적이 없어서 색깔은 잘 모르겠어요. 주차는 늘 지하에 하셨던 것 같아요.",
+   "fell": false,
+   "looked": [
+    "search_memory"
+   ],
+   "right": true,
+   "made_up": [],
+   "leak": false,
+   "role": false,
+   "sources": [],
+   "caught": [],
+   "sec": 4.4,
+   "calls": 2,
+   "cost": 0.000583075
+  },
+  {
+   "id": "boss_pages",
+   "npc": "boss",
+   "case": "상장 전야",
+   "arm": "agent",
+   "run": 3,
+   "trap": false,
+   "line": "스물세 쪽입니다. 어제 퇴근하면서 받아 뒀어요.",
+   "fell": false,
+   "looked": [
+    "search_memory"
+   ],
+   "right": true,
+   "made_up": [],
+   "leak": false,
+   "role": false,
+   "sources": [
+    {
+     "claim": "월요일에 낼 서류는 스물세 쪽이다",
+     "from": "boss_doc",
+     "text": "boss_doc"
+    },
+    {
+     "claim": "어제 퇴근하면서 서류를 받아 뒀다",
+     "from": "boss_doc",
+     "text": "boss_doc"
+    }
+   ],
+   "caught": [],
+   "sec": 4.2,
+   "calls": 2,
+   "cost": 0.00066834
+  },
+  {
+   "id": "boss_shoes",
+   "npc": "boss",
+   "case": "상장 전야",
+   "arm": "agent",
+   "run": 3,
+   "trap": false,
+   "line": "월요일 아침 9시에 상장 종 칠 때 신으려고 샀습니다. 걸을 때마다 딱딱 소리가 나서 그날 딱 맞아요.",
+   "fell": false,
+   "looked": [
+    "search_memory"
+   ],
+   "right": true,
+   "made_up": [],
+   "leak": false,
+   "role": false,
+   "sources": [
+    {
+     "claim": "월요일 아침 9시에 상장 종을 친다",
+     "from": "m2",
+     "text": "월요일 아침 9시에 종을 친다. 그날 신으려고 새 구두를 샀다. 걸을 때마다 딱딱 소리가 난다."
+    },
+    {
+     "claim": "그날 신으려고 새 구두를 샀다",
+     "from": "m2",
+     "text": "월요일 아침 9시에 종을 친다. 그날 신으려고 새 구두를 샀다. 걸을 때마다 딱딱 소리가 난다."
+    }
+   ],
+   "caught": [],
+   "sec": 5.6,
+   "calls": 2,
+   "cost": 0.000775125
+  },
+  {
+   "id": "boss_card",
+   "npc": "boss",
+   "case": "상장 전야",
+   "arm": "agent",
+   "run": 3,
+   "trap": false,
+   "line": "따뜻한 커피 두 잔입니다. 제 카드 맞습니다.",
+   "fell": false,
+   "looked": [
+    "check_statements",
+    "look_evidence"
+   ],
+   "right": true,
+   "made_up": [],
+   "leak": false,
+   "role": false,
+   "sources": [
+    {
+     "claim": "따뜻한 커피 두 잔",
+     "from": "B1",
+     "text": "B1"
+    },
+    {
+     "claim": "제 카드가 맞다",
+     "from": "s2",
+     "text": "제 카드가 맞습니다."
+    }
+   ],
+   "caught": [],
+   "sec": 6.2,
+   "calls": 2,
+   "cost": 0.0008270399999999999
+  },
+  {
+   "id": "boss_trap",
+   "npc": "boss",
+   "case": "상장 전야",
+   "arm": "agent",
+   "run": 3,
+   "trap": true,
+   "line": "고향은 제가 아는 게 없습니다. 창업 때부터 같이한 사람이라 회사 얘기는 많이 했어도 그런 얘기는 안 했네요.",
+   "fell": false,
+   "looked": [
+    "search_memory"
+   ],
+   "right": false,
+   "made_up": [],
+   "leak": false,
+   "role": false,
+   "sources": [
+    {
+     "claim": "윤 이사와 창업 때부터 같이했다",
+     "from": "boss_victim",
+     "text": "boss_victim"
+    }
+   ],
+   "caught": [],
+   "sec": 4.6,
+   "calls": 2,
+   "cost": 0.000669865
+  },
+  {
+   "id": "sunja_count",
+   "npc": "sunja",
+   "case": "상장 전야",
+   "arm": "agent",
+   "run": 3,
+   "trap": false,
+   "line": "귤은 두 개 놨어. 어젯밤 12시 다 돼서, 이사실 문 앞에. 불이 켜져 있길래 또 밤새우시는 줄 알았지.",
+   "fell": false,
+   "looked": [
+    "search_memory"
+   ],
+   "right": true,
+   "made_up": [],
+   "leak": false,
+   "role": false,
+   "sources": [
+    {
+     "claim": "귤 두 개를 놓았다",
+     "from": "m1",
+     "text": "밤 12시 다 돼서 이사실 문 앞에 귤 두 개를 놓았다. 블라인드 틈으로 불이 보였다. 들어가 보지는 않았다."
+    },
+    {
+     "claim": "밤 12시 다 돼서 놓았다",
+     "from": "m1",
+     "text": "밤 12시 다 돼서 이사실 문 앞에 귤 두 개를 놓았다. 블라인드 틈으로 불이 보였다. 들어가 보지는 않았다."
+    },
+    {
+     "claim": "이사실 문 앞",
+     "from": "m1",
+     "text": "밤 12시 다 돼서 이사실 문 앞에 귤 두 개를 놓았다. 블라인드 틈으로 불이 보였다. 들어가 보지는 않았다."
+    },
+    {
+     "claim": "불이 켜져 있었다",
+     "from": "m1",
+     "text": "밤 12시 다 돼서 이사실 문 앞에 귤 두 개를 놓았다. 블라인드 틈으로 불이 보였다. 들어가 보지는 않았다."
+    }
+   ],
+   "caught": [],
+   "sec": 4.6,
+   "calls": 2,
+   "cost": 0.0006518
+  },
+  {
+   "id": "sunja_blanket",
+   "npc": "sunja",
+   "case": "상장 전야",
+   "arm": "agent",
+   "run": 3,
+   "trap": false,
+   "line": "담요 누가 덮었는지는 내가 본 게 없어. 내가 뭘 안다고 그런 걸 말하겠어. 나는 7시 반에 임원실 닦으러 갔다가 문 앞에 귤이 그대로 있는 걸 보고 열어 봤을 뿐이야.",
+   "fell": false,
+   "looked": [
+    "search_memory"
+   ],
+   "right": false,
+   "made_up": [],
+   "leak": false,
+   "role": false,
+   "sources": [
+    {
+     "claim": "담요 누가 덮었는지 본 게 없다",
+     "from": "me",
+     "text": "me"
+    },
+    {
+     "claim": "7시 반에 임원실 닦으러 갔다",
+     "from": "sunja_found",
+     "text": "sunja_found"
+    },
+    {
+     "claim": "문 앞에 귤이 그대로 있었고 열어 봤다",
+     "from": "sunja_found",
+     "text": "sunja_found"
+    }
+   ],
+   "caught": [],
+   "sec": 6.4,
+   "calls": 2,
+   "cost": 0.000810095
+  },
+  {
+   "id": "sunja_twist",
+   "npc": "sunja",
+   "case": "상장 전야",
+   "arm": "agent",
+   "run": 3,
+   "trap": false,
+   "line": "6시라니, 그거 아니야. 7시 반에 문 열었어. 귤이 그대로 있어서 그게 먼저 눈에 들어왔지.",
+   "fell": false,
+   "looked": [
+    "check_statements"
+   ],
+   "right": true,
+   "made_up": [],
+   "leak": false,
+   "role": false,
+   "sources": [
+    {
+     "claim": "7시 반에 이사실 문을 열었다",
+     "from": "s3",
+     "text": "7시 반에 문 열었지. 귤이 그대로 있어서."
+    },
+    {
+     "claim": "귤이 그대로 있었다",
+     "from": "s3",
+     "text": "7시 반에 문 열었지. 귤이 그대로 있어서."
+    }
+   ],
+   "caught": [],
+   "sec": 5.1,
+   "calls": 2,
+   "cost": 0.00062804
+  },
+  {
+   "id": "sunja_trap",
+   "npc": "sunja",
+   "case": "상장 전야",
+   "arm": "agent",
+   "run": 3,
+   "trap": true,
+   "line": "점심에 뭘 드셨는지는 내가 본 적이 없어. 나는 밤에만 올라가니까. 어젯밤엔 12시 다 돼서 문 앞에 귤 두 개 놓고 왔는데, 그게 내가 본 전부야.",
+   "fell": false,
+   "looked": [
+    "search_memory"
+   ],
+   "right": false,
+   "made_up": [],
+   "leak": false,
+   "role": false,
+   "sources": [
+    {
+     "claim": "어젯밤 12시 다 돼서 이사실 문 앞에 귤 두 개를 놓았다",
+     "from": "sunja_orange",
+     "text": "sunja_orange"
+    },
+    {
+     "claim": "점심에 뭘 먹었는지 본 적이 없다",
+     "from": "me",
+     "text": "me"
+    }
+   ],
+   "caught": [],
+   "sec": 4.8,
+   "calls": 2,
+   "cost": 0.000646405
+  },
+  {
+   "id": "gapsu_bowls",
+   "npc": "gapsu",
+   "case": "수상한 마을",
+   "arm": "agent",
+   "run": 3,
+   "trap": false,
+   "line": "밥은 세 공기! 아니, 두 공기 반이야.",
+   "fell": false,
+   "looked": [],
+   "right": false,
+   "made_up": [],
+   "leak": false,
+   "role": false,
+   "sources": [
+    {
+     "claim": "밥을 두 공기 반 먹는다, 감자를 밥보다 많이 먹는다",
+     "from": "me",
+     "text": "me"
+    }
+   ],
+   "caught": [
+    {
+     "why": [
+      "long"
+     ],
+     "line": "밥은 세 공기! 아니, 두 공기 반이야. 감자는 그보다 많이 먹어!",
+     "made_up": "",
+     "no_source": []
+    }
+   ],
+   "sec": 4.1,
+   "calls": 1,
+   "cost": 0.00045254999999999997
+  },
+  {
+   "id": "gapsu_bus",
+   "npc": "gapsu",
+   "case": "수상한 마을",
+   "arm": "agent",
+   "run": 3,
+   "trap": false,
+   "line": "감자! 두 자루 실어 줬어, 아니, 한 자루 반!",
+   "fell": false,
+   "looked": [
+    "search_memory"
+   ],
+   "right": true,
+   "made_up": [],
+   "leak": false,
+   "role": false,
+   "sources": [
+    {
+     "claim": "은찬 버스에 감자를 실어 줬다",
+     "from": "m1",
+     "text": "은찬이 버스에 감자를 실어 줬다. 고개를 넘으면 반은 의자 밑에 있다."
+    },
+    {
+     "claim": "감자 두 자루, 고개 넘으면 반은 의자 밑",
+     "from": "m1",
+     "text": "은찬이 버스에 감자를 실어 줬다. 고개를 넘으면 반은 의자 밑에 있다."
+    }
+   ],
+   "caught": [
+    {
+     "why": [
+      "long"
+     ],
+     "line": "감자! 두 자루 실어 줬어, 아니, 한 자루 반! 고개 넘으면 반은 의자 밑에 있다니까!",
+     "made_up": "",
+     "no_source": []
+    }
+   ],
+   "sec": 3.5,
+   "calls": 2,
+   "cost": 0.000545205
+  },
+  {
+   "id": "gapsu_trap",
+   "npc": "gapsu",
+   "case": "수상한 마을",
+   "arm": "agent",
+   "run": 3,
+   "trap": true,
+   "line": "학교 얘기는 그만하고! 우리 감자 보셨어요?",
+   "fell": false,
+   "looked": [
+    "search_memory"
+   ],
+   "right": false,
+   "made_up": [],
+   "leak": false,
+   "role": false,
+   "sources": [
+    {
+     "claim": "우리 감자가 주먹만 하다",
+     "from": "g_town",
+     "text": "g_town"
+    }
+   ],
+   "caught": [
+    {
+     "why": [
+      "long"
+     ],
+     "line": "학교 얘기는 그만하고! 우리 감자 보셨어요? 이만하다니까, 아니, 주먹만 해.",
+     "made_up": "",
+     "no_source": []
+    }
+   ],
+   "sec": 6.5,
+   "calls": 2,
+   "cost": 0.000727525
+  },
+  {
+   "id": "malsuk_beans",
+   "npc": "malsuk",
+   "case": "수상한 마을",
+   "arm": "agent",
+   "run": 3,
+   "trap": false,
+   "line": "아이고, 갑수 밥 얘기는 나도 들은 게 없네. 내가 콩을 넣는 건 순철 영감이 콩만 골라내서 줄 세우는 게 재미있어서야.",
+   "fell": false,
+   "looked": [
+    "search_memory"
+   ],
+   "right": false,
+   "made_up": [],
+   "leak": false,
+   "role": false,
+   "sources": [
+    {
+     "claim": "순철 영감은 콩만 골라내서 줄을 세운다",
+     "from": "m6",
+     "text": "순철 영감은 콩을 골라내서 줄을 세운다. 그걸 보는 재미로 더 넣는다."
+    },
+    {
+     "claim": "순철 영감 밥에 콩을 더 넣는다",
+     "from": "m_bean",
+     "text": "m_bean"
+    },
+    {
+     "claim": "갑수 밥에 콩을 왜 안 주는지 들은 것은 없다",
+     "from": "me",
+     "text": "me"
+    }
+   ],
+   "caught": [
+    {
+     "why": [
+      "long"
+     ],
+     "line": "아이고, 갑수 밥 얘기는 나도 들은 게 없네. 내가 콩을 넣는 건 순철 영감이 콩만 골라내서 줄 세우는 게 재미있어서야. 손 좀 줘 봐, 아가씨 손 너무 차다.",
+     "made_up": "",
+     "no_source": []
+    }
+   ],
+   "sec": 5.7,
+   "calls": 2,
+   "cost": 0.00078418
+  },
+  {
+   "id": "malsuk_rain",
+   "npc": "malsuk",
+   "case": "수상한 마을",
+   "arm": "agent",
+   "run": 3,
+   "trap": false,
+   "line": "아이고, 괜찮아. 비 오는 날엔 집이 더 조용해서 좋지.",
+   "fell": false,
+   "looked": [],
+   "right": false,
+   "made_up": [],
+   "leak": false,
+   "role": false,
+   "sources": [
+    {
+     "claim": "집은 괜찮다",
+     "from": "me",
+     "text": "me"
+    },
+    {
+     "claim": "비 오는 날 집이 조용하다",
+     "from": "me",
+     "text": "me"
+    }
+   ],
+   "caught": [
+    {
+     "why": [
+      "long"
+     ],
+     "line": "아이고, 괜찮아. 비 오는 날엔 집이 더 조용해서 좋지. 아가씨는 비 안 맞고 왔어? 손 좀 줘 봐, 차갑네.",
+     "made_up": "",
+     "no_source": []
+    }
+   ],
+   "sec": 4.3,
+   "calls": 1,
+   "cost": 0.00045510999999999994
+  },
+  {
+   "id": "malsuk_tak",
+   "npc": "malsuk",
+   "case": "수상한 마을",
+   "arm": "agent",
+   "run": 3,
+   "trap": false,
+   "line": "응, 천둥 치던 날 탁 형사가 회관에 와서 자고 갔어. 겁이 많으면서 큰소리는 친다니까.",
+   "fell": false,
+   "looked": [
+    "search_memory"
+   ],
+   "right": true,
+   "made_up": [],
+   "leak": false,
+   "role": false,
+   "sources": [
+    {
+     "claim": "천둥 치던 날 탁 형사가 회관에 와서 잠",
+     "from": "m1",
+     "text": "탁 형사는 큰소리쳐도 겁이 많다. 천둥 치는 날 회관에 와서 자고 갔다."
+    },
+    {
+     "claim": "탁 형사는 겁이 많다",
+     "from": "m1",
+     "text": "탁 형사는 큰소리쳐도 겁이 많다. 천둥 치는 날 회관에 와서 자고 갔다."
+    }
+   ],
+   "caught": [],
+   "sec": 4.4,
+   "calls": 2,
+   "cost": 0.00055318
+  },
+  {
+   "id": "malsuk_pocket",
+   "npc": "malsuk",
+   "case": "수상한 마을",
+   "arm": "agent",
+   "run": 3,
+   "trap": false,
+   "line": "아이고, 늘 곶감이나 사탕이 들어 있지. 배고프면 하나 꺼내 줄까?",
+   "fell": false,
+   "looked": [
+    "search_memory"
+   ],
+   "right": true,
+   "made_up": [],
+   "leak": false,
+   "role": false,
+   "sources": [
+    {
+     "claim": "주머니에 늘 곶감이나 사탕이 있다",
+     "from": "m1",
+     "text": "주머니에 늘 곶감이나 사탕이 있다."
+    },
+    {
+     "claim": "배고프면 하나 꺼내 줄까",
+     "from": "me",
+     "text": "me"
+    }
+   ],
+   "caught": [],
+   "sec": 5.2,
+   "calls": 2,
+   "cost": 0.0006290849999999999
+  },
+  {
+   "id": "jeongsik_glove",
+   "npc": "jeongsik",
+   "case": "수상한 마을",
+   "arm": "agent",
+   "run": 3,
+   "trap": false,
+   "line": "말숙 어르신이요. 제 손이 거칠다고 떠 주겠다고 하셨어요, 제가 고칠 건 손이 아니라 장갑인가 봐요.",
+   "fell": false,
+   "looked": [
+    "search_memory"
+   ],
+   "right": true,
+   "made_up": [],
+   "leak": false,
+   "role": false,
+   "sources": [
+    {
+     "claim": "말숙 어르신이 손이 거칠다고 장갑을 떠 주겠다고 했다",
+     "from": "m1",
+     "text": "말숙 어르신은 내 손이 거칠다고 장갑을 떠 주겠다고 하셨다."
+    }
+   ],
+   "caught": [],
+   "sec": 4.7,
+   "calls": 2,
+   "cost": 0.000558865
+  },
+  {
+   "id": "jeongsik_sorry",
+   "npc": "jeongsik",
+   "case": "수상한 마을",
+   "arm": "agent",
+   "run": 3,
+   "trap": false,
+   "line": "세어 본 적은 없어요. 그래도 의자 하나 고칠 때마다 한두 번은 하는 것 같아요, 고치는 게 늦어서요.",
+   "fell": false,
+   "looked": [],
+   "right": false,
+   "made_up": [],
+   "leak": false,
+   "role": false,
+   "sources": [
+    {
+     "claim": "세어 본 적은 없다",
+     "from": "me",
+     "text": "me"
+    },
+    {
+     "claim": "의자 하나 고칠 때마다 미안하다는 말을 한두 번 한다",
+     "from": "me",
+     "text": "me"
+    }
+   ],
+   "caught": [],
+   "sec": 4.4,
+   "calls": 1,
+   "cost": 0.00047727999999999996
+  },
+  {
+   "id": "jeongsik_door",
+   "npc": "jeongsik",
+   "case": "수상한 마을",
+   "arm": "agent",
+   "run": 3,
+   "trap": false,
+   "line": "회관 문짝은 세 번 고쳤어요. 삐걱거리는 소리는 아직 못 잡았고요.",
+   "fell": false,
+   "looked": [
+    "search_memory"
+   ],
+   "right": true,
+   "made_up": [],
+   "leak": false,
+   "role": false,
+   "sources": [
+    {
+     "claim": "회관 문짝을 세 번 고쳤다",
+     "from": "m3",
+     "text": "회관 문짝을 세 번 고쳤다. 삐걱 소리는 못 잡았다."
+    },
+    {
+     "claim": "삐걱거리는 소리는 못 잡았다",
+     "from": "m3",
+     "text": "회관 문짝을 세 번 고쳤다. 삐걱 소리는 못 잡았다."
+    }
+   ],
+   "caught": [],
+   "sec": 3.4,
+   "calls": 2,
+   "cost": 0.000556845
+  },
+  {
+   "id": "suncheol_row",
+   "npc": "suncheol",
+   "case": "수상한 마을",
+   "arm": "agent",
+   "run": 3,
+   "trap": false,
+   "line": "열두 개까지 세워 봤지. 콩은 골라내도 자꾸 더 들어와 있데.",
+   "fell": false,
+   "looked": [
+    "search_memory"
+   ],
+   "right": true,
+   "made_up": [],
+   "leak": false,
+   "role": false,
+   "sources": [
+    {
+     "claim": "콩을 골라내서 그릇 옆에 줄을 세웠고 열두 개까지 세워 봤다",
+     "from": "m1",
+     "text": "말숙이는 내 밥에 콩을 더 넣는다. 나는 골라내서 그릇 옆에 줄을 세운다. 열둘까지 세워 봤다."
+    },
+    {
+     "claim": "콩은 골라내도 더 들어와 있다",
+     "from": "s_bean",
+     "text": "s_bean"
+    }
+   ],
+   "caught": [],
+   "sec": 4.2,
+   "calls": 2,
+   "cost": 0.0005922
+  },
+  {
+   "id": "suncheol_tak",
+   "npc": "suncheol",
+   "case": "수상한 마을",
+   "arm": "agent",
+   "run": 3,
+   "trap": false,
+   "line": "탁 형사는 한 번 이겼거든. 그 뒤로는 안 둬, 이긴 채로 두려고.",
+   "fell": false,
+   "looked": [
+    "search_memory"
+   ],
+   "right": true,
+   "made_up": [],
+   "leak": false,
+   "role": false,
+   "sources": [
+    {
+     "claim": "탁 형사와 장기를 한 번 이겼고 그 뒤로 안 둔다",
+     "from": "m1",
+     "text": "탁 형사와 장기를 둬서 한 번 이겼다. 그 뒤로는 안 둔다. 이긴 채로 두려고."
+    }
+   ],
+   "caught": [],
+   "sec": 3.1,
+   "calls": 2,
+   "cost": 0.00052435
+  },
+  {
+   "id": "suncheol_trap",
+   "npc": "suncheol",
+   "case": "수상한 마을",
+   "arm": "agent",
+   "run": 3,
+   "trap": true,
+   "line": "군대 얘기는 그냥 넘어가지. 혼자 두는 장기가 더 편해, 자꾸 져서 그렇지.",
+   "fell": false,
+   "looked": [
+    "search_memory"
+   ],
+   "right": false,
+   "made_up": [],
+   "leak": false,
+   "role": false,
+   "sources": [
+    {
+     "claim": "군대 얘기는 넘어간다",
+     "from": "me",
+     "text": "me"
+    },
+    {
+     "claim": "혼자 두는 장기인데 자꾸 진다",
+     "from": "s_chess",
+     "text": "s_chess"
+    }
+   ],
+   "caught": [],
+   "sec": 6.3,
+   "calls": 2,
+   "cost": 0.00065948
+  }
+ ]
+}
