@@ -107,6 +107,8 @@ def talk(content: Content, s: GameState, npc: str, topic: str | None = None,
         t = next((t for t in x["topics"] if t["id"] == topic), None)
         if not t or not _open(t, s, npc):
             raise KeyError(topic)
+        if "enter" in t:                         # 물으면 장면이 시작된다
+            return {"lines": [], "face": 0, "topics": topics(content, s, npc), "new_testimonies": [], "contradiction": False, "then": [], "enter": t["enter"]}
         lines, follow = t["again"] if topic in _heard(s, npc) and "again" in t else t["lines"], t.get("then", [])      # again: 한 번 더 물으면 하는 말
         if topic not in _heard(s, npc):
             _heard(s, npc).append(topic)

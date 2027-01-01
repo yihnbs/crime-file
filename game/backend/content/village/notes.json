@@ -22,7 +22,7 @@
   "V_BUS": {"kind": {"ko": "기록"}, "from": {"ko": "은찬의 버스"}},
   "V_REPORT": {"kind": {"ko": "서류"}, "from": {"ko": "파출소 서랍"}},
   "V_SEEN": {"kind": {"ko": "들은 이야기"}, "from": {"ko": "은찬에게 들음"}},
-  "V_SCARF": {"kind": {"ko": "들은 이야기"}, "from": {"ko": "어른 넷에게 들음"}},
+  "V_SCARF": {"kind": {"ko": "들은 이야기"}, "from": {"ko": "갑수, 말숙, 정식, 순철에게 들음"}},
   "V_CALLS": {"kind": {"ko": "기록"}, "from": {"ko": "이장의 휴대폰"}},
   "V_PHOTO": {"kind": {"ko": "사진"}, "from": {"ko": "창고의 자주색 가방"}},
   "V_BUNDLE": {"kind": {"ko": "편지"}, "from": {"ko": "창고의 자주색 가방"}},

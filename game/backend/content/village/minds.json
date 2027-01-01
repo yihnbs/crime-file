@@ -924,7 +924,8 @@
       "from": 3
      }
     },
-    {
+    {"id": "t_press", "text": "그 종이? 그 아가씨가 목요일 밤에 잠깐 와서 얘기만 하고 갔어. 별일 아니야.", "when": {"flag": "tak_press", "not": {"flag": "tak_told"}}},
+      {
      "id": "t_ask",
      "text": "나 지금은 경찰 아니야. 그래도 들은 건 다 적어 놨어.",
      "when": {
@@ -955,11 +956,7 @@
      "id": "t_none",
      "label": "목요일 밤에 한 일",
      "statement": "그날 밤엔 여기 있었지. 아무도 안 왔어.",
-     "when": {
-      "not": {
-       "flag": "tak_told"
-      }
-     },
+     "when": {"not": {"any": [{"flag": "tak_told"}, {"flag": "tak_press"}]}},
      "after": "목요일 밤엔 할머니 손톱 깎아 드렸어. 9시 반부터 11시까지."
     }
    ],
@@ -1498,7 +1495,7 @@
     {
      "id": "g_slept",
      "label": "목요일 밤에 한 일",
-     "statement": "그날 밤엔 일찍 잤어. 넷 다.",
+     "statement": "그날 밤엔 일찍 잤어. 나, 말숙, 정식, 순철, 다 각자 집에서.",
      "when": {
       "not": {
        "clue": "V_SCARF"
@@ -1902,7 +1899,7 @@
     {
      "id": "m_slept",
      "label": "목요일 밤에 한 일",
-     "statement": "그날 밤엔 우리 넷 다 일찍 잤지.",
+     "statement": "그날 밤엔 나랑 갑수, 정식, 순철 다 각자 집에서 일찍 잤지.",
      "when": {
       "not": {
        "clue": "V_SCARF"

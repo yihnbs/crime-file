@@ -173,7 +173,7 @@ def test_every_name_in_the_story_exists():
 
 
 @pytest.mark.parametrize("picks,end", [(RIGHT, "rice"), (["펜을 내려놓는다", "혜숙", "창고"], "empty"), (["펜을 내려놓는다", "이장", "뒷마당"], "empty"),
-                                       (["펜을 내려놓는다", "어른 넷", "고개 너머"], "empty"), (["펜을 든다", "이름을 쓴다"], "line"), (["펜을 든다", "내려놓는다", "혜숙", "뒷마당"], "rice")])
+                                       (["펜을 내려놓는다", "갑수, 말숙, 정식, 순철", "고개 너머"], "empty"), (["펜을 든다", "이름을 쓴다"], "line"), (["펜을 든다", "내려놓는다", "혜숙", "뒷마당"], "rice")])
 def test_all_the_endings(tmp_path, picks, end):
     p = Play(tmp_path, {"좋아하는 음식": "호박죽 말고 다", "어릴 때 별명": "꼬미"}, picks)
     assert p.run()["title"] == ENDS[end]
@@ -369,7 +369,7 @@ def test_faces_stay_until_they_change():
     i = next(i for i, l in enumerate(rows) if l.get("show"))
     assert (rows[i]["show"], rows[i]["face"], rows[i]["who"]) == ("hyesuk", "f3", "")
     assert {l.get("face") for l in rows[i + 1:] if l.get("who") == "hyesuk"} == {"f2"}
-    assert next(l for l in rows if l.get("text") == "…노란색이야.").get("face") is None
+    assert next(l for l in rows if l.get("text") == "…아니야. 노란색이야. 노란색이라고 했어.").get("face") is None
     assert all(re.fullmatch(r"f[0-3]", l["face"]) for b in beats.values() for l in b.get("lines", []) if "face" in l)
 
 
@@ -382,7 +382,7 @@ def test_words_after_they_have_told(tmp_path):
     r = ask("eunchan", topic="thu")
     assert (told(r), r["face"]) == (["이 버스에 있었어요. …기다렸어요, 밤새."], 2)
     assert "일찍 잤어요" not in str([x for x in p.s["testimonies"] if x["npc"] == "eunchan"])
-    assert ask("tak")["lines"] == ["1, 1, 2. …눌렀다가 지웠어. 조금만 기다려."]
+    assert ask("tak")["lines"] == ["진짜 112에 신고하려고 했는데, 번호를 눌렀다가 지웠어. 조금만 기다려 줘."]
     p.edit(clues=[*p.clues, "V_BUS", "V_LETTER"])
     said = [str((q["lines"] or told(q), q["after"])) for q in (ask(w, **kw) for w in ("malsuk", "gapsu", "jeongsik", "suncheol") for kw in ({}, {"topic": "thu"}, {"present": {"clue": "V_LETTER"}}))]
     assert len(set(said)) == 12 and not any("일찍 잤어요" in t or "초저녁" in t for t in said) and "잘 웃고 있지?" in said[0]
@@ -390,11 +390,35 @@ def test_words_after_they_have_told(tmp_path):
     assert (r["event"] or {}).get("type") != "scene" and r["lines"] == ["0명이요. 지우려다가 못 지웠어요."]
 
 
+@pytest.mark.parametrize("how", [{"text": "그날 지안 씨가 왔었잖아요"}, {"topic": "press"}])
+def test_tak_confesses_only_when_pressed(tmp_path, how):
+    """종이를 내밀면 둘러대기만 한다. 직접 친 말이나 단추로 더 따져야 털어놓는다"""
+    p = Play(tmp_path)
+    p.run("v3_day")
+    p.edit(clues=[*p.clues, "V_REPORT"])
+    assert "press" not in [t["id"] for t in p.post("/api/extra", npc="tak")["topics"]]
+    r = p.post("/api/extra", npc="tak", present={"clue": "V_REPORT"})
+    assert p.beat == "v3_day" and [l.get("clash") for l in r["after"]] == [None, "tak", None] and "press" in [t["id"] for t in r["topics"]]
+    assert p.post("/api/extra", npc="tak", **how)["event"] == {"type": "scene"} and p.beat == "v3_tak"
+
+
+def test_the_goal_moves_on_as_people_tell(tmp_path):
+    p = Play(tmp_path)
+    p.run("v3_day")
+    lead = lambda: p.post("/api/extra", npc="gapsu")["state"]["lead"]      # noqa: E731
+    assert "목요일 밤" in lead()
+    p.edit(clues=[*p.clues, "V_SEEN"], flags={**p.store.load(p.sid).flags, "tak_told": True})
+    assert "목도리" in lead()
+    p.edit(clues=[*p.clues, "V_SCARF"])
+    assert "수첩" in lead()
+
+
 def test_showing_the_right_thing_starts_a_scene(tmp_path):
     p = Play(tmp_path)
     p.run("v3_day")
     p.edit(clues=[*p.clues, "V_BUS"])
     assert p.post("/api/extra", npc="eunchan", present={"clue": "V_BUS"})["event"] == {"type": "scene"} and p.beat == "v3_eunchan"
+    assert [r.get("clash") for r in p.post("/api/beat")["lines"]] == [None, "eunchan"]      # 둘러대는 순간 모순 발견이 뜬다
     p.scene()
     p.next()
     assert p.beat == "v3_day" and "V_SEEN" in p.clues
@@ -472,7 +496,7 @@ def test_showing_the_wrong_thing_on_the_third_day(tmp_path):
         assert len({show(w, c) for w in EVERY}) == 1 and show("tak", c) != later
     assert show("eunchan", "V_SEEN") == later and show("chunho", "V_SEEN").startswith("은찬 씨한테")
     assert show("malsuk", "V_SCARF") == later and show("hyesuk", "V_SCARF").startswith("말숙 할머니가")
-    assert show("boksun", "V_REPORT") == "글은 안 보여." and show("gapsu", "V_REPORT").startswith("누가 숨겼는지")
+    assert show("boksun", "V_REPORT") == "글은 안 보여." and show("gapsu", "V_REPORT").startswith("누가 편지를 숨겼는지")
     before = show("tak", "V_SCARF")
     p.edit(clues=[*p.clues, "V_CALLS"], flags={**p.store.load(p.sid).flags, "tak_told": True})
     assert before.startswith("목도리?") and show("tak", "V_SCARF").startswith("내가 하라고")

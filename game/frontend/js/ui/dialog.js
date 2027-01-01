@@ -152,6 +152,7 @@ export async function tale(lines, where = 'world') {
     if (l.wait) { el.classList.add('hush'); await wait(l.wait); el.classList.remove('hush'); continue; }
     if (l.paper) { open(); el.classList.add('hush'); if (l.sfx) sfx[l.sfx]?.(); note('', l.text); const off = leaf(l.text); await waitAdvance(); off(); el.classList.remove('hush'); if (l.clue) { sfx.clue(); tellClues([l.clue, ...(l.more ?? [])]); } continue; }
     if (!l.text && !l.sfx) continue;
+    if (l.clash) { talkEl.classList.add('hidden'); await strike(l.clash); } else if (l.id === 'me') calm();      // 거짓말이 깨지는 줄
     if (l.sfx === 'hangup') hangUp();
     if (l.sfx === 'pickup') { open(); el.classList.add('hush'); await takeCall(); el.classList.remove('hush'); }
     if (!l.text) { sfx[l.sfx]?.(); await wait(500); continue; }                    // 소리만 나는 줄 (전화 끊는 소리)
