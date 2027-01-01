@@ -70,3 +70,16 @@ def test_new_memories_follow_the_player(servers):
     one.forget("cloudt_1"); one.forget("cloudt_2")
     assert not one.diary.notes(npc, "cloudt_1") and not one.diary.notes(npc, "cloudt_2")
     assert not knows(one, "cloudt_1")
+
+
+def test_ai_calls_are_counted_together_across_servers(servers):
+    """하루 제한(app/limit.py)은 서버가 여럿이어도 하나로 센다"""
+    import uuid
+    from concurrent.futures import ThreadPoolExecutor
+    stores, me = [CloudStore(URL) for _ in range(2)], uuid.uuid4().hex
+    with ThreadPoolExecutor(8) as pool:
+        got = list(pool.map(lambda i: stores[i % 2].spend(me), range(40)))
+    assert sorted(got) == list(range(1, 41))
+    assert stores[0].spend(uuid.uuid4().hex) == 1
+    for st in stores:
+        st.pool.close()

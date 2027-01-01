@@ -12,6 +12,7 @@
 import re
 import time
 from concurrent.futures import ThreadPoolExecutor, wait
+from contextvars import copy_context
 
 from . import days
 from .lang import now, tr
@@ -76,7 +77,7 @@ def talk(store, load, sid: str, b: dict, names: dict, llm, health: Health) -> No
         return
     until, lang, used = time.monotonic() + WAIT, c.get("lang") or now.get(), []
     pool = ThreadPoolExecutor(len(c["pairs"]))
-    jobs = [pool.submit(_written, c, p, names, llm, until, lang, used) for p in c["pairs"]]
+    jobs = [pool.submit(copy_context().run, _written, c, p, names, llm, until, lang, used) for p in c["pairs"]]
     done, _ = wait(jobs, timeout=WAIT)
     pool.shutdown(wait=False)                         # 늦는 부름은 기다리지 않는다. 그 답은 안 쓴다
     got = []

@@ -22,6 +22,7 @@ TABLES = (
     "CREATE TABLE IF NOT EXISTS casefiles (sid TEXT PRIMARY KEY, json TEXT NOT NULL)",
     "CREATE TABLE IF NOT EXISTS notes (id TEXT PRIMARY KEY, npc TEXT NOT NULL, sid TEXT NOT NULL, text TEXT NOT NULL, importance INTEGER NOT NULL, seq BIGSERIAL)",
     "CREATE INDEX IF NOT EXISTS notes_sid ON notes (sid, npc)",
+    "CREATE TABLE IF NOT EXISTS ai_calls (day DATE NOT NULL, owner TEXT NOT NULL, n INTEGER NOT NULL, PRIMARY KEY (day, owner))",
 )
 
 
@@ -103,6 +104,11 @@ class CloudStore:
     def slots(self) -> dict[int, dict]:
         rows = self._get("SELECT n, sid, json FROM slots WHERE owner = %s ORDER BY n", who.get())
         return {n: {"sid": sid, **json.loads(extra)} for n, sid, extra in rows}
+
+    def spend(self, owner: str) -> int:
+        """AI 를 한 번 부른다고 적고, 오늘(한국 시각) 몇 번째인지 준다 (app/limit.py)"""
+        return self._get("INSERT INTO ai_calls (day, owner, n) VALUES ((now() AT TIME ZONE 'Asia/Seoul')::date, %s, 1) "
+                         "ON CONFLICT (day, owner) DO UPDATE SET n = ai_calls.n + 1 RETURNING n", owner)[0][0]
 
     # 인물이 새로 기억한 것 (app/memory.py 의 diary)
     def note(self, id: str, npc: str, sid: str, text: str, importance: int) -> None:
