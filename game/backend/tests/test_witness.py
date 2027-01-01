@@ -501,6 +501,17 @@ def test_a_typed_question_reaches_the_script_through_the_ai(tmp_path, mem, monke
     assert r["lines"][0]["text"] == "안 만났어." and "night" in s.flags["heard"]["doyun"] and [t.lie_id for t in s.testimonies if t.id in r["noted"]] == ["doyun_night"]
 
 
+def test_a_vague_answer_does_not_open_the_last_memory(play):
+    to_ch4(play)
+    for word, proof in (("놔", None), ("붙잡았다", "NWA")):
+        if word == "놔":
+            play("talk", npc="sunja", topic="sound"); play("talk", npc="sunja", topic="where")
+        play("recall", text=word, **({"proof": proof} if proof else {}))
+    r = play("recall", text="아무튼 아팠다", piece="BRUISE", proof="BRUISE")
+    assert r["kind"] == "none" and "M8" not in have(r)
+    assert play("recall", text="누가 내 손을 밟았다", piece="BRUISE", proof="BRUISE")["id"] == "M8"
+
+
 def test_an_odd_line_can_be_dug_into_in_my_own_words(play):
     """이상하게 들린 말: 거짓말에도 진짜에도 뜨고, 무엇이 이상한지는 안 알려 준다. 짚으면 말이 더 새고, 빗나가면 그냥 대답이다"""
     play("look", spot="w_hand"); play("recall", text="비"); play("next", n=1)

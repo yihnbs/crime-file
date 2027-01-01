@@ -82,7 +82,7 @@
  "det.topics.three.re.0.1": "직접 물어보시는 게 빠릅니다.",
  "det.facts.det_f1.text": "거기서 발견된 사람은 한여름 씨 하나입니다.",
  "det.facts.det_f2.text": "기억나는 게 있으면 낱말 하나라도 말해 주시면 됩니다.",
- "det.facts.det_s1.text": "한여름 씨 휴대폰에서 메시지 한 줄이 지워져 있었습니다.",
+ "det.facts.det_s1.text": "두 휴대폰을 나란히 놓고 보니, 한여름 씨 휴대폰에는 한 줄이 없습니다. 지워진 겁니다.",
  "det.facts.det_s1.keywords": [
   "지워진",
   "지워져",
@@ -169,7 +169,7 @@
  "sunja.topics.where.lines.0.1": "어디서 났냐고? 그야 위에서…",
  "sunja.topics.where.lines.1.1": "…아니네. 위가 아니었어.",
  "sunja.topics.where.lines.2.1": "창밖이었어. 바로 내 방 창밖에서 '놔! 너까지' 하더라고.",
- "sunja.topics.where.lines.3.1": "그때는 무서워서 커튼도 못 걷었어.",
+ "sunja.topics.where.lines.3.1": "무서워서 커튼은 못 걷고, 문부터 열고 나갔지.",
  "sunja.topics.where.re.0.1": "창밖. 바로 내 방 창밖.",
  "sunja.topics.kang.label": "관리인 강 씨",
  "sunja.topics.kang.prompt": "관리인 강만수 아저씨가 어떤 사람인지, 형편",

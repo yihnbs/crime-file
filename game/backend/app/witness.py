@@ -534,7 +534,7 @@ class Witness:
         ranked = self.memory.feel(text)
         out = {"kind": "none", "lines": [], "trace": [
             {"name": self.mine[k]["name"] if k in s.clues else "???" if k in self.mine else tr("w.scrap"), "score": v} for k, v in ranked[:4]]}
-        if no := next((w["no"] for p in self.pieces if p["id"] == piece for w in p["ways"] if w["t"] == text and "no" in w), None):      # 조각에서 고른 말이 아니었다. 내가 스스로 안다
+        if no := next((w["no"] for p in self.pieces if p["id"] == piece for w in p["ways"] if w["t"] == text and "no" in w and self._holds(s)(w.get("no_when"))), None):      # 조각에서 고른 말이 아니었다. 내가 스스로 안다
             return out | {"kind": "none", "lines": [no]}
         top, score = ranked[0]
         # 한 낱말이 여러 기억에 걸리면 (손, 떨어지다) 지금 되찾을 수 있는 것부터
