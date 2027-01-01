@@ -58,7 +58,7 @@ def to_ch4(do):
     r = do("next", n=2)
     assert r["event"]["n"] == 3 and {"BUTTON", "MSG", "GATE"} <= have(r)
     assert do("recall", text="손")["kind"] == "locked"          # 단추가 먼저다
-    do("recall", text="단추")
+    do("recall", text="소매를 잡았다")
     r = do("recall", text="손")
     assert r["id"] == "M3" and r["event"] is None
     r = do("next", n=3)
@@ -69,8 +69,8 @@ def to_final(do):
     to_ch4(do)
     do("talk", npc="sunja", topic="sound")
     do("talk", npc="sunja", topic="where")
-    assert do("recall", text="놔")["id"] == "M6"
-    for word, m, bad, good in (("붙잡았다", "M7", "MSG", "NWA"), ("신발", "M8", "GATE", "BRUISE")):
+    assert do("recall", text="너까지 떨어져")["id"] == "M6"
+    for word, m, bad, good in (("붙잡았다", "M7", "MSG", "NWA"), ("신발에 눌렸다", "M8", "GATE", "BRUISE")):
         r = do("recall", text=word)                             # 낱말만으로는 안 열리고, 무엇이 답인지도 안 알려 준다
         assert r["kind"] == "ask" and m not in have(r) and "proof" not in r and good not in json.dumps(r["lines"])
         r = do("recall", text=word, proof=bad)
@@ -181,7 +181,7 @@ def test_first_hand_memory_shows_no_face(play):
     play("next", n=1)
     for n in ("doyun", "sera", "mansu"):
         play("talk", npc=n, topic="night")
-    play("recall", text="싸웠다"); play("recall", text="문자"); play("next", n=2); play("recall", text="단추")
+    play("recall", text="싸웠다"); play("recall", text="문자"); play("next", n=2); play("recall", text="소매를 잡았다")
     r = play("recall", text="아저씨가 손을 밀었다")
     assert r["kind"] == "miss" and "M3" not in have(r)
     assert play("recall", text="손")["id"] == "M3"
@@ -333,7 +333,7 @@ def test_the_night_between_two_and_three(play):
     assert r["event"]["n"] == 3 and "hold" in [t["id"] for t in r["state"]["people"]["sera"]["topics"]] and '"notes"' not in json.dumps(r) and '"nights"' not in json.dumps(r)
     r = play("talk", npc="sera", topic="hold")
     assert "안 놔줬나 봐" in r["weave"][3]["text"] and "안 놔줬나 봐" in r["state"]["testimonies"][-1]["text"]
-    r = play("recall", text="단추")
+    r = play("recall", text="소매를 잡았다")
     assert r["id"] == "M5" and r["lines"][-1] == "…싸우다가 그랬나. 내가 안 놔줬나."
     assert r["lines"][-1] not in next(c for c in r["state"]["clues"] if c["id"] == "M5")["lines"]      # 수첩에는 안 남는다
     assert play("recall", text="손")["id"] == "M3"
@@ -377,7 +377,7 @@ def test_a_later_memory_does_not_spoil_the_one_before(play):
     said = "붙잡다"
     early = play("recall", text=said)
     assert early["kind"] == "locked" and not any("놓기 전" in l for l in early["lines"])
-    play("recall", text="단추")
+    play("recall", text="소매를 잡았다")
     assert play("recall", text="손")["id"] == "M3"
     assert any("놓기 전" in l for l in play("recall", text=said)["lines"])
 
@@ -429,7 +429,7 @@ def test_a_chapter_knows_when_there_is_nothing_left(play):
     play("corridor")
     assert look("w_window") == "all"
     play("next", n=2)
-    play("recall", text="단추")
+    play("recall", text="소매를 잡았다")
     ask_all(play("look", spot="w_window"))
     assert play("recall", text="손")["state"]["enough"] == "ready"      # 현관 기록으로 깰 수 있는 거짓말이 남았다
     assert "doyun_night" in play("talk", npc="doyun", present="GATE")["state"]["people"]["doyun"]["contradicted"]
@@ -503,13 +503,15 @@ def test_a_typed_question_reaches_the_script_through_the_ai(tmp_path, mem, monke
 
 def test_a_vague_answer_does_not_open_the_last_memory(play):
     to_ch4(play)
-    for word, proof in (("놔", None), ("붙잡았다", "NWA")):
-        if word == "놔":
+    for word, proof in (("너까지 떨어져", None), ("붙잡았다", "NWA")):
+        if word == "너까지 떨어져":
             play("talk", npc="sunja", topic="sound"); play("talk", npc="sunja", topic="where")
         play("recall", text=word, **({"proof": proof} if proof else {}))
     r = play("recall", text="아무튼 아팠다", piece="BRUISE", proof="BRUISE")
     assert r["kind"] == "none" and "M8" not in have(r)
-    assert play("recall", text="누가 내 손을 밟았다", piece="BRUISE", proof="BRUISE")["id"] == "M8"
+    assert play("recall", text="누가 내 손을 밟았다")["kind"] == "ask"                     # 그냥 떠올렸으면 증거를 묻는다
+    r = play("recall", text="누가 내 손을 밟았다", piece="BRUISE")                        # 멍을 보다가 떠올렸으면 또 안 묻는다
+    assert r["id"] == "M8" and r["because"]
 
 
 def test_an_odd_line_can_be_dug_into_in_my_own_words(play):
@@ -549,13 +551,13 @@ def test_the_lie_closest_to_the_line_is_the_one_written_down():
 
 
 def test_pieces_lead_to_memories_without_saying_which(play):
-    """떠올리기의 조각: 어느 말이 이어지는지 화면에 안 보내고, 아닌 말에는 내가 스스로 아니라고 한다. 이어지면 조각이 사라진다"""
+    """떠올리기의 조각: 무엇이라고 쓰면 이어지는지 화면에 안 보내고, 아닌 말에는 내가 스스로 아니라고 한다. 이어지면 조각이 사라진다"""
     s = play("look", spot="w_window")["state"]
     rain = next(p for p in s["pieces"] if p["id"] == "rain")
-    assert set(rain) == {"id", "name", "mull", "ways"} and all(isinstance(t, str) for t in rain["ways"])
-    r = play("recall", text=rain["ways"][0], piece="rain")
+    assert set(rain) == {"id", "name", "mull"}
+    r = play("recall", text="집에서 창문을 닫았다", piece="rain")
     assert r["kind"] == "none" and "아니다" in r["lines"][0] and r["state"]["lives"] == s["lives"]
-    r = play("recall", text=rain["ways"][1], piece="rain")
+    r = play("recall", text="옥상에 서 있었다", piece="rain")
     assert r["id"] == "M1" and "rain" not in [p["id"] for p in r["state"]["pieces"]]
 
 
@@ -573,6 +575,25 @@ def test_every_piece_has_a_way_that_lands(tmp_path, mem, lang):
                 assert r["kind"] == "none" and r["lines"] == [way["no"]]
             else:
                 assert r["kind"] in ("memory", "ask", "known", "scrap"), (p["id"], way["t"], r["kind"])
+
+
+@pytest.mark.parametrize("lang, faint, denied, sure", [("ko", "갈색 단추", "소매를 안 잡았다", "소매를 잡았다"), ("en", "brown button", "I didn't grab her sleeve", "I grabbed her sleeve")])
+def test_saying_it_did_not_happen_or_only_naming_the_thing_opens_nothing(tmp_path, mem, lang, faint, denied, sure):
+    w = Witness(Store(tmp_path / "t.db"), mem, MockLLM(), lang=lang)
+    s = w.new()
+    s.flags |= {"chapter": 3, "ch2": True, "ch3": True}
+    s.clues = ["M1", "M2", "M4", "BUTTON"]
+    assert w.recall(s, faint)["lines"] == [w.mine["M5"]["faint"]["line"]]
+    assert w.recall(s, denied)["kind"] != "memory" and "M5" not in s.clues
+    assert w.recall(s, sure)["id"] == "M5"
+
+
+def test_a_clause_that_denies_does_not_hide_the_one_that_does_not(mem):
+    w = Witness(None, mem, MockLLM())
+    assert w.memory.parts("밀지 않았다") == [("밀지 않았다", True)]
+    assert [no for _, no in w.memory.parts("놓치지 않으려고 꼭 잡았다")] == [True, False]
+    assert [no for _, no in w.memory.parts("민 게 아니라 잡은 거다")] == [True, False]
+    assert not any(no for t in ("안녕", "꼭 안았다", "방 안쪽에 있었다", "밟은 거 아닐까", "안 밟았어?") for _, no in w.memory.parts(t))
 
 
 def test_rooftop_opens_with_memories_and_is_only_notes(play):

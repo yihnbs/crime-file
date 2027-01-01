@@ -87,6 +87,17 @@ class SettleReq(Sid):
     how: Literal["stand", "fix", "silent"]
 
 
+# 아니라는 말. "안 밟았다"가 "밟았다"로 통하지 않게, 쓴 말을 토막 내고 토막마다 아니라는 말인지 본다
+NOT_KO = re.compile(r"(?:^|\s)(?:안|못)\s*(?=밟|놓|놨|밀|잡|붙|떨|싸|다[퉜투]|때|만[났나]|웃|보[냈내]|쓰|썼|했|하|눌|소리|울|그랬|넘|봤)|지\s*(?:는|도|를)?\s*(?:않|못|안\s*았)|(?:^|\s)없|아니(?!면)|아닌(?!가)|아닙")
+CUT_KO = re.compile(r"[,.!…]+|(?<=으려고)\s|(?<=[않았었였]고)\s|(?<=[지]만)\s|(?<=[는은]데)\s|(?<=니라)\s|(?<=아니고)\s")
+NOT_EN = re.compile(r"\b(?:not|never|no|nobody|nothing|without|cannot)\b|n['’]?t\b", re.I)
+CUT_EN = re.compile(r"[,.!;…]+|\b(?:but|and|because|so)\b", re.I)
+
+
+def denied(text: str, lang: str) -> bool:
+    return not text.rstrip().endswith("?") and bool((NOT_KO if packed(lang) else NOT_EN).search(text))
+
+
 class WitnessMemory(Memory):
     """상장 전야와 같은 DB, 다른 서랍. 임베딩 모델은 짧은 낱말에 강한 것으로 따로 쓴다."""
 
@@ -95,6 +106,7 @@ class WitnessMemory(Memory):
     def __init__(self, base: Memory, content: Content, mine: dict, scraps: list, embedder):
         self.content, self.embedder, self.client = content, embedder, base.client
         self.cues = [(k, c) for k, m in mine.items() for c in m["cues"]] + [(s["id"], c) for s in scraps for c in s["cues"]]
+        self.faint = {(k, c) for k, m in mine.items() for c in m.get("faint", {}).get("cues", [])}      # 이름이나 물건. 이것만으로는 안 열린다
         self._seed_people()                  # 상장 전야의 순자와 서랍이 섞이지 않게 이름 앞에 w_ 를 붙인다 (_col)
         self.shelf = "w_me" + tag(content.lang)
         if self.shelf in [c.name for c in self.client.list_collections()]:
@@ -106,15 +118,41 @@ class WitnessMemory(Memory):
     def _col(self, name: str):
         return super()._col(f"w_{name}")
 
+    def parts(self, text: str) -> list[tuple[str, bool]]:
+        """쓴 말을 [(토막, 아니라는 말인지)] 로. 아니라는 말이 없으면 통째로 본다"""
+        lang = self.content.lang
+        if not denied(text, lang):
+            return [(text, False)]
+        rows = [t.strip() for t in (CUT_KO if packed(lang) else CUT_EN).split(text) if t.strip()]
+        return [(t, denied(t, lang)) for t in rows] or [(text, True)]
+
     def feel(self, text: str) -> list[tuple[str, float]]:
-        """친 말과 가까운 기억들 [(id, 0~1)], 가까운 순. 뜻(벡터)과 글자가 겹치는 정도 중 큰 쪽을 쓴다."""
+        """친 말과 가까운 기억들 [(id, 0~1)], 가까운 순. 뜻(벡터)과 글자가 겹치는 정도 중 큰 쪽을 쓴다. 아니라고 한 말은 아니라는 말끼리만 견준다."""
+        return [(k, v) for k, v, _ in self.felt(text)]
+
+    def felt(self, text: str) -> list[tuple[str, float, float]]:
+        """feel 에, 이름이나 물건을 뺀 말과는 얼마나 가까운지를 더한 것 [(id, 0~1, 0~1)]"""
         col = self.client.get_collection(self.shelf, embedding_function=None)
-        res = col.query(query_embeddings=self.embedder.embed([text]), n_results=len(self.cues))
-        lex = self._same_letters if packed(self.content.lang) else self._same_words
-        best: dict[str, float] = {}
-        for doc, meta, dist in zip(res["documents"][0], res["metadatas"][0], res["distances"][0]):
-            best[meta["mem"]] = max(best.get(meta["mem"], 0.0), lex(text, doc), 1.0 - dist)
-        return sorted(((k, round(min(1.0, v), 3)) for k, v in best.items()), key=lambda kv: -kv[1])
+        parts = self.parts(text)
+        res = col.query(query_embeddings=self.embedder.embed([t for t, _ in parts]), n_results=len(self.cues))
+        best: dict[str, list[float]] = {}
+        for i, (part, no) in enumerate(parts):
+            for doc, meta, dist in zip(res["documents"][i], res["metadatas"][i], res["distances"][i]):
+                v = max(self.alike(part, doc), 1.0 - dist) * (1.0 if no == denied(doc, self.content.lang) else 0.5)
+                row = best.setdefault(meta["mem"], [0.0, 0.0])
+                row[0] = max(row[0], v)
+                if (meta["mem"], doc) not in self.faint:
+                    row[1] = max(row[1], v)
+        return sorted(((k, round(min(1.0, v), 3), round(min(1.0, told), 3)) for k, (v, told) in best.items()), key=lambda r: -r[1])
+
+    def alike(self, text: str, doc: str) -> float:
+        return (self._same_letters if packed(self.content.lang) else self._same_words)(text, doc)
+
+    def closest(self, text: str, rows: list[str]) -> list[float]:
+        """text 가 rows 의 말과 저마다 얼마나 가까운지"""
+        me, *them = self.embedder.embed([text, *rows])
+        no = denied(text, self.content.lang)
+        return [max(self.alike(text, t), cosine(me, v)) * (1.0 if no == denied(t, self.content.lang) else 0.5) for t, v in zip(rows, them)]
 
     def _same_letters(self, text: str, doc: str) -> float:
         flat, cue = text.replace(" ", ""), doc.replace(" ", "")
@@ -525,25 +563,32 @@ class Witness:
         return rows[best]["id"] if cosine(vecs[0], vecs[best + 1]) >= SAME_TOPIC else None
 
     def bits(self, s: GameState) -> list[dict]:
-        """지금 떠 있는 조각. 이미 기억으로 이어진 것은 뺀다. 어느 대답이 이어지는지는 안 보낸다"""
+        """지금 떠 있는 조각. 이미 기억으로 이어진 것은 뺀다. 무엇이라고 쓰면 이어지는지는 안 보낸다"""
         ok = self._holds(s)
-        return [{"id": p["id"], "name": p["name"], "mull": p["mull"], "ways": [w["t"] for w in p["ways"] if ok(w.get("when"))]}
+        return [{"id": p["id"], "name": p["name"], "mull": p["mull"]}
                 for p in self.pieces if ok(p["when"]) and not (p.get("until") and self.has(s, p["until"]))]
 
     def recall(self, s: GameState, text: str, proof: str | None = None, piece: str | None = None) -> dict:
-        ranked = self.memory.feel(text)
+        felt = self.memory.felt(text)
+        ranked = [(k, v) for k, v, _ in felt]
         out = {"kind": "none", "lines": [], "trace": [
             {"name": self.mine[k]["name"] if k in s.clues else "???" if k in self.mine else tr("w.scrap"), "score": v} for k, v in ranked[:4]]}
-        if no := next((w["no"] for p in self.pieces if p["id"] == piece for w in p["ways"] if w["t"] == text and "no" in w and self._holds(s)(w.get("no_when"))), None):      # 조각에서 고른 말이 아니었다. 내가 스스로 안다
-            return out | {"kind": "none", "lines": [no]}
         top, score = ranked[0]
+        only = {k for k, v, told in felt if told < HIT or v >= 0.95 > told}      # 이름이나 물건만 걸린 기억. 무슨 일이었는지까지 말한 기억에 자리를 내준다
+        if no := self._denies(s, text, piece, max((v for k, v in ranked if k not in only), default=0)):      # 그 조각에서 떠올릴 일이 아니었다. 내가 스스로 아니라고 한다
+            return out | {"kind": "none", "lines": [no]}
         # 한 낱말이 여러 기억에 걸리면 (손, 떨어지다) 지금 되찾을 수 있는 것부터
         ready = [(k, v) for k, v in ranked if k in self.mine and k not in s.clues and v >= HIT and all(self.has(s, n) for n in self.mine[k]["need"])]
-        if ready and ready[0][1] >= score - 0.25:
-            k = ready[0][0]
+        ready = [(k, v) for k, v in ready if v >= score - 0.25]
+        if ready:
+            k = next((k for k, _ in ready if k not in only), ready[0][0])
             if (no := self.mine[k].get("not")) and re.search(no["say"], text, re.I):      # 아직 떠오를 수 없는 것까지 넘겨짚었다
                 return out | {"kind": "miss", "lines": no["lines"]}
+            if k in only and "faint" in self.mine[k] and not proof:      # 물건이나 느낌만 말했다. 무슨 일이었는지까지 말해야 열린다
+                return out | {"kind": "near", "lines": [self.mine[k]["faint"]["line"]]}
             if why := self.mine[k].get("why"):          # 낱말만으로는 안 열린다. 왜 그런지 증거로 먼저 짚어야 한다
+                if piece in why["proof"] and any(b["id"] == piece for b in self.bits(s)):      # 그 증거를 보다가 떠올렸으면 또 묻지 않는다
+                    proof = proof or piece
                 if not proof:
                     return out | {"kind": "ask", "lines": why["q"]}
                 if proof not in why["proof"]:
@@ -578,6 +623,15 @@ class Witness:
         if s.flags["blank"] % 3 == 0 and self.lead(s):
             lines.append(self.lead(s))
         return out | {"kind": "near" if score >= NEAR else "none", "lines": lines}
+
+    def _denies(self, s: GameState, text: str, piece: str | None, score: float) -> str | None:
+        """고른 조각에서 흔히 잘못 넘겨짚는 말(no 가 붙은 ways)에 더 가까우면 그 대답. 이어지는 기억 쪽이 더 가까우면 None"""
+        ok = self._holds(s)
+        ways = [w for p in self.pieces if p["id"] == piece for w in p["ways"] if "no" not in w or ok(w.get("no_when"))]
+        if not ways:
+            return None
+        v, w = max(zip(self.memory.closest(text, [w["t"] for w in ways]), ways), key=lambda x: x[0])
+        return w["no"] if "no" in w and v >= max(HIT, score) else None
 
     def scene(self, name: str, s: GameState | None = None) -> list[dict]:
         """대본 한 장면. 형사가 나를 얼마나 믿느냐에 따라 달라지는 줄이 있다"""

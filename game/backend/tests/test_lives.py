@@ -225,13 +225,13 @@ def w(tmp_path):
 def test_witness_wrong_proof_and_statement(w):
     from tests.test_witness import to_ch4
     to_ch4(w)
-    w("talk", npc="sunja", topic="sound"), w("talk", npc="sunja", topic="where"), w("recall", text="놔")
+    w("talk", npc="sunja", topic="sound"), w("talk", npc="sunja", topic="where"), w("recall", text="너까지 떨어져")
     assert w("recall", text="붙잡았다")["state"]["lives"] == 5     # 되묻기까지는 벌이 없다
     assert w("recall", text="ㅋㅋㅋ")["state"]["lives"] == 5        # 안 떠오르는 낱말도
     assert w("recall", text="붙잡았다", proof="MSG")["state"]["lives"] == 4
     assert w("recall", text="붙잡았다", proof="NWA")["state"]["lives"] == 4
     assert w("talk", npc="det", present="MSG")["state"]["lives"] == 4      # 보여 주기만 했다
-    w("recall", text="신발"), w("recall", text="신발", proof="BRUISE")
+    w("recall", text="신발에 눌렸다"), w("recall", text="신발에 눌렸다", proof="BRUISE")
     r = w("finish", answers={})
     assert r["step"] == "answers" and r["state"]["lives"] in (3, 4)
     s = w.store.load(w.sid)

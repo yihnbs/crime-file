@@ -147,7 +147,7 @@ def test_the_witness_refuses_until_everything_is_done(play):      # noqa: F811
         assert c.post("/api/w/hint", json={"sid": sid}).json() == {"text": next(m["hint"] for m in W[str(n)]["must"] if m["id"] == want[0])}
     acts = {1: [("BRUISE", lambda: play("look", spot="w_hand")), ("M1", lambda: play("recall", text="비"))],
             2: [(n, lambda n=n: play("talk", npc=n, topic="night")) for n in ("doyun", "sera", "mansu")] + [("M2", lambda: play("recall", text="싸웠다")), ("M4", lambda: play("recall", text="문자"))],
-            3: [("M5", lambda: play("recall", text="단추")), ("M3", lambda: play("recall", text="손"))]}
+            3: [("M5", lambda: play("recall", text="소매를 잡았다")), ("M3", lambda: play("recall", text="손"))]}
     for n, rows in acts.items():
         assert [k for k, _ in rows] == [m["id"] for m in W[str(n)]["must"]]
         for key, do in rows:

@@ -56,21 +56,20 @@ async function tell(lines, me) {
   for (const [i, l] of lines.entries()) { const v = voice(null); if (i) { say.append('\n'); await wait(320); } for (let k = 0; k < l.length; k++) { if (me !== turn) return; say.append(l[k]); v.speak(l, k); await wait(v.wait(l, k)); } }
 }
 
-// 조각: 내가 들은 말과 본 물건. 하나를 고르면 내가 혼잣말로 더듬고, 이어지는 말을 고르거나 직접 친다. 무엇이 이어지는지는 안 알려 준다
+// 조각: 내가 들은 말과 본 물건. 하나를 고르면 그때 무슨 일이 있었는지 내 말로 쓴다. 고를 말은 안 보여 준다
 const pieces = root.querySelector('.pieces'); let hint = ''; let held = null;
-const bit = (text, cls, onclick) => { const b = document.createElement('button'); b.type = 'button'; b.className = `btn ${cls}`; b.textContent = text; b.onclick = () => { if (!asking) onclick(); }; return b; };
-function spread() { held = null; lead.textContent = hint; lead.classList.remove('mull'); pieces.className = 'pieces'; pieces.replaceChildren(...store.state.pieces.map((p) => bit(p.name, '', () => { sfx.lean(); hold(p); }))); }
-function hold(p) {
-  held = p; word = ''; gone = 0; lights = []; root.classList.remove('spoke'); suggest(); lead.textContent = p.mull; lead.classList.add('mull'); pieces.className = 'pieces ways';
-  pieces.replaceChildren(...p.ways.map((t) => bit(t, '', () => { sfx.click(); think(t, p.id); })), bit(tr('recall.other'), 'dim', () => { sfx.close(); spread(); })); input.focus({ preventScroll: true });
+function lay() {
+  lead.textContent = held?.mull ?? hint; lead.classList.toggle('mull', !!held); input.placeholder = tr(held ? 'recall.write' : 'recall.ph'); pieces.classList.toggle('chosen', !!held);
+  pieces.replaceChildren(...store.state.pieces.map((p) => { const b = document.createElement('button'); b.type = 'button'; b.className = `btn${p.id === held?.id ? ' held' : ''}`; b.textContent = p.name; b.setAttribute('aria-pressed', p.id === held?.id); b.onclick = () => { if (!asking) hold(p.id === held?.id ? null : p); }; return b; }));
 }
+function hold(p) { held = p; word = ''; gone = 0; lights = []; root.classList.remove('spoke'); sfx[p ? 'lean' : 'close'](); suggest(); lay(); input.focus({ preventScroll: true }); }
 form.addEventListener('submit', (e) => { e.preventDefault(); const t = input.value.trim(); if (t && !asking) think(t, held?.id); });
 async function think(t, piece) {
   const me = ++turn; input.value = ''; input.classList.remove('long'); word = t; gone = 0; hit = 0; lights = []; root.classList.add('spoke', 'deep'); asking = true; suggest(); sfx.enter();
   let r; try { [r] = await Promise.all([witness.recall(t, undefined, piece), wait(650)]); } catch (err) { asking = false; word = ''; root.classList.remove('spoke', 'deep'); input.value = t; input.classList.toggle('long', big(t) !== BIG); sfx.deny(); toast(err.message, 'warn'); return; }
   asking = false; born = performance.now(); lights = r.trace; panel.trace(t, r.trace); sfx[r.kind === 'none' ? 'lift' : 'blip']();
-  if (r.kind === 'ask') { r = await why(t, r, me); if (!r) return; }
-  if (r.kind !== 'memory') { tell(r.lines, me).then(() => wait(1100)).then(() => { if (me !== turn) return; lights = []; root.classList.remove('deep'); if (held) { const p = store.state.pieces.find((x) => x.id === held.id); if (p) pieces.querySelectorAll('.btn').forEach((b) => { if (b.textContent === t) b.classList.add('heard'); }); } }); setTimeout(() => { if (me === turn && word) scatter(); }, r.kind === 'none' ? 250 : 1400); return; }
+  if (r.kind === 'ask') { r = await why(t, r, me); if (!r) return; } else if (r.because) { asking = true; await tell([r.because], me); await wait(500); }
+  if (r.kind !== 'memory') { tell(r.lines, me).then(() => wait(1100)).then(() => { if (me !== turn) return; lights = []; root.classList.remove('deep'); }); setTimeout(() => { if (me === turn && word) scatter(); }, r.kind === 'none' ? 250 : 1400); return; }
   asking = true; await wait(700); hit = performance.now(); sfx.rush(); await wait(950); asking = false; hit = 0; close(); await film(r.id, r.lines, { name: r.name }); reel(r.id); finish(r.event);
 }
 /** 되찾은 기억이 그날 밤의 필름에 끼워진다. 잠깐 보여 주고 저절로 걷힌다 */
@@ -95,12 +94,12 @@ const leave = () => { if (asking || !done) return; close(); sfx.close(); finish(
 root.querySelector('.bye').addEventListener('click', leave);
 /** 되찾은 옥상으로 간다 (js/witness/roof.js) */
 root.querySelector('.roof').addEventListener('click', () => { if (asking || !done) return; close(); finish({ type: 'roof' }); });
-menu({ on: () => !root.classList.contains('hidden') && !asking, input, items: () => [form.querySelector('.field'), ...root.querySelectorAll('.btn')], first: () => input, esc(full) { if (full) { input.value = ''; input.classList.remove('long'); } else if (held) spread(); else leave(); return true; } });
+menu({ on: () => !root.classList.contains('hidden') && !asking, input, items: () => [form.querySelector('.field'), ...root.querySelectorAll('.btn')], first: () => input, esc(full) { if (full) { input.value = ''; input.classList.remove('long'); } else if (held) hold(null); else leave(); return true; } });
 
 export const recallOpen = () => !root.classList.contains('hidden');
 /** 떠올리기를 연다. 기억이 돌아와 장이 넘어가면 그 이벤트를, 그냥 닫으면 null 을 돌려준다. hint = 지금 마음에 걸리는 것 */
 export function recall(line) {
-  if (done) return Promise.resolve(null); hint = line; root.classList.remove('deep'); spread();
+  if (done) return Promise.resolve(null); hint = line; root.classList.remove('deep'); held = null; lay();
   root.querySelector('.roof').classList.toggle('hidden', !store.state.clues.some((c) => c.id === 'M1'));
   root.classList.remove('hidden'); word = ''; gone = 0; hit = 0; lights = []; root.classList.remove('spoke'); suggest(); sfx.open(); since = performance.now(); cancelAnimationFrame(raf); raf = requestAnimationFrame(frame);
   input.value = ''; input.classList.remove('long'); setTimeout(() => { if (performance.now() - since < 400) input.value = ''; input.focus({ preventScroll: true }); }, 40);   // 연 글쇠(R)가 칸에 찍히지 않게
