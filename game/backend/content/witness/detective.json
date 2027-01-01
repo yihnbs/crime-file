@@ -26,6 +26,7 @@
   "silent": "@",
   "told": "@"
  },
+ "weigh": {"M2": -10, "M5": -10, "M3": -14, "M4": -8, "FIGHT": -8, "BUTTON": -4, "MSG": -4, "GATE": -4, "KEY": 4, "CLOTHES": 6, "BRUISE": 6, "SLEEVE": 6, "NWA": 8, "M6": 8, "M7": 4, "M8": 4, "BREATH": 8, "RESTORE": 6, "RAIL": 8, "FOOT": 10, "SCREW": 10},
  "ask_again": "@",
  "note_open": "@",
  "note_quiet": "@",

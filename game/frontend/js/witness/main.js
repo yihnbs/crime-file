@@ -105,18 +105,20 @@ async function show(id) {
 function talk(id) {
   const p = cast()[id]; const last = id === 'det' && store.state.final;
   const typed = () => ['ready', 'on'].includes(ai.state);      // AI 가 켜져 있으면 물을 것을 안 내놓는다. 뭘 물을지는 내가 정한다
+  let was = store.state.detective?.stance;
   return converse({
     id, name: p.name, greeting: p.greeting,
     asks: () => (typed() ? [store.state.lead, tr('talk.what')] : null),
     topics: () => [...(typed() ? [] : cast()[id].topics), ...(last ? [{ id: 'final', label: tr('final.open'), new: true }] : [])],
     picture, pick: () => show(id),
     send: async (ask) => (ask.topic === 'final' ? { lines: [], event: { type: 'final' } } : witness.talk(id, ask)),
-    after(r) { panel.show(r.panel); got(r); if (r.contradiction) setTimeout(tune, 2500); },
+    after(r) { panel.show(r.panel); got(r); if (r.contradiction) setTimeout(tune, 2500); const now = store.state.detective?.stance; eyed(was, now); was = now; },
   });
 }
 
 // ------------------------------------------------------------------ 나를 수사하는 형사
 let digging = false;
+const eyed = (was, now) => { if (was && now && now !== was && playing) toast(tr(`det.look.${now}`), 'place'); };      // 형사의 태도가 달라졌다
 const detHere = () => !!PLACES[view()?.world?.id]?.npcs.some((n) => n.id === 'det');
 /** 새로 들은 말이 쌓였으면 형사가 뒤에서 수사하고 (backend/app/detective.py), 따질 게 생겼으면 같은 방에 있을 때 다가와 묻는다 */
 function watch() {
@@ -125,7 +127,7 @@ function watch() {
     digging = true; store.digging = 'det'; const sid = store.sid;
     witness.investigate().then((r) => {
       if (!r) return; panel.dug(r.now);
-      if (r.now.stance !== r.was.stance && playing) toast(tr(`det.look.${r.now.stance}`), 'place');
+      eyed(r.was.stance, r.now.stance);
     }).catch(() => {}).finally(() => { digging = false; store.digging = null; if (store.sid === sid) watch(); });
   } else if (d.ask) wait(700).then(() => { if (free() && store.state.detective?.ask && detHere()) act(confront); });
 }

@@ -182,3 +182,17 @@ def test_scripts_do_not_leak(tmp_path, mem, lang):
         for c in w.case["claims"] + w.case["untold"]:
             s.clues = list(c.get("needs", []))
             assert not Desk(w, s, {}).leaks(c["ask"] + c["note"], []), c["id"]
+
+
+def test_handing_over_what_looks_bad_for_me_makes_him_doubt(play):
+    """불리한 것을 곧이곧대로 내밀수록 의심이 깊어지고, 내 말을 받쳐 주는 것을 내밀면 믿는다. 같은 것은 한 번만 친다"""
+    ch2(play)
+    play("recall", text="싸웠다")
+    play("recall", text="문자")
+    before = case(play("look", spot="w_window"))["belief"]
+    d = case(play("talk", npc="det", present="M2"))
+    assert d["belief"] == before - 10
+    assert case(play("talk", npc="det", present="M2"))["belief"] == before - 10
+    d = case(play("talk", npc="det", present="M4"))
+    assert d["belief"] < 40 and d["stance"] == "doubt"
+    assert case(play("talk", npc="det", present="BRUISE"))["belief"] == d["belief"] + 6

@@ -324,6 +324,8 @@ class Witness:
         out["noted"] = [t.id for t in s.testimonies[had:]]
         if not topic and not out.get("failed"):
             detective.hear(s, npc, text, present)
+            if npc == "det" and present:
+                self.det.weigh(s, present)
             if asked:
                 self.det.settle(s, "told")
         return out

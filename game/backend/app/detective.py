@@ -473,7 +473,7 @@ class Detective:
                 desk.decide([other["n"]], t["change"], t["note"], "confront", t["ask"].format(quote=other["text"][:40]), t["id"])
                 return
         open_ = [x for x in new if x["to"] == "det"]
-        gain = min(10, 6 * sum("clue" in x for x in open_) + 3 * sum("text" in x for x in open_))
+        gain = min(10, 3 * sum("text" in x for x in open_))      # 내민 것의 무게는 그 자리에서 쟀다 (weigh)
         desk.decide([], gain, c["note_open"] if gain else c["note_quiet"], "wait", "")
 
     # ------------------------------------------------------------------ 따져 물은 뒤
@@ -485,6 +485,16 @@ class Detective:
         belief = max(0, min(100, f["belief"] + {"stand": -4, "fix": 6, "silent": -6, "told": 3}[how]))
         self.w.store.put_casefile(s.sid, f | {"ask": None, "belief": belief, "delta": belief - f["belief"]})
         return [{"face": 1 if how in ("stand", "silent") else 0, "text": self.w.case["reply"][how]}]
+
+    def weigh(self, s: GameState, clue: str) -> None:
+        """내가 내민 것이 나에게 불리하면 의심이 깊어지고, 내 말을 받쳐 주면 믿는다 (detective.json 의 weigh). 같은 것은 한 번만. 막히는 것은 없고 형사의 태도만 바뀐다"""
+        had = s.flags.setdefault("weighed", [])
+        if clue in had or not (d := self.w.case["weigh"].get(clue)):
+            return
+        had.append(clue)
+        f = self.file(s.sid)
+        belief = max(0, min(100, f["belief"] + d))
+        self.w.store.put_casefile(s.sid, f | {"belief": belief, "delta": belief - f["belief"]})
 
     def mind(self, s: GameState) -> list[str]:
         """형사와 직접 얘기할 때 AI 에게 더 알려 주는 것: 지금 판단, 방금 따져 물은 것"""

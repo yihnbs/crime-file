@@ -186,6 +186,8 @@
   "",
   "[How to use decide]",
   "- belief_change: change in how much you believe Yeoreum (-15 to 15). Lower it when her words clash with evidence or her earlier words; raise it when she is open or it adds up. With no grounds, 0.",
+  "- Being honest is not being innocent. If she says something that looks bad for herself (they fought, she grabbed her, she let go, it was her fault), lower it even when she told you openly.",
+  "- The weight of evidence and memories she held out to you is already counted. Don't raise or lower it again just because she showed them.",
   "- move: confront means you go and question her. Choose it only when words you actually looked up clash with evidence or other words, or when she told someone else and hid it from you. Otherwise wait.",
   "- line: what you say to Yeoreum, in English, 3 sentences or fewer. Point to what she said, say what it doesn't fit, and ask. No stage directions.",
   "- note: one sentence for your notebook, in English. Only your judgment about Yeoreum.",
