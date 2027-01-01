@@ -148,7 +148,7 @@
     "motifs": "@",
     "deflects": ["@", "@", "@"],
     "offtopic": ["@", "@", "@", "@"],
-    "agent": {"goal": "@", "fear": "@", "toward": "@", "habit": "@", "never": ["@", "@", "@"]}
+    "agent": {"goal": "@", "fear": "@", "toward": "@", "habit": "@", "ways": ["@", "@", "@", "@", "@", "@", "@", "@", "@", "@"], "never": ["@", "@", "@"]}
   },
   "sunja": {
     "id": "sunja",

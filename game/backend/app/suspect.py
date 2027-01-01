@@ -148,7 +148,7 @@ class Suspect:
         if self.agent.player.small:
             return tr("npc.village.agent", me=me, me_ga=me_ga, looks=LOOKS, here=self.agent.player.here, odd=self.agent.player.odd)
         a = self.ch["agent"]
-        return tr("npc.agent", me=me, me_ga=me_ga, looks=LOOKS, goal=a["goal"], fear=a["fear"], toward=a["toward"], habit=a["habit"], never="\n".join(f"- {x}" for x in a["never"])) + ("\n\n" + tr(f"npc.tone.{self.npc}") if slips.of(self.npc, self.s) else "")
+        return tr("npc.agent", me=me, me_ga=me_ga, looks=LOOKS, goal=a["goal"], fear=a["fear"], toward=a["toward"], habit=a["habit"], never="\n".join(f"- {x}" for x in a["never"])) + ("\n\n" + tr("npc.ways", list="\n".join(f"- {x}" for x in a["ways"])) if a.get("ways") else "") + ("\n\n" + tr(f"npc.tone.{self.npc}") if slips.of(self.npc, self.s) else "")
 
     def hints(self) -> list[str]:
         """이번 메시지에 덧붙일 것: 전에 나에게 직접 한 말, 말이 샐 수 있는 자리"""

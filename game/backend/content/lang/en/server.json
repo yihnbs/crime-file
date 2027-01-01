@@ -314,6 +314,7 @@
   "- lie_id: the id of the prepared lie if you tell one, otherwise an empty string.","- sources: for every concrete fact in your line (who, when, where, what, how many), the words (claim) and where it comes from (from). In from, copy the id in parentheses in front of what you found. If it was not found with a tool: me for [Who you are], given for the state and recent conversation in this message, asked for what {me} just said. If a fact has no source, do not say it. Opinions, feelings and not knowing need none.","- In reveals, list only ids of 'Facts you may say' that you found with search_memory and said in this line.",
   ""
  ],
+ "npc.ways": "[How you would take it]\n{list}\nThe examples only show the feeling and the tone. Do not recite them; find your own words for this question. Even when holding back or needling, stay on what was asked.",
  "npc.prepared": "[Topics with a prepared lie] {list}. If asked about this, find its content with search_memory, claim it as it stands and set action to lie. If not asked, do not bring it up.",
  "npc.held_out": "[{me_ga} holds out evidence] {name}. Use look_evidence to see what it says.",
  "npc.older": "(You said {n} more things before the 'Recent conversation' below. Find them with check_statements.)",
