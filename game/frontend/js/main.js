@@ -120,13 +120,13 @@ async function interact() {
     } else if (t.kind === 'npc') {
       scene.face(t.id);
       const ev = await talk(t.id);
-      if (ev) await handleEvent(ev); else afterTalk(t.id, { world: () => view()?.world, free: () => phase === 'play' && !store.busy && !interacting && !leaving && calm(), act: visited });
+      if (ev) await handleEvent(ev); else comeOver(t.id);
     } else if (t.enter && await prepare(t.enter)) {      // 3D 를 못 여는 컴퓨터에서는 문 앞에서 얘기한다
       sfx.door(); await scene.travel(t.enter); toast(PLACES[t.enter].name, 'place');
     } else if (t.kind === 'extra' && obj === t.id) {
       scene.face(t.id);
       const ev = await chatExtra(t.id);
-      if (ev) await handleEvent(ev);
+      if (ev) await handleEvent(ev); else if (store.state.case === 'village') comeOver(t.id);
     } else if (t.kind === 'exit' && PLACES[t.id]) {
       if (await days.shut(t.id)) return;
       await scene.travel(t.id);
@@ -154,6 +154,10 @@ async function interact() {
   }
   await wrapDay();
 }
+
+/** 얘기를 끝낸 뒤: 그 사람이 누구에게 알릴지, 누가 나에게 올지 스스로 정한다 */
+const comeOver = (npc) => afterTalk(npc, { world: () => view()?.world, free: () => phase === 'play' && !store.busy && !interacting && !leaving && calm(), act: visited,
+  move: api.move, take: api.takeMove, talk: (id, opening, mine) => (store.state.case === 'village' ? chatExtra(id, { opening, mine }) : talk(id, { opening })) });
 
 /** 누가 먼저 찾아온 동안에는 다른 것을 못 하고, 얘기가 끝나면 내가 말을 건 것과 똑같이 이어진다 */
 async function visited(run) {

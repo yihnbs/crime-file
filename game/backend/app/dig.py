@@ -23,5 +23,6 @@ def found(case: str, npc: str, said: str) -> list[dict]:
     d, got = read("dig")[case], []
     for find, say, *show in [*d["own"].get(npc, []), *d["all"], *(p for n, p in d["people"].items() if n != npc)]:
         if (m := re.search(find, said)) and not any(m[0] in g["word"] or g["word"] in m[0] for g in got):
-            got.append({"word": m[0], "say": say, "show": show[0] if show else m[0]})
+            kind, _, close = say.partition("|")      # 존댓말|반말. 말을 놓는 사이(close)에는 반말로 묻는다
+            got.append({"word": m[0], "say": close if close and npc in d.get("close", []) else kind, "show": show[0] if show else m[0]})
     return got[:MOST]

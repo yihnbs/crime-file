@@ -19,7 +19,7 @@ from typing import Literal
 from fastapi import APIRouter, BackgroundTasks, HTTPException
 from pydantic import BaseModel
 
-from . import closing, days, detective, lives, lookback, weave
+from . import closing, days, detective, dig, lives, lookback, moves, weave
 from .content import Content
 from .lang import BASE, PerLang, again, fill, packed, tr
 from .hear import fits
@@ -64,6 +64,11 @@ class TalkReq(Sid):
     present: str | None = None
     reply: int | None = None          # 이어지는 대화(weave.py)에서 고른 내 말. topic 과 같이 온다
     odd: str | None = None            # 이상하게 들린 말을 더 묻는 중이면 그 말 (odd.json). text 와 같이 온다
+
+
+class MoveReq(Sid):
+    npc: str
+    near: list[str] = []
 
 
 class RecallReq(Sid):
@@ -906,7 +911,28 @@ def witness_routes(w: PerLang) -> APIRouter:
             return {**out, **ai, "event": None, "state": w.public(load(req.sid))}
         if not (req.odd or out.get("ask") or out["clue"] or out["contradiction"]):
             out["odd"] = w.sounds_odd(s, req.npc, [*out["lines"], *(l for l in out.get("weave", []) if l["who"] == req.npc)])
+        if req.text and not (out["clue"] or out["contradiction"] or out.get("odd")) and w.agent.health.on:      # 스스로 한 대답에서 걸리는 낱말
+            out["dig"] = dig.found("witness", req.npc, " ".join(l["text"] for l in out["lines"]))
         return done(s, out | ai)
+
+    waiting: dict[str, dict] = {}
+
+    @r.post("/move")
+    def move(req: MoveReq):
+        """방금 얘기한 사람이 뒤에서 무엇을 할지 정한다 (app/moves.py). 오기로 했으면 누가 오는지만 알려 준다"""
+        s = load(req.sid)
+        if req.npc not in w.present_here(s):
+            raise HTTPException(404, tr("err.no_person"))
+        waiting.pop(req.sid, None)
+        if x := moves.decide(moves.Ward(w, s), req.npc, [n for n in req.near if n in w.present_here(s)], w.det.llm, w.agent.health):
+            waiting[req.sid] = x
+        return {"who": x["to"] if x and x["line"] else None, "some": bool(x)}
+
+    @r.post("/move/take")
+    def move_take(req: Sid):
+        s, x = load(req.sid), waiting.pop(req.sid, None)
+        got = moves.take(moves.Ward(w, s), x, w.memory) if x else None
+        return done(s, got or {"who": None}) | {"ai": w.agent.health.public()}
 
     @r.post("/recall")
     def recall(req: RecallReq):

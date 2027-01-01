@@ -25,6 +25,7 @@ import { BED, seat } from './places.js';
 import { match, matchOpen } from './match.js';
 import { recall, recallOpen } from './recall.js';
 import { lights, roof, roofOpen } from './roof.js';
+import { afterTalk } from '../visit.js';
 
 const $ = (s) => document.querySelector(s); const wait = (ms) => new Promise((r) => { setTimeout(r, ms); });
 const hud = $('#whud'); const prompt = $('#prompt');
@@ -85,9 +86,10 @@ async function asleep({ title, remark, met }) {
 async function interact() {
   const v = view(); const t = v?.target; if (!t || !free()) return;
   if (t.kind === 'exit') { await v.travel(t.id); toast(PLACES[t.id].name, 'place'); if (t.id === 'hall' && store.state.rookie) await act(async () => { await say(lines((await witness.corridor()).lines)); }); watch(); return; }
+  let left = false;
   await act(async () => {
     v.face(t.id);
-    if (t.kind === 'npc') return talk(t.id);
+    if (t.kind === 'npc') { const ev = await talk(t.id); left = !ev; return ev; }
     if (t.kind === 'extra') { await say(lines((await witness.rookie()).lines)); return null; }
     store.busy = true; v.focus(t.id, 'look'); sfx.lean();
     const [r] = await Promise.all([witness.look(t.id), wait(200)]);
@@ -95,6 +97,7 @@ async function interact() {
     if (r.match) { store.busy = true; if (!await match()) { store.busy = false; return null; } const f = await witness.look(t.id, true); got(f); await wait(500); await read(f); return f.event; }
     got(r); if (r.aside.length) await say(lines(r.aside)); return r.event;
   });
+  if (left) comeOver(t.id);
 }
 
 /** 보여 줄 것을 상장 전야처럼 대화창 안에서 고른다. {id, name} 또는 null */
@@ -103,11 +106,15 @@ async function show(id) {
   return r && { id: r.clue, name: store.state.clues.find((c) => c.id === r.clue).name };
 }
 
-function talk(id) {
+/** 얘기를 끝낸 뒤: 그 사람이 누구에게 알릴지, 누가 나에게 올지 스스로 정한다. 형사가 전해 들으면 나를 보는 눈이 달라질 수 있다 */
+const comeOver = (npc) => afterTalk(npc, { world: () => view()?.world, free, act, move: witness.move, talk: (id, opening) => talk(id, opening),
+  take: async () => { const was = store.state.detective?.stance; const x = await witness.takeMove(); eyed(was, store.state.detective?.stance); return x; } });
+
+function talk(id, opening = null) {
   const p = cast()[id]; const last = id === 'det' && store.state.final;
   let was = store.state.detective?.stance;
   return converse({
-    id, name: p.name, greeting: p.greeting,
+    id, name: p.name, greeting: opening ?? p.greeting,
     topics: () => [...cast()[id].topics, ...(last ? [{ id: 'final', label: tr('final.open'), new: true }] : [])],
     picture, pick: () => show(id),
     send: async (ask) => (ask.topic === 'final' ? { lines: [], event: { type: 'final' } } : witness.talk(id, ask)),

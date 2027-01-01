@@ -561,10 +561,10 @@ def create_app(content: Content | None = None, store: Store | None = None, memor
         """방금 얘기한 사람이 뒤에서 무엇을 할지 정한다. 오기로 했으면 누가 오는지만 알려 준다"""
         s = load(req.sid)
         content = now(s)
-        if req.npc not in content.characters:
+        if req.npc not in content.characters and req.npc not in content.extras:
             raise HTTPException(404, tr("err.no_person"))
         waiting.pop(req.sid, None)
-        x = moves.decide(content, s, req.npc, req.near, llm, health)
+        x = moves.decide(moves.side(content, s), req.npc, req.near, llm, health)
         if x:
             waiting[req.sid] = x
         return {"who": x["to"] if x and x.get("line") else None, "some": bool(x), "ai": health.public()}
@@ -576,7 +576,7 @@ def create_app(content: Content | None = None, store: Store | None = None, memor
             return {"who": None}
         s = load(req.sid)
         content = now(s)
-        got = moves.take(content, s, x, memory)
+        got = moves.take(moves.side(content, s), x, memory)
         store.save(s)
         return {**(got or {"who": None}), "state": public_state(content, s)}
 

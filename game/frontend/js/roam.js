@@ -22,7 +22,7 @@ export class Roam {
     for (const f of this.folk) {
       const { n } = f; if (f.go) { this.march(f, dt); continue; } if (this.call?.f === f) { this.come(dt); continue; }
       if (!busy && n.tail?.()) { this.trail(f, dt); continue; }
-      if (f.led && !busy) { f.path ??= route((x, y) => (f.lent ? this.shut(n, x, y) : blocked(this.w.blocks, x, y)), n, f.home); if (!f.path.length || Math.hypot(n.x - f.home.x, n.y - f.home.y) < 4) { f.led = false; this.still(f); n.row = 'down'; } else if (this.walk(f, dt, 24)) f.led = false; continue; }
+      if (f.led && !busy) { f.path ??= route((x, y) => (f.lent || f.back ? this.shut(n, x, y) : blocked(this.w.blocks, x, y)), n, f.home); if (!f.path.length || Math.hypot(n.x - f.home.x, n.y - f.home.y) < 4) { f.led = false; this.still(f); n.row = f.back ? f.home.row : 'down'; if (f.back) { n.flip = f.home.flip; f.back = false; } } else if (this.walk(f, dt, 24) && !f.back) f.led = false; continue; }
       if (busy) { this.still(f); f.wait = Math.max(f.wait, LINGER); continue; }
       // 내가 말을 걸러 오면 서서 기다린다. 길목에서 마주쳤을 때는 조금 있다가 제 갈 길을 간다
       const mine = [this.w.goal, this.w.hold].some((t) => t?.id === n.id); const near = Math.hypot(me.x - n.x, me.y - n.y) < 24; if (near && !f.near && f.range && !f.range.rail) this.look(n, me); f.near = near ? f.near + dt : 0;
@@ -116,6 +116,6 @@ export class Roam {
   lent(id) { return this.folk.some((f) => f.lent && f.n.id === id); }
   come(dt) {
     const c = this.call; c.left -= dt; const over = c.left <= 0 || this.walk(c.f, dt, 46) || !c.f.path;
-    if (over) { this.still(c.f); this.call = null; c.done(); }
+    if (over) { this.still(c.f); this.call = null; if (!c.f.range) c.f.led = c.f.back = true; c.done(); }      // 늘 한자리에 있는 사람은 얘기가 끝나면 제자리로 돌아간다
   }
 }
