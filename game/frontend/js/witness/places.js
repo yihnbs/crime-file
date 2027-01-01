@@ -7,10 +7,10 @@ let chapter = 1;
 const at = (id, x, y, flip = false, row = 'side') => ({ id, x, y, row, flip });
 // 장마다 누가 어디에 서 있나
 const SEATS = {
-  1: { ward: [at('det', 106, 98, true), at('sunja', 212, 100, false, 'down')], hall: [] },
-  2: { ward: [at('sera', 110, 92, true), at('mansu', 156, 106, false, 'down'), at('sunja', 212, 100, false, 'down')], hall: [at('det', 128, 82, false, 'down'), at('doyun', 84, 118)] },
-  3: { ward: [at('sera', 110, 92, true), at('mansu', 156, 106, false, 'down'), at('sunja', 212, 100, false, 'down')], hall: [at('det', 128, 82, false, 'down'), at('doyun', 84, 118)] },
-  4: { ward: [at('det', 106, 98, true), at('mansu', 156, 106, false, 'down'), at('sunja', 212, 100, false, 'down')], hall: [at('sera', 128, 82, false, 'down'), at('doyun', 88, 100)] },
+  1: { ward: [at('det', 118, 100, true), at('sunja', 212, 100, false, 'down')], hall: [] },
+  2: { ward: [at('sera', 120, 94, true), at('mansu', 156, 106, false, 'down'), at('sunja', 212, 100, false, 'down')], hall: [at('det', 128, 82, false, 'down'), at('doyun', 84, 118)] },
+  3: { ward: [at('sera', 120, 94, true), at('mansu', 156, 106, false, 'down'), at('sunja', 212, 100, false, 'down')], hall: [at('det', 128, 82, false, 'down'), at('doyun', 84, 118)] },
+  4: { ward: [at('det', 118, 100, true), at('mansu', 156, 106, false, 'down'), at('sunja', 212, 100, false, 'down')], hall: [at('sera', 128, 82, false, 'down'), at('doyun', 88, 100)] },
 };
 const SPOTS = { ward: ['w_hand', 'w_locker', 'w_window', 'w_monitor', 'w_charger', 'w_food'], hall: ['h_station', 'h_vending', 'h_board', 'h_clock', 'h_floor', 'h_bag'] };
 export const placeOf = (spot) => (SPOTS.ward.includes(spot) ? 'ward' : 'hall');
@@ -25,8 +25,8 @@ export function seat(n) {
 
 const WARD = [
   { id: 'w_hand', x: 99, y: 60, r: 15, label: tr('spot.w_hand') }, { id: 'w_locker', x: 211, y: 62, r: 14, label: tr('spot.w_locker') },
-  { id: 'w_window', x: 157, y: 60, r: 24, label: tr('spot.w_window') }, { id: 'w_monitor', x: 83, y: 100, r: 10, label: tr('spot.w_monitor') },
-  { id: 'w_charger', x: 94, y: 88, r: 12, label: tr('spot.w_charger') }, { id: 'w_food', x: 158, y: 128, r: 16, label: tr('spot.w_food') },
+  { id: 'w_window', x: 157, y: 60, r: 24, label: tr('spot.w_window') }, { id: 'w_monitor', x: 80, y: 103, r: 10, label: tr('spot.w_monitor') },
+  { id: 'w_charger', x: 91, y: 83, r: 14, label: tr('spot.w_charger') }, { id: 'w_food', x: 158, y: 128, r: 16, label: tr('spot.w_food') },
 ];
 const HALL = [
   { id: 'h_station', x: 192, y: 66, r: 20, label: tr('spot.h_station') }, { id: 'h_vending', x: 257, y: 66, r: 12, label: tr('spot.h_vending') },
