@@ -103,7 +103,7 @@ def moved(s: GameState, npc: str, felt: str | None) -> str | None:
     if now_ == felt or not now_ or told.get(npc) == now_:
         return None
     told[npc] = now_
-    return read("village/jian")["heart"][now_]["row"].format(name=NAMES[npc])
+    return read("village/jian")["heart"][now_]["row"].format(name=NAMES[npc] if now_ == "open" else NAMES[npc][:-1])      # 얼굴이 편해졌다 / 말숙 할머니 얼굴이 굳었다
 
 
 def aide(data: dict, content: Content, s: GameState, npc: str) -> dict:
