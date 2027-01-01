@@ -47,6 +47,7 @@
  "det.topics.restore.prompt": "what was left on Dain's phone, and recovering the deleted message",
  "det.topics.restore.lines.0.1": "It broke in the fall. The recovery has only just finished.",
  "det.topics.restore.lines.1.1": "Put it side by side with what's on your phone, Ms. Han. I looked at it twice.",
+ "det.topics.restore.mine": "(Above what I sent, there was one deleted message. And she asked the caretaker's office three times to fix the railing. Did Mr. Kang see these? I have to ask him.)",
  "det.topics.restore.re.0.1": "You wrote it in your notebook. Read it again from the top.",
  "det.topics.rail.label": "Photos of the railing",
  "det.topics.rail.prompt": "comparing the railing photo Doyun took with the one the police took",

@@ -444,6 +444,7 @@
  "final.show": "What will you show {0}?",
  "final.open": "I have something to say",
  "final.bare": "(I don't have proof yet that they were on the roof. Should I talk now?)",
+ "final.texts": "Should I ask Mr. Kang about the railing texts first?",
  "final.look": "Look for more proof",
  "final.tell": "Tell him anyway",
  "exit.hall.ward": "Go into Room 302",

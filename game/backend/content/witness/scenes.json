@@ -80,7 +80,11 @@
   {"who": "@", "id": "det", "face": 0, "text": "@"},
   {"who": "", "text": "@"},
   {"who": "", "text": "@"},
-  {"who": "@", "face": 3, "text": "@"}
+  {"who": "@", "face": 3, "text": "@"},
+  {"who": "@", "id": "det", "face": 1, "text": "@"},
+  {"who": "", "text": "@"},
+  {"who": "", "text": "@"},
+  {"who": "@", "face": 0, "text": "@"}
  ],
  "final": [
   {"who": "@", "face": 0, "text": "@"},

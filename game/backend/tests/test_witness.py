@@ -625,6 +625,16 @@ def test_railing_word_leads_to_doyun(play):
     assert play("talk", npc="doyun", topic="rail")["mine"]
 
 
+def test_the_phone_points_to_the_railing_too(play):
+    """다인이 휴대폰에는 케이크 말고 난간 문자도 있다. 보고 나면 강만수에게 물을 것이 남는다"""
+    to_ch4(play)
+    r = play("talk", npc="det", topic="restore")
+    assert "난간" in r["mine"] and "범인" not in r["mine"]
+    scene = "".join(l["text"] for l in play.client.get("/api/w/scene/phone").json()["lines"])
+    assert "케이크" in scene and "난간" in scene and "구청" in scene
+    assert play("talk", npc="mansu", text="난간 고쳐 달라는 문자 보셨어요?")["contradiction"]
+
+
 def test_deposit_comes_up_before_the_phone(play):
     """세라의 돈 얘기는 휴대폰을 복구하기 전에 나온다"""
     to_ch4(play)

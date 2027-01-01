@@ -21,7 +21,7 @@
       {"id": "gate", "label": "@", "prompt": "@", "when": ["ch3"], "lines": [[0, "@"], [1, "@"]], "clue": "GATE", "re": [[0, "@"]]},
       {"id": "found", "label": "@", "prompt": "@", "when": ["ch3"], "lines": [[0, "@"]], "clue": "FOUND", "re": [[0, "@"]]},
       {"id": "sleeve", "label": "@", "prompt": "@", "when": ["ch4"], "lines": [[0, "@"], [1, "@"], [0, "@"]], "clue": "SLEEVE", "re": [[0, "@"]]},
-      {"id": "restore", "label": "@", "prompt": "@", "when": ["ch4"], "lines": [[0, "@"], [1, "@"]], "clue": "RESTORE", "re": [[0, "@"]]},
+      {"id": "restore", "label": "@", "prompt": "@", "when": ["ch4"], "lines": [[0, "@"], [1, "@"]], "clue": "RESTORE", "re": [[0, "@"]], "mine": "@"},
       {
         "id": "rail",
         "label": "@",
