@@ -507,7 +507,7 @@ export async function chatExtra(id, { opening = null, mine = null } = {}) {
       setBusy(false);
       if (r.contradiction && !r.weave) { notebook.proven(ask.body.present); await strike(id); }
       if (r.weave) { r = await trade(r, { id, name: x.name }, (reply) => api.extra(id, { topic: pick.topic, reply }), null, true); }
-      else { await speakLines(id, x.name, r.lines, r.face); if (!r.after?.length) jot(r.new_testimonies); }
+      else { if (r.lines.length && r.steps) { nameEl.textContent = x.name; textEl.textContent = ''; await trail(r.steps); } await speakLines(id, x.name, r.lines, r.face); if (!r.after?.length) jot(r.new_testimonies); }
       if (r.after?.length) { await tale(r.after); jot(r.new_testimonies); if (r.dig?.length) { nameEl.textContent = x.name; setPortrait(`${id}_f${r.face}`); textEl.textContent = r.lines.at(-1); } }      // 걸리는 낱말이 있으면 그 말을 다시 보여 준다
       await lapse(); event = r.event ?? null;        // 이 말을 듣고 다음 장면으로 넘어간다
       tellClues(store.state.clues);   // 조연이 증거를 건네줄 때도 있다
