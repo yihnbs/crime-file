@@ -434,3 +434,16 @@ def test_ai_knows_what_the_person_would_say_but_not_the_clue(tmp_path, mem):
     s.clues.append("FIGHT")
     assert "'놔!'" in knows("sunja")
     assert "안 만났어" in knows("doyun") and "지하 계단" not in knows("doyun")
+
+
+def test_hint_is_there_on_every_day(tmp_path, mem):
+    """마지막 날에도 힌트가 나온다. 할 일이 바뀌면 힌트도 바뀐다"""
+    w = Witness(Store(tmp_path / "t.db"), mem, MockLLM())
+    s = w.new()
+    first = w.hint(s)
+    s.clues += ["BRUISE", "M1"]
+    assert first and "눈을 감아도" in w.hint(s) != first
+    s.flags["chapter"] = 4
+    for have, word in ((["FIGHT"], "어디서"), (["NWA"], "목소리"), (["M6"], "잡고"), (["M7"], "멍"), (["M8"], "휴대폰"), (["RESTORE"], "바닥"), (["FOOT"], "할 말")):
+        s.clues += have
+        assert word in w.hint(s)

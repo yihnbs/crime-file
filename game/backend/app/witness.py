@@ -228,6 +228,12 @@ class Witness:
         """이 장에서 꼭 할 것 가운데 남은 것. 「눈을 감는다」는 늘 누를 수 있고, 남았으면 막는다"""
         return days.left((self._here(s) or {}).get("must", []), s)
 
+    def hint(self, s: GameState) -> str:
+        """「힌트를 본다」를 눌렀다. 지금 할 것 하나만. 꼭 할 것이 적혀 있지 않은 마지막 날은 안내(lead)와 같은 차례를 따른다"""
+        if self._here(s):
+            return next((m["hint"] for m in self.left(s)), tr("hint.done"))
+        return next((tr(f"hint.{s.flags['chapter']}.{k}") for k in LEADS[s.flags["chapter"]] if k not in s.clues), "")
+
     def enough(self, s: GameState) -> str:
         """이 장에서 얼마나 했나 (상장 전야는 main.py 의 enough). '' 꼭 할 것이 남았다 · 'ready' 꼭 할 것은 다 했다 · 'all' 물을 것과 얻을 것까지 다 했다.
         4장에는 없다: 마지막 진술은 내가 형사에게 말을 걸어서 한다. 무엇이 남았는지는 화면에 안 보낸다"""
@@ -584,8 +590,7 @@ def witness_routes(w: PerLang) -> APIRouter:
 
     @r.post("/hint")
     def hint(req: Sid):
-        """막힌 자리에서 「힌트를 본다」를 눌렀다. 남은 것 하나만"""
-        return {"text": next((m["hint"] for m in w.left(load(req.sid))), "")}
+        return {"text": w.hint(load(req.sid))}
 
     @r.post("/nudge")
     def nudge(req: Sid):

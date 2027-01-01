@@ -66,6 +66,8 @@ const remember = () => act(async () => {
 async function onRoof(memory) { sfx.rain(0.8); await roof(memory); tune(); }
 /** 이 장은 여기까지. 덜 했으면 막힌다 */
 const sleepOn = () => act(() => goOn(store.state.enough ? undefined : ''));
+/** 「힌트를 본다」: 지금 할 것 하나를 혼잣말로 */
+const hint = () => act(async () => { const { text } = await witness.hint(); if (text) await say([{ who: tr('me'), text: `(${text})`, id: 'me' }]); }, true);
 /** ask: 묻는 말. null 이면 안 묻는다 */
 async function goOn(ask) {
   const n = store.state.chapter; const go = n === 2 ? witness.close : () => witness.next(n); const r = ask === null ? await go() : await goBack(tr('witness.next'), go, witness.hint, ask);
@@ -217,7 +219,7 @@ export const nudge = () => witness.nudge();
 function menuOpen() { if (!calm() || $('.end') || $('.modal:not(.hidden)') || $('#lids').className) return; pause.open(saveNow); }
 hud.addEventListener('click', (e) => {
   const d = e.target.closest('[data-w]')?.dataset.w; if (!d) return; e.target.blur?.();
-  if (d === 'menu') menuOpen(); else if (free()) ({ recall: remember, next: sleepOn, book: () => book.toggle() })[d]();
+  if (d === 'menu') menuOpen(); else if (free()) ({ recall: remember, next: sleepOn, hint, book: () => book.toggle() })[d]();
 });
 
 /** 사건을 시작한다. old = 이어하기 (js/save.js 의 loadFrom()), 없으면 새 판. 부르는 동안 화면은 까맣다 */

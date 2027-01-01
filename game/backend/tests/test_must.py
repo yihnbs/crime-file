@@ -153,7 +153,7 @@ def test_the_witness_refuses_until_everything_is_done(play):      # noqa: F811
         for key, do in rows:
             left(n, key)
             do()
-        assert c.post("/api/w/hint", json={"sid": sid}).json() == {"text": ""}
+        assert "눈을 감아도 된다" in c.post("/api/w/hint", json={"sid": sid}).json()["text"]      # 다 했으면 넘어가도 된다고 알려 준다
         store = play("next", n=n)["state"]
         assert store["chapter"] == n + 1
     assert store["leave"] is False
