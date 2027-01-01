@@ -180,6 +180,13 @@ class Suspect:
             out.append(tr("npc.slipped", me_ga=me_ga, line=x["line"], cover=x["cover"]))
         return out
 
+    def unheard(self, line: str) -> set:
+        """"아까 11시 40분이라길래" 처럼 내가 말했다고 하는 시각 가운데, 정말로는 말한 적 없는 것"""
+        me = self.agent.player.names()
+        typed = [self.t.get("player_text") or "", *(x.get("asked") or "" for x in self.s.log if x["npc"] == self.npc), *(h["text"] for h in self.ns.history if h["who"] in me)]
+        quoted = " ".join(s for s in _sentences(line) if says("quotes", s))
+        return clocks(quoted) - clocks(" ".join(typed))
+
     def owed(self, mine: list[str]) -> dict | None:
         """방금 피했으면 이번에는 내놓을 사실 하나. 말해도 되는데 아직 안 한 것 가운데 물음에 가장 가까운 것"""
         asked = self.t.get("player_text")
@@ -338,6 +345,8 @@ class Suspect:
         if lost or (not sources and not lie_id and made_up(line, t.get("player_text") or "")):      # 없는 출처를 댔거나, 구체적인 말을 하고 출처를 안 댔다
             bad.append("source")
         if says("recalls", line) and not any(self.ids.get(x["from"]) and (x["from"] in ("given", "asked") or x["from"] in self.yours()) for x in sources):      # 형사가 안 한 말을 했다고 한다
+            bad.append("recalls")
+        elif says("quotes", line) and self.unheard(line):
             bad.append("recalls")
         if "secret" in bad and self.agent.strict:
             self.caught.append({"why": bad, "line": line, "made_up": "", "no_source": lost})

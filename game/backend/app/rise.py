@@ -51,12 +51,13 @@ def _system(s: GameState, npc: str) -> str:
     data, p, me = book(), book()["people"][npc], read("village/minds")["people"][npc]
     talk = s.flags.get("ai_talk", {}).get(npc, {}).get("history", [])[-10:]
     told = npc in s.flags.get("jian", [])
+    shy = not told and npc not in s.flags.get("inner", []) and not s.flags.get("rise_log")      # 첫 부탁에는 속사정을 안 흘린다. 미리 친해져서 들은 사람이 앞서 간다
     return "\n\n".join(filter(None, [
         f"너는 시골 마을 사람 {me['name']}이다. {me['role']}. {me['persona']}", f"말투: {me['speech_style']}", data["scene"],
         f"너에게 걸리는 것: {p['stuck']}", f"네가 아끼는 얘기: {p['move']}" + (" 이 얘기는 네가 소담에게 직접 들려줬다." if told else ""),
         "사흘 동안 소담과 나눈 말:\n" + "\n".join(f"- {r['who']}: {r['text']}" for r in talk) if talk else "소담과는 거의 얘기해 본 적이 없다. 그래서 아직 서먹하다.",
         read("village/jian")["heart"][mood]["table"] if (mood := village_minds.heart(s, npc)) else "",
-        f"너는 소담에게만 이 얘기를 털어놓았다: \"{jian.book()[npc]['inner']['line']}\" 소담이 그 마음을 알아주는 말을 하면 크게 움직인다." if npc in s.flags.get("inner", []) else "", "정하는 법:\n" + "\n".join(f"- {r}" for r in data["rules"]), data["say"]]))
+        f"너는 소담에게만 이 얘기를 털어놓았다: \"{jian.book()[npc]['inner']['line']}\" 소담이 그 마음을 알아주는 말을 하면 크게 움직인다." if npc in s.flags.get("inner", []) else "", "정하는 법:\n" + "\n".join(f"- {r}" for r in data["rules"]), data["say"].format(no=data["shy"] if shy else data["leak"])]))
 
 
 def _prompt(s: GameState, npc: str, text: str, memories: list[str]) -> str:

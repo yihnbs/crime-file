@@ -294,6 +294,7 @@
  "npc.slipped": "[What slipped out before] {line}\nIf {me_ga} points at it: {cover} Do not bring it up again yourself.",
  "npc.your_words": "[What {me_ga} said to you before, oldest first]\n{list}\nIf it was a promise, contradicts something, or was a bluff, turn it back briefly when it matters. You may claim {me_ga} said something only if it is here or in 'Recent conversation', and put its number in sources. If {me_ga} only claims to have evidence and has not shown it, ask to see it. Do not do this every time.",
  "npc.fix.recalls": "There is no basis for claiming {me_ga} said that. If it was really said, put its number, given or asked in sources. If not, take it out and call reply again.",
+ "guard.quotes": "\\b(you (said|asked|told me|mentioned|brought up))\\b",
  "guard.recalls": "\\b(you (said|told me|promised)|didn't you say)\\b",
  "npc.agent": [
   "",

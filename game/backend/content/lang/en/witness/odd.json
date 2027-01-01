@@ -20,7 +20,7 @@
  "sera.asleep.key": "was asleep|was sleeping|woke (me|up)",
  "sera.asleep.about": "Says she was asleep. What sound woke her, how she went straight to the roof after waking, whether she really slept",
  "sera.asleep.say": "what.*(sound|noise)|really.*(asleep|sleep)|how.*(roof|know)|why.*(roof|go up)|what time",
- "sera.asleep.lines.0.1": "What kind of noise? Just... somebody's voice, maybe.",
+ "sera.asleep.lines.0.1": "Just... I heard something like a voice. That's what woke me.",
  "sera.asleep.lines.1.1": "I was half asleep, I don't really know. Yeoreum, just think of yourself. Okay?",
  "sera.asleep.testimony": "Sera: \"Somebody's voice, maybe.\"",
  "sera.onpurpose.key": "on purpose|didn.t mean to",

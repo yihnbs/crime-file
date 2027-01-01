@@ -1,5 +1,7 @@
 """마음이 열려야 듣는 얘기, 같은 말 되풀이, 피하면 하나는 내놓기"""
+import json
 import re
+from pathlib import Path
 
 from app import days, jian, rise, village_minds
 from app.content import load_village
@@ -62,3 +64,30 @@ def test_a_dodge_is_paid_with_a_near_fact():
     assert not Suspect.owed(who, ["네, 그랬어요."])
     who.t["player_text"] = "생일이 언제예요?"
     assert not Suspect.owed(who, ["그건 모르겠어요."])
+
+
+def test_words_i_never_said_are_not_mine():
+    from types import SimpleNamespace as N
+
+    from app.suspect import Suspect, says
+    who = N(t={"player_text": "그날 밤에 뭐 했어요?"}, npc="sunja", s=N(log=[]), ns=N(history=[]), agent=N(player=N(names=lambda: {"형사"})))
+    line = "아까 11시 40분이라길래 걸레 빨았다고 했잖아."
+    assert says("quotes", line) and Suspect.unheard(who, line)
+    who.s.log = [{"npc": "sunja", "asked": "11시 40분에 어디 있었어요?"}]
+    assert not Suspect.unheard(who, line)
+    assert not says("quotes", "11시 40분에 화장실에서 걸레를 빨았어.")
+
+
+def test_the_first_no_at_the_table_keeps_the_reason():
+    s, shy = third("gapsu", 50), read("village/rise")["shy"]
+    assert shy in rise._system(s, "gapsu")
+    s.flags["inner"] = ["gapsu"]
+    assert shy not in rise._system(s, "gapsu")
+    s.flags.update(inner=[], rise_log=[{"text": "가요", "said": {}}])
+    assert shy not in rise._system(s, "gapsu")
+
+
+def test_sera_answers_what_i_asked_about_her_sleep():
+    o = json.loads((Path(__file__).parent.parent / "content/lang/ko/witness/odd.json").read_text())
+    assert not re.search(o["sera.asleep.say"], "자다 깼을 때 다인이가 집에 없는 건 바로 알았어?")
+    assert re.search(o["sera.asleep.say"], "뭐에 깼어?")
