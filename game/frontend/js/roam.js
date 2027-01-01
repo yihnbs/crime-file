@@ -1,6 +1,6 @@
 // 사람들이 가만히 서 있지 않게: 제자리 둘레를 서성이고, 가끔 다른 데를 본다. 부르면 걸어온다.
 // 자리는 world.js 의 cast 가 들고 있고, 2D·3D 맵은 그 값을 읽어 그리기만 한다. 좌표는 places.js 의 칸, 시간은 초.
-import { route } from './route.js';
+import { clear, flood, route } from './route.js';
 import { blocked } from './walk.js';
 
 // 제자리에서 이만큼까지 돌아다닌다. rail = 계산대 뒤처럼 옆으로만 움직이는 사람 [왼쪽 끝, 오른쪽 끝]. 0 = 앉아 있거나 해서 고개만 돌린다
@@ -66,7 +66,8 @@ export class Roam {
   /** 이 사람이 지나갈 수 없는 자리인가. 나와 다른 사람은 조금 넉넉히 비켜 간다 */
   shut(n, x, y) { return blocked(this.w.blocks, x, y) || this.w.people.some((o) => o !== n && Math.abs(o.x - x) < 14 && Math.abs(o.y - y) < 8); }
   /** 한 걸음 더 가면 벽이나 사람에게 부딪히나. 이미 바짝 붙어 있으면 멀어지는 쪽으로만 갈 수 있다. 나에게 파고들어 가두지 않게. 따라오는 사람의 길은 벽을 보고 깔았으니 모서리에 반 칸 스치는 것은 봐준다 */
-  bumps({ n, range, slip }, x, y) {
+  bumps({ n, range, slip, sure }, x, y) {
+    if (sure) return false;
     if (!range?.rail && !n.tail?.() && blocked(this.w.blocks, x, y) && !blocked(this.w.blocks, n.x, n.y)) return true;
     return this.w.people.some((o) => o !== n && !(slip && o !== this.w.me) && Math.abs(o.x - x) < 14 && Math.abs(o.y - y) < 8 && Math.hypot(o.x - x, o.y - y) < Math.hypot(o.x - n.x, o.y - n.y));
   }
@@ -103,11 +104,28 @@ export class Roam {
     n.x = go.x; n.y = go.y; f.go = null; this.still(f); f.home = { x: n.x, y: n.y, row: 'up', flip: false }; n.row = 'up'; n.flip = false; go.done();
   }
 
-  /** 이 사람이 내 옆까지 걸어온다. 닿았거나 더 올 수 없으면 끝난다 */
-  approach(id, left = 4) {
-    const f = this.folk.find((o) => o.n.id === id) ?? this.lend(id); const me = this.w.me; if (!f || Math.hypot(f.n.x - me.x, f.n.y - me.y) < 22) return Promise.resolve();
-    this.still(f); f.path = route((x, y) => this.shut(f.n, x, y), f.n, me, 26); if (!f.path.length) { f.path = null; return Promise.resolve(); }
-    return new Promise((done) => { this.call = { f, left, done }; });
+  /** 나와 마주 설 자리와 거기까지의 길. 가구를 돌아 내 바로 옆까지 온다. 다른 사람은 비켜 가고, 길목이 막혔으면 옆을 비집고 지난다 */
+  meet(n) {
+    const me = this.w.me; const wall = (x, y) => blocked(this.w.blocks, x, y); const on = (o, x, y, a, b) => Math.abs(o.x - x) < a && Math.abs(o.y - y) < b;
+    const others = this.w.people.filter((o) => o !== n && o !== me); const seats = [];
+    for (const r of [20, 24, 17]) for (let a = 0; a < 16; a++) {      // 옆자리가 먼저다. 앞뒤로 서면 둘이 겹쳐 보인다
+      const x = Math.round(me.x + Math.cos(a * 0.3927) * r); const y = Math.round(me.y + Math.sin(a * 0.3927) * r * 0.8);
+      if (!wall(x, y) && !on(me, x, y, 14, 8) && !others.some((o) => on(o, x, y, 14, 8)) && clear(wall, [x, y], [me.x, me.y])) seats.push([x, y, Math.abs(Math.sin(a * 0.3927)) * 60 + Math.abs(r - 20)]);
+    }
+    for (const [a, b] of [[14, 8], [8, 4], [0, 0]]) {
+      const hit = (x, y) => wall(x, y) || on(me, x, y, 13, 7) || others.some((o) => on(o, x, y, a, b) && !on(o, n.x, n.y, a, b)); const steps = flood(hit, n);
+      const best = seats.map(([x, y, cost]) => [x, y, steps(x, y) < 0 ? Infinity : steps(x, y) + cost]).sort((p, q) => p[2] - q[2])[0];
+      if (best?.[2] < Infinity) return route(hit, n, { x: best[0], y: best[1] });
+    }
+    return null;
+  }
+  /** 이 사람이 내 앞까지 걸어온다. 마주 섰거나 올 길이 아예 없으면 끝난다 */
+  approach(id) {
+    const f = this.folk.find((o) => o.n.id === id) ?? this.lend(id); const me = this.w.me; if (!f) return Promise.resolve(); const { n } = f;
+    if (Math.hypot(n.x - me.x, n.y - me.y) < 22 && clear((x, y) => blocked(this.w.blocks, x, y), [n.x, n.y], [me.x, me.y])) return Promise.resolve();
+    this.still(f); f.path = this.meet(n); if (!f.path?.length) { f.path = null; return Promise.resolve(); }
+    let long = 0; f.path.reduce((p, q) => { long += Math.hypot(q[0] - p[0], q[1] - p[1]); return q; }, [n.x, n.y]); f.sure = true;      // 다들 멈춰 있는 동안이고 길을 미리 다 보았다. 가다가 서지 않는다
+    return new Promise((done) => { this.call = { f, pace: Math.max(46, long / 5), done }; });
   }
   /** 따로 걷는 사람(대표)도 잠깐 맡는다. 얘기가 끝나면 제자리로 걸어 돌아가고, 그때까지 순찰은 쉰다 */
   lend(id) {
@@ -115,7 +133,7 @@ export class Roam {
   }
   lent(id) { return this.folk.some((f) => f.lent && f.n.id === id); }
   come(dt) {
-    const c = this.call; c.left -= dt; const over = c.left <= 0 || this.walk(c.f, dt, 46) || !c.f.path;
-    if (over) { this.still(c.f); this.call = null; if (!c.f.range) c.f.led = c.f.back = true; c.done(); }      // 늘 한자리에 있는 사람은 얘기가 끝나면 제자리로 돌아간다
+    const c = this.call; const over = this.walk(c.f, dt, c.pace) || !c.f.path;
+    if (over) { this.still(c.f); c.f.sure = false; this.call = null; if (!c.f.range) c.f.led = c.f.back = true; c.done(); }      // 늘 한자리에 있는 사람은 얘기가 끝나면 제자리로 돌아간다
   }
 }
