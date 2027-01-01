@@ -1095,3 +1095,18 @@ def test_every_board_row_waits_for_something_real():
                         assert topic in text and npc in EVERY
                     elif k in ("said", "flag", "clue"):
                         assert f'"{v}"' in text, v
+
+
+def test_answers_are_written_one_way():
+    """한 대답에 글자 줄과 {who, text} 줄이 섞이면 그 화제를 고를 때 서버가 멈춘다"""
+    def mixed(d, at=""):
+        if isinstance(d, dict):
+            for k, v in d.items():
+                if k in ("lines", "again", "react", "greet") and isinstance(v, list) and len({type(x) for x in v}) > 1:
+                    yield f"{at}/{k}"
+                yield from mixed(v, f"{at}/{k}")
+        elif isinstance(d, list):
+            for i, v in enumerate(d):
+                yield from mixed(v, f"{at}/{i}")
+    root = Path(__file__).parents[1] / "content"
+    assert not [(f.name, at) for f in root.rglob("*.json") for at in mixed(json.loads(f.read_text(encoding="utf-8")))]
