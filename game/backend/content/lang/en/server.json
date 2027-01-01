@@ -353,6 +353,7 @@
  "guard.shrug": "(don|can|couldn)['’]t (know|say|tell you|remember)|do not know|not sure|no idea|hard to say|nothing to say",
  "npc.fix.shrug": "Your last answer was also 'I don't know' or 'I can't say'. This time add one thing you found that you may say, or ask back why they want to know, or name someone who might know. Do not make anything up. Fix it and call reply again.",
  "npc.buzz": "[Talk around the office] You heard that {me_ga} spent a long while questioning {name}. You do not know what was asked. If it bothers you, you may probe once, in your own way. Do not bring it up every time.",
+ "npc.last_note": "[Your own look back at your last answer] {note}\nIf it did not work, answer differently this time. Never say this aloud.",
  "npc.fix.empty": "line is empty. Write what you say and call reply again.",
  "npc.fix.others": "It has something about another person that you cannot know. Take it out and call reply again.",
  "npc.fix.foreign": "The line has Chinese or Japanese characters in it. Write it in English only and call reply again.",

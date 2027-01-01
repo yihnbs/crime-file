@@ -487,7 +487,7 @@ class NpcAgent:
         ns.history.append({"who": ch["name"], "text": line})
         ns.history[:] = ns.history[-12:]
         self.memory.remember(npc, s.sid, tr("npc.remember", me_ga=self.player.me_ga, asked=player, line=line))
-        s.log.append({"npc": npc, "action": reply.action, "thought": reply.thought, "asked": player, "line": line})
+        s.log.append({"npc": npc, "action": reply.action, "thought": reply.thought, "asked": player, "line": line} | ({"note": t["desk"].note} if t.get("desk") and t["desk"].note else {}))
 
         mind_rows = list(t["mind"]["panel"])
         for g in psych.panel_gauges(s, npc):

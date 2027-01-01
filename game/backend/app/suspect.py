@@ -165,6 +165,8 @@ class Suspect:
             long = Counter(x["npc"] for x in self.s.log if x.get("asked") and x["npc"] != self.npc and x["npc"] in self.t["content"].characters).most_common(1)
             if long and long[0][1] >= BUZZ:
                 out.append(tr("npc.buzz", me_ga=me_ga, name=self.t["content"].characters[long[0][0]]["name"]))
+        if note := next((x.get("note") for x in reversed(self.s.log) if x["npc"] == self.npc), None):      # 지난 대답이 목표에 도움이 됐는지 스스로 적어 둔 것
+            out.append(tr("npc.last_note", note=note))
         x = slips.of(self.npc, self.s)
         if self.slip:
             out.append(tr("npc.slip", me_ga=me_ga, id=self.slip["id"], cue=self.slip["cue"], hold=self.slip["hold"], line=self.slip["line"]))

@@ -86,3 +86,10 @@ def test_the_first_shrug_is_fine(ward):
 def test_her_dialect_stays(ward):
     _, _, out = ward("sunja", "할머니 뭐 드세요?", say("귤이여."))
     assert out["lines"][0]["text"] == "귤이여."      # 상장 전야의 순자는 안 쓰는 말끝이다
+
+
+def test_what_she_noted_last_time_comes_back(ward):
+    w, s, _ = ward("sera", "언니 왔어?", say("응, 왔어.", goal_note="안심시켰다."))
+    assert s.log[-1]["note"] == "안심시켰다." and "안심시켰다" not in str(w.agent.llm.sent)
+    w.talk(s, "sera", None, "언니는 안 무서웠어?", None)
+    assert "안심시켰다" in str(w.agent.llm.sent[-1])
