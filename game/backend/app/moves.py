@@ -25,7 +25,7 @@ from .psych import limit_sentences
 from .state import GameState
 from .suspect import HAN, made_up, says
 
-WAIT, TURNS, MAX, LINES, VISITS, FEEL = 22.0, 2, 130, 3, 2, 8
+WAIT, TURNS, LOOKS, MAX, LINES, VISITS, FEEL = 22.0, 4, 2, 130, 3, 2, 8
 _text = {"type": "string"}
 
 
@@ -77,6 +77,12 @@ class Office:
     def remember(self, memory, n: str, text: str) -> None:
         memory.remember(n, self.s.sid, text, 3)
 
+    def recall(self, memory, n: str, query: str) -> list[str]:
+        """제 기억(VectorDB)에서 지금 떠올려도 되는 것만. 이번 판에 새로 들은 말도 나온다"""
+        hidden = self.secrets(n)
+        rows = memory.recall(n, query, self.s.sid, 0.0, k=6, blocked={f["id"] for f in hidden})
+        return [r["text"] for r in rows if not contains_secret(r["text"], [f for f in hidden if f.get("keywords")]) and not self.spills(n, r["text"])][:3]
+
     def feel(self, n: str, by: int) -> str | None:
         """들은 일로 달라진 마음을 판에 적는다. 내가 알아챌 만하면 혼잣말 한 줄"""
 
@@ -113,6 +119,10 @@ class Village(Office):
 
     def remember(self, memory, n: str, text: str) -> None:
         memory.remember(f"v_{n}", self.s.sid, text, 3)
+
+    def recall(self, memory, n: str, query: str) -> list[str]:
+        drawer = village_minds._Drawer(memory, n, [m["text"] for m in self.mind(n)["memories"]], self.secrets(n)[0]["keywords"])
+        return [r["text"] for r in drawer.recall(query, self.s.sid)][:4]
 
     def feel(self, n: str, by: int) -> str | None:
         talk, felt = self.s.flags.setdefault("ai_talk", {}).setdefault(n, {}), village_minds.heart(self.s, n)
@@ -184,42 +194,66 @@ def due(c, npc: str, near: list[str]) -> list[str]:
     return [n for n in dict.fromkeys([*near, *c.far(npc)]) if n != npc and n in c.cast and n not in at["came"]]
 
 
-def _bad(c, npc: str, line: str, known: str) -> str | None:
-    """하면 안 되는 말이면 그 까닭. 비밀의 낱말은 내가 꺼냈거나 전해 들은 것(known)만 쓸 수 있다"""
+def _bad(c, npc: str, line: str, known: str, found: str = "") -> str | None:
+    """하면 안 되는 말이면 그 까닭. 비밀의 낱말은 내가 꺼냈거나 전해 들은 것(known)만 쓸 수 있다. 제 기억에서 찾은 것(found)은 시각과 이름의 근거만 된다"""
     hidden = [{"id": f["id"], "keywords": [k]} for f in c.secrets(npc) for k in f.get("keywords", []) if not contains_secret(known, [{"id": "said", "keywords": [k]}])]
     why = read("moves")["why"]
     return why["long"] if not line or len(line) > MAX or limit_sentences(line, LINES) != line \
         else why["secret"] if contains_secret(line, hidden) or c.spills(npc, line) or "범인" in line or HAN.search(line) or any(says(k, line) for k in ("blame", "confess", "meta", "promise")) \
-        else why["made_up"] if made_up(line, f"{known} {c.knows(npc)}") else None
+        else why["made_up"] if made_up(line, f"{known} {found} {c.knows(npc)}") else None
 
 
-def _choose(c, npc: str, llm, brief: str, known: str, tools: list[dict], until: float) -> dict:
-    """도구 하나를 골라 정한다. 못 쓸 말이면 까닭을 알려 주고 한 번 더 시킨다"""
-    got, d = {}, read("moves")
+def _look(c, npc: str, name: str, args: dict, memory) -> str:
+    """정하기 전에 스스로 살핀 것. 남의 속마음과 비밀은 안 나온다"""
+    d = read("moves")
+    if name == "recall":
+        try:
+            rows = c.recall(memory, npc, args["query"]) if memory else []
+        except Exception as e:                            # 기억을 못 찾아도 정할 수는 있다
+            print(f"[moves] recall: {e!r}", flush=True)
+            rows = []
+        return "\n".join(f"- {r}" for r in rows) or d["nothing"]
+    at, who = _at(c), args["who"]
+    if who not in c.cast:
+        return d["nothing"]
+    return " ".join([f"{c.name(who)}. {c.cast[who]['role']}.", d["came" if who in at["came"] else "not_came"].format(**c.d["words"]), d["told" if who in at["told"] else "not_told"]])
+
+
+def _choose(c, npc: str, llm, brief: str, known: str, tools: list[dict], until: float, memory=None) -> dict:
+    """살필 것을 스스로 골라 살피고, 하나를 정한다. 못 쓸 말이면 까닭을 알려 주고 다시 시킨다"""
+    got, d, steps, found, calls = {}, read("moves"), [], [], []
+    others = [n for n in c.cast if n != npc]
+    looks = [_tool("recall", d["recall"], query=_text, why=_text), _tool("think_of", d["think_of"], who={"type": "string", "enum": others}, why=_text)]
 
     def use(name: str, args: dict) -> tuple[str, bool]:
+        if name in ("recall", "think_of"):
+            if len(steps) >= LOOKS:
+                return d["last"], True
+            steps.append(name)
+            found.append(_look(c, npc, name, args, memory))
+            return found[-1], False
         if "line" in args:
-            if why := _bad(c, npc, args["line"].strip(), known):
+            if why := _bad(c, npc, args["line"].strip(), known, " ".join(found)):
                 return why, True
         got.update(args, move=name)
         return "ok", False
 
     who = {**c.who(npc), "habit": c.d["habits"].get(npc) or c.d["habits"]["*"]}
-    llm.investigate(d["system"].format(title=c.d["title"], name=c.name(npc), role=c.cast[npc]["role"], **who, **c.d["words"]), brief, tools, use, lambda: bool(got), TURNS, d["last"], until=until)
-    return got
+    llm.investigate(d["system"].format(title=c.d["title"], name=c.name(npc), role=c.cast[npc]["role"], **who, **c.d["words"]), brief, [*looks, *tools], use, lambda: bool(got), TURNS, d["last"], until=until, watch=lambda *a: calls.append(a))
+    return got | {"looked": steps, "calls": max(1, len(calls))}
 
 
 def _talked(c, npc: str) -> str:
     return "\n".join(f"{h['who']}: {h['text']}" for h in c.history(npc)[-8:]).replace("{", "(").replace("}", ")")
 
 
-def decide(c, npc: str, near: list[str], llm, health) -> dict | None:
+def decide(c, npc: str, near: list[str], llm, health, memory=None) -> dict | None:
     """누가 누구에게 알리고, 들은 사람이 다가올지. {from, to, told, line, feel, calls, spot} 또는 아무 일도 없으면 None"""
     to = due(c, npc, near)
     if not to:
         return None
     d, w = read("moves"), c.d["words"]
-    if not health.on or not hasattr(llm, "investigate") or c.s.flags.get("ai_calls", 0) + 2 > GAME_CALLS:
+    if not health.on or not hasattr(llm, "investigate") or c.s.flags.get("ai_calls", 0) + 2 * TURNS > GAME_CALLS:
         came = {n for at in c.s.flags["moves"].values() for n in at["came"]}      # 정해 둔 말은 한 사람이 한 판에 한 번만 한다
         x = next((x for x in c.d["script"] if x["from"] in (npc, "*") and x["to"] in to and x["to"] in near and x["to"] not in came and c.s.day <= x.get("until", 99)), None)
         return x and {"from": npc, "to": x["to"], "told": x["told"], "line": x["line"].format(name=c.name(npc)), "feel": 0, "calls": 0, "spot": c.spot()}
@@ -227,7 +261,7 @@ def decide(c, npc: str, near: list[str], llm, health) -> dict | None:
     try:
         people = "\n".join(f"- {n}: {c.name(n)} ({c.cast[n]['role']})" + ("" if n in near else c.d["far"]) for n in to)
         a = _choose(c, npc, llm, d["after"].format(talked=talked, people=people, **w), talked, [
-            _tool("tell", d["tell"].format(**w), to={"type": "string", "enum": to}, line=_text, why=_text), _tool("keep", d["keep"], why=_text)], until)
+            _tool("tell", d["tell"].format(**w), to={"type": "string", "enum": to}, line=_text, why=_text), _tool("keep", d["keep"], why=_text)], until, memory)
         told = a["line"].strip() if a["move"] == "tell" else None
         eyes = [n for n in c.d["eyes"] or near if n in to and n in near]
         if not told and not eyes:
@@ -237,9 +271,9 @@ def decide(c, npc: str, near: list[str], llm, health) -> dict | None:
         mine, feel = _talked(c, who), {"feel": {"type": "integer"}} if c.d["feel"] else {}
         about = " " + c.d["feel"].format(most=FEEL) if feel else ""
         b = _choose(c, who, llm, d["heard" if told else "saw"].format(name=c.d.get("call", {}).get(npc) or c.name(npc), line=told, talked=mine or d["never"], **w), (told or "") + mine, [
-            *([_tool("go", d["go"].format(**w) + about, line=_text, why=_text, **feel)] if who in near else []), _tool("stay", d["stay"] + about, why=_text, **feel)], until)
+            *([_tool("go", d["go"].format(**w) + about, line=_text, why=_text, **feel)] if who in near else []), _tool("stay", d["stay"] + about, why=_text, **feel)], until, memory)
         health.ok()
-        return {"from": npc, "to": who, "told": told, "line": (b.get("line") or "").strip() or None, "feel": max(-FEEL, min(FEEL, b.get("feel", 0))), "calls": 2, "spot": c.spot(), "why": [a["why"], b["why"]]}
+        return {"from": npc, "to": who, "told": told, "line": (b.get("line") or "").strip() or None, "feel": max(-FEEL, min(FEEL, b.get("feel", 0))), "calls": a["calls"] + b["calls"], "spot": c.spot(), "why": [a["why"], b["why"]], "looked": [a["looked"], b["looked"]]}
     except LLMError as e:                                 # 못 정했으면 아무 일도 안 생긴 것이다. 억지로 오지 않는다
         print(f"[moves] {e}", flush=True)
         return None

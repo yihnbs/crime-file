@@ -58,6 +58,17 @@ def test_one_tells_and_the_other_comes():
     assert not moves.due(moves.side(C, s), "sua", ["boss", "sunja"])      # 한 토막에 한 번만 전한다
 
 
+def test_each_one_may_look_first_and_then_decides():
+    class Found(Shelf):
+        def recall(self, npc, query, sid, bw, k=4, blocked=frozenset(), swap=None):
+            return [{"text": "모니터에 사진을 붙여 두었다."}, {"text": "이사님이 한강 얘기를 했다."}]
+    c = moves.Office(C, asked())
+    llm = Picks(("recall", {"query": "사진", "why": "x"}), ("think_of", {"who": "boss", "why": "x"}), ("recall", {"query": "또", "why": "x"}), TELL, GO)
+    x = moves.decide(c, "sua", ["boss"], llm, Health(llm), Found())
+    assert x["looked"] == [["recall", "think_of"], []] and x["to"] == "boss"
+    assert "모니터에 사진" in llm.back[0][0] and "강태오" in llm.back[1][0] and llm.back[2][1]      # 세 번째는 안 된다
+
+
 def test_if_nobody_tells_the_one_who_saw_decides():
     s, llm, shelf = asked(), Picks(("keep", {"why": "괜히 일이 커진다"}), ("stay", {"why": "두고 보자"})), Shelf()
     x = moves.decide(moves.side(C, s), "sua", ["sunja", "boss"], llm, Health(llm))
