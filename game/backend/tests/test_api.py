@@ -228,7 +228,7 @@ def test_flavor_objects_set_flags(client, sid):
 
 def test_extra_topics_unlock_and_lie_breaks(client, sid):
     r = client.post("/api/extra", json={"sid": sid, "npc": "guard"}).json()
-    assert r["lines"][0].startswith("강의하셨던")
+    assert r["lines"][0].startswith("지난달에 강의하러")
     ids = [t["id"] for t in r["topics"]]
     assert "night" in ids and "boss" not in ids and "gap" not in ids
     r = client.post("/api/extra", json={"sid": sid, "npc": "guard", "topic": "night"}).json()
