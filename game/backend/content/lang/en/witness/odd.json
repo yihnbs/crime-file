@@ -2,7 +2,7 @@
  "doyun.passing.key": "passing by",
  "doyun.passing.about": "Says he was passing by late at night. Why he was passing at that hour, how he got into the building, whether it was really chance",
  "doyun.passing.say": "why.*(there|passing|come|came)|coincidence|that (hour|late)|how.*get in|so late",
- "doyun.passing.lines.0.1": "...Where I am at that hour is my business.",
+ "doyun.passing.lines.0.1": "...Where I was at that hour is my business.",
  "doyun.passing.lines.1.1": "I just didn't want to go home. ...That's enough. Stop asking.",
  "doyun.passing.testimony": "Doyun: \"I just didn't want to go home.\"",
  "doyun.stairs.key": "see (the |is |are )?(the )?stairs|stairs are all|only.*stairs",
