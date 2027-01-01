@@ -73,6 +73,7 @@ def character(data: dict, s: GameState, npc: str) -> dict:
                          "같은 마을에 사는 이웃: " + ", ".join(f"{q['name']}({q['role']})" for n, q in data["people"].items() if n != npc) + ". 이름을 들으면 바로 알아본다. 물어도 모르는 사람이라고 하지 않는다." if npc != "boksun" else "",
                          "'인사하러 왔다', '왔다 갔다'는 말은 앞에 살던 아가씨가 떠나던 금요일 아침 얘기다. 네가 이 마을에 온 때도, 지금 손님이 온 때도 아니다." if any(l["id"].endswith("_visit") for l in p["lies"]) and day >= 2 else "",
                          "마을 앞에는 버스 정류장이 있다.",      # 이 줄이 없으면 「버스 정류장」이 지어낸 장소로 걸린다
+                         "지금 선 자리에서 얘기만 한다. 따라오라거나 같이 가자고 하지 않고, 어디로 데려다준다고도 하지 않는다.",
                          f"손님을 부를 때는 '{call}'." if call else "손님을 이름으로 부르지 않는다.", "물은 것을 모른다고 하기 전에 네 기억부터 찾아본다. 기억에 있으면 모른다고 하지 말고 거기 적힌 일로 답한다.",
                          "이럴 때는 이렇게 받는다(본보기):", cases,
                          "너는 이렇게 하지 않는다:", *(f"- {r['text']}" for r in PEOPLE[npc]["never"] if days.holds(r.get("when"), s)), *(["너는 이런 식으로 말한다(보기. 같은 것을 물으면 이대로, 다른 것을 물으면 이 말투로):", shows] if shows else [])])

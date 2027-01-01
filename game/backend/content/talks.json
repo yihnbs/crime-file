@@ -5,7 +5,7 @@
    "lines": [
     {"who": "me", "ko": "어젯밤에 어디 계셨어요?", "en": "Where were you last night?"},
     {"fact": "sua_night"},
-    {"who": "me", "ko": "카페에 있다가 국밥집이요.", "en": "The cafe, and then the gukbap place."},
+    {"who": "me", "ko": "카페에 들렀다가 국밥집에 가셨고요.", "en": "The cafe, and then the gukbap place."},
     {"who": "sua", "face": "nervous", "ko": "네. 말씀드린 대로예요.", "en": "Yes. Just like I told you."},
     {"ask": [
      {"ko": "늦게까지 드셨네요.", "en": "That's a late dinner.", "then": [

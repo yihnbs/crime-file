@@ -91,3 +91,16 @@ def test_sera_answers_what_i_asked_about_her_sleep():
     o = json.loads((Path(__file__).parent.parent / "content/lang/ko/witness/odd.json").read_text())
     assert not re.search(o["sera.asleep.say"], "자다 깼을 때 다인이가 집에 없는 건 바로 알았어?")
     assert re.search(o["sera.asleep.say"], "뭐에 깼어?")
+
+
+def test_asking_for_a_room_in_my_own_words_counts():
+    from app import extras
+    s = new_state(V)
+    s.flags["case"] = "village"
+    days.enter(V, s, "v1_walk")
+    c = days.at(V, s)
+    assert days.lead(c, s).startswith("민박집 아주머니에게")
+    assert extras.guess(c, s, "hyesuk", "혹시 오늘 묵을 방 있을까요?", None) == "room"
+    s.flags["v1_room_ok"] = True
+    assert days.lead(c, s).startswith("방은 구했다")
+    assert extras.guess(c, s, "hyesuk", "그럼 방에 들어갈게요", None) == "enter"

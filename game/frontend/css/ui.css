@@ -103,6 +103,7 @@ body.village #hud { --rail: #2a1c14e6; --rule: #7a5634; }
 #dialog .on-call:not(.hidden) { display: inline-flex; align-items: center; gap: calc(4 * var(--u)); font: var(--s) / 1 var(--font-small); color: #6fe0a0; }
 #phone { position: absolute; z-index: 30; left: calc(250 * var(--u)); bottom: calc(-4 * var(--u)); width: calc(140 * var(--u)); height: calc(168 * var(--u)); image-rendering: pixelated; pointer-events: none; transform: translateY(100%); }
 #phone.in { transform: none; transition: transform .3s steps(6); animation: buzz .16s steps(1) .3s infinite; }
+#stage:has(#dialog:not(.hidden):not(.hush)) #phone { z-index: 19; bottom: calc(58 * var(--u)); }      /* 말이 떠 있는 동안 울리면 대사창 뒤에서 올라와 글을 안 가린다 */
 @keyframes buzz { 50% { translate: calc(2 * var(--u)) 0; } }
 #phone.up { transform: translate(calc(70 * var(--u)), calc(-150 * var(--u))) rotate(18deg); opacity: 0; transition: transform .4s steps(7), opacity .12s steps(2) .28s; }
 /* 이야기나 심문 중의 저장 단추 */

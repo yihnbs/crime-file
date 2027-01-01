@@ -108,7 +108,7 @@
  "ai.api 400": "the request was refused (balance or model name)",
  "ai.api 5": "the AI server is busy",
  "ai.none": "no answer came back",
- "ipo.lead.scene": "Director Yoon died in this room. Let's start by looking over the scene.",
+ "ipo.lead.scene": "I should look around the director's office some more. That is where he died.",
  "ipo.lead.people": "These are the people who know about last night. Let me question them one at a time.",
  "ipo.lead.doubt": "I can't believe everything I hear. Let's set what I've written down against the evidence.",
  "ipo.lead.night": "At night I can question only one person. Is there anything more to ask before then?",
