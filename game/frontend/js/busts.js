@@ -8,7 +8,7 @@ export const BUST = { sua: [169, 200], boss: [206, 199], sunja: [168, 194], jiho
 const CAST = {};
 export const recast = (map) => Object.assign(CAST, map);
 export const artOf = (id) => CAST[id] ?? id;
-// 대화창 초상화 (assets/bust_<id>_s.png): 머리 크기와 눈 높이를 모두 맞춘 시트. 칸 크기가 다 같다. design/art_v2/bust_small.py 로 만든다.
+// 대화창 초상화 (assets/bust_<id>_l.png): 얼굴이 크게 나오는 시트. 작은 얼굴(수사 기록, 소문)은 머리 크기와 눈 높이를 맞춘 _s. 칸 크기가 다 같다. design/art_v2/bust_small.py 로 만든다.
 export const MUG = [126, 134];
 export const FACE = {
   normal: 0, nervous: 1, worried: 1, cold: 1, annoyed: 1, think: 1,

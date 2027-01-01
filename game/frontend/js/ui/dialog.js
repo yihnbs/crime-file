@@ -52,7 +52,7 @@ function setPortrait(key) {
   const f = /^f\d$/.test(e) ? Number(e[1]) : (FACE[e] ?? 0);   // 'f2' 처럼 칸 번호로도
   if (portrait.dataset.who !== who) {          // 사람이 바뀔 때만 톡 튀어나온다
     portrait.dataset.who = who;
-    portrait.style.setProperty('--bust', `url(${new URL(`assets/bust_${artOf(who)}_s.png`, document.baseURI)})`); portrait.style.setProperty('--bw', MUG[0]); portrait.style.setProperty('--bh', MUG[1]);
+    portrait.style.setProperty('--bust', `url(${new URL(`assets/bust_${artOf(who)}_l.png`, document.baseURI)})`); portrait.style.setProperty('--bw', MUG[0]); portrait.style.setProperty('--bh', MUG[1]);
     portrait.style.animation = 'none'; void portrait.offsetWidth; portrait.style.animation = '';
   }
   portrait.style.setProperty('--f', f);
@@ -270,7 +270,7 @@ function mull(id, name) { if (!el.classList.contains('asked')) return; nameEl.te
 /** 발표용 (주소 끝에 ?ai=1): AI 가 이번에 실제로 고른 도구를 고른 차례대로 켠다. 안 고른 것은 흐리게 둔다.
  *  평소에는 안 켠다. 거짓말할 때와 아닐 때 고르는 도구가 달라서 힌트가 된다 */
 const SHOW_AI = new URLSearchParams(location.search).get('ai') === '1';
-const TOOL = { check_statements: 'said', search_statements: 'said', search_memory: 'memory', look_evidence: 'proof', check_evidence: 'proof', ask_witness: 'other' }; const MARK = { said: 'book', memory: 'tell', proof: 'show', other: 'tell' };
+const TOOL = { check_statements: 'said', search_statements: 'said', search_memory: 'memory', look_evidence: 'proof', check_evidence: 'proof', ask_witness: 'other' }; const MARK = { said: 'quill', memory: 'tell', proof: 'show', other: 'tell' };
 async function trail(steps) {
   if (!SHOW_AI || !steps) return;
   const used = [...new Set(steps.map((s) => TOOL[s.tool]).filter(Boolean))]; const rest = ['said', 'memory', 'proof'].filter((k) => !used.includes(k));
