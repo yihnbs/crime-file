@@ -76,7 +76,7 @@
     "belief_weight": 0.3,
     "topics": [
       {
-        "id": "sound",
+        "id": "sound", "leak": "놔[ !'’\"”.]|[Ll]et go",
         "label": "@",
         "prompt": "@",
         "when": ["ch2"],
@@ -87,7 +87,7 @@
       },
       {"id": "dain", "label": "@", "prompt": "@", "when": ["ch2"], "lines": [[2, "@"], [0, "@"]], "testimony": "@", "re": [[2, "@"]]},
       {
-        "id": "where",
+        "id": "where", "leak": "창밖|outside (my|the) window",
         "label": "@",
         "prompt": "@",
         "when": ["ch4", "FIGHT"],

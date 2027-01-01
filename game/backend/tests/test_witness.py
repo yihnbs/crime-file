@@ -483,6 +483,10 @@ def test_a_typed_question_reaches_the_script_through_the_ai(tmp_path, mem, monke
     assert "sound" in seen["also"] and "'놔!'" not in seen["extra"] and "공구통" in seen["extra"]
     assert r["clue"]["id"] == "FIGHT" and "'놔!'" in str(r["lines"])      # AI 의 말 대신 대본의 말
     assert len(s.npc["sunja"].history) == 2 and "그게, 뭐" not in str(s.npc["sunja"].history)
+    t = w.new()
+    t.flags |= {"chapter": 4, "ch2": True, "ch3": True, "ch4": True}
+    says("어느 쪽인지는 몰러. '놔!' 하는 건 들었는디.", [])                     # AI 가 단서를 먼저 말해 버려도 수첩에는 남는다
+    assert w.talk(t, "sunja", None, "어느 쪽에서 났어요?", None)["clue"]["id"] == "FIGHT"
     says("새벽에 공구통 들고 올라가더라고.", [])
     assert w.talk(s, "sunja", None, "관리인 아저씨 봤어요?", None)["noted"] == ["w_sunja_tools"]
     assert w.talk(s, "sunja", None, "정말요?", None)["noted"] == [] and "공구통" not in seen["extra"]      # 한 번만 적고, 더 안 시킨다

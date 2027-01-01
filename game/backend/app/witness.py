@@ -413,7 +413,8 @@ class Witness:
         r = self.agent.run(s, npc, player_text=text or "", present={"clue": present, "lie_id": None} if present else None, extra=extra, think=think, blank=bool(text) and not self.agent.health.on, also=also)
         if r.get("failed"):
             return out | {"failed": True, "lines": []}
-        for t in (t for t in ch["topics"] if t["id"] in r.get("told", [])):      # 직접 친 말로 화제를 물었다
+        told = {*r.get("told", []), *(t["id"] for t in ch["topics"] if t["id"] in also and "leak" in t and re.search(t["leak"], r["line"]))}      # leak: AI 가 이 말을 해 버렸으면 그 화제를 들은 것이다
+        for t in (t for t in ch["topics"] if t["id"] in told):      # 직접 친 말로 화제를 물었다
             if t.get("clue") and t["clue"] not in s.clues:       # 증거가 걸린 얘기는 대본이 한다. AI 의 답은 없던 말로 한다
                 del s.npc[npc].history[-2:]
                 return self._answer(s, npc, t["id"], text, None, None)
