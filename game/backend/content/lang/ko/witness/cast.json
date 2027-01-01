@@ -568,5 +568,20 @@
  "mansu.cites.0.say": "한 번만|빌었|빌고|비는 소리|세라.{0,12}(들|봤)",
  "mansu.cites.0.lines.1.1": "세라가… 그걸 들었대?",
  "mansu.cites.0.lines.2.1": "비는 소리가 아니라, 내려가자고 달랜 거야. 위험하니까.",
- "mansu.cites.0.testimony": "강 씨: \"내려가자고 달랜 거야. 위험하니까.\""
+ "mansu.cites.0.testimony": "강 씨: \"내려가자고 달랜 거야. 위험하니까.\"",
+ "sunja.hidden.tools.key": "공구|연장",
+ "sunja.hidden.tools.text": "강 씨가 새벽에 공구통을 들고 계단을 올라가는 걸 봤다. 비가 그렇게 오는데.",
+ "sunja.hidden.tools.testimony": "할머니: \"강 씨가 새벽에 공구통을 들고 계단을 올라가더라.\"",
+ "doyun.hidden.later.key": "나중에",
+ "doyun.hidden.later.text": "다인이는 '나중에'라는 말을 제일 싫어했다. 자기는 그 말을 맨날 했다.",
+ "doyun.hidden.later.testimony": "도윤: \"다인이는 '나중에'라는 말을 제일 싫어했어.\"",
+ "sera.hidden.pin.key": "머리핀",
+ "sera.hidden.pin.text": "다인이가 매일 꽂던 노란 머리핀은 여름이가 준 것이다.",
+ "sera.hidden.pin.testimony": "세라: \"다인이가 매일 꽂던 머리핀, 네가 준 거잖아.\"",
+ "sera.hidden.phone.key": "들여다",
+ "sera.hidden.phone.text": "옥상에 올라갔을 때 아저씨가 여름이 휴대폰을 들여다보고 있었다. 주워 주려는 줄 알았다.",
+ "sera.hidden.phone.testimony": "세라: \"옥상에서 아저씨가 네 휴대폰을 들여다보고 있었어.\"",
+ "mansu.hidden.owner.key": "책임",
+ "mansu.hidden.owner.text": "건물 주인이 그랬다. 사고 나면 네 책임이라고.",
+ "mansu.hidden.owner.testimony": "강 씨: \"주인이 그랬어. 사고 나면 내 책임이라고.\""
 }

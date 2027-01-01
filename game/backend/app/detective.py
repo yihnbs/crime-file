@@ -352,7 +352,7 @@ class Talk(Desk):
         ground = self.grounds(other_from)
         move = {"lie": lie_change if clash or lie_change < 0 else 0, "blank": blank_change, "other": other_change if ground or other_change < 0 else 0}
         move = {k: max(-MOVE, min(MOVE, v)) if why else 0 for k, v in move.items()}
-        ok = {f["id"] for f in rules.allowed_facts(self.w.content, self.s, "det")}
+        ok = {f["id"] for f in rules.allowed_facts(self.w.content, self.s, "det")} | set(self.w.unsaid(self.s, "det"))
         self.out = NpcReply(**say | {"reveals": [i for i in say["reveals"] if i in ok]}, line=line, thought=why)
         self.mark = {"line": line, "move": move, "why": why if any(move.values()) else None, "used": ground if move["other"] > 0 else [], "clash": [n for n in clash_words if n in self.seen] if clash else [],
                      "question": question if len(plain(question)) >= 4 and plain(question) in plain(line) else "", "again": question_again, "answered": left_answered}

@@ -314,13 +314,14 @@ class Witness:
 
     def _testify(self, s: GameState, npc: str, key: str, text: str | None, lie: str | None = None) -> None:
         tid = f"w_{npc}_{key}"
-        if text and not any(t.id == tid for t in s.testimonies):
+        if text and not any(t.id == tid or lie and t.lie_id == lie for t in s.testimonies):
             s.testimonies.append(Testimony(id=tid, npc=npc, text=text, lie_id=lie))
 
     def talk(self, s: GameState, npc: str, topic: str | None, text: str | None, present: str | None) -> dict:
         """한 마디. 직접 한 말과 보여 준 것은 적어 둔다 (형사가 나중에 되짚는다). 형사가 따져 물은 뒤라면 그 대답이기도 하다"""
-        asked = npc == "det" and not topic and self.det.file(s.sid)["ask"]
+        asked, had = npc == "det" and not topic and self.det.file(s.sid)["ask"], len(s.testimonies)
         out = self._answer(s, npc, topic, text, present, asked)
+        out["noted"] = [t.id for t in s.testimonies[had:]]
         if not topic and not out.get("failed"):
             detective.hear(s, npc, text, present)
             if asked:
@@ -379,9 +380,22 @@ class Witness:
             if self.agent.health.on:                       # 바로 답하지 않고, 도구로 확인하고 나서 답한다
                 think = self.det.talk(s, text, present)
                 extra += think.brief()
-        r = self.agent.run(s, npc, player_text=text or "", present={"clue": present, "lie_id": None} if present else None, extra=extra, think=think, blank=bool(text) and not self.agent.health.on)
+        also = self.unsaid(s, npc) if text and self.agent.health.on and not asked else []
+        r = self.agent.run(s, npc, player_text=text or "", present={"clue": present, "lie_id": None} if present else None, extra=extra, think=think, blank=bool(text) and not self.agent.health.on, also=also)
         if r.get("failed"):
             return out | {"failed": True, "lines": []}
+        for t in (t for t in ch["topics"] if t["id"] in r.get("told", [])):      # 직접 친 말로 화제를 물었다
+            if t.get("clue") and t["clue"] not in s.clues:       # 증거가 걸린 얘기는 대본이 한다. AI 의 답은 없던 말로 한다
+                del s.npc[npc].history[-2:]
+                return self._answer(s, npc, t["id"], text, None, None)
+            s.flags["heard"].setdefault(npc, []).append(t["id"])
+            if t.get("note"):
+                days.note(s, t["note"], npc)
+            if not ("then" in t and self._past(s, t["then"]["after"])):
+                self._testify(s, npc, t["id"], t.get("testimony"), t.get("lie"))
+        for h in ch.get("hidden", []):                     # 잘 물어서 나온 얘기. 안 들어도 끝까지 간다
+            if re.search(h["key"], r["line"], re.I):
+                self._testify(s, npc, h["id"], h["testimony"])
         if think:
             think.keep(r["line"])
             out["steps"] = think.steps
@@ -403,15 +417,26 @@ class Witness:
         return next((c for c in self.cast[npc].get("cites", []) if c["breaks"] not in s.npc[npc].contradicted
                      and self._past(s, c["after"]) and re.search(c["say"], text, re.I)), None)
 
+    def unsaid(self, s: GameState, npc: str) -> list[str]:
+        """지금 물을 수 있는데 아직 안 들은 화제"""
+        return [t["id"] for t in self.topics(s, npc) if not t["heard"]]
+
     def knows(self, s: GameState, npc: str) -> list[str]:
-        """AI 가 답할 때 더 보는 것: 이럴 때 이 사람은 이렇게 받는다, 지금 물으면 들려줄 화제의 대사. 아직 안 준 단서가 걸린 화제는 뺀다"""
-        ch, rows = self.cast[npc], []
-        open_ = {t["id"] for t in self.topics(s, npc, past=True)}
+        """AI 가 답할 때 더 보는 것: 이럴 때 이 사람은 이렇게 받는다, 지금 물으면 들려줄 화제의 대사, 잘 물어야 나오는 얘기.
+        아직 안 준 단서가 걸린 화제는 이름만 준다. 그걸 물었다고 AI 가 알려 오면 대본이 답한다 (_answer)"""
+        ch, rows, kept = self.cast[npc], [], []
+        open_, new = {t["id"] for t in self.topics(s, npc, past=True)}, self.unsaid(s, npc)
         for t in ch["topics"]:
-            if t["id"] in open_ and t["lines"] and (not t.get("clue") or t["clue"] in s.clues):
+            if t["id"] not in open_ or not t["lines"]:
+                continue
+            name = f"({t['id']}) " if t["id"] in new else ""
+            if not t.get("clue") or t["clue"] in s.clues:
                 then = t.get("then")
-                rows.append(f"- {t['label']}: " + " ".join(x for _, x in (then if then and self._past(s, then["after"]) else t)["lines"]))
-        return [tr("npc.ways", list="\n".join(f"- {w}" for w in ch["ways"]))] + ([tr("w.knows", list="\n".join(rows))] if rows else [])
+                rows.append(f"- {name}{t['label']}: " + " ".join(x for _, x in (then if then and self._past(s, then["after"]) else t)["lines"]))
+            elif name:
+                kept.append(f"- {name}{t['prompt']}")
+        deep = [f"- {h['text']}" for h in ch.get("hidden", []) if self._holds(s)(h["when"]) and not any(x.id == f"w_{npc}_{h['id']}" for x in s.testimonies)]
+        return [tr("npc.ways", list="\n".join(f"- {w}" for w in ch["ways"]))] + [tr(k, list="\n".join(r)) for k, r in (("w.knows", rows), ("w.kept", kept), ("w.deep", deep)) if r]
 
     def _same_topic(self, s: GameState, npc: str, text: str) -> str | None:
         """직접 친 말이 아직 안 들은 화제를 묻는 것이면 그 화제. 이미 들은 얘기는 AI 가 이어서 답한다"""
@@ -425,6 +450,8 @@ class Witness:
         for t in rows:
             if t["label"].replace(" ", "").lower() in flat or (t.get("say") and re.search(t["say"], text, re.I)):
                 return t["id"]
+        if self.agent.health.on:                           # 무엇을 묻는 말인지는 AI 가 안다 (knows). 글자와 뜻이 비슷한 것만으로 고르면 엉뚱한 대본이 나온다
+            return None
         vecs = self.memory.embedder.embed([text] + [t["prompt"] for t in rows])
         best = max(range(len(rows)), key=lambda i: cosine(vecs[0], vecs[i + 1]))
         return rows[best]["id"] if cosine(vecs[0], vecs[best + 1]) >= SAME_TOPIC else None

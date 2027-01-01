@@ -387,7 +387,7 @@ menu({
   items: () => [...talkEl.querySelectorAll('.choices button, .field, .row button')], input: freeInput,
   first: () => (el.classList.contains('answer') || el.classList.contains('told') ? choicesEl.firstElementChild : freeInput.disabled ? $('.bye') : freeInput),
   blank: () => penned?.(''),                       // 빈칸만 치고 Enter
-  empty: (e) => (penned ? (e.key === 'Enter' && penned(''), null) : null) ?? choicesEl.querySelector('.btn:not(.heard)') ?? choicesEl.firstElementChild,                                         // 할 말이 없으면 물어볼 이야기로
+  empty: (e) => (penned ? (e.key === 'Enter' && penned(''), null) : null) ?? choicesEl.querySelector('.btn:not(.heard)') ?? choicesEl.querySelector('.btn'),                                         // 할 말이 없으면 물어볼 이야기로
   esc(full) { if (full) freeInput.value = ''; else if (penned) return true; else if (el.classList.contains('stay')) return true; else if (current?.room) aim($('.bye')); else $('.bye').click(); return true; },   // 심문은 되돌릴 수 없으니 끝내기를 비추기만 한다
 });
 
@@ -445,9 +445,9 @@ export function talk(npc, { room = null } = {}) {
 // 증거나 소품을 보면 새 화제가 열린다.
 let extraPick = null;   // 화제 메뉴가 떠 있을 때의 resolve
 
-function topicMenu(topics) {
-  nextEl.classList.add('hidden');
-  choicesEl.replaceChildren(...topics.map((t) => chip(t.label, marks(t), () => extraPick?.({ topic: t.id, label: t.label }))));
+function topicMenu(topics, mind) {
+  nextEl.classList.add('hidden'); const on = document.createElement('p'); on.className = 'mind'; on.textContent = mind?.[0] ?? ''; if (mind) freeInput.placeholder = mind[1];
+  choicesEl.replaceChildren(...(mind ? [on] : []), ...topics.map((t) => chip(t.label, marks(t), () => extraPick?.({ topic: t.id, label: t.label }))));
   talkEl.classList.remove('hidden');
   return new Promise((r) => { extraPick = (v) => { extraPick = null; r(v); }; });
 }
@@ -515,6 +515,7 @@ export async function chatExtra(id) {
 // ------------------------------------------------------------------ 대본과 AI 가 섞인 대화 (js/witness)
 /** 한 사람과 이야기한다. c = { id, name, greeting, topics(), send(ask), pick(), after(r) }
  *  ask = {topic} 화제 단추 · {text} 직접 친 말 · {present} 보여 준 것. send 는 {lines: [{face, text}], contradiction, event} 를 돌려준다.
+ *  asks(): 물을 것을 내놓는 대신 [지금 마음에 걸리는 것, 빈칸의 글]. null 이면 전처럼 단추로
  *  says: 단추에 적힌 것이 그대로 내 말이다. 아니면 내 말도 답과 같이 온다 (weave).
  *  이야기를 끊는 일(event)이 생기면 그 말까지 듣고 끝난다 */
 export async function converse(c) {
@@ -525,7 +526,7 @@ export async function converse(c) {
   try {
     await first(c.greeting);
     while (!event) {
-      const got = await topicMenu(c.topics()); if (!got) break;
+      const got = await topicMenu(c.topics(), c.asks?.()); if (!got) break;
       let ask; let echo; let face = 'think';
       if (got.present) { const sel = await c.pick(); if (!sel) continue; ask = { present: sel.id }; echo = tr('talk.shown', sel.name); face = 'normal'; closeUp(c.picture(sel.id), sel.name, { ms: 1100, away: 'them' }); }
       else if (got.text) { ask = { text: got.text }; echo = got.text; face = 'normal'; } else { ask = { topic: got.topic }; echo = c.says ? got.label : null; }
@@ -539,7 +540,7 @@ export async function converse(c) {
       if (r.lines.length && r.steps) { nameEl.textContent = name; textEl.textContent = ''; await trail(r.steps); }
       for (const l of r.lines) await speakLines(id, name, [l.text], l.face);
       if (r.mine) await speakLines(id, name, [{ text: r.mine }], 0);
-      c.after?.(r); event = r.event;
+      c.after?.(r); jot(r.noted); event = r.event;
     }
   } finally {
     extraPick = null; setBusy(false); el.classList.remove('plain'); sfx.close(); close();

@@ -257,6 +257,7 @@
  "ipo.kind": "살인 수사",
  "talk.shown": "({0}, 보여 준다)",
  "talk.bye": "대화 끝내기",
+ "talk.what": "뭘 물어볼까?",
  "talk.noted": "수첩에 적었다: \"{0}…\"",
  "talk.show": "이걸 보세요. — {0}",
  "talk.bye_room": "심문 끝내기",

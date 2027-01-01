@@ -257,6 +257,7 @@
  "ipo.kind": "Murder case",
  "talk.shown": "({0}: I show it)",
  "talk.bye": "End conversation",
+ "talk.what": "What should I ask?",
  "talk.noted": "Noted: \"{0}...\"",
  "talk.show": "Look at this. — {0}",
  "talk.bye_room": "End questioning",

@@ -510,5 +510,20 @@
  "mansu.cites.0.say": "just this once|\\bbeg|plead|sera.{0,16}(heard|saw|hear)",
  "mansu.cites.0.lines.1.1": "Sera... heard that, did she?",
  "mansu.cites.0.lines.2.1": "That wasn't begging. I was coaxing her to come down. Because it's dangerous.",
- "mansu.cites.0.testimony": "Mr. Kang: \"I was coaxing her to come down. Because it's dangerous.\""
+ "mansu.cites.0.testimony": "Mr. Kang: \"I was coaxing her to come down. Because it's dangerous.\"",
+ "sunja.hidden.tools.key": "tool ?box|tools",
+ "sunja.hidden.tools.text": "Saw Mr. Kang going up the stairs before dawn with his toolbox, in all that rain.",
+ "sunja.hidden.tools.testimony": "Grandma: \"Mr. Kang was going up the stairs before dawn with his toolbox.\"",
+ "doyun.hidden.later.key": "\\blater\\b",
+ "doyun.hidden.later.text": "Dain hated the word 'later' more than anything. He said it all the time.",
+ "doyun.hidden.later.testimony": "Doyun: \"Dain hated the word 'later' more than anything.\"",
+ "sera.hidden.pin.key": "hair ?(pin|clip)",
+ "sera.hidden.pin.text": "The yellow hairpin Dain wore every day was a present from Yeoreum.",
+ "sera.hidden.pin.testimony": "Sera: \"That hairpin Dain wore every day. You gave it to her.\"",
+ "sera.hidden.phone.key": "(looking|staring|peering) (at|into|down at) (your|the) phone",
+ "sera.hidden.phone.text": "When she got to the roof, the caretaker was looking at Yeoreum's phone. She thought he was picking it up for her.",
+ "sera.hidden.phone.testimony": "Sera: \"Up on the roof, the caretaker was looking at your phone.\"",
+ "mansu.hidden.owner.key": "responsib|my fault|on me\\b",
+ "mansu.hidden.owner.text": "The owner of the building told him that if there was an accident, it would be on him.",
+ "mansu.hidden.owner.testimony": "Mr. Kang: \"The owner told me if there was ever an accident, it was on me.\""
 }

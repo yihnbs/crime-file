@@ -3,7 +3,7 @@
 import { recast } from '../busts.js';
 import { tr } from '../i18n.js';
 import './places.js';
-import { bus, store } from '../api.js';
+import { ai, bus, store } from '../api.js';
 import { bgm, sfx, stopBgm } from '../audio.js';
 import { PLACES } from '../places.js';
 import { answer, closeDialog, converse, intro, isOpen as talking, playAs, press, say } from '../ui/dialog.js';
@@ -104,9 +104,11 @@ async function show(id) {
 
 function talk(id) {
   const p = cast()[id]; const last = id === 'det' && store.state.final;
+  const typed = () => ['ready', 'on'].includes(ai.state);      // AI 가 켜져 있으면 물을 것을 안 내놓는다. 뭘 물을지는 내가 정한다
   return converse({
     id, name: p.name, greeting: p.greeting,
-    topics: () => [...cast()[id].topics, ...(last ? [{ id: 'final', label: tr('final.open'), new: true }] : [])],
+    asks: () => (typed() ? [store.state.lead, tr('talk.what')] : null),
+    topics: () => [...(typed() ? [] : cast()[id].topics), ...(last ? [{ id: 'final', label: tr('final.open'), new: true }] : [])],
     picture, pick: () => show(id),
     send: async (ask) => (ask.topic === 'final' ? { lines: [], event: { type: 'final' } } : witness.talk(id, ask)),
     after(r) { panel.show(r.panel); got(r); if (r.contradiction) setTimeout(tune, 2500); },

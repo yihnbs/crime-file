@@ -116,6 +116,7 @@
     "scripted": {"greeting": "@", "fallback": "@", "deflect": "@"},
     "again": "@",
     "init": {"trust": 60, "suspicion": 0},
+    "hidden": [{"id": "tools", "when": ["ch3"], "key": "@", "text": "@", "testimony": "@"}],
     "present": {
       "KEY": {"lines": [[0, "@"]]},
       "M6": {"lines": [[2, "@"], [2, "@"]]},
@@ -179,6 +180,7 @@
     "scripted": {"greeting": "@", "fallback": "@", "deflect": "@"},
     "again": "@",
     "init": {"trust": 25, "suspicion": 30},
+    "hidden": [{"id": "later", "when": ["ch2"], "key": "@", "text": "@", "testimony": "@"}],
     "present": {
       "GATE": {"breaks": "doyun_night", "lines": [[1, "……."], [2, "@"], [2, "@"], [3, "@"], [1, "@"], [0, "@"]], "clue": "BREATH", "say": "@"},
       "M6": {"lines": [[2, "@"], [2, "@"]]},
@@ -243,6 +245,7 @@
     "scripted": {"greeting": "@", "fallback": "@", "deflect": "@"},
     "again": "@",
     "init": {"trust": 60, "suspicion": 15},
+    "hidden": [{"id": "pin", "when": ["ch2"], "key": "@", "text": "@", "testimony": "@"}, {"id": "phone", "when": ["ch3"], "key": "@", "text": "@", "testimony": "@"}],
     "present": {
       "RESTORE": {"breaks": "sera_sleep", "lines": [[3, "@"], [1, "……."], [2, "@"], [2, "@"], [1, "@"]], "testimony": "@", "say": "@"},
       "MSG": {"lines": [[1, "@"]]},
@@ -311,6 +314,7 @@
     "scripted": {"greeting": "@", "fallback": "@", "deflect": "@"},
     "again": "@",
     "init": {"trust": 60, "suspicion": 10},
+    "hidden": [{"id": "owner", "when": ["mansu_rail"], "key": "@", "text": "@", "testimony": "@"}],
     "present": {
       "FOUND": {"lines": [[1, "@"], [2, "@"]]},
       "RESTORE": {"breaks": "mansu_rail", "lines": [[1, "……."], [2, "@"], [1, "@"], [2, "@"]], "testimony": "@", "say": "@", "not": "@"},

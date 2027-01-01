@@ -447,3 +447,30 @@ def test_hint_is_there_on_every_day(tmp_path, mem):
     for have, word in ((["FIGHT"], "어디서"), (["NWA"], "목소리"), (["M6"], "잡고"), (["M7"], "멍"), (["M8"], "휴대폰"), (["RESTORE"], "바닥"), (["FOOT"], "할 말")):
         s.clues += have
         assert word in w.hint(s)
+
+
+def test_a_typed_question_reaches_the_script_through_the_ai(tmp_path, mem, monkeypatch):
+    """AI 가 켜져 있으면 물을 것을 단추로 안 내놓는다. 그래도 증거는 대본이 주고, 들은 말과 잘 물어야 나오는 얘기는 수첩에 남는다"""
+    w = Witness(Store(tmp_path / "t.db"), mem, MockLLM())
+    s = w.new()
+    s.flags |= {"chapter": 3, "ch2": True, "ch3": True}
+    monkeypatch.setattr(w.agent.health, "on", True)
+    seen = {}
+
+    def says(line, told):
+        def run(s, npc, also=(), **kw):
+            seen.update(also=also, extra="\n".join(kw["extra"]))
+            s.npc[npc].history += [{"who": "나", "text": kw["player_text"]}, {"who": npc, "text": line}]
+            return {"line": line, "emotion": "normal", "panel": None, "told": [t for t in told if t in also]}
+        monkeypatch.setattr(w.agent, "run", run)
+    says("그게, 뭐 들었더라.", ["sound"])
+    r = w.talk(s, "sunja", None, "그날 시끄러웠어요?", None)
+    assert "sound" in seen["also"] and "'놔!'" not in seen["extra"] and "공구통" in seen["extra"]
+    assert r["clue"]["id"] == "FIGHT" and "'놔!'" in str(r["lines"])      # AI 의 말 대신 대본의 말
+    assert len(s.npc["sunja"].history) == 2 and "그게, 뭐" not in str(s.npc["sunja"].history)
+    says("새벽에 공구통 들고 올라가더라고.", [])
+    assert w.talk(s, "sunja", None, "관리인 아저씨 봤어요?", None)["noted"] == ["w_sunja_tools"]
+    assert w.talk(s, "sunja", None, "정말요?", None)["noted"] == [] and "공구통" not in seen["extra"]      # 한 번만 적고, 더 안 시킨다
+    says("안 만났어.", ["night"])
+    r = w.talk(s, "doyun", None, "너 뭐 했어?", None)
+    assert r["lines"][0]["text"] == "안 만났어." and "night" in s.flags["heard"]["doyun"] and [t.lie_id for t in s.testimonies if t.id in r["noted"]] == ["doyun_night"]

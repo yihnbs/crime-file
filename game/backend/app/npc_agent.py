@@ -63,6 +63,7 @@ class Turn(TypedDict, total=False):
     topic: str | None
     said: str | None      # 그 화제 가운데 꼭 이 사실이나 거짓말 (직접 친 말에 맞는 것: app/hear.py). None 이면 안 한 말부터
     exact: bool           # said 말고 다른 것은 안 한다 (이어지는 대화: app/weave.py)
+    also: list[str]       # 사실 말고도 reveals 에 적어도 되는 이름 (목격자: 들려준 화제)
     blank: bool           # AI 없이, 정해 둔 말 가운데 맞는 것이 없는 물음. 그 사람답게 되묻는다
     present: dict | None
     share: dict | None
@@ -359,7 +360,7 @@ class NpcAgent:
             return {"ok": False, "errors": t.get("errors", []) + [leaked]}
         if HAN.search(reply.line):
             return {"ok": False, "errors": t.get("errors", []) + ["foreign"]}
-        allowed_ids = {f["id"] for f in t["allowed"]}
+        allowed_ids = {f["id"] for f in t["allowed"]} | set(t.get("also") or [])
         if any(r not in allowed_ids for r in reply.reveals):
             return {"ok": False, "errors": t.get("errors", []) + ["reveals-outside-allowed"]}
         return self._fresh(t, reply)
@@ -492,7 +493,7 @@ class NpcAgent:
                  "memories_used": len(desk.remembered if desk else t.get("memories", [])), "retries": int(desk.refused) if desk else 0 if llm_failed else max(0, t.get("attempts", 1) - 1),
                  "engine": MockLLM.name if self._scripted(t) else getattr(self.llm, "name", "?") + (tr("npc.script_error") if llm_failed else ""),
                  "mind": mind_rows}
-        return {"result": {"line": line, "emotion": emotion, "panel": panel, "new_testimonies": new_testimonies, "contradiction": contradiction,
+        return {"result": {"line": line, "emotion": emotion, "panel": panel, "new_testimonies": new_testimonies, "contradiction": contradiction, **({"told": sorted(set(reply.reveals) & set(t["also"]))} if t.get("also") else {}),
                            **({"steps": desk.steps, "free": free} if desk else {}), **({"put_away": kept} if kept else {})}}
 
     def spent(self, s: GameState) -> bool:
@@ -532,14 +533,14 @@ class NpcAgent:
     # ------------------------------------------------------------------ entry
     def run(self, state: GameState, npc: str, player_text: str = "", topic: str | None = None,
             present: dict | None = None, share: dict | None = None, nearby: list[str] | None = None,
-            room: str | None = None, extra: list[str] | None = None, think=None, said: str | None = None, exact: bool = False, blank: bool = False) -> dict:
+            room: str | None = None, extra: list[str] | None = None, think=None, said: str | None = None, exact: bool = False, blank: bool = False, also: list[str] | None = None) -> dict:
         content = at(self.content, state)
         if present and present.get("lie_id") and topic is None:
             lie = content.lie(npc, present["lie_id"])
             topic = lie["topic"] if lie else None
         start = time.monotonic()
         with using(self.content.lang):
-            out = self.graph.invoke({"content": content, "state": state, "npc": npc, "player_text": player_text, "topic": topic, "said": said, "exact": exact, "blank": blank, "present": present,
+            out = self.graph.invoke({"content": content, "state": state, "npc": npc, "player_text": player_text, "topic": topic, "said": said, "exact": exact, "blank": blank, "also": also or [], "present": present,
                                      "share": share, "nearby": nearby or [], "room": room, "extra": extra or [], "think": think, "attempts": 0, "errors": []})
             if self.trace and out.get("desk"):
                 self._note(out, time.monotonic() - start)
