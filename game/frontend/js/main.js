@@ -384,7 +384,7 @@ async function main() {
 
 /** 「수상한 마을」. 처음부터 끝까지 정해진 토막이라 js/days.js 가 다 끌고 간다 */
 async function villageCase(old) {
-  playAs('sodam', [0, 1, 2, 3].map((n) => tr(`village.eg.${n}`)));
+  playAs('sodam');
   if (old) resume(old); else { await api.newGame('village'); store.seen.clear(); }
   tellClues(store.state.clues, true); phase = 'cutscene'; mood.suspend(true);
   await start(old?.spot?.place?.startsWith('village') ? old.spot : VILLAGE_START); rest();

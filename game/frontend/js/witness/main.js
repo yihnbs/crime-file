@@ -105,12 +105,10 @@ async function show(id) {
 
 function talk(id) {
   const p = cast()[id]; const last = id === 'det' && store.state.final;
-  const typed = () => ['ready', 'on'].includes(ai.state);      // AI 가 켜져 있으면 물을 것을 안 내놓는다. 뭘 물을지는 내가 정한다
   let was = store.state.detective?.stance;
   return converse({
     id, name: p.name, greeting: p.greeting,
-    asks: () => (typed() ? [store.state.lead, tr('talk.what')] : null),
-    topics: () => [...(typed() ? [] : cast()[id].topics), ...(last ? [{ id: 'final', label: tr('final.open'), new: true }] : [])],
+    topics: () => [...cast()[id].topics, ...(last ? [{ id: 'final', label: tr('final.open'), new: true }] : [])],
     picture, pick: () => show(id),
     send: async (ask) => (ask.topic === 'final' ? { lines: [], event: { type: 'final' } } : witness.talk(id, ask)),
     after(r) { panel.show(r.panel); got(r); if (r.contradiction) setTimeout(tune, 2500); const now = store.state.detective?.stance; eyed(was, now); was = now; },
@@ -243,7 +241,7 @@ export async function play(old, save) {
   playing = true;
 }
 async function begin(old, save) {
-  saveNow = save; playAs('yeoreum', [tr('witness.eg.0'), tr('witness.eg.1'), tr('witness.eg.2'), tr('witness.eg.3')]); preload();
+  saveNow = save; playAs('yeoreum'); preload();
   document.querySelector('#panel .flow').classList.add('hidden');
   if (old) { witness.resume(old.state); store.seen = new Set(old.seen); }
   else { await say(lines(await witness.scene('opening'))); store.seen.clear(); await witness.newGame(); }

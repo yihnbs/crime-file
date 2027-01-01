@@ -6,7 +6,7 @@ AI가 아니라 사람이 쓴 대사만 말한다. 물어볼 화제 목록이 �
 """
 import re
 
-from . import days, jian, weave
+from . import days, dig, jian, weave
 from .content import Content
 from .hear import fits
 from .state import GameState, Testimony
@@ -46,7 +46,7 @@ def _open(t: dict, s: GameState, npc: str) -> bool:
 def topics(content: Content, s: GameState, npc: str) -> list[dict]:
     """열린 화제. new = 뒤늦게 열렸는데 아직 안 들은 화제 (✦ 표시)."""
     heard = s.flags.get("heard", {}).get(npc, [])      # 읽기만 한다. 화면에 알릴 것을 세다가 저장 기록이 바뀌지 않게
-    return [{"id": t["id"], "label": t["label"], "heard": t["id"] in heard,
+    return [{"id": t["id"], "label": t["label"], **dig.word(t["label"]), "heard": t["id"] in heard,
              "new": bool(t.get("unlock")) and t["id"] not in heard}
             for t in content.extras[npc]["topics"] if _open(t, s, npc) and not days.stale(s, npc, t["id"])]
 

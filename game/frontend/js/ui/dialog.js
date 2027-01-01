@@ -22,9 +22,8 @@ import { NPCS } from '../people.js';
 
 export { NPCS };
 let ME = 'det';         // '나'의 얼굴
-let EG = [tr('ipo.eg.0'), tr('ipo.eg.1'), tr('ipo.eg.2'), tr('ipo.eg.3')]; const EG2 = [tr('ipo.eg2.0'), EG[1], EG[2], tr('ipo.eg2.3')];   // 칸이 비었을 때 보여 주는 보기. 답이 아니라 말투를 알려 준다
 /** 이 사건의 '나'. 사건을 시작할 때 한 번 부른다 */
-export function playAs(id, eg) { ME = id; EG = eg; speakAs(id); wear(); }
+export function playAs(id) { ME = id; speakAs(id); wear(); }
 const idOf = (name) => (name === tr('me') ? 'me' : Object.keys(NPCS).find((id) => NPCS[id].name === name) ?? name);   // 대본의 이름 → 인물 id
 
 const el = document.getElementById('dialog');
@@ -105,9 +104,7 @@ $('.box').addEventListener('click', (e) => { if (!e.target.closest('.talk')) pre
 export function isOpen() { return !el.classList.contains('hidden'); }
 
 /** 빈칸에 옅게 깔리는 보기. 용의자는 사람마다 다르다. 말투만 알려 주고 답은 안 알려 준다 */
-const OWN = { boss: tr('ipo.eg.boss'), sua: tr('ipo.eg.sua'), sunja: tr('ipo.eg.sunja') };
-const eg = () => tr('talk.eg', (ME === 'det' && OWN[current?.npc]) || (store.state?.beat && ME === 'det' ? EG2 : EG)[Math.floor(Math.random() * EG.length)]);
-function open() { if (!isOpen()) { freeInput.value = ''; freeInput.placeholder = eg(); } el.classList.remove('hidden'); store.busy = true; }
+function open() { if (!isOpen()) { freeInput.value = ''; freeInput.placeholder = tr('talk.free'); } el.classList.remove('hidden'); store.busy = true; }
 function close() {
   el.classList.add('hidden'); talkEl.classList.add('hidden'); lineTag(null); freeInput.blur();   // 닫히자마자 누른 N·L 이 글자로 새지 않게
   setPortrait(null); store.busy = false; trailEl.replaceChildren();
@@ -311,17 +308,28 @@ async function showReply(r) {
   await lapse();                                                   // 반응을 들은 다음에 생명칸이 준다
   if (!current.room && (plain ? !noted : !r.woven) && !r.after?.length && !r.contradiction && !(r.new_testimonies || []).length) mood.miss();   // 건진 게 없는 질문
   if (r.event) current.pendingEvent = r.event;
-  if (r.choices) renderChoices(r.choices);
+  if (r.choices) renderChoices(r.choices, r.dig);
   talkEl.classList.remove('hidden');
   nextEl.classList.add('hidden');
   refreshLeft();
 }
 
 /** 심문실에서는 AI 가 켜져 있으면 정해진 물음을 안 내놓는다. 직접 말하거나 증거를 들이민다. AI 가 없으면 전처럼 고른다 */
-function renderChoices(choices) {
-  if (current?.room && ['ready', 'on'].includes(ai.state)) choices = [];
-  choicesEl.replaceChildren(...choices.map((c) => chip(c.label, marks(c), () => ask({ choice: c.id }))));
+function renderChoices(choices, dig) {
+  if (current?.room && ['ready', 'on'].includes(ai.state)) choices = dig = [];
+  choicesEl.replaceChildren(...digs(current?.npc, dig, (text) => ask({ text }, text)), ...choices.map((c) => chip(c.word ?? c.label, marks(c), () => ask({ choice: c.id })))); cap(true);
 }
+/** 방금 들은 말에서 걸리는 낱말. 말 속에서는 밑줄이 그어지고, 꺼낼 얘기 맨 앞에 붙는다. 한 번 꺼낸 낱말은 다시 안 붙는다 */
+const dug = new Set();
+function digs(who, list, pick) {
+  return (list ?? []).filter((d) => !dug.has(`${who} ${d.word}`)).map((d) => {
+    const at = textEl.textContent.indexOf(d.word); const node = [...textEl.childNodes].find((n) => n.nodeType === 3 && n.data.includes(d.word));
+    if (at >= 0 && node) { const tail = node.splitText(node.data.indexOf(d.word)); tail.splitText(d.word.length); const u = document.createElement('u'); tail.replaceWith(u); u.append(tail); }
+    return chip(d.show, 'topic new', () => { dug.add(`${who} ${d.word}`); pick(d.say); });
+  });
+}
+/** 물을 거리 앞에 「꺼낼 얘기」를 적는다. 대답을 고르는 메뉴에는 안 적는다 */
+function cap(on) { if (on && choicesEl.querySelector('.topic')) choicesEl.dataset.cap = tr('talk.topics'); else delete choicesEl.dataset.cap; }
 /** 줄을 넘기려고 연달아 누르던 키가, 막 뜬 선택지를 읽기도 전에 고르지 않게 잠깐은 안 받는다 */
 const READ = 350;
 /** 이미 들은 얘기(✓)와 새로 물을 수 있게 된 얘기(NEW) */
@@ -448,9 +456,9 @@ export function talk(npc, { room = null } = {}) {
 // 증거나 소품을 보면 새 화제가 열린다.
 let extraPick = null;   // 화제 메뉴가 떠 있을 때의 resolve
 
-function topicMenu(topics, mind) {
+function topicMenu(topics, mind, { named = false, dig, who } = {}) {
   nextEl.classList.add('hidden'); const on = document.createElement('p'); on.className = 'mind'; on.textContent = mind?.[0] ?? ''; if (mind) freeInput.placeholder = mind[1];
-  choicesEl.replaceChildren(...(mind ? [on] : []), ...topics.map((t) => chip(t.label, marks(t), () => extraPick?.({ topic: t.id, label: t.label }))));
+  choicesEl.replaceChildren(...(mind ? [on] : []), ...digs(who, dig, (text) => extraPick?.({ text })), ...topics.map((t) => chip(t.word ?? t.label, marks(t), () => extraPick?.({ topic: t.id, label: t.label })))); cap(named);
   talkEl.classList.remove('hidden');
   const born = performance.now(); return new Promise((r) => { extraPick = (v) => { if (v.topic && performance.now() - born < READ) return; extraPick = null; r(v); }; });
 }
@@ -479,7 +487,7 @@ export async function chatExtra(id) {
     while (!event) {
       if (!r.after?.length) { nameEl.textContent = x.name; setPortrait(`${id}_f0`); }      // 뒤따르는 줄이 있었으면 그 줄이 그대로 남아 있다. 지문이 이 사람 말로 보이지 않게
       el.classList.toggle('told', r.typed === false);      // 정해진 말만 할 수 있는 사람: 말 치는 칸을 안 내놓는다
-      const pick = await topicMenu(r.topics, r.mind && [r.mind, tr('talk.what')]);      // 아직 직접 물어야 들을 얘기가 남은 사람
+      const pick = await topicMenu(r.topics, null, { named: true, dig: r.dig, who: id });
       if (!pick) break;
       let ask;
       if (pick.present) {
@@ -499,7 +507,7 @@ export async function chatExtra(id) {
       if (r.contradiction && !r.weave) { notebook.proven(ask.body.present); await strike(id); }
       if (r.weave) { r = await trade(r, { id, name: x.name }, (reply) => api.extra(id, { topic: pick.topic, reply }), null, true); }
       else { await speakLines(id, x.name, r.lines, r.face); if (!r.after?.length) jot(r.new_testimonies); }
-      if (r.after?.length) { await tale(r.after); jot(r.new_testimonies); }
+      if (r.after?.length) { await tale(r.after); jot(r.new_testimonies); if (r.dig?.length) { nameEl.textContent = x.name; setPortrait(`${id}_f${r.face}`); textEl.textContent = r.lines.at(-1); } }      // 걸리는 낱말이 있으면 그 말을 다시 보여 준다
       await lapse(); event = r.event ?? null;        // 이 말을 듣고 다음 장면으로 넘어간다
       tellClues(store.state.clues);   // 조연이 증거를 건네줄 때도 있다
     }
@@ -518,7 +526,6 @@ export async function chatExtra(id) {
 // ------------------------------------------------------------------ 대본과 AI 가 섞인 대화 (js/witness)
 /** 한 사람과 이야기한다. c = { id, name, greeting, topics(), send(ask), pick(), after(r) }
  *  ask = {topic} 화제 단추 · {text} 직접 친 말 · {present} 보여 준 것. send 는 {lines: [{face, text}], contradiction, event} 를 돌려준다.
- *  asks(): 물을 것을 내놓는 대신 [지금 마음에 걸리는 것, 빈칸의 글]. null 이면 전처럼 단추로
  *  says: 단추에 적힌 것이 그대로 내 말이다. 아니면 내 말도 답과 같이 온다 (weave).
  *  이야기를 끊는 일(event)이 생기면 그 말까지 듣고 끝난다 */
 export async function converse(c) {
@@ -531,7 +538,7 @@ export async function converse(c) {
     await first(c.greeting);
     while (!event) {
       if (odd) { nameEl.textContent = name; textEl.textContent = odd.text; }      // 묻는 동안 그 말이 위에 남아 있다
-      const got = await (odd ? topicMenu([{ id: 'skip', label: tr('odd.skip') }], [tr('odd.ask'), tr('talk.what')]) : topicMenu(c.topics(), c.asks?.())); if (!got) break;
+      const got = await (odd ? topicMenu([{ id: 'skip', label: tr('odd.skip') }], [tr('odd.ask'), tr('talk.what')]) : topicMenu(c.topics(), null, { named: true })); if (!got) break;
       if (odd && got.topic) { odd = null; continue; }
       let ask; let echo; let face = 'think';
       if (got.present) { const sel = await c.pick(); if (!sel) continue; ask = { present: sel.id }; echo = tr('talk.shown', sel.name); face = 'normal'; closeUp(c.picture(sel.id), sel.name, { ms: 1100, away: 'them' }); }
@@ -591,7 +598,7 @@ export const noRisers = () => riseEl.classList.add('hidden');
 export async function write({ id, name, face: mood = 0, text, label, max, wait, rise, book }) {
   if (rise) risers(rise, book); else if (book) { riseEl.replaceChildren(bookButton(book)); riseEl.classList.remove('hidden'); }
   const face = cell(mood); open(); el.classList.add('plain', 'pen'); nameEl.textContent = name; setPortrait(id ? `${id}_f${face}` : null); if (text) { talkEl.classList.add('hidden'); await type(text, id, `f${face}`); }
-  choicesEl.replaceChildren(); talkEl.classList.remove('hidden'); freeInput.value = ''; freeInput.placeholder = label; const was = freeInput.maxLength; freeInput.maxLength = max; freeInput.focus({ preventScroll: true });
+  choicesEl.replaceChildren(); cap(false); talkEl.classList.remove('hidden'); freeInput.value = ''; freeInput.placeholder = label; const was = freeInput.maxLength; freeInput.maxLength = max; freeInput.focus({ preventScroll: true });
   const got = await new Promise((r) => { penned = r; }); penned = null; freeInput.blur(); freeInput.value = ''; freeInput.maxLength = was; el.classList.remove('plain', 'pen'); talkEl.classList.add('hidden'); sfx.click(); if (wait) { nameEl.textContent = ''; textEl.textContent = wait; } if (rise) { riseEl.querySelector('button').disabled = true; riseEl.querySelector('.left').textContent = tr('rise.left', rise.left - 1); } return [...got].slice(0, max).join('');
 }
 export { close as closeDialog };

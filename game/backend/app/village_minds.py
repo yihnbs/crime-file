@@ -79,8 +79,8 @@ def character(data: dict, s: GameState, npc: str) -> dict:
     if day >= 2:
         deep = jian.deep(s, npc) or heart(s, npc) == "open"
         tale = " ".join(jian.book()[npc]["lines"]) if deep else jian.book()[npc]["hint"]
-        how = "빠뜨리는 내용 없이 들려준다" if deep else "여기까지만 말하고 멈춘다"
-        persona += f"\n손님이 앞에 살던 아가씨(그 아가씨, 그 언니, 전에 살던 사람)가 어떤 사람이었는지, 친했는지, 같이 무엇을 했는지, 마지막에 어땠는지를 물으면, 다른 기억보다 이 얘기를 먼저, {how}: \"{tale}\" 묻기 전에 먼저 꺼내지는 않는다."
+        how = "빠뜨리는 내용 없이 들려준다" if deep else "여기까지만 말하고 멈춘다 (더 아는 것이 있으니 모른다고는 하지 않는다)"
+        persona += f"\n손님이 앞에 살던 아가씨(그 아가씨, 그 언니, 전에 살던 사람)가 어떤 사람이었는지, 친했는지, 같이 무엇을 했는지, 너한테 왜 왔는지, 마지막에 어땠는지를 물으면, 다른 기억보다 이 얘기를 먼저, {how}: \"{tale}\" 묻기 전에 먼저 꺼내지는 않는다."
     if mood := heart(s, npc):
         persona += "\n" + read("village/jian")["heart"][mood]["me"]
     open_ = lambda rows: [r for r in rows if days.holds(r.get("when"), s)]      # noqa: E731

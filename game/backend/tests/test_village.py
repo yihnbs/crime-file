@@ -7,7 +7,7 @@ from types import SimpleNamespace as NS
 import pytest
 from fastapi.testclient import TestClient
 
-from app import days, rumor, village_minds
+from app import days, dig, jian, rumor, village_minds
 from app.content import load_village
 from app.state import GameState, Store, Testimony, new_state
 from tests.test_days import Play as Base
@@ -949,17 +949,37 @@ def test_every_villager_has_one_memory_that_counts_itself():
         assert not any(re.search(p["keys"], " ".join(q["lines"])) for m, q in MEMORY.items() if m != n), n
 
 
+def test_first_words_count_however_you_asked():
+    """「어디로 갔어요?」처럼 물어도 첫마디가 나왔으면 그다음에는 속에 있는 얘기를 한다"""
+    for n, p in MEMORY.items():
+        s = fresh(2)
+        assert jian.first(s, n, "그 언니는 어디로 갔어요?", "글쎄, 좋은 애였지.") is None and not jian.deep(s, n), n
+        assert jian.first(s, n, "그 언니는 어디로 갔어요?", p["hint"]) and jian.deep(s, n), n
+
+
+def test_words_he_said_become_things_to_bring_up(tmp_path):
+    """꺼낼 얘기: 물음은 짧은 낱말로, 방금 들은 대답에 정말 나온 낱말만 더 붙는다"""
+    for n, p in MEMORY.items():                              # 첫마디에는 속얘기로 이어지는 낱말이 꼭 하나 있다
+        assert dig.found("village", n, p["hint"])[0]["word"] in p["hint"], n
+    assert not dig.found("village", "malsuk", "밥은 먹었니?") and not dig.found("village", "gapsu", "나 갑수야!")
+    g = talker(tmp_path, reply(MEMORY["jeongsik"]["hint"]))
+    g.put(day=2, at=0, beat="v2_day")
+    first = g.tell("jeongsik", "앞에 살던 아가씨랑 친했어요?")
+    assert first["dig"] == [{"word": "이상한 걸", "say": "이상한 게 뭐였어요?", "show": "이상한 것"}]
+    assert all(len(w) <= 10 for w in read("dig")["words"].values())
+
+
 def test_a_memory_is_heard_only_by_asking(tmp_path):
     """AI 가 켜져 있으면 단추로 안 나온다. 대답에 그 얘기가 들어 있어야 적힌다"""
     g = talker(tmp_path, reply("글쎄, 좋은 애였지."), reply(MEMORY["malsuk"]["hint"]), reply(MEMORY["malsuk"]["lines"][0]), reply(MEMORY["malsuk"]["lines"][0]))
     g.put(day=2, at=0, beat="v2_day", lives=3)
     first = g.tell("malsuk", "안녕하세요")
-    assert first["mind"] and "jian" not in {t["id"] for t in first["topics"]} and not g.load().flags.get("jian")
+    assert "jian" not in {t["id"] for t in first["topics"]} and not g.load().flags.get("jian")
     hint = g.tell("malsuk", "앞에 살던 아가씨랑 친했어요?")
     assert not g.load().flags.get("jian") and read("village/jian")["more"] in [r["text"] for r in hint["after"]]
     got = g.tell("malsuk", "왜 속상해했어요? 더 얘기해 주세요")
     assert g.load().flags["jian"] == ["malsuk"] and "V_JIAN" in g.load().clues and g.load().lives == 4
-    assert "mind" not in got and MEMORY["malsuk"]["after"] in [r["text"] for r in got["after"]]
+    assert MEMORY["malsuk"]["after"] in [r["text"] for r in got["after"]]
     assert "jian" in {t["id"] for t in got["topics"]}        # 들은 뒤에는 단추로 다시 들을 수 있다
     again = g.tell("malsuk", "그 얘기 또 해 주세요")
     assert g.load().flags["jian"] == ["malsuk"] and g.load().lives == 4 and not again["after"]
@@ -971,7 +991,7 @@ def test_without_ai_a_memory_is_a_button(tmp_path):
     s.day, s.beat, s.at = 2, "v2_day", 0
     g.store.save(s)
     r = g.post("/api/extra", npc="gapsu")
-    assert "jian" in {t["id"] for t in r["topics"]} and "mind" not in r and "gapsu" in callers(V, g.store.load(g.sid))
+    assert "jian" in {t["id"] for t in r["topics"]} and "gapsu" in callers(V, g.store.load(g.sid))
     g.post("/api/extra", npc="gapsu", topic="jian")
     assert g.store.load(g.sid).flags["jian"] == ["gapsu"]
     assert "감자" in next(c for c in g.post("/api/extra", npc="gapsu")["state"]["clues"] if c["id"] == "V_JIAN")["text"]

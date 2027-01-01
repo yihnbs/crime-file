@@ -51,8 +51,8 @@ def deep(s: GameState, npc: str) -> bool:
 
 
 def first(s: GameState, npc: str, text: str, said: str) -> str | None:
-    """그 아가씨를 처음 물었고 첫마디만 들었으면 적어 둔다. 더 물어보라는 내 혼잣말을 돌려준다"""
-    if not about(s, npc, text) or deep(s, npc) or re.search(book()[npc]["keys"], said):
+    """첫마디를 들었으면 적어 둔다. 어떻게 물었든 대답에 첫마디가 나왔으면 들은 것이다. 더 물어보라는 내 혼잣말을 돌려준다"""
+    if not left(s, npc) or deep(s, npc) or re.search(book()[npc]["keys"], said) or not (about(s, npc, text) or re.search(book()[npc]["seen"], said)):
         return None
     s.flags.setdefault("jian_hint", []).append(npc)
     return read("village/jian")["more"]

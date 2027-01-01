@@ -10,7 +10,7 @@ from fastapi import FastAPI, HTTPException
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 
-from . import closing, days, extras, hear, jian, lives, lookback, records, rise, rules, rumor, slips, village_minds, weave
+from . import closing, days, dig, extras, hear, jian, lives, lookback, records, rise, rules, rumor, slips, village_minds, weave
 from .content import Content, load_content, load_village
 from .lang import BASE, LangHeader, PerLang, read, tr
 from .lang import now as lang_now
@@ -463,7 +463,7 @@ def create_app(content: Content | None = None, store: Store | None = None, memor
         content = now(s)
         event = day_event(s)
         store.save(s)
-        return {**out, "ai": health.public(), "choices": open_topics(content.characters[req.npc], s), "after": after,
+        return {**out, "ai": health.public(), "choices": open_topics(content.characters[req.npc], s), "after": after, "dig": dig.found("ipo", req.npc, out.get("line") or "") if health.on and req.text else [],
                 "event": event, "state": public_state(content, s)}
 
     def traded(content: Content, s: GameState, ch: dict, req: TalkReq, woven, nearby: list[str]) -> dict:
@@ -546,8 +546,7 @@ def create_app(content: Content | None = None, store: Store | None = None, memor
         content = now(s)
         event = {"type": "scene"} if go else day_event(s)
         store.save(s)
-        mind = {"mind": read("village/jian")["mind"]} if jian.typed(s) and jian.left(s, req.npc) else {}
-        return {**out, **mind, "topics": extras.topics(content, s, req.npc), "after": after, "event": event, "state": public_state(content, s), **({"ai": health.public()} if tried else {}),
+        return {**out, "topics": extras.topics(content, s, req.npc), "after": after, "event": event, "state": public_state(content, s), "dig": dig.found("village" if s.flags.get("case") == "village" else "ipo", req.npc, told) if said else [], **({"ai": health.public()} if tried else {}),
                 "typed": bool(desk and health.on and village_minds.able(s, req.npc) and s.flags.get("ai_calls", 0) < GAME_CALLS)}      # 정해진 말만 할 수 있으면 화면이 말 치는 칸을 안 내놓는다
 
     @app.post("/api/interrogate")
