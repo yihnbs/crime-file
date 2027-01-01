@@ -48,6 +48,6 @@
   "rail": [{"when": ["mansu_rail"], "ko": ["난간 고쳐 달라는 문자, 보셨죠?", "왜 안 고치셨어요?"], "en": ["You saw the texts asking you to fix the railing, didn't you?", "Why didn't you fix it?"]}, {"ko": ["난간은 괜찮았어요?", "정말요?"], "en": ["Was the railing all right?", "Really?"], "again": {"ko": "난간, 정말 멀쩡했어요?", "en": "Was the railing really fine?"}}],
   "hold": [{"when": ["M7"], "ko": ["제가 다인이를 안 놔줬다는 얘기, 어디서 들으셨어요?"], "en": ["Where did you hear that I wouldn't let go of Dain?"]}, {"ko": ["아저씨, 저 눈 감고 있을 때 무슨 얘기 하셨어요?", ""], "en": ["Mr. Kang, what were you all saying while my eyes were closed?", ""], "again": {"ko": "그건 누구한테 들으셨어요?", "en": "Who did you hear that from?"}}],
   "wife": {"ko": ["아저씨는 가족이 어떻게 되세요?", "요즘은 좀 어떠세요?"], "en": ["Do you have any family, Mr. Kang?", "How is she these days?"], "again": {"ko": "아주머니는 식사 잘 하세요?", "en": "Is your wife eating well?"}},
-  "socket": {"ko": ["아저씨가 제 침대 옆 콘센트 고치셨다면서요? 왜요?", "부탁한 적 없는데요."], "en": ["Mr. Kang, you fixed the socket by my bed, didn't you? Why?", "I never asked you to."], "again": {"ko": "콘센트, 정말 그냥 고치신 거예요?", "en": "You really just fixed the socket for no reason?"}}
+  "socket": {"think": {"ko": "침대 옆 콘센트가 헐거웠는데, 지금은 단단하다. 강 씨 아저씨가 고쳐 놨다고 한다. 부탁한 적도 없는데…", "en": "The socket by my bed was loose, but now it's firm. They say Mr. Kang fixed it. I never asked him to..."}, "ko": ["아저씨가 제 침대 옆 콘센트 고치셨다면서요? 왜요?", "부탁한 적 없는데요."], "en": ["Mr. Kang, you fixed the socket by my bed, didn't you? Why?", "I never asked you to."], "again": {"ko": "콘센트, 정말 그냥 고치신 거예요?", "en": "You really just fixed the socket for no reason?"}}
  }
 }
