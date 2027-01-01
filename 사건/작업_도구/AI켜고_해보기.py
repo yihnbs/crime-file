@@ -26,6 +26,7 @@ data = HERE / "data" / "play"
 data.mkdir(parents=True, exist_ok=True)
 c = main.load_content()
 print("AI:", os.environ["WHITEOUT_MODEL"], flush=True)
-app = main.create_app(content=c, store=Store(data / "game.db"), memory=mm.Memory(days.shelf(c), mm.FastEmbedder(), path=str(data / "chroma")), words=mm.FastEmbedder(witness.WORD_MODEL))
+app = main.create_app(content=c, store=Store(data / "game.db"), memory=mm.Memory(days.shelf(c), mm.FastEmbedder(), path=str(data / "chroma")), words=mm.FastEmbedder(witness.WORD_MODEL), show_mind=True)
 print("http://localhost:8750", flush=True)
+print("AI 생각 과정 (시연용): http://localhost:8750/mind.html", flush=True)
 uvicorn.run(app, host="127.0.0.1", port=8750, log_level="warning")

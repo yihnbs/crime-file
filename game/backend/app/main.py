@@ -15,6 +15,7 @@ from .content import Content, load_content, load_village
 from .lang import BASE, LangHeader, PerLang, read, tr
 from .lang import now as lang_now
 from .llm import Health, MockLLM, get_llm
+from .mind import mind_routes
 from .memory import FastEmbedder, Memory
 from .npc_agent import GAME_CALLS, NpcAgent, Player
 from .remark import remark
@@ -254,8 +255,8 @@ def village_people(content: Content) -> dict:
 
 
 def create_app(content: Content | None = None, store: Store | None = None, memory: Memory | None = None,
-               llm=None, words=None) -> FastAPI:
-    """words: 짧은 낱말에 강한 임베딩. 안 주면 memory 를 넘겨받았을 때(시험)는 그 임베딩을 같이 쓰고, 아니면 모델을 읽는다"""
+               llm=None, words=None, show_mind: bool = False) -> FastAPI:
+    """show_mind: 시연용 「AI 생각 과정」(app/mind.py)을 켠다. words: 짧은 낱말에 강한 임베딩. 안 주면 memory 를 넘겨받았을 때(시험)는 그 임베딩을 같이 쓰고, 아니면 모델을 읽는다"""
     load_dotenv(ROOT / ".env")
     base = content or load_content()
     store = store or Store(BACKEND / "data" / "game.db")
@@ -279,6 +280,8 @@ def create_app(content: Content | None = None, store: Store | None = None, memor
     app = FastAPI(title="WHO LIED?")
     app.add_middleware(jian.OwnWords, check=lambda: desk and health.on)
     app.add_middleware(LangHeader)
+    if show_mind and trace:
+        app.include_router(mind_routes(trace, first.embedder, lambda: {n: x["name"] for c in (base, village._get()) for n, x in [*c.characters.items(), *c.extras.items()]}))
     app.include_router(witness_routes(witness))      # 「기억을 잃은 목격자」
     app.include_router(slot_routes(store, {"ipo": (lambda s: public_state(content._get(), s), memory), "village": (lambda s: public_state(village._get(), s), memory), "witness": (lambda s: witness.public(s), witness.memory)}))
 
