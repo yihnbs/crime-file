@@ -325,7 +325,7 @@ function digs(who, list, pick) {
   return (list ?? []).filter((d) => !dug.has(`${who} ${d.word}`)).map((d) => {
     const at = textEl.textContent.indexOf(d.word); const node = [...textEl.childNodes].find((n) => n.nodeType === 3 && n.data.includes(d.word));
     if (at >= 0 && node) { const tail = node.splitText(node.data.indexOf(d.word)); tail.splitText(d.word.length); const u = document.createElement('u'); tail.replaceWith(u); u.append(tail); }
-    return chip(d.show, 'topic new', () => { dug.add(`${who} ${d.word}`); pick(d.say); });
+    return chip(d.show, 'topic dug', () => { dug.add(`${who} ${d.word}`); pick(d.say); });
   });
 }
 /** 물을 거리 앞에 「꺼낼 얘기」를 적는다. 대답을 고르는 메뉴에는 안 적는다 */

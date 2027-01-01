@@ -47,7 +47,7 @@
  "det.topics.restore.prompt": "다인이 휴대폰에 남은 기록, 지워진 메시지 복구",
  "det.topics.restore.lines.0.1": "떨어질 때 부서졌습니다. 방금 복구가 끝났고요.",
  "det.topics.restore.lines.1.1": "한여름 씨 휴대폰 것과 나란히 놓고 보세요. 저는 두 번 봤습니다.",
- "det.topics.restore.mine": "(내가 보낸 말 위에 지워진 말이 하나 있었다. 그리고 관리실에 난간을 고쳐 달라고 세 번이나 보냈다. 강 씨 아저씨는 이걸 봤을까? 아저씨에게 물어볼까?)",
+ "det.topics.restore.mine": "(내가 보낸 말 위에 지워진 말이 하나 있었다. 그리고 관리실에 난간을 고쳐 달라고 세 번이나 보냈다. 강 씨 아저씨는 이걸 봤을까? 아저씨에게 물어봐야겠다.)",
  "det.topics.restore.re.0.1": "수첩에 적어 두셨죠. 위에서부터 다시 읽어 보세요.",
  "det.topics.rail.label": "난간 사진",
  "det.topics.rail.prompt": "도윤이가 찍은 난간 사진과 경찰이 찍은 난간 사진 비교",

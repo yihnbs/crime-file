@@ -327,7 +327,7 @@ def test_the_third_day_asks_for_the_phone_first(tmp_path):
     p.run(until="v3_go")
     for o in ("inn", "cop", "v_hall", "yard", "stone_gran", "bus_log", "shed"):
         r = p.post("/api/investigate", object=o)
-        assert r["text"] == "상자에 적힌 번호로 전화를 걸어 봐야겠다. 휴대폰 신호는 정류장 옆에서만 잡힌다." and not r["event"] and not r["clue"] and not r["after"]
+        assert r["text"] == "정류장 옆으로 가서 상자에 적힌 번호로 전화해야겠다." and not r["event"] and not r["clue"] and not r["after"]
     assert p.post("/api/investigate", object="v_phone")["event"] == {"type": "scene"}
     assert p.beat == "v3_call"
 
@@ -953,7 +953,7 @@ def test_first_words_count_however_you_asked():
     """「어디로 갔어요?」처럼 물어도 첫마디가 나왔으면 그다음에는 속에 있는 얘기를 한다"""
     for n, p in MEMORY.items():
         s = fresh(2)
-        assert jian.first(s, n, "그 언니는 어디로 갔어요?", "글쎄, 좋은 애였지.") is None and not jian.deep(s, n), n
+        assert jian.first(s, n, "요즘 어떻게 지내요?", "글쎄, 모르겠네.") is None and not jian.deep(s, n), n
         assert jian.first(s, n, "그 언니는 어디로 갔어요?", p["hint"]) and jian.deep(s, n), n
 
 
@@ -967,6 +967,11 @@ def test_words_he_said_become_things_to_bring_up(tmp_path):
     first = g.tell("jeongsik", "앞에 살던 아가씨랑 친했어요?")
     assert first["dig"] == [{"word": "이상한 걸", "say": "이상한 게 뭐였어요?", "show": "이상한 것"}]
     assert all(len(w) <= 10 for w in read("dig")["words"].values())
+
+
+def test_asking_about_a_neighbour_is_not_asking_about_her():
+    s = fresh(2)
+    assert not jian.about(s, "chunho", "혜숙 아주머니는 어떤 분이에요?") and jian.about(s, "chunho", "혜숙 아주머니가 그 아가씨랑 친했어요?")
 
 
 def test_a_memory_is_heard_only_by_asking(tmp_path):

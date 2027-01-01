@@ -77,7 +77,7 @@ def character(data: dict, s: GameState, npc: str) -> dict:
                          "이럴 때는 이렇게 받는다(본보기):", cases,
                          "너는 이렇게 하지 않는다:", *(f"- {r['text']}" for r in PEOPLE[npc]["never"] if days.holds(r.get("when"), s)), *(["너는 이런 식으로 말한다(보기. 같은 것을 물으면 이대로, 다른 것을 물으면 이 말투로):", shows] if shows else [])])
     if day >= 2:
-        deep = jian.deep(s, npc) or heart(s, npc) == "open"
+        deep = jian.deep(s, npc) and heart(s, npc) != "shut" or heart(s, npc) == "open"      # 마음이 상한 동안에는 속얘기를 안 한다
         tale = " ".join(jian.book()[npc]["lines"]) if deep else jian.book()[npc]["hint"]
         how = "빠뜨리는 내용 없이 들려준다" if deep else "여기까지만 말하고 멈춘다 (더 아는 것이 있으니 모른다고는 하지 않는다)"
         persona += f"\n손님이 앞에 살던 아가씨(그 아가씨, 그 언니, 전에 살던 사람)가 어떤 사람이었는지, 친했는지, 같이 무엇을 했는지, 너한테 왜 왔는지, 마지막에 어땠는지를 물으면, 다른 기억보다 이 얘기를 먼저, {how}: \"{tale}\" 묻기 전에 먼저 꺼내지는 않는다."

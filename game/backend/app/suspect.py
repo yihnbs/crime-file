@@ -354,13 +354,13 @@ class Suspect:
         others = [f for n, c in t["content"].characters.items() if n != self.npc for f in c["facts"] if f.get("secret")]
         others = [{"id": "x", "keywords": [k]} for f in others for k in f.get("keywords", []) if not contains_secret(self.known, [{"id": "x", "keywords": [k]}])]
         mine = self.said()
-        mine_last = next((h["text"] for h in reversed(self.ns.history) if h["who"] not in self.agent.player.names()), "")      # 잇달아 모른다고만 하면 물을 거리가 없어진다
+        mine_last = [h["text"] for h in self.ns.history if h["who"] not in self.agent.player.names()][-2:]      # 자꾸 모른다고만 하면 물을 거리가 없어진다
         quoted = any(SequenceMatcher(None, plain(asked), plain(m), autojunk=False).find_longest_match().size >= (8 if packed() else 16) for m in mine)
         old = [x for l in self.ch["lies"] if l["id"] in self.ns.contradicted for x in (l["statement"], l.get("again")) if x]
         found = {"empty": not line, "foreign": bool(HAN.search(line)), "secret": bool(contains_secret(line, t["hidden"])), "others": bool(contains_secret(line, others)),
                  "blame": says("blame", line), "promise": says("promise", line), "confess": says("confess", line), "meta": says("meta", line), "made_up": bool(made_up(line, self.known)),
                  "broken": bool(old) and said_before(line, old), "denied": quoted and says("deny", line), "unsaid": not mine and says("again", line),
-                 "shrug": says("shrug", line) and bool(mine_last) and says("shrug", mine_last), "stage": bool(STAGE.search(line)), "long": limit_sentences(line, self.agent.sentences) != line, REPEAT: self.agent.stale(t, line, reveals)}
+                 "shrug": bool(says("shrug", line)) and any(says("shrug", m) for m in mine_last), "stage": bool(STAGE.search(line)), "long": limit_sentences(line, self.agent.sentences) != line, REPEAT: self.agent.stale(t, line, reveals)}
         return [k for k, v in found.items() if v]
 
     # ---------------- 기록

@@ -278,7 +278,7 @@ def create_app(content: Content | None = None, store: Store | None = None, memor
     for kit in (agent, witness, said, near):
         kit._get()
     app = FastAPI(title="WHO LIED?")
-    app.add_middleware(jian.OwnWords, check=lambda: desk and health.on)
+    app.add_middleware(jian.OwnWords, check=lambda: desk and health.on and health.state != "lost")      # 끊긴 동안에는 단추로 들을 수 있게
     app.add_middleware(LangHeader)
     if show_mind and trace:
         app.include_router(mind_routes(trace, first.embedder, lambda: {n: x["name"] for c in (base, village._get()) for n, x in [*c.characters.items(), *c.extras.items()]}))

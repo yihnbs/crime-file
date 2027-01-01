@@ -42,7 +42,8 @@ def left(s: GameState, npc: str) -> bool:
 
 def about(s: GameState, npc: str, text: str) -> bool:
     """그 아가씨가 어떤 사람이었는지 묻는 말. 정해진 대답으로 안 보내고 그 사람이 스스로 답하게 둔다"""
-    return left(s, npc) and bool(re.search(read("village/jian")["about"], text))
+    other = any(re.search(find, text) for find, _ in read("dig")["village"]["people"].values()) and not re.search(r"아가씨|언니|지안|살던", text)
+    return left(s, npc) and not other and bool(re.search(read("village/jian")["about"], text))
 
 
 def deep(s: GameState, npc: str) -> bool:
@@ -52,7 +53,7 @@ def deep(s: GameState, npc: str) -> bool:
 
 def first(s: GameState, npc: str, text: str, said: str) -> str | None:
     """첫마디를 들었으면 적어 둔다. 어떻게 물었든 대답에 첫마디가 나왔으면 들은 것이다. 더 물어보라는 내 혼잣말을 돌려준다"""
-    if not left(s, npc) or deep(s, npc) or re.search(book()[npc]["keys"], said) or not (about(s, npc, text) or re.search(book()[npc]["seen"], said)):
+    if not left(s, npc) or deep(s, npc) or re.search(book()[npc]["keys"], said) or not re.search(book()[npc]["seen"], said):
         return None
     s.flags.setdefault("jian_hint", []).append(npc)
     return read("village/jian")["more"]
