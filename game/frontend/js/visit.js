@@ -25,6 +25,7 @@ export async function afterTalk(npc, { world, free, act, move, take, talk }) {
       const x = await take(); if (!x.who) return null;
       const w = world(); w.me.walking = false; w.me.col = 0; w.face(x.who); sfx.steps(); await wait(350);
       await w.approach(x.who, 9); w.face(x.who); await wait(200);
+      while (document.querySelector('.modal:not(.hidden)')) await wait(200);      // 걸어오는 동안 메뉴나 수첩을 폈으면 덮을 때까지 기다렸다 말을 건다
       return await talk(x.who, x.line, x.mine);
     } finally { store.busy = false; }
   });

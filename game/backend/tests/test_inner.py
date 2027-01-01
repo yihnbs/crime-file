@@ -79,7 +79,7 @@ def test_words_i_never_said_are_not_mine():
 
 
 def test_the_first_no_at_the_table_keeps_the_reason():
-    s, shy = third("gapsu", 50), read("village/rise")["shy"]
+    s, shy = third("gapsu", 50), read("village/rise")["people"]["gapsu"]["dodge"]
     assert shy in rise._system(s, "gapsu")
     s.flags["inner"] = ["gapsu"]
     assert shy not in rise._system(s, "gapsu")

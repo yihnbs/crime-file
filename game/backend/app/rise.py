@@ -57,7 +57,7 @@ def _system(s: GameState, npc: str) -> str:
         f"너에게 걸리는 것: {p['stuck']}", f"네가 아끼는 얘기: {p['move']}" + (" 이 얘기는 네가 소담에게 직접 들려줬다." if told else ""),
         "사흘 동안 소담과 나눈 말:\n" + "\n".join(f"- {r['who']}: {r['text']}" for r in talk) if talk else "소담과는 거의 얘기해 본 적이 없다. 그래서 아직 서먹하다.",
         read("village/jian")["heart"][mood]["table"] if (mood := village_minds.heart(s, npc)) else "",
-        f"너는 소담에게만 이 얘기를 털어놓았다: \"{jian.book()[npc]['inner']['line']}\" 소담이 그 마음을 알아주는 말을 하면 크게 움직인다." if npc in s.flags.get("inner", []) else "", "정하는 법:\n" + "\n".join(f"- {r}" for r in data["rules"]), data["say"].format(no=data["shy"] if shy else data["leak"])]))
+        f"너는 소담에게만 이 얘기를 털어놓았다: \"{jian.book()[npc]['inner']['line']}\" 소담이 그 마음을 알아주는 말을 하면 크게 움직인다." if npc in s.flags.get("inner", []) else "", "정하는 법:\n" + "\n".join(f"- {r}" for r in data["rules"]), data["say"].format(no=data["shy"].format(dodge=p["dodge"]) if shy else data["leak"])]))
 
 
 def _prompt(s: GameState, npc: str, text: str, memories: list[str]) -> str:
