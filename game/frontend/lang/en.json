@@ -102,6 +102,8 @@
  "day.back": "Back to the station",
  "day.back_ask": "Is that enough for now?",
  "day.back_now": "I've seen most of what there is to see. Head back to the station?",
+ "day.town_now": "I have seen all there is in the hall. Shall I stop looking around?",
+ "day.town_done": "I have learned all I can for now.",
  "day.all_done": "Nothing left to ask, nothing left to look at. Back to the station.",
  "day.stay": "Keep looking",
  "day.hint": "See a hint",

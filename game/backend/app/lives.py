@@ -62,6 +62,8 @@ def kept(s: GameState, to: str = "check") -> tuple[GameState, dict | None]:
         return s.model_copy(update={"lives": FULL}), None
     data = json.loads(was)
     new = GameState.model_validate(data).model_copy(update={"sid": s.sid, "mark": s.mark, "dawn": s.dawn, "notes": s.notes, "nights": s.nights, "check": s.check if to == "check" else None})
+    if to == "check" and s.flags.get("case") == "village":      # 한 칸만 남았을 때 적어 둔 곳이면 돌아가도 금방 또 꺼진다
+        new.lives = max(new.lives, 3)
     if calls := s.flags.get("ai_calls"):                  # 이미 부른 AI 횟수는 없던 일이 안 된다 (돈)
         new.flags["ai_calls"] = calls
     return new, data.get("file")

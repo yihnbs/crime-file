@@ -402,6 +402,39 @@ def test_tak_confesses_only_when_pressed(tmp_path, how):
     assert p.post("/api/extra", npc="tak", **how)["event"] == {"type": "scene"} and p.beat == "v3_tak"
 
 
+def test_the_day_ends_by_itself_when_everything_is_done(tmp_path):
+    """꼭 할 것이 남았으면 빈 말, 아직 안 물은 사람이 있으면 ready (묻고 넘긴다), 다 했으면 all (저절로 넘긴다)"""
+    p = Play(tmp_path)
+    p.run("v2_day")
+    enough = lambda: p.post("/api/extra", npc="gapsu")["state"]["enough"]      # noqa: E731
+    p.edit(clues=[c for c in p.clues if c not in ("V_BOOK", "V_STAMP", "V_OLD")])
+    assert enough() == ""
+    p.edit(clues=[*p.clues, "V_BOOK", "V_STAMP", "V_OLD"], flags={**p.store.load(p.sid).flags, "heard": {}})
+    assert enough() == "ready"
+    for npc in V.extras:
+        if any(t["id"] == "girl" for t in p.post("/api/extra", npc=npc)["topics"]):
+            p.post("/api/extra", npc=npc, topic="girl")
+    assert enough() == "all"
+    p.run("v3_day")
+    p.edit(clues=[*p.clues, "V_BUS", "V_REPORT", "V_SEEN"], flags={**p.store.load(p.sid).flags, "tak_told": True})
+    assert enough() == ""
+    p.edit(clues=[*p.clues, "V_SCARF"])
+    assert enough() == "all"
+
+
+def test_when_the_lives_run_out_you_come_back_close_by(tmp_path):
+    """저녁상에서 다 꺼지면 셋째 날 처음이 아니라 저녁상부터, 적어도 세 칸으로"""
+    from app import lives
+    p = Play(tmp_path)
+    p.run("v4_table")
+    s = p.store.load(p.sid)
+    assert s.check
+    had = list(s.clues)
+    s.lives = 0
+    new = lives.back(p.store, s)
+    assert (new.beat, new.clues) == ("v4_table", had) and new.lives >= 3
+
+
 def test_the_goal_moves_on_as_people_tell(tmp_path):
     p = Play(tmp_path)
     p.run("v3_day")

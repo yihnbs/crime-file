@@ -176,15 +176,15 @@ $('[data-back]').addEventListener('click', async () => {
   } catch (e) { sfx.deny(); toast(e.message, 'warn'); } finally { leaving = false; }
 });
 
-/** 상장 전야: 꼭 볼 것을 다 봤으면 한 번 묻는다. 더 볼 것이 하나도 없으면 묻지 않고 돌아간다. 그 전에는 아무 말도 안 한다 */
+/** 상장 전야와 마을: 꼭 볼 것을 다 봤으면 한 번 묻는다. 더 볼 것이 하나도 없으면 묻지 않고 돌아간다. 그 전에는 아무 말도 안 한다 */
 let offered = '';
 async function wrapDay() {
   const s = store.state; if (leaving || store.busy || phase !== 'play' || !s?.enough || !s.leave || s.interro || !calm()) return;
-  const b = s.beat; const all = s.enough === 'all'; const key = `${s.sid}:${b?.id ?? 'day1'}`; if (!all && offered === key) return;
+  const b = s.beat; const town = s.case === 'village'; const all = s.enough !== 'ready'; const key = `${s.sid}:${b?.id ?? 'day1'}`; if (!all && offered === key) return;
   leaving = true; offered = key; const go = () => (b ? api.next(b.id) : api.endDay());
   try {
     let r;
-    if (all) { await say([{ who: tr('me'), text: tr('day.all_done') }]); r = await go(); } else r = await days.goBack(leaveWord(s), go, api.hint, tr('day.back_now'));
+    if (all) { if (s.enough !== 'go') await say([{ who: town ? '' : tr('me'), text: tr(town ? 'day.town_done' : 'day.all_done') }]); r = await go(); } else r = await days.goBack(leaveWord(s), go, api.hint, tr(town ? 'day.town_now' : 'day.back_now'));
     if (r && b) { phase = 'cutscene'; await goDays('world'); } else if (r?.event) await handleEvent(r.event);
   } catch (e) { sfx.deny(); toast(e.message, 'warn'); } finally { leaving = false; }
 }

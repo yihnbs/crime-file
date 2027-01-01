@@ -164,11 +164,16 @@ def can_interrogate(s: GameState) -> bool:
 
 
 def enough(content: Content, s: GameState) -> str:
-    """상장 전야의 낮에 얼마나 했나. '' 꼭 할 것이 남았다 · 'ready' 꼭 할 것은 다 했다 · 'all' 물을 것과 얻을 것까지 다 했다.
+    """낮에 얼마나 했나. '' 꼭 할 것이 남았다 · 'ready' 꼭 할 것은 다 했다 (마을은 talk 에 적힌 화제를 아직 안 물은 사람이 있다) · 'all' 물을 것과 얻을 것까지 다 했다.
     'all' 은 깰 수 있는 거짓말까지 다 깬 때다. 아무것도 안 나오는 물건과 노트북은 안 친다. 무엇이 남았는지는 화면에 안 보낸다"""
-    if s.flags.get("case") == "village" or not days.ready(content, s):
+    if not days.ready(content, s):
         return ""
     b = days.beat(content, s) or {}
+    if s.flags.get("case") == "village":                              # 마을은 꼭 할 것을 다 하면 저절로 넘어간다. 갈 곳이 하나뿐이던 때(go)는 말없이 넘긴다
+        if b.get("kind") != "free":
+            return ""
+        late = [n for n in content.extras if any(t["id"] == b.get("talk") and not t["heard"] for t in extras.topics(content, s, n))]
+        return "ready" if late else "all" if len(b["must"]) > 1 else "go"
     stand = {**{n: "office" for n in content.characters}, **{n: x["place"] for n, x in content.extras.items()}}
     for place, m in (content.stage or {}).items():                    # 날마다 달라지는 자리
         for p in m.get("npcs", []) + m.get("extras", []):
