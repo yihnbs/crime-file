@@ -12,12 +12,12 @@ export function pointAt(options, text = '') {
   const root = document.createElement('div'); root.id = 'room'; const foot = document.createElement('div'); foot.className = 'foot';
   if (text) { const p = document.createElement('p'); p.textContent = text; foot.append(p); }
   return new Promise((done) => {
-    let cur = null; const ways = document.createElement('span'); ways.className = 'ways'; ways.innerHTML = '<i class="l"></i><i class="r"></i><i class="u"></i><i class="d"></i>';   // 고른 것 둘레의 화살표. 그쪽에 갈 것이 있을 때만 보인다
+    let cur = null; let touched = null; const ways = document.createElement('span'); ways.className = 'ways'; ways.innerHTML = '<i class="l"></i><i class="r"></i><i class="u"></i><i class="d"></i>';   // 고른 것 둘레의 화살표. 그쪽에 갈 것이 있을 때만 보인다
     const light = (b) => { if (b === cur) return; cur?.classList.remove('cur'); cur = b; b.classList.add('cur'); b.append(ways); for (const [k, d] of Object.entries(DIRS)) ways.dataset[k] = toward(...d) ? '1' : ''; };
     const all = options.map((o) => {
       const b = document.createElement('button'); b.type = 'button'; b.tabIndex = -1; b.dataset.id = o.id; b.classList.toggle('seen', !!o.seen); const name = document.createElement('span'); name.className = 'name'; name.textContent = o.text; b.append(name);
       if (o.box) { const [x, y, w, h] = o.box; b.className += ' spot'; Object.assign(b.style, { left: `${x}%`, top: `${y}%`, width: `${w}%`, height: `${h}%` }); b.classList.toggle('low', y + h > 78); b.classList.toggle('west', x + w / 2 < 10); b.classList.toggle('east', x + w / 2 > 90); root.append(b); } else foot.append(b);
-      let ready = !TOUCH || !o.box; b.onpointerdown = () => { ready = !TOUCH || !o.box || b === cur; };                 // 손가락은 처음 누르면 이름이 보이고, 한 번 더 눌러야 고른다
+      let ready = !TOUCH || !o.box; b.onpointerdown = () => { ready = !TOUCH || !o.box || b === touched; touched = b; };                 // 손가락은 처음 누르면 이름이 보이고, 한 번 더 눌러야 고른다
       b.onclick = () => { if (!ready) { light(b); sfx.tick(); return; } removeEventListener('keydown', key, true); root.remove(); sfx.click(); last = o.id; done(o.id); };
       b.onpointerenter = (e) => { if (e.pointerType !== 'touch') light(b); };
       return b;
