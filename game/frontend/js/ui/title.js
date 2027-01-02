@@ -2,7 +2,9 @@
 // 눈 내리는 밤 도시에 로고와 메뉴가 바로 뜨고, 그 뒤로 주가가 오르다 심전도처럼 튀고 멎는다. 도시의 불이 꺼지고 사옥 12층만 남는다.
 // 그림은 640×360 도트 (design/art_v2/title.py 가 만든다). 여기서는 눈·구름·불빛·주가 선만 움직인다.
 import { sfx, bgm } from '../audio.js';
+import { LANG, tr } from '../i18n.js';
 import { choose } from './home.js';
+import { letters } from './kit.js';
 
 const W = 640;
 const H = 360;
@@ -36,11 +38,17 @@ const ready = (async () => {
     ...NAMES.map(async (n) => { const im = new Image(); im.src = `assets/title/${n}.png`; await im.decode(); A[n] = im; }),
     fetch('assets/title/title.json').then((r) => r.json()).then((j) => { map = j; }),
   ]);
-  // 로고는 도트가 한 칸씩 찍히며 16번에 걸쳐 나타난다
+  // 로고는 도트가 한 칸씩 찍히며 16번에 걸쳐 나타난다. 한국어가 아니면 다른 사건 첫 화면처럼 도트 글씨(letters)로 그린다
+  const logo = LANG.id === 'ko'
+    ? A.logo
+    : await letters(tr('case.ipo'), { k: 4, lean: 0, fill: '#fbf6e8', edge: '#8b2439', shade: '#04060f' });
+  const lx = LOGO.x;
+  const ly = LANG.id === 'ko' ? LOGO.y : LOGO.y + Math.round((A.logo.height - logo.height) / 2);
+  root.querySelector('.en')?.classList.toggle('hidden', LANG.id !== 'ko');
   logoStep = Array.from({ length: 17 }, (_, k) => layer((c) => {
-    c.drawImage(A.logo, LOGO.x, LOGO.y);
+    c.drawImage(logo, lx, ly);
     const d = LOGO.dot;
-    for (let y = 0; y < A.logo.height / d; y++) for (let x = 0; x < A.logo.width / d; x++) if (bayer(x, y) > k / 16) c.clearRect(LOGO.x + x * d, LOGO.y + y * d, d, d);
+    for (let y = 0; y < logo.height / d; y++) for (let x = 0; x < logo.width / d; x++) if (bayer(x, y) > k / 16) c.clearRect(lx + x * d, ly + y * d, d, d);
   }));
   // 12층 창에서 새어 나오는 빛
   const [rx, ry, rw, rh] = map.room;
