@@ -112,7 +112,7 @@ export function isOpen() { return !el.classList.contains('hidden'); }
 /** 빈칸에 옅게 깔리는 보기. 용의자는 사람마다 다르다. 말투만 알려 주고 답은 안 알려 준다 */
 function open() { if (!isOpen()) { freeInput.value = ''; freeInput.placeholder = tr('talk.free'); } el.classList.remove('hidden'); store.busy = true; }
 function close() {
-  el.classList.add('hidden'); talkEl.classList.add('hidden'); lineTag(null); freeInput.blur();   // 닫히자마자 누른 N·L 이 글자로 새지 않게
+  el.classList.add('hidden'); el.classList.remove('chat'); talkEl.classList.add('hidden'); lineTag(null); freeInput.blur();   // 닫히자마자 누른 N·L 이 글자로 새지 않게
   setPortrait(null); store.busy = false; trailEl.replaceChildren();
   view()?.release?.(); calm();             // 다가갔던 카메라와 조명은 대화창이 닫히면 늘 제자리로
 }
@@ -428,7 +428,7 @@ function endTalk() {
 export function talk(npc, { room = null, opening = null } = {}) {
   return new Promise(async (resolve) => {
     current = { npc, pendingEvent: null, resolve, room };
-    open();
+    open(); el.classList.add('chat');      // chat: 묻고 답하는 자리. 답을 듣는 동안에도 창의 크기가 그대로다 (css/upright.css)
     sfx.open();
     el.classList.toggle('interro', !!room);
     $('.bye span').textContent = room ? tr('talk.bye_room') : tr('talk.bye'); nextEl.classList.add('hidden');
@@ -487,7 +487,7 @@ export async function chatExtra(id, { opening = null, mine = null } = {}) {
   const x = store.state.extras[id]; let event = null;
   open();
   sfx.open();
-  el.classList.add('extra');
+  el.classList.add('extra', 'chat');
   try {
     let r = await api.extra(id); if (opening) { r.lines = [opening]; r.face = 0; r.after = [...(mine ? [{ who: '', text: mine }] : []), ...(r.after ?? [])]; }
     if (!r.lines.length) textEl.textContent = ''; await speakLines(id, x.name, r.lines, r.face); if (r.after?.length) await tale(r.after);
@@ -540,7 +540,7 @@ export async function chatExtra(id, { opening = null, mine = null } = {}) {
 export async function converse(c) {
   const { id, name } = c; let event = null; let odd = null; let off = 0; let dug = null;      // odd: 이상하게 들린 말을 내 말로 더 묻는 중
   const inside = (text) => speakLines(id, name, [{ text }], 0);
-  open(); sfx.open(); el.classList.add('plain');
+  open(); sfx.open(); el.classList.add('plain', 'chat');
   $('.bye span').textContent = tr('talk.bye');
   const first = async (text) => { nameEl.textContent = name; setPortrait(`${id}_f0`); talkEl.classList.add('hidden'); look(id); await type(text, id); await waitAdvance(); };
   try {

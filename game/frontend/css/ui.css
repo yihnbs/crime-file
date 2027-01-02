@@ -64,6 +64,7 @@ body.village #hud { --rail: #2a1c14e6; --rule: #7a5634; }
 @keyframes pop { from { transform: translateY(calc(8 * var(--u))); opacity: 0; } }
 #dialog .box { position: absolute; left: calc((var(--side) + 17) * var(--u)); right: calc((var(--side) + 17) * var(--u)); bottom: calc(9 * var(--u)); min-height: calc(66 * var(--u)); pointer-events: auto; padding: calc(9 * var(--u)) calc(14 * var(--u)) calc(6 * var(--u)); color: var(--light); }
 #dialog.with-portrait .box { left: calc((var(--side) + 126) * var(--u)); right: calc(var(--side) * var(--u)); min-height: calc(var(--tall) * var(--u)); }
+#dialog .lcd { display: contents; }      /* 휴대폰을 세웠을 때만 대사를 담는 화면이 된다 (css/upright.css) */
 #dialog .name { font: var(--t) / 1 var(--font-title); color: var(--sky); margin-bottom: calc(5 * var(--u)); min-height: var(--t); }
 #dialog .left { position: absolute; top: calc(10 * var(--u)); right: calc(14 * var(--u)); color: var(--slate); font: var(--s) / 1 var(--font-small); white-space: nowrap; }
 #dialog .name:empty, #dialog:has(.talk.hidden) .left { display: none; }

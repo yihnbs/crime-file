@@ -31,6 +31,7 @@ import * as witness from './witness/main.js';
 import { VILLAGE_START, edgeLine } from './village/places.js';
 import { witnessTitle, closeWitnessTitle } from './witness/title.js';
 import { villageTitle, closeVillageTitle } from './village/title.js';
+import './ui/desk.js';
 import './ui/pad.js';
 import './ui/upright.js';
 
