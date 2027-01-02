@@ -96,6 +96,8 @@ function act() {
 function leave() { line++; typing = false; views = []; shown = null; cancelAnimationFrame(raf); keys.clear(); sfx.close(); root.classList.add('hidden'); root.classList.remove('ready', 'near'); const d = done; done = null; d?.(); }
 
 export const roofOpen = () => !root.classList.contains('hidden');
+/** 옥상 그림의 어디에 서 있나 (폭의 0~1). 세워 든 휴대폰이 그쪽을 비춘다 */
+export const roofAt = () => (shown ? 0.5 : me.x / W);
 /** 옥상에 선다. memory = 방금 되찾은 기억. 그 자리가 천천히 밝아진다. 눈을 뜨면 끝난다 */
 export async function roof(memory = null) {
   [bg, body] = await Promise.all([load('witness/m1'), load('spr_yeoreum_fine')]);

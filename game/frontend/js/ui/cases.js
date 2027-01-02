@@ -94,7 +94,7 @@ function ink(s, mid) {
 const DIVE = [0.62, 2.05]; let shot = null;
 function dive(s, mid) {
   if (!shot) { shot = document.createElement('canvas'); shot.width = W; shot.height = H; shot.getContext('2d').drawImage(g.canvas, 0, 0); }
-  const k = Math.min(1, (s - DIVE[0]) / (DIVE[1] - DIVE[0])); const e = k * k * (3 - 2 * k); const z = 1 + e * 1.5; const cy = TOP + TALL / 2;
+  const k = Math.min(1, (s - DIVE[0]) / (DIVE[1] - DIVE[0])); const e = k * k * (3 - 2 * k); const z = 1 + e * 1.5; const cy = TOP + TALL / 2; root.style.setProperty('--slide', ((mid + (W / 2 - mid) * e) / W).toFixed(4));
   g.fillStyle = '#04050d'; g.fillRect(0, 0, W, H); g.imageSmoothingEnabled = false;
   g.drawImage(shot, Math.round(mid + (W / 2 - mid) * e - mid * z), Math.round(cy + (H / 2 - cy) * e - cy * z), Math.round(W * z), Math.round(H * z));
   const near = 1.35 - k * 1.75; for (let y = 0; y < H; y += 4) for (let x = 0; x < W; x += 4) if (Math.hypot((x - W / 2) / 320, (y - H / 2) / 250) > near + bayer(x >> 2, y >> 2) * 0.4) g.fillRect(x, y, 4, 4);
@@ -121,7 +121,7 @@ function frame(now, last) {
   g.fillStyle = '#060814'; g.fillRect(0, 0, W, H);
   let x = 20; const xs = width.map((w) => { const v = x; x += w + GAP; return v; });
   // 고른 카드 뒤로 번지는 사건의 색
-  const mid = xs[at] + width[at] / 2; g.fillStyle = GLOW[CASES[at].id];
+  const mid = xs[at] + width[at] / 2; root.style.setProperty('--slide', (mid / W).toFixed(4)); g.fillStyle = GLOW[CASES[at].id];
   for (let yy = 0; yy < 226; yy += 2) for (let xx = 0; xx < W; xx += 2) { const v = 0.75 - Math.hypot((xx - mid) / 1.5, yy - 112) / 170; if (v > 0 && v > bayer(xx >> 1, yy >> 1)) g.fillRect(xx, yy, 2, 2); }
   CASES.forEach((c, i) => {
     const l = Math.round(xs[i]); const w = Math.round(xs[i] + width[i]) - l; const on = i === at;

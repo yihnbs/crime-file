@@ -669,8 +669,6 @@
  "fit.keys@touch": "Drag",
  "village.room_keys@touch": "Tap once for the name, again to choose",
  "slots.wipe": "Erase",
- "turn.ask": "Please turn your phone sideways",
- "turn.lock": "If nothing changes, turn off rotation lock on your phone",
  "touch.walk": "Pad, bottom left",
  "touch.walk_do": "Walk",
  "touch.tap": "Tap the floor or an object",

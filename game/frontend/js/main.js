@@ -32,6 +32,7 @@ import { VILLAGE_START, edgeLine } from './village/places.js';
 import { witnessTitle, closeWitnessTitle } from './witness/title.js';
 import { villageTitle, closeVillageTitle } from './village/title.js';
 import './ui/pad.js';
+import './ui/upright.js';
 
 const $ = (s) => document.querySelector(s);
 const show = (s) => $(s).classList.remove('hidden');

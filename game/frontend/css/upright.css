@@ -1,0 +1,59 @@
+/* 휴대폰을 세워 들었을 때 (js/touch.js 가 <html> 에 upright 를 붙인다). css/touch.css 위에 덧씌운다. 모든 줄이 html.upright 로 시작하거나 #scene 이라서 눕힌 휴대폰과 컴퓨터는 그대로다.
+   무대가 화면 전체다. 위 = 띠 한 줄과 장면, 아래 = 대사창과 손가락 단추. 도트 한 칸(--u)은 1px 이고, 그림 위의 것만 그림 폭에 맞춘 칸을 쓴다.
+   --top 위쪽 띠의 높이 · --sh --sw 걷는 장면의 높이와 폭 (화면보다 넓다) · --pan 장면을 옆으로 민 만큼 (js/ui/upright.js) · --ph 가로로 꽉 찬 그림 한 장의 높이 · --py 그 그림의 윗끝 */
+#scene { display: contents; }
+html.upright #stage {
+  width: var(--vw, 100vw); height: var(--vh, 100vh); aspect-ratio: auto; --L: 0px; --u: 1px;
+  --top: calc(34px + var(--st)); --sh: max(calc(var(--vw, 100vw) * 9 / 16), min(calc(var(--vw, 100vw) * 1.18), calc(var(--vh, 100vh) - 290px - var(--st) - var(--sb)))); --sw: calc(var(--sh) * 16 / 9); --ph: calc(var(--vw, 100vw) * 9 / 16); --py: calc(var(--top) + (var(--sh) - var(--ph)) * .55); --low: calc(var(--vh, 100vh) - var(--top) - var(--sh));
+}
+html.upright #scene { display: block; position: absolute; z-index: 0; top: var(--top); left: var(--pan, calc((var(--vw) - var(--sw)) / 2)); width: var(--sw); height: var(--sh); container-type: size; --u: calc(100cqw / 640); }
+
+/* ---------------------------------------------------------------- 걷는 화면: 띠 · 장면 · 할 일 한 줄 · 손가락 단추 */
+html.upright :is(#hud, #whud)::before { height: var(--top); } html.upright :is(#hud, #whud)::after { top: calc(var(--top) + var(--sh)); bottom: auto; height: 44px; }
+html.upright .hud-left { top: var(--st); height: 34px; gap: 8px; } html.upright .hud-right { top: 0; left: 0; right: 0; bottom: 0; height: auto; padding: 0; display: block; pointer-events: none; } html.upright .hud-right > * { position: absolute; pointer-events: auto; }
+html.upright .hud-right [data-menu], html.upright .hud-right [data-w=menu] { top: var(--st); right: 4px; height: 34px; } html.upright .hud-right [data-w=hint] { top: var(--st); right: 60px; height: 34px; } html.upright .hud-right #agents { top: calc(var(--top) + 4px); right: 4px; pointer-events: none; }
+html.upright .hud-right :is([data-back], [data-w=next]) { left: 16px; bottom: calc(172px + var(--sb)); min-height: 36px; padding: 0 12px; background: rgba(10, 15, 36, .72); }      /* 넘어가기 단추는 걷는 판 바로 위 */
+html.upright:not(:lang(ko)) .lives > span, html.upright #stage[data-size=big] .lives > span { display: none; }
+html.upright .rail { position: static; } html.upright .rail .lead { z-index: 1; left: 14px; right: 14px; top: calc(var(--top) + var(--sh) + 1px); height: 43px; display: flex; align-items: center; justify-content: center; white-space: normal; line-height: 1.3; }
+html.upright .rail .tools { bottom: calc(116px + var(--sb)); }
+html.upright #hands .pad { left: 16px; bottom: 16px; width: 150px; height: 150px; } html.upright #hands .act { right: 18px; bottom: 18px; } html.upright .rail .tools { right: 18px; }
+html.upright #lives, html.upright #stage:has(#whud:not(.hidden)) #lives { top: var(--st); height: 34px; } html.upright :is(#keep, #skip) { top: var(--st); }
+html.upright #toast { left: 8px; right: 8px; top: calc(var(--top) + 8px); bottom: auto; flex-direction: column; } html.upright #stage:has(#dialog:not(.hidden)) #toast { top: calc(var(--top) + 8px); right: 8px; } html.upright #toast div { white-space: normal; word-break: keep-all; }
+html.upright #nudge { top: calc(var(--top) + 8px); max-width: calc(100% - 16px); } html.upright #closeup { top: calc(var(--top) + 12px); } html.upright #panel { top: calc(var(--top) + 6px); }
+html.upright #bang { top: calc(var(--top) + var(--sh) * .2); } html.upright #bang canvas { max-width: 94cqw; height: auto; }
+html.upright #phone { left: calc(50% - 70px); } html.upright #stage:has(#dialog:not(.hidden):not(.hush)) #phone { bottom: calc(var(--low) - 24px); }
+
+/* ---------------------------------------------------------------- 대화: 창은 아래에 폭을 다 쓰고, 얼굴은 창 위에 선다 */
+html.upright #dialog { display: flex; flex-direction: column; justify-content: flex-end; align-items: flex-start; padding-bottom: var(--sb); } html.upright #dialog.hidden { display: none; }
+html.upright #dialog .portrait { position: relative; flex: none; left: 10px; bottom: auto; margin-top: auto; }
+html.upright #dialog .box, html.upright #dialog.with-portrait .box { position: relative; left: 0; right: 0; bottom: auto; width: 100%; min-height: calc(var(--low) - var(--sb)); padding: 14px 16px 10px; flex: none; }
+html.upright #dialog .text { max-height: none; } html.upright:not(.typing) #dialog .box:has(.talk:not(.hidden)) { display: flex; flex-direction: column; max-height: calc(100% - var(--top)) !important; } html.upright:not(.typing) #dialog .box .talk:not(.hidden) { margin-top: auto; }
+html.upright #dialog .talk { grid-template-columns: 40px minmax(0, 1fr); } html.upright #dialog:not(.answer) .choices { max-height: 156px; } html.upright #dialog.answer .choices { max-height: 46vh; } html.upright #dialog:not(.answer, .offering) .row { flex-wrap: wrap; }
+html.upright #dialog .proofs { grid-template-columns: repeat(3, 1fr); } html.upright #dialog .says { max-height: 40vh; }
+html.upright.typing #dialog { padding-top: var(--see-top); padding-bottom: var(--see-low); } html.upright.typing #dialog .box { top: auto; bottom: auto; max-height: 100%; }
+html.upright #rise { top: var(--top); flex-wrap: wrap; gap: 4px 12px; }
+
+/* ---------------------------------------------------------------- 그림 한 장 (까만 화면 · 방 · 가방 · 필름 · 옥상 · 멍 맞추기): 폭에 꽉 차게, 글은 그 밑에 */
+html.upright #black { background-size: 100% var(--ph); background-position: 0 var(--py); background-repeat: no-repeat; }
+html.upright :is(#room, #bag, #film, #fit) { inset: var(--py) 0 auto; height: var(--ph); overflow: visible; } html.upright #roof { inset: var(--top) auto auto var(--pan, 0px); width: var(--sw); height: var(--sh); }
+html.upright :is(#bag, #film, #fit, #roof)::before { content: ''; position: absolute; z-index: -1; inset: -100vh -200vw; background: inherit; }
+html.upright #room .foot { top: calc(100% + 14px); bottom: auto; background: none; padding: 0 16px; } html.upright #room .foot button { min-height: 42px; }
+html.upright :is(#bag, #film, #fit) p { top: calc(100% + 6px); bottom: auto; padding: 12px 20px; background: none; } html.upright #bag p { background: none; }
+html.upright #roof p { left: calc(-1 * var(--pan, 0px)); right: auto; width: var(--vw); top: 100%; bottom: auto; padding: 14px 20px; background: none; }
+html.upright #roof .count { left: calc(14px - var(--pan, 0px)); }
+
+html.upright #fit { inset: var(--py) auto auto calc(var(--vw) * -.125); width: calc(var(--vw) * 1.25); height: calc(var(--ph) * 1.25); } html.upright #fit p { left: calc(var(--vw) * .125); right: auto; width: var(--vw); }
+html.upright :is(#fit, #roof) .acts { position: fixed; } html.upright #roof .acts { left: auto; right: 0; width: auto; top: var(--st); } html.upright #fit .acts { top: auto; right: auto; left: 12px; bottom: calc(34px + var(--sb)); gap: 8px; }
+
+/* ---------------------------------------------------------------- 첫 화면들: 그림은 폭을 넘치게 키워 제목이 있는 왼쪽을 보이고, 고를 것은 그 밑에 */
+html.upright #stage { --big: min(calc(var(--vw, 100vw) * 1.2), 56vh); }
+html.upright #home canvas { inset: auto; left: 0; top: calc(var(--st) + 2vh); width: calc(var(--big) * 16 / 9); height: var(--big); max-width: none; } html.upright #home .lang canvas { inset: 0 auto auto 0; width: auto; height: auto; } html.upright #home .menu { left: 20px; bottom: calc(56px + var(--sb)); }
+html.upright #home .lang { left: auto; right: 12px; top: calc(var(--st) + 10px); } html.upright #home .ai-note { left: 12px; right: 12px; bottom: calc(10px + var(--sb)); text-align: center; }
+html.upright :is(#title, #vtitle, #wtitle, #news) { inset: calc(var(--st) + 3vh) auto auto 0; width: calc(var(--big) * 16 / 9); height: var(--big); overflow: visible; } html.upright :is(#title, #vtitle, #wtitle, #news)::before { content: ''; position: absolute; z-index: -1; inset: -100vh -200vw; background: inherit; }
+html.upright :is(#title, #vtitle, #wtitle) .menu { position: fixed; left: 20px; bottom: calc(44px + var(--sb)); } html.upright :is(#title, #vtitle, #wtitle) .sub { left: 20px; max-width: calc(var(--vw) - 40px); word-break: keep-all; line-height: 1.4; }
+html.upright #title .en { left: 20px; font-size: 9px; letter-spacing: 3px; } html.upright #title .ticker { position: fixed; height: 20px; line-height: 20px; } html.upright #title .engine { position: fixed; bottom: 26px; }
+html.upright #news { --u: calc(var(--big) / 360); } html.upright #news .ch { display: none; } html.upright #news :is(.low, .flash) { right: auto; width: var(--vw); } html.upright #news .bug { padding: 0 12px; } html.upright #news :is(.head, .bug) { font-size: 17px; } html.upright #news .head { padding: 0 8px; }
+/* 사건 고르기: 고른 그림이 가운데로 온다 (--slide = 그 그림의 가운데, js/ui/cases.js) */
+html.upright #cases { overflow: hidden; } html.upright #cases :is(canvas, .cards) { position: absolute; inset: auto; top: calc(var(--st) + 20px); width: calc(var(--big) * 16 / 9); height: var(--big); max-width: none; left: clamp(calc(var(--vw) - var(--big) * 16 / 9), calc(var(--vw) / 2 - var(--slide, .3) * var(--big) * 16 / 9), 0px); }
+html.upright #cases h2 { left: 16px; top: calc(var(--st) + 12px); } html.upright #cases .back { left: auto; right: 8px; top: calc(var(--st) + 4px); min-height: 40px; padding: 0 8px; font: var(--b) / 1 var(--font); } html.upright #cases .keys { display: none; }
+html.upright #cases .about { left: 16px; right: 16px; top: calc(var(--st) + 32px + var(--big) * .61); bottom: calc(66px + var(--sb)); display: block; } html.upright #cases dl { margin-top: 10px; row-gap: 4px; column-gap: 12px; } html.upright #cases .acts { left: 16px; bottom: calc(14px + var(--sb)); } html.upright #cases .acts button { min-height: 44px; }

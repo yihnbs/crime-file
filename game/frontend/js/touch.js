@@ -1,21 +1,21 @@
 // 휴대폰과 태블릿. 손가락으로 쓰는 기기인지, 화면이 얼마나 작은지, 자판이 어디까지 올라왔는지를 <html> 에 적어 준다. 모양은 css/touch.css, 손가락 단추는 js/ui/pad.js.
 //  touch   손가락으로 쓰는 기기. 컴퓨터에서는 안 붙어서 아무것도 안 바뀐다 (주소 끝에 ?touch=1 · ?touch=0 을 붙이면 컴퓨터에서도 켜고 끌 수 있다)
 //  phone   도트 한 칸이 아주 작은 화면. 글씨와 단추를 도트 칸이 아니라 손가락과 눈에 맞춘다
-//  upright 휴대폰을 세워 들었다 · typing 글을 치는 중 · keyed 진짜 자판의 방향키를 썼다
+//  upright 휴대폰을 세워 들었다 (모양은 css/upright.css, 장면이 나를 따라오는 것은 js/ui/upright.js) · typing 글을 치는 중 · keyed 진짜 자판의 방향키를 썼다
 //  --vw --vh 화면 크기 · --see-top --see-low 글을 치는 동안 자판에 안 가린 자리 (무대의 위끝 · 아래끝에서 잰다)
 const want = new URLSearchParams(location.search).get('touch');
 export const TOUCH = want ? want === '1' : matchMedia('(pointer: coarse)').matches;
 const root = document.documentElement; const see = window.visualViewport;
 export const isPhone = () => root.classList.contains('phone');
+export const isUpright = () => root.classList.contains('upright');
 
 // ------------------------------------------------------------------ 전체 화면
 /** 아이폰의 사파리는 웹 페이지의 전체 화면을 안 받아 준다. 대신 홈 화면에 추가하면 앱처럼 열린다 (manifest.json) */
 export const canFull = !!(document.fullscreenEnabled && root.requestFullscreen);
 export const asApp = navigator.standalone === true || matchMedia('(display-mode: fullscreen), (display-mode: standalone)').matches;
-/** 전체 화면으로 바꾸고 가로로 붙들어 둔다. 못 하는 브라우저에서는 그대로 둔다 */
+/** 전체 화면으로 바꾼다. 못 하는 브라우저에서는 그대로 둔다. 가로로 붙들어 두지 않는다: 세워서도 눕혀서도 한다 */
 export async function goFull() {
   if (canFull && !document.fullscreenElement) await root.requestFullscreen({ navigationUI: 'hide' });
-  if (TOUCH) await screen.orientation?.lock?.('landscape').catch(() => {});
 }
 
 if (TOUCH) {
@@ -25,7 +25,7 @@ if (TOUCH) {
     const w = document.body.clientWidth; const h = document.body.clientHeight;
     if (!(field && w === W && h < H)) {                                 // 자판이 화면을 줄이는 브라우저에서도 치는 동안 무대는 그대로 둔다
       W = w; H = h; root.style.setProperty('--vw', `${W}px`); root.style.setProperty('--vh', `${H}px`);
-      const short = Math.min(W, H); const long = Math.max(W, H); root.classList.toggle('phone', Math.min(long, short * 16 / 9) / 640 < 1.25); root.classList.toggle('upright', H > W && W < 600);
+      const short = Math.min(W, H); const long = Math.max(W, H); const up = H > W && W < 600; root.classList.toggle('phone', up || Math.min(long, short * 16 / 9) / 640 < 1.25); root.classList.toggle('upright', up);
     }
     spot();
   }

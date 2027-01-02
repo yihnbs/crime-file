@@ -63,8 +63,6 @@ if (TOUCH) {
     if (press()) e.stopPropagation();
   }, true);
 
-  // ---------------------------------------------------------------- 세워 들었을 때, 처음 눌렀을 때
-  const tip = make('', `<i></i><p>${tr('turn.ask')}</p><small>${tr('turn.lock')}</small>`); tip.id = 'turn'; document.body.append(tip); const full = () => goFull().catch(() => {});
-  tip.onclick = full;
-  if (canFull && !asApp) addEventListener('click', () => { if (isPhone()) full(); }, { once: true, capture: true });
+  // ---------------------------------------------------------------- 처음 눌렀을 때: 전체 화면으로
+  if (canFull && !asApp) addEventListener('click', () => { if (isPhone()) goFull().catch(() => {}); }, { once: true, capture: true });
 }
