@@ -4139,14 +4139,45 @@
     },
     {
      "who": "",
-     "text": "한 시간도 안 지났다. 벌써 여기저기서 그 얘기가 들린다."
+     "text": "한 시간도 안 지났다. 벌써 여기저기서 그 얘기가 들린다.",
+     "when": {
+      "flag": "rumor_script"
+     }
     },
     {
-     "rows": "rumor"
+     "rows": "rumor",
+     "when": {
+      "flag": "rumor_script"
+     }
     },
     {
      "who": "",
-     "text": "나는 분명히 「{rumor}」 하고 말했다. 그런데 한 바퀴를 돌고 나니까 딴 얘기가 됐다."
+     "text": "모르는 척하고 마을을 좀 걷자. 가까이 가면 무슨 말을 하는지 들릴 것이다.",
+     "when": {
+      "flag": "gossip"
+     }
+    },
+    {
+     "gossip": true,
+     "when": {
+      "flag": "gossip"
+     }
+    },
+    {
+     "who": "",
+     "text": "얘기가 여기서 멈추나 싶었다. 그런데 회관에 가 보니, 다들 벌써 알고 있었다.",
+     "when": {
+      "flag": "rumor_kept"
+     }
+    },
+    {
+     "who": "",
+     "text": "나는 분명히 「{rumor}」 하고 말했다. 그런데 한 바퀴를 돌고 나니까 딴 얘기가 됐다.",
+     "when": {
+      "not": {
+       "flag": "rumor_kept"
+      }
+     }
     }
    ]
   },

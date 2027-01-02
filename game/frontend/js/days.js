@@ -18,6 +18,7 @@ import { laptop } from './ui/laptop.js';
 import { chatExtra, noRisers, write } from './ui/dialog.js';
 import { dress } from './village/places.js';
 import { openBag } from './village/bag.js';
+import { gossip } from './village/gossip.js';
 import { hanging, hung, scenery } from './village/show.js';
 import { pointAt } from './village/room.js';
 import { tellClues } from './ui/fx.js';
@@ -71,6 +72,7 @@ async function scene(b, first) {
     const { lines, ask, pic } = first ?? await api.beat(); first = null; if (where === 'dark') scenery(pic ?? '');
     await tell(lines);
     if (!ask) break;
+    if (ask.gossip) { await gossip(ask); continue; }
     if ('pic' in ask) scenery(ask.pic);
     if ('write' in ask) { const r = await api.answer(ask.at, await write({ id: ask.id === 'me' ? 'sodam' : ask.id, name: ask.who, face: ask.face, text: ask.text, label: ask.write, max: ask.max, wait: ask.wait, rise: ask.rise, book: (ask.rise || ask.book) && (() => leafThrough(ask.book)) })); if (r.ok === false) { sfx.deny(); await tell(r.lines); } continue; }
     if (ask.look) { await look({ ...ask, beat: b.id }); if (now().id !== b.id) { closeDialog(); return; } continue; }      // 고른 것이 곁길로 데려갔다

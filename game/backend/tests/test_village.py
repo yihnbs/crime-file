@@ -7,6 +7,7 @@ from types import SimpleNamespace as NS
 import pytest
 from fastapi.testclient import TestClient
 
+from app.llm import LLMError
 from app import days, dig, jian, rumor, village_minds
 from app.content import load_village
 from app.state import GameState, Store, Testimony, new_state
@@ -1013,39 +1014,84 @@ def fresh(day):
 
 
 class Gossip:
-    def __init__(self, out):
-        self.out = out
+    """사람마다 정해 둔 것을 그대로 부른다. 오류를 넣으면 그 차례에 끊긴다"""
+    def __init__(self, *turns):
+        self.turns, self.seen = list(turns), []
 
-    def say(self, system, prompt, wait):
-        if isinstance(self.out, Exception):
-            raise self.out
-        return self.out
+    def investigate(self, system, brief, tools, use, done, turns, last, nudge=None, until=None, watch=None):
+        t = self.turns.pop(0)
+        self.seen.append((system, brief, tools[-1]["input_schema"]["properties"]))
+        if isinstance(t, Exception):
+            raise t
+        for args in t if isinstance(t, list) else [t]:
+            use("decide", {"why": "그냥", "choice": "전한다", "to": "소담", "line": "", "kind": "다른 말"} | args)
+            watch(None, 0)
+        if not done():
+            raise LLMError("x")
 
 
-def spread(text, out="", to="gapsu", live=True):
+HEALTH = NS(on=True, ok=lambda: None)
+
+
+def spread(text, *turns, to="gapsu", live=True):
     s = fresh(3)
     s.flags.update(rumor_to=to, wrote={"rumor": text} if text else {})
-    rumor.spread(s, Gossip(out), NS(on=live, ok=lambda: None))
-    return s
+    llm = Gossip(*turns)
+    rumor.spread(s, llm, NS(on=live, ok=lambda: None))
+    return s, llm
 
 
 @pytest.mark.parametrize("text,kind", [("편지가 나왔대요", "thing"), ("누가 찾아온대요", "body"), ("노란 걸 주웠어요", "thing"), ("밤에 사람을 봤어요", "body"), ("배고파요", "other"), ("", "body")])
 def test_a_rumor_is_sorted_and_always_spreads(text, kind):
-    s = spread(text, live=False)
+    s, _ = spread(text, live=False)
     assert s.flags["rumor_is"] == kind and [r["who"] for r in s.flags["rows"]["rumor"]] == ["gapsu", "malsuk", "suncheol"]
-    assert s.flags["wrote"]["rumor_last"] == s.flags["rows"]["rumor"][-1]["text"] and not s.flags.get("ai_calls")
+    assert s.flags["wrote"]["rumor_last"] == s.flags["rows"]["rumor"][-1]["text"] and not s.flags.get("ai_calls") and "gossip" not in s.flags
 
 
-def test_ai_bends_the_rumor_but_not_past_the_rules():
-    good = "다른 말\n소담이가 배고프대!\n소담이가 밥을 세 그릇 먹는대.\n소담이네 집이 밥집이라던데."
-    assert spread("배고파요", good).flags["wrote"]["rumor_last"] == "소담이네 집이 밥집이라던데."
-    for bad in ("다른 말\n한 줄뿐", good.replace("밥집이라던데", "선희가 범인이라던데"), OSError("끊김")):
-        s = spread("배고파요", bad)
-        assert s.flags["wrote"]["rumor_last"] == RUMOR["lines"]["other"][-1] and s.flags["ai_calls"] == 1
+def test_each_villager_decides_where_the_rumor_goes():
+    s, llm = spread("배고파요", {"to": "은찬", "line": "소담이가 배고프대!", "kind": "물건"}, {"to": "말숙", "line": "밥을 세 그릇 먹는대요."}, {"to": "소담", "line": "소담아, 밥집 차린다며?"})
+    got = [rumor.hop(s, n, llm, HEALTH) for n in range(4)]
+    assert [(r["who"], r["to"], r["over"]) for r in got[:3]] == [("gapsu", "eunchan", False), ("eunchan", "malsuk", False), ("malsuk", "me", True)] and got[3] == got[2]
+    assert s.flags["wrote"]["rumor_last"] == "소담아, 밥집 차린다며?" and s.flags["rumor_is"] == "thing" and "rumor_kept" not in s.flags
+    (_, first, a), (_, second, b), (_, _, c) = llm.seen
+    assert "배고파요" in first and "갑수에게서" in second and "소담이가 배고프대!" in second and "배고파요" not in second
+    assert "소담" not in a["to"]["enum"] and "갑수" not in b["to"]["enum"] and set(c["to"]["enum"]) == {"순철", "정식", "소담"}      # 이미 전한 사람에게는 안 돌아간다
+    assert rumor.hop(s, 0, llm, HEALTH) == got[0]                     # 다시 물어도 같은 소문이다
+
+
+def test_a_rumor_can_stop_with_someone_who_keeps_it():
+    s, llm = spread("배고파요", {"to": "순철", "line": "배고프대!"}, {"choice": "혼자 안다"})
+    assert rumor.hop(s, 1, llm, HEALTH)["keep"] and s.flags["rumor_kept"] and s.flags["wrote"]["rumor_last"] == "배고프대!"
+    s, llm = spread("배고파요", {"to": "순철", "line": "배고프대!"}, OSError("끊김"))
+    assert rumor.hop(s, 1, llm, HEALTH)["over"]                       # 도중에 끊겨도 이야기는 이어진다
+
+
+def test_a_rumor_never_says_what_it_must_not():
+    bad = {"to": "순철", "line": "선희가 범인이래!"}
+    s, _ = spread("배고파요", [bad, bad | {"line": "배고프대!"}])
+    assert s.flags["gossip"]["log"][0]["line"] == "배고프대!"
+    for turn in ([bad, bad], OSError("끊김")):
+        s, _ = spread("배고파요", turn)
+        assert "gossip" not in s.flags and s.flags["rumor_script"] and s.flags["wrote"]["rumor_last"] == RUMOR["lines"]["other"][-1]
+
+
+def test_i_walk_around_while_the_rumor_goes():
+    s, llm = spread("배고파요", {"to": "은찬", "line": "배고프대!"}, {"choice": "혼자 안다"})
+    b = next(b for b in V.days["beats"] if b["id"] == "v3_rumor")
+    s.beat, s.at = "v3_rumor", next(i for i, l in enumerate(b["lines"]) if "write" in l) + 1
+    ask = days.question(V, s, days.play(V, s)[1])
+    assert ask == {"at": s.at, "gossip": True} and days.answer(V, s, ask["at"], 0)["hop"] == 0
+    assert days.answer(V, s, ask["at"], 1)["hop"] == 1 and rumor.hop(s, 1, llm, HEALTH)["keep"]
+    for wrong in (9, -1, "x"):
+        with pytest.raises(KeyError):
+            days.answer(V, s, ask["at"], wrong)
+    assert days.answer(V, s, ask["at"], "end")["ok"]
+    rows, ask = days.play(V, s)
+    assert ask is None and [r["text"][:6] for r in rows] == ["얘기가 여기서"[:6]]
 
 
 def test_i_stop_myself_from_saying_police():
-    s = spread("경찰에 신고했어요")
+    s, _ = spread("경찰에 신고했어요", live=False)
     assert s.flags["rumor_held"] and s.flags["wrote"]["rumor"] == RUMOR["blank"]
 
 

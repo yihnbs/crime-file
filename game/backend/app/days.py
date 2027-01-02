@@ -342,7 +342,7 @@ def play(content: Content, s: GameState) -> tuple[list[dict], dict | None]:
         s.chose = None
     while s.at < len(b["lines"]):
         l = b["lines"][s.at]
-        stop = _choices(l) or "write" in l
+        stop = _choices(l) or "write" in l or "gossip" in l
         if stop and holds(l.get("when"), s):
             return rows, l
         rows += run(content, s, [l]) if not stop else []
@@ -403,6 +403,8 @@ def question(content: Content, s: GameState, l: dict | None) -> dict | None:
         return None
     if "write" in l:
         return _line(content, s, l) | {"at": s.at, "write": l["label"], "max": l.get("max", WRITE_MAX)} | {k: l[k] for k in ("wait", "book") if k in l} | ({"rise": True} if l.get("rise") else {})      # label: 빈칸에 옅게 깔리는 안내 글
+    if "gossip" in l:                                        # 마을 사람들이 소문을 전하는 동안 걸어 다닌다 (rumor.py)
+        return {"at": s.at, "gossip": True}
     if "look" in l:
         seen = _looked(s, s.at)
         return _line(content, s, l) | {"at": s.at, **{k: l[k] for k in ("bag", "also", "inside") if k in l}, "look": [
@@ -425,6 +427,14 @@ def answer(content: Content, s: GameState, i: int, pick) -> dict:
             return {"ok": False, "lines": run(content, s, l["wrong"])}
         s.at, s.chose, s.miss = i + 1, None, 0
         return {"ok": True, "lines": []} | {k: True for k in ("spread", "rise", "after") if l.get(k)}      # 친 말로 일이 벌어진다: 소문(rumor.py), 저녁상과 다음 날 인사(rise.py)
+    if "gossip" in l:
+        log = s.flags["gossip"]["log"]
+        if isinstance(pick, int) and 0 <= pick <= len(log):
+            return {"ok": False, "lines": [], "hop": pick}
+        if pick != "end":
+            raise KeyError(pick)
+        s.at, s.chose, s.miss = i + 1, None, 0
+        return {"ok": True, "lines": []}
     if "look" in l:
         return _look(content, s, l, i, pick)
     if pick == "slip":                                       # 말실수를 짚는다. 이것만으로는 안 깨진다

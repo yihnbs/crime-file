@@ -771,7 +771,9 @@ def create_app(content: Content | None = None, store: Store | None = None, memor
             was = s.beat
             out = days.answer(now(s), s, req.at, req.pick)
             if out.pop("spread", None):                 # 소문이 퍼진다 (rumor.py)
-                rumor.spread(s, llm, health)
+                rumor.spread(s, llm, health, first, trace)
+            if "hop" in out:                            # 소문을 쥔 사람이 어떻게 할지 정한다
+                out["hop"] = rumor.hop(s, out["hop"], llm, health, first, trace)
             if was == "v4_where":                       # 마지막 저녁상: 여섯 사람이 저마다 일어설지 정한다 (rise.py)
                 rise.open_(s, llm, health)
             if out.pop("rise", None):

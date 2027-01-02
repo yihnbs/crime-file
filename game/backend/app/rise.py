@@ -23,8 +23,8 @@ LOOKS, TURNS = 2, 4                  # 한 사람이 몇 번까지 살피나, AI
 _text = {"type": "string"}
 
 
-def _tool(name: str, props: dict) -> dict:
-    return {"name": name, "strict": True, "description": book()["tools"][name], "input_schema": {"type": "object", "properties": props, "required": list(props), "additionalProperties": False}}
+def _tool(name: str, props: dict, text: str = "") -> dict:
+    return {"name": name, "strict": True, "description": text or book()["tools"][name], "input_schema": {"type": "object", "properties": props, "required": list(props), "additionalProperties": False}}
 
 
 def _tools() -> list[dict]:
@@ -153,12 +153,12 @@ def _each(jobs: list, run) -> list:
         return list(pool.map(one, [copy_context() for _ in jobs], jobs))
 
 
-def _trace(path, s: GameState, npc: str, text: str, got: dict, model) -> None:
+def _trace(path, s: GameState, npc: str, text: str, got: dict, model, word: str = "", action: str = "rise") -> None:
     """AI 생각 과정 화면(app/mind.py)이 읽는 기록에 한 줄"""
     steps = [x if x["tool"] != "decide" else x | {"tool": "reply", "input": {"line": got["line"], "thought": got["why"]}} for x in got["steps"]]
-    word = {v: k for k, v in book()["choices"].items()}[got["mood"]]
+    word = word or {v: k for k, v in book()["choices"].items()}[got["mood"]]
     row = {"at": time.strftime("%Y-%m-%d %H:%M:%S"), "sid": s.sid, "lang": now.get(), "day": s.day, "npc": npc, "name": read("village/minds")["people"][npc]["name"], "asked": text, "truth": {"lie": False}, "steps": steps, "caught": [],
-           "line": f"[{word}] {got['line']}", "action": "rise", "why": got["why"], "model": model, "ai_calls": got["calls"], "tokens": {}, "cost": None, "sec": got["sec"]}
+           "line": f"[{word}] {got['line']}", "action": action, "why": got["why"], "model": model, "ai_calls": got["calls"], "tokens": {}, "cost": None, "sec": got["sec"]}
     try:
         with path.open("a", encoding="utf-8") as f:
             f.write(json.dumps(row, ensure_ascii=False) + "\n")

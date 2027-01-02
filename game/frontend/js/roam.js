@@ -20,7 +20,7 @@ export class Roam {
   step(dt, busy) {
     const me = this.w.me; this.folk = this.folk.filter((f) => !f.lent || f.led || this.call?.f === f);
     for (const f of this.folk) {
-      const { n } = f; if (f.go) { this.march(f, dt); continue; } if (this.call?.f === f) { this.come(dt); continue; }
+      const { n } = f; if (f.go) { this.march(f, dt); continue; } if (f.chat) continue; if (this.call?.f === f) { this.come(dt); continue; }
       if (!busy && n.tail?.()) { this.trail(f, dt); continue; }
       if (f.led && !busy) { f.path ??= route((x, y) => (f.lent || f.back ? this.shut(n, x, y) : blocked(this.w.blocks, x, y)), n, f.home); if (!f.path.length || Math.hypot(n.x - f.home.x, n.y - f.home.y) < 4) { f.led = false; this.still(f); n.row = f.back ? f.home.row : 'down'; if (f.back) { n.flip = f.home.flip; f.back = false; } } else if (this.walk(f, dt, 24) && !f.back) f.led = false; continue; }
       if (busy) { this.still(f); f.wait = Math.max(f.wait, LINGER); continue; }
@@ -96,6 +96,15 @@ export class Roam {
     const all = Object.entries(to).map(([id, [x, y, who]]) => { const f = this.folk.find((o) => o.n.id === id); if (!f) return null; const path = route((u, v) => blocked(this.w.blocks, u, v), f.n, { x, y }); return new Promise((done) => { f.go = { x, y, who, path, left: 5, done }; }); });
     return Promise.all(all);
   }
+  /** 이 사람이 저 사람을 찾아가 마주 선다. 저 사람은 그 자리에서 기다리고, 얘기가 끝나면 part 로 놓아준다. 그러면 저마다 있던 데로 걸어 돌아간다 */
+  visit(id, to) {
+    const [f, g] = [id, to].map((k) => this.folk.find((o) => o.n.id === k)); for (const o of [f, g]) { this.still(o); o.chat = true; o.led = false; }
+    const path = this.meet(f.n, g.n) ?? []; const [x, y] = path.at(-1) ?? [f.n.x, f.n.y]; let long = 0; path.reduce((p, q) => { long += Math.hypot(q[0] - p[0], q[1] - p[1]); return q; }, [f.n.x, f.n.y]);
+    return new Promise((done) => { f.go = { x, y, who: to, path, left: long / 46 + 1, done }; });
+  }
+  part(...ids) { for (const f of this.folk) if (ids.includes(f.n.id)) { f.chat = false; f.home = { ...f.base }; f.led = true; } }
+  /** 한자리에 있던 사람들도 둘레를 서성이게 한다 */
+  loose(on) { for (const f of this.folk) { f.range = on ? 26 : ROAM[f.n.id] ?? 0; f.chat = false; f.base = { ...f.home }; } }
   march(f, dt) {
     const { n, go } = f; go.left -= dt; let step = 46 * dt;
     while (step > 0 && go.path.length) { const [x, y] = go.path[0]; const dx = x - n.x; const dy = y - n.y; const far = Math.hypot(dx, dy); if (far <= step) { n.x = x; n.y = y; step -= far; go.path.shift(); continue; }
@@ -106,8 +115,8 @@ export class Roam {
   }
 
   /** 나와 마주 설 자리와 거기까지의 길. 가구를 돌아 내 바로 옆까지 온다. 다른 사람은 비켜 가고, 길목이 막혔으면 옆을 비집고 지난다 */
-  meet(n) {
-    const me = this.w.me; const wall = (x, y) => blocked(this.w.blocks, x, y); const on = (o, x, y, a, b) => Math.abs(o.x - x) < a && Math.abs(o.y - y) < b;
+  meet(n, me = this.w.me) {
+    const wall = (x, y) => blocked(this.w.blocks, x, y); const on = (o, x, y, a, b) => Math.abs(o.x - x) < a && Math.abs(o.y - y) < b;
     const others = this.w.people.filter((o) => o !== n && o !== me); const seats = [];
     for (const r of [20, 24, 17]) for (let a = 0; a < 16; a++) {      // 옆자리가 먼저다. 앞뒤로 서면 둘이 겹쳐 보인다
       const x = Math.round(me.x + Math.cos(a * 0.3927) * r); const y = Math.round(me.y + Math.sin(a * 0.3927) * r * 0.8);

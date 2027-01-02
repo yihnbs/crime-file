@@ -116,6 +116,12 @@ function close() {
   view()?.release?.(); calm();             // 다가갔던 카메라와 조명은 대화창이 닫히면 늘 제자리로
 }
 
+/** 걸어 다니면서 엿듣는 한마디 {id, name, text}. 나는 멈추지 않고, 넘길 것도 없다. null 이면 걷는다 */
+export function overhear(l) {
+  typing?.(); el.classList.toggle('hidden', !l); if (!l) { setPortrait(null); return; }
+  talkEl.classList.add('hidden'); nextEl.classList.add('hidden'); nameEl.textContent = l.name; lineTag(null); setPortrait(`${l.id}_normal`); type(l.text, l.id);
+}
+
 // ------------------------------------------------------------------ 도입부 건너뛰기
 let skip = null;        // 도입부가 아니면 null, 도입부면 false, 건너뛰기를 눌렀으면 true
 export const skipped = () => skip === true;

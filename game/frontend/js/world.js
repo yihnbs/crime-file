@@ -147,6 +147,7 @@ export class World {
 
   /** 이 장소에서 말 걸거나 조사하거나 나갈 수 있는 것 전부 {kind, id, label, x, y, r(닿는 거리)} */
   things() {
+    if (this.mute) return [];      // 소문이 도는 동안은 걷기만 한다 (js/village/gossip.js)
     const P = this.place; return [...this.cast.filter((n) => n.r).map((n) => ({ kind: n.kind, id: n.id, label: talkLabel(n.id), x: n.x, y: n.y, r: n.r })),
       ...P.spots.map((s) => ({ kind: 'spot', id: s.id, enter: s.enter, label: s.enter ? s.label : tr(seen(s.id) ? 'world.again' : 'world.look', s.label), x: s.x, y: s.y, r: s.r + REACH })), ...P.exits.map((e) => ({ kind: 'exit', id: e.to, label: e.label, x: e.x, y: e.y, r: e.r }))];
   }
@@ -201,7 +202,7 @@ export class World {
       const [x, y] = v.where(t); promptEl.style.left = `${Math.max(0.12, Math.min(0.88, x)) * 100}%`; promptEl.style.top = `${y * 100}%`;
     }
     const person = t && (t.kind === 'npc' || t.kind === 'extra'); aimEl.classList.toggle('hidden', !person); promptEl.classList.toggle('over', t?.kind === 'npc'); if (person) place(aimEl, v.bounds(t));
-    const quiet = off ? [] : this.cast.filter((n) => n.r && (who(n.id)?.call || !who(n.id)?.met) && n.id !== t?.id); while (marks.children.length < quiet.length) marks.append(document.createElement('i')); while (marks.children.length > quiet.length) marks.lastChild.remove();
+    const quiet = off ? [] : this.cast.filter((n) => this.mute ? n.mutter : n.r && (who(n.id)?.call || !who(n.id)?.met) && n.id !== t?.id); while (marks.children.length < quiet.length) marks.append(document.createElement('i')); while (marks.children.length > quiet.length) marks.lastChild.remove();
     quiet.forEach((n, i) => { const [x0, y0, x1] = v.bounds(n); marks.children[i].style.left = `${((x0 + x1) / 2) * 100}%`; marks.children[i].style.top = `${y0 * 100}%`; marks.children[i].className = `${n.kind === 'npc' ? 'over' : ''}${who(n.id)?.call ? ' call' : ''}`; });      // call: 물어볼 것이 새로 생긴 사람
     // AI 가 붙은 사람 머리 위의 전구. 혼자 수사하는 동안(store.digging)은 빠르게 깜빡인다
     const smart = off ? [] : this.cast.filter((n) => n.kind === 'npc'); while (bulbs.children.length < smart.length) bulbs.append(document.createElement('i')); while (bulbs.children.length > smart.length) bulbs.lastChild.remove();
