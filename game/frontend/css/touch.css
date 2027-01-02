@@ -158,3 +158,6 @@ html.phone .opt, html.phone #options .help p { grid-template-columns: max(calc(1
 html.phone .opt .val { white-space: normal; text-align: left; } html.phone:not(:lang(ko)) #agents span, html.phone #stage[data-size=big] #agents span { display: none; } @media (max-width: 760px) { html.phone #stage[data-size=big] #options { --b: 15px; } html.phone #stage[data-size=big] #dialog:not(.answer, .offering) .row .btn { font-size: 14px; } html.phone #agents span { display: none; } html.phone #options :is(.list, .help):not(.hidden) { column-gap: 18px; } }
 /* 사건 고르기: 이름 옆에 사건의 갈래까지 들어가게 */
 html.phone #cases .case b, html.phone #cases .case.on b { font-size: 15px; } html.phone #cases .case.on b::before { margin-right: 4px; } html.phone #cases .case small { font-size: 12px; }
+/* 태블릿: 아래 띠의 글과 단추를 안 덮게 그 위로 올린다 */
+html.touch:not(.phone) #hands .pad { bottom: calc(20 * var(--u) + 14px); } html.touch:not(.phone) #hands :is(.act, .turn) { bottom: calc(20 * var(--u) + 20px); }
+html.touch:not(.phone) .rail .tools .btn { min-height: calc(20 * var(--u)); } html.touch:not(.phone) :is(#roof, #fit) .acts .btn { font: 20px / 1 var(--font); min-height: 48px; padding-inline: 16px; }
