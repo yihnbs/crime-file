@@ -94,3 +94,54 @@ html.phone #cases .acts { left: calc(var(--L) + max(16px, var(--sl))); bottom: 0
 html.phone #cases .back { left: calc(var(--L) + max(16px, var(--sl))); right: auto; top: 0; min-height: 38px; min-width: 56px; text-align: left; font: var(--b) / 1 var(--font); } html.phone #cases .keys { right: 3.1%; }
 html.phone #cases .case:not(.on, .soon) small { display: none; }
 html.phone.typing #lives { display: none !important; }
+
+/* 환경설정과 조작법: 두 줄로 나눠 한 화면에 넣고, 넘치면 민다 */
+html.phone #options { overflow-y: auto; align-content: start; justify-content: stretch; grid-template-columns: 100%; padding-top: 12px; padding-bottom: calc(12px + var(--sb)); scrollbar-width: none; }
+html.phone #options :is(.list, .help):not(.hidden) { display: block; width: 100%; columns: 2; column-gap: 36px; } html.phone #options :is(h3, .opt, p, .acts) { break-inside: avoid; } html.phone #options h3 { break-after: avoid; margin-top: 10px; }
+html.phone #options .ticket { display: block; margin-bottom: 0; } html.phone .opt { min-height: 36px; padding-block: 0; } html.phone .opt .bar { align-self: stretch; align-items: center; gap: 0; } html.phone .opt .bar i { width: 9px; height: 100%; background: linear-gradient(var(--blue) 0 0) center / 6px 10px no-repeat; } html.phone .opt .bar i.on { background: linear-gradient(var(--sky) 0 0) center / 6px 10px no-repeat; } html.phone .opt.cur .bar i.on { background: linear-gradient(var(--lamp) 0 0) center / 6px 10px no-repeat; }
+html.phone .opt:has(.bar) { grid-template-columns: calc(118 * var(--u)) 104px 1fr; } html.phone #options .acts { gap: 6px; margin-top: 6px; flex-wrap: wrap; } html.phone #options .help p { min-height: 32px; } html.touch #options .help kbd { display: inline !important; background: none; padding: 0; color: var(--sky); font: inherit; } html.touch #options kbd { box-shadow: none; }
+
+/* 저장 칸 · 지난 대화 · 메뉴 */
+html.phone #slots { overflow-y: auto; align-content: start; padding-top: 10px; padding-bottom: 10px; scrollbar-width: none; } html.phone #slots .list { width: min(620px, 100%); } html.phone #slots .ticket { margin-bottom: 4px; } html.phone .slot { height: 44px; } html.phone #slots .hint { display: none; } html.phone #slots .back { margin-top: 4px; }
+html.phone #log .page { width: 100%; height: 100%; padding: 8px 0; display: flex; flex-direction: column; align-items: flex-start; box-sizing: border-box; } html.phone #log .ticket { margin-bottom: 6px; } html.phone #log .rows { flex: 1; height: auto; min-height: 0; } html.phone #log .back { margin-top: 2px; }
+
+/* 수사 기록 */
+html.phone #records header { height: 42px; padding: 0 max(12px, var(--sr)) 0 max(12px, var(--sl)); } html.phone #records header button { min-height: 42px; line-height: 40px; padding: 0 8px; } html.phone #records .tabs { gap: 6px; } html.phone #records .tabs .on { box-shadow: inset 0 -3px 0 #ffdf94; }
+html.phone #records footer { display: none; } html.phone #records main { padding: 10px max(14px, var(--sr)) 6px max(14px, var(--sl)); gap: 16px; } html.phone #records .strip-row { height: 96px; padding: 0 var(--sr) 0 var(--sl); } html.phone #records .strip-row li { height: 88px; line-height: 1.15; } html.phone #records .strip-row canvas { height: 46px; width: 56px; } html.phone #records .strip-row .evi { width: 44px; height: 36px; padding: 5px 6px; } html.phone #records .flip { width: 40px; }
+html.phone #records .pic { width: 176px; height: 147px; } html.phone #records .big .pic { width: 276px; height: 230px; } html.phone #records .act { min-height: 38px; margin-top: 2px; } html.phone #records .heard .act { min-height: 34px; }
+html.phone #records main.folk { grid-template-rows: none; grid-auto-rows: max-content; overflow-y: auto; align-content: start; scrollbar-width: none; touch-action: pan-y; padding: 6px max(6px, var(--sr)) 6px max(6px, var(--sl)); } html.phone #records .folk small { line-height: 1.15; }
+html.phone #records .split { padding-left: var(--sl); } html.phone #records .says { overflow-y: auto; scrollbar-width: none; }
+
+/* 노트북 */
+html.phone #laptop .tabs { height: 36px; padding: 0 max(8px, var(--sr)) 0 max(8px, var(--sl)); } html.phone #laptop .tabs li { height: 32px; width: 132px; } html.phone #laptop .tabs ul { overflow-x: auto; scrollbar-width: none; } html.phone #laptop .tabs li { flex: none; } html.phone #laptop .tabs button { height: 34px; min-width: 40px; font: var(--b) / 1 var(--font); }
+html.phone #laptop .bar { height: 36px; padding: 0 max(8px, var(--sr)) 0 max(8px, var(--sl)); } html.phone #laptop .bar button { height: 36px; min-width: 40px; padding: 0 6px; }
+html.phone #laptop .find p { height: 40px; } html.phone #laptop .find .field { font: 16px / 1.2 var(--font); } html.phone #laptop .find button { min-width: 64px; } html.phone #laptop[data-page=home] .find { padding-top: 10px; width: 480px; } html.phone #laptop[data-page=home] .find b { font-size: 24px; margin-bottom: 6px; } html.phone #laptop .start { width: 480px; }
+html.phone #laptop nav a { padding: 6px 4px; } html.phone #laptop [data-doc]:not(li), html.phone #laptop .words li, html.phone #laptop [data-again]:not(li) { min-height: 34px; align-items: center; } html.phone #laptop .hits li { padding-block: 7px; } html.phone #laptop .kw { padding: 5px 0; } html.phone #laptop .known .kw { padding: 5px 2px; } html.phone #laptop .warrant { min-height: 40px; }
+html.phone #laptop .web { padding-left: var(--sl); padding-right: var(--sr); }
+html.phone.typing #laptop { top: var(--see-top); padding-bottom: var(--see-low); } html.phone.typing #laptop :is(.tabs, .bar) { display: none; } html.phone.typing #laptop[data-page=home] .find b { display: none; } html.phone.typing #laptop .find { padding-top: 8px !important; }
+
+/* 기억 수첩 */
+html.phone #wbook { padding: 6px max(14px, var(--sr)) 8px max(14px, var(--sl)); gap: 6px; } html.phone #wbook .top .btn { font: var(--b) / 1 var(--font); } html.phone #wbook .strip8 { padding: 5px 0; } html.phone #wbook .frame img, html.phone #wbook .none i { aspect-ratio: 2 / 1; }
+html.phone #wbook .low { --b: 15px; --s: 12px; --t: 15px; gap: 18px; grid-template-columns: 1fr 1.6fr; } html.phone #stage[data-size=small] #wbook .low { --b: 13px; --t: 13px; --s: 11px; } html.phone #stage[data-size=big] #wbook .low { --b: 17px; --t: 17px; --s: 13px; } html.phone #wbook .tabs { margin-bottom: 0; } html.phone #wbook .thing { padding-block: 9px; } html.phone #wbook .things.more { mask-image: none; }
+
+/* 떠올리기 */
+html.phone #recall .acts { bottom: calc(6px + var(--sb)); gap: 12px; } html.phone #recall .acts .btn, html.phone :is(#roof, #fit) .acts .btn { font: var(--b) / 1 var(--font); min-height: 42px; padding: 0 14px; background: rgba(10, 15, 36, .72); } html.phone #recall .lead { top: 38px; } html.phone #recall .pieces .btn { min-height: 38px; }
+html.phone.typing #recall .acts { bottom: calc(var(--see-low) + 4px); } html.phone.typing #recall .lead { top: calc(var(--see-top) + 4px); } html.phone.typing #recall :is(canvas) { transform: translateY(var(--up, 0px)); } html.phone.typing #recall .field { transform: translateY(var(--up, 0px)); } html.phone.typing #recall :is(.pieces, .say) { visibility: hidden; }
+html.phone :is(#roof, #fit) .acts { right: calc(var(--L) + max(10px, var(--sr))); top: 8px; } html.phone #roof .count { left: calc(var(--L) + max(14px, var(--sl))); } html.phone :is(#film, #roof, #fit) p { padding: 10px 60px 14px; line-height: 1.5; }
+html.phone #recall { padding: 0; } html.phone #recall canvas { left: calc(-1 * var(--L)); width: 100cqw; } html.phone #recall .field { left: calc(100 * var(--u) - var(--L)); } html.phone #recall .pieces { left: max(20px, var(--sl)); right: max(20px, var(--sr)); gap: 0 18px; }
+html.phone.typing #recall { --up: calc((var(--see-top) - var(--see-low)) / 2 + 30 * var(--u)); }
+
+/* 추리 보드: 나무 틀을 걷고 판을 화면 끝까지. 오른쪽은 고른 카드를 크게 적는 종이 */
+html.phone #notebook { padding: 0; } html.phone #notebook :is(.rim, .foot) { display: none; } html.phone #notebook .view { left: 0; right: calc(212px + var(--sr)); top: 38px; bottom: 0; }
+html.phone #notebook .read { right: 0; top: 38px; bottom: 0; width: calc(212px + var(--sr)); padding: 8px calc(10px + var(--sr)) 8px 26px; overflow-y: auto; scrollbar-width: none; pointer-events: auto; line-height: 20px; background: linear-gradient(#c96b6b 0 0) 18px 0 / 1px 100% no-repeat, #f3eedd; } html.phone #notebook .read ul, html.phone #notebook .read li { line-height: 20px; }
+html.phone #notebook .in { max-height: 222px; } html.phone #notebook .reader { gap: 8px; }
+html.phone #notebook .head { height: 38px; left: max(12px, var(--sl)); right: max(4px, var(--sr)); } html.phone #notebook .head .btn { min-height: 36px; font: var(--b) / 1 var(--font); } 
+html.phone #notebook .reader .acts .btn { min-height: 42px; padding: 0 14px; font: var(--b) / 1 var(--font); }
+html.phone .pick-one { padding-block: 8px; }
+
+/* 저장 칸의 줄: 칸 하나와 「지우기」 */
+html.touch #slots .line { display: flex; align-items: stretch; border-bottom: 1px solid var(--blue); } html.touch #slots .line .slot { flex: 1; min-width: 0; border-bottom: 0; } html.touch #slots .wipe { flex: none; min-width: 64px; justify-content: center; font: var(--s) / 1 var(--font-small); color: var(--slate); } html.touch #slots .wipe.cur { color: var(--red); }
+html.phone #pause { overflow-y: auto; } html.phone #pause .list { gap: 0; } html.phone #pause .ticket { margin-bottom: 4px; } html.phone #pause .btn { min-width: 220px; justify-content: flex-start; }
+html.phone #laptop { padding-left: 0; padding-right: 0; } html.phone #laptop[data-page=search] .find b { width: 84px; } html.phone #laptop[data-page=search] .find p { flex: 1; width: auto; max-width: 460px; }
+html.phone #records dl { grid-template-columns: 84px 1fr; } html.phone #records .txt > .act { position: sticky; bottom: 0; width: 100%; text-align: left; background: #0a0f24; } html.phone #records .big .act { position: static; }
+html.phone #records .folk section { min-height: 92px; box-sizing: border-box; overflow: visible; }

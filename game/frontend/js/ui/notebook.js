@@ -15,6 +15,7 @@ import { toast } from './fx.js';
 import { cork, frame, paper, photo, pin, thread } from './board_art.js';
 import { evidence } from './evidence.js';
 import { records } from './records.js';
+import { TOUCH, isPhone } from '../touch.js';
 
 const el = document.getElementById('notebook'); const $ = (s) => el.querySelector(s);
 const view = $('.view'); const board = $('.board'); const reader = $('.reader'); const hint = $('.hint'); const foot = $('.foot'); const read = $('.read');
@@ -29,7 +30,7 @@ const quote = (text) => (text.includes('"') ? text : `"${text}"`);
 let afterClose = () => {};
 let cards = []; let links = [];           // 지금 카드와 저절로 이어진 실
 const live = new Map();                   // key → { card, li, at: [x, y] }
-const ZOOM = [1, 0.75, 0.5];              // 가까이 · 조금 멀리 · 전체
+const ZOOM = isPhone() ? [1.5, 1, 0.56] : [1, 0.75, 0.5];              // 가까이 · 조금 멀리 · 전체. 휴대폰에서는 글씨가 읽히게 더 가까이 간다
 let sel = null; let zoom = 1; let tie = null;   // 고른 카드, 보는 크기, 잇는 중인 실 { from, to: [x, y] }
 let open = false; let ready = false; const waiting = new Set();   // waiting: 아직 안 꽂힌 새 카드
 let moves = []; let quake = null; let raf = 0; let last = 0;       // 팽팽해지거나 떨어지는 실
@@ -49,7 +50,7 @@ function grow() { WORLD[1] += 160; pave(); }
 function save() { try { localStorage.setItem(KEY, JSON.stringify(note)); } catch { /* 위와 같다 */ } }
 
 // ------------------------------------------------------------------ 카드
-const unit = () => el.clientWidth / 640;                                              // 도트 한 칸이 화면에서 몇 픽셀인가
+const unit = () => el.parentNode.clientWidth / 640;                                            // 도트 한 칸이 화면에서 몇 픽셀인가
 const pinOf = (key) => { const c = live.get(key); return c && [c.at[0] + (c.card.size[0] >> 1), c.at[1] + NOTCH]; };
 const has = (list, a, b) => list.findIndex(([p, q]) => (p === a && q === b) || (p === b && q === a));
 const PHOTO = { face: ([w, h]) => [5, 9, w - 10, h - 35], photo: ([w, h]) => [5, 9, w - 10, h - 38] };   // 종이 위 사진 자리
@@ -127,7 +128,7 @@ function follow(key) {
 /** at: 가운데에 놓을 점. on: [화면 x, y] 이면 그 자리에 있던 점이 그대로 그 밑에 남는다 (휠) */
 function magnify(z, at, on) {
   const [w, h] = size(); const was = unit() * zoom; const [ox, oy] = on ?? [w / 2, h / 2]; const under = [(view.scrollLeft + ox) / was, (view.scrollTop + oy) / was]; const c = at ?? (!on && live.has(sel) ? middle(live.get(sel)) : under);
-  zoom = z; board.style.setProperty('--zoom', z); el.classList.toggle('wide', z === 0.5); el.classList.toggle('mid', z === 0.75); $('.far').firstChild.textContent = FAR(); const u = unit() * z;
+  zoom = z; board.style.setProperty('--zoom', z); el.classList.toggle('wide', z === ZOOM.at(-1)); el.classList.toggle('mid', z === 0.75); $('.far').firstChild.textContent = FAR(); const u = unit() * z;
   if (on) view.scrollTo({ left: c[0] * u - ox, top: c[1] * u - oy, behavior: 'instant' }); else lookAt(c, false); mark();
 }
 /** 카드가 다 들어오는 가장 가까운 보기 */
@@ -275,6 +276,17 @@ view.addEventListener('wheel', (e) => {
   e.preventDefault(); if (reading()) return; const now = performance.now(); if (now - spunAt > 250) spun = 0; spunAt = now; spun += e.deltaMode ? e.deltaY * 40 : e.deltaY; if (Math.abs(spun) < 60) return;
   const to = ZOOM[ZOOM.indexOf(zoom) + Math.sign(spun)]; spun = 0; if (!to) return; const b = view.getBoundingClientRect(); magnify(to, null, [e.clientX - b.left, e.clientY - b.top]); draw();
 }, { passive: false });
+
+// 두 손가락: 벌리면 가까이, 오므리면 멀리
+if (TOUCH) {
+  const tips = new Map(); let apart = 0; const gap = () => { const [a, b] = [...tips.values()]; return Math.hypot(a[0] - b[0], a[1] - b[1]); };
+  view.addEventListener('pointerdown', (e) => { if (e.isPrimary) tips.clear(); tips.set(e.pointerId, [e.clientX, e.clientY]); if (tips.size !== 2) return; apart = gap(); if (hand?.key) { const c = live.get(hand.key); c.li.classList.remove('held'); put(c, note.at[hand.key] ?? c.at); } hand = null; });
+  addEventListener('pointermove', (e) => {
+    if (!tips.has(e.pointerId)) return; tips.set(e.pointerId, [e.clientX, e.clientY]); if (tips.size !== 2 || reading()) return; hand = null; const k = gap() / apart; if (k < 1.3 && k > 0.77) return; apart = gap();
+    const to = ZOOM[ZOOM.indexOf(zoom) + (k > 1 ? -1 : 1)]; if (!to) return; const b = view.getBoundingClientRect(); const [p, q] = [...tips.values()]; magnify(to, null, [(p[0] + q[0]) / 2 - b.left, (p[1] + q[1]) / 2 - b.top]); draw();
+  });
+  for (const t of ['pointerup', 'pointercancel']) addEventListener(t, (e) => tips.delete(e.pointerId));
+}
 
 $('.close').addEventListener('click', () => back());
 $('.far').addEventListener('click', () => magnify(further()));

@@ -60,6 +60,6 @@ async function wipe(b) {
 }
 /** 다른 줄로 옮기면 덮어쓰기는 없던 일 */
 function calm(but = null) { for (const b of rows.querySelectorAll('.slot')) if (b !== but && b.calm) { b.calm(); b.calm = null; } }
-new MutationObserver(() => calm(m.querySelector('.slot.cur'))).observe(m, { subtree: true, attributes: true, attributeFilter: ['class'] });
+new MutationObserver(() => calm(m.querySelector('.slot.cur') ?? m.querySelector('.wipe.cur')?.previousSibling)).observe(m, { subtree: true, attributes: true, attributeFilter: ['class'] });
 
 export const slotsOpen = on;
