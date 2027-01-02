@@ -13,6 +13,7 @@
 //   release(ms)           형사를 따라가는 원래 카메라로. Promise (심문실에도 있다)
 //   freeze(on)            화면을 그 순간 그대로 멈춘다 / 다시 움직인다 (심문실에도 있다)
 //   light(name, id)       조명. 'shock' = 대상만 남기고 어둡게, 'normal' = 원래대로. Promise (심문실에도 있다)
+import { TOUCH } from './touch.js';
 import { sfx } from './audio.js';
 import { settings } from './settings.js';
 import { PLACES } from './places.js';
@@ -57,6 +58,7 @@ export async function start(spot) {
       width: 1280,                  // 배경 도트 한 칸이 3픽셀, 인물 도트가 2픽셀로 딱 떨어진다 (640 이면 배경이 1.5배라 들쭉날쭉하다)
       height: 720,
       pixelArt: true,
+      input: { touch: !TOUCH },     // Phaser 가 손가락을 먼저 채 가면 화면을 눌러도 click 이 안 온다 (누르기는 js/world.js 와 js/ui/pad.js 가 받는다)
       backgroundColor: '#000000',
       scale: { mode: Phaser.Scale.FIT, autoCenter: Phaser.Scale.CENTER_BOTH },
       // 첫 씬은 그림만 미리 받는다. 로비 문을 열었을 때 까만 화면에서 기다리지 않게

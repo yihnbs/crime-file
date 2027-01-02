@@ -2,6 +2,7 @@
 // 그리는 방식과 상관없는 규칙은 전부 여기 있다. 2D(scenes/OfficeScene.js)와 3D(office3d/scene.js)는
 // 이 값을 읽어서 그리기만 하므로 두 맵의 결과가 늘 같다. 생명칸·증거 같은 게임 규칙은 서버에 있다.
 // 좌표는 places.js 의 칸(320×180), 시간은 초.
+import { TOUCH } from './touch.js';
 import { tr } from './i18n.js';
 import { ai, bus, store } from './api.js';
 import { sfx } from './audio.js';
@@ -226,7 +227,7 @@ export class World {
 function place(e, [x0, y0, x1, y1]) { Object.assign(e.style, { left: `${x0 * 100}%`, top: `${y0 * 100}%`, width: `${(x1 - x0) * 100}%`, height: `${(y1 - y0) * 100}%` }); }
 
 const at = (e) => { const r = box.getBoundingClientRect(); return [(e.clientX - r.left) / r.width, (e.clientY - r.top) / r.height]; };
-const awake = () => live && performance.now() - live.shown < 300;                            // 심문실이나 까만 화면에서는 세계가 멈춰 있다
+const awake = () => live && performance.now() - live.shown < (TOUCH ? 1200 : 300);                            // 심문실이나 까만 화면에서는 세계가 멈춰 있다
 box.addEventListener('pointermove', (e) => { if (e.movementX || e.movementY) { mouse = at(e); moved = performance.now(); } });
 box.addEventListener('pointerleave', () => { mouse = null; });
 box.addEventListener('click', (e) => {
