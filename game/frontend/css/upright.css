@@ -28,7 +28,7 @@ html.upright #dialog { display: flex; flex-direction: column; justify-content: f
 html.upright #dialog .portrait { position: relative; flex: none; left: 10px; bottom: auto; margin-top: auto; }
 html.upright #dialog .box, html.upright #dialog.with-portrait .box { position: relative; left: 0; right: 0; bottom: auto; width: 100%; min-height: calc(var(--low) - var(--sb)); padding: 14px 16px 10px; flex: none; }
 html.upright #dialog .text { max-height: none; } html.upright:not(.typing) #dialog .box:has(.talk:not(.hidden)) { display: flex; flex-direction: column; max-height: calc(100% - var(--top)) !important; } html.upright:not(.typing) #dialog .box .talk:not(.hidden) { margin-top: auto; }
-html.upright #dialog .talk { grid-template-columns: 40px minmax(0, 1fr); } html.upright #dialog:not(.answer) .choices { max-height: 156px; } html.upright #dialog.answer .choices { max-height: 46vh; } html.upright #dialog:not(.answer, .offering) .row { flex-wrap: wrap; }
+html.upright #dialog .talk { grid-template-columns: 40px minmax(0, 1fr); } html.upright #dialog:not(.answer) .choices { max-height: 232px; } html.upright #dialog.answer .choices { max-height: 46vh; } html.upright #dialog:not(.answer, .offering) .row { flex-wrap: wrap; }
 html.upright #dialog .proofs { grid-template-columns: repeat(3, 1fr); } html.upright #dialog .says { max-height: 40vh; }
 html.upright.typing #dialog { padding-top: var(--see-top); padding-bottom: var(--see-low); } html.upright.typing #dialog .box { top: auto; bottom: auto; max-height: 100%; }
 html.upright #rise { top: var(--top); flex-wrap: wrap; gap: 4px 12px; }
@@ -38,7 +38,7 @@ html.upright #black { background-size: 100% var(--ph); background-position: 0 va
 html.upright :is(#room, #bag, #film, #fit) { inset: var(--py) 0 auto; height: var(--ph); overflow: visible; } html.upright #roof { inset: var(--top) auto auto var(--pan, 0px); width: var(--sw); height: var(--sh); }
 html.upright :is(#bag, #film, #fit, #roof)::before { content: ''; position: absolute; z-index: -1; inset: -100vh -200vw; background: inherit; }
 html.upright #room .foot { top: calc(100% + 14px); bottom: auto; background: none; padding: 0 16px; } html.upright #room .foot button { min-height: 42px; }
-html.upright :is(#bag, #film, #fit) p { top: calc(100% + 6px); bottom: auto; padding: 12px 20px; background: none; } html.upright #bag p { background: none; }
+html.upright :is(#bag, #film, #fit) p { top: calc(100% + 6px); bottom: auto; padding: 12px 20px; background: none; } html.upright #bag p { top: 100%; min-height: 100vh; padding-top: 18px; background: #0b0908; opacity: 1; } html.upright #bag::after { content: ''; position: absolute; left: 0; right: 0; bottom: 100%; height: 100vh; background: #0b0908; }
 html.upright #roof p { left: calc(-1 * var(--pan, 0px)); right: auto; width: var(--vw); top: 100%; bottom: auto; padding: 14px 20px; background: none; }
 html.upright #roof .count { left: calc(14px - var(--pan, 0px)); }
 
@@ -53,10 +53,10 @@ html.upright :is(#title, #vtitle, #wtitle, #news) { inset: calc(var(--st) + 3vh)
 html.upright :is(#title, #vtitle, #wtitle) .menu { position: fixed; left: 20px; bottom: calc(44px + var(--sb)); } html.upright :is(#title, #vtitle, #wtitle) .sub { left: 20px; max-width: calc(var(--vw) - 40px); word-break: keep-all; line-height: 1.4; }
 html.upright #title .en { left: 20px; font-size: 9px; letter-spacing: 3px; } html.upright #title .ticker { position: fixed; height: 20px; line-height: 20px; } html.upright #title .engine { position: fixed; bottom: 26px; }
 html.upright #news { --u: calc(var(--big) / 360); } html.upright #news .ch { display: none; } html.upright #news :is(.low, .flash) { right: auto; width: var(--vw); } html.upright #news .bug { padding: 0 12px; } html.upright #news :is(.head, .bug) { font-size: 17px; } html.upright #news .head { padding: 0 8px; }
-/* 사건 고르기: 고른 그림이 가운데로 온다 (--slide = 그 그림의 가운데, js/ui/cases.js) */
-html.upright #cases { overflow: hidden; } html.upright #cases :is(canvas, .cards) { position: absolute; inset: auto; top: calc(var(--st) + 20px); width: calc(var(--big) * 16 / 9); height: var(--big); max-width: none; left: clamp(calc(var(--vw) - var(--big) * 16 / 9), calc(var(--vw) / 2 - var(--slide, .3) * var(--big) * 16 / 9), 0px); }
+/* 사건 고르기: 셋째 그림까지 끝이 보이는 크기로, 고른 그림이 가운데로 온다 (--slide = 그 그림의 가운데, js/ui/cases.js) */
+html.upright #cases { overflow: hidden; --big: calc(var(--vw) * .72); } html.upright #cases :is(canvas, .cards) { position: absolute; inset: auto; top: calc(var(--st) + 20px); width: calc(var(--big) * 16 / 9); height: var(--big); max-width: none; left: clamp(calc(var(--vw) - var(--big) * 16 / 9), calc(var(--vw) / 2 - var(--slide, .3) * var(--big) * 16 / 9), 0px); }
 html.upright #cases h2 { left: 16px; top: calc(var(--st) + 12px); } html.upright #cases .back { left: auto; right: 8px; top: calc(var(--st) + 4px); min-height: 40px; padding: 0 8px; font: var(--b) / 1 var(--font); } html.upright #cases .keys { display: none; }
-html.upright #cases .about { left: 16px; right: 16px; top: calc(var(--st) + 32px + var(--big) * .61); bottom: calc(66px + var(--sb)); display: block; } html.upright #cases dl { margin-top: 10px; row-gap: 4px; column-gap: 12px; } html.upright #cases .acts { left: 16px; bottom: calc(14px + var(--sb)); } html.upright #cases .acts button { min-height: 44px; }
+html.upright #cases .about { left: 16px; right: 16px; top: calc(var(--st) + 32px + var(--big) * .61); bottom: calc(66px + var(--sb)); display: block; } html.upright #cases dl { margin-top: 10px; row-gap: 4px; column-gap: 12px; } html.upright #cases .case b, html.upright #cases .case.on b { font-size: 13px; } html.upright #cases .case small { font-size: 11px; } html.upright #cases .acts { left: 16px; bottom: calc(14px + var(--sb)); } html.upright #cases .acts button { min-height: 44px; }
 
 /* ---------------------------------------------------------------- 수사 기록: 위에 그림, 밑에 글, 맨 아래에 두 줄로 늘어놓은 것들 */
 html.upright #records header { height: auto; flex-wrap: wrap; padding: var(--st) 8px 0 14px; } html.upright #records h1 { white-space: nowrap; } html.upright #records header button { white-space: nowrap; } html.upright #records .tabs { order: 1; width: 100%; gap: 4px; margin-left: -8px; }
@@ -88,10 +88,10 @@ html.upright.typing #recall { --up: 0px; --at: calc(var(--see-top) + (var(--vh) 
 
 /* 기억 수첩 · 되찾은 기억 */
 html.upright #wbook { padding-top: calc(4px + var(--st)); gap: 8px; } html.upright #wbook .top { flex-wrap: wrap; gap: 0 10px; } html.upright :is(#wbook, #reel) .strip8 { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px 6px; padding: 8px 0; } html.upright :is(#wbook, #reel) .frame { overflow: hidden; } html.upright #reel { left: 0; right: 0; top: calc(var(--top) + 40px); }
-html.upright #wbook .low { display: flex; flex-direction: column; gap: 8px; } html.upright #wbook .side { flex: 0 1 38%; } html.upright #wbook .low > .read { flex: 1 1 55%; border-top: 1px solid var(--blue); padding-top: 10px; }
+html.upright #wbook .low { display: flex; flex-direction: column; gap: 8px; } html.upright #wbook .side { flex: 0 1 46%; } html.upright #wbook .low > .read { flex: 1 1 50%; border-top: 1px solid var(--blue); padding-top: 10px; }
 
 /* 되돌아보기 · 소문 · 결말 · 종이 */
 html.upright #lookback { overflow-y: auto; scrollbar-width: none; touch-action: pan-y; display: flex; flex-direction: column; align-items: center; gap: 14px; padding: calc(6px + var(--st)) 0 44px; } html.upright #lookback h2 { position: static; align-self: flex-start; margin: 0 0 6px 16px; flex: none; } html.upright #lookback .cork { position: fixed; top: calc(36px + var(--st)); bottom: 34px; } html.upright #lookback .next { position: fixed; bottom: 8px; }
-html.upright #lookback section { position: relative; flex: none; left: auto; right: auto; top: auto !important; bottom: auto; width: calc(100% - 44px); scroll-margin: 48px; } html.upright #lookback .tip { left: 50%; bottom: 44px; position: fixed; }
+html.upright #lookback section:is(.days, .night, .last) { position: relative; flex: none; left: auto; right: auto; top: auto !important; bottom: auto; width: calc(100% - 44px); scroll-margin: 48px; } html.upright #lookback .tip { left: 50%; bottom: 44px; position: fixed; }
 html.upright #rumor { position: fixed; top: 0; overflow-x: auto; scrollbar-width: none; touch-action: pan-x; } html.upright #rumor canvas { width: 640px; height: 360px; inset: 8vh auto auto 0; } html.upright #rumor .who { margin-top: 8vh; } html.upright #rumor :is(h3, .left-out, .go) { position: fixed; } html.upright #rumor h3 { top: calc(8px + var(--st)); right: 16px; } html.upright #rumor .left-out { padding: 0 20px; bottom: 52px; } html.upright #rumor .go { bottom: 14px; }
 html.upright .end { padding: 20px; } html.upright .end :is(.sum, .acts) { flex-wrap: wrap; justify-content: center; } html.upright .leaf { --u: min(1px, calc((100cqw - 20px) / (var(--w) + 3))); top: calc(var(--top) + var(--sh) * .5); }
