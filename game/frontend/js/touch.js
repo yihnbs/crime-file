@@ -38,7 +38,7 @@ if (TOUCH) {
   }
   const isField = (e) => e?.matches?.('input.field');
   addEventListener('focusin', (e) => { if (!isField(e.target)) return; field = e.target; risen = false; root.classList.add('typing'); spot(); });
-  addEventListener('focusout', (e) => { if (!isField(e.target)) return; field = null; root.classList.remove('typing'); scrollTo(0, 0); setTimeout(fit, 60); });
+  addEventListener('focusout', (e) => { if (!isField(e.target)) return; field = null; root.classList.remove('typing'); scrollTo(0, 0); setTimeout(fit, 300); });      // 자판이 다 내려간 뒤에 잰다. 덜 내려갔을 때 재면 세운 폰을 눕힌 줄 안다
   // 글 치는 칸 밖을 누르면 자판이 내려간다
   addEventListener('pointerdown', (e) => { if (field && !e.target.closest('input, button')) field.blur(); }, true);
   addEventListener('resize', fit); addEventListener('orientationchange', () => { field?.blur(); setTimeout(fit, 250); }); see?.addEventListener('resize', spot); see?.addEventListener('scroll', spot);
