@@ -11,6 +11,7 @@ from .npc_agent import GAME_CALLS, _has
 from .state import GameState
 
 WAIT, MAX = 18.0, 75
+BESIDE = {"gapsu": [132, 112], "malsuk": [96, 96], "suncheol": [82, 130], "me": [156, 126]}      # 그 사람 바로 옆자리 (village.js 의 v3_rumor)
 
 
 def _kind(data: dict, text: str) -> str:
@@ -48,4 +49,4 @@ def spread(s: GameState, llm, health) -> None:
             print(f"[rumor] 미리 써 둔 말로: {e!r}", flush=True)
     s.flags["rumor_is"] = data["sort"][kind]
     wrote["rumor_last"] = lines[-1]
-    s.flags["rows"] = {"rumor": [{"who": n, "text": l} for n, l in zip(chain, lines)]}
+    s.flags["rows"] = {"rumor": [{"who": n, "text": l, "come": {n: [*BESIDE[to], to]}} for n, l, to in zip(chain, lines, [*chain[1:], "me"])]}      # 다음 사람을 찾아가서 말하고, 끝에는 나한테 돌아온다

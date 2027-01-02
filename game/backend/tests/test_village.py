@@ -159,7 +159,7 @@ class Play(Base):
 
 
 EVERY = ["eunchan", "jeongsik", "malsuk", "suncheol", "gapsu", "boksun", "chunho", "tak", "hyesuk"]
-SEATS = {"v1_walk": EVERY, "v2_day": ["jeongsik", "gapsu", "eunchan"], "v3_day": ["jeongsik", "malsuk", "gapsu", "suncheol", "eunchan", "boksun"], "v3_mayor": ["chunho", "eunchan"]}
+SEATS = {"v1_walk": EVERY, "v2_day": ["jeongsik", "gapsu", "eunchan"], "v3_day": ["jeongsik", "malsuk", "gapsu", "suncheol", "eunchan", "boksun"], "v3_rumor": ["gapsu", "malsuk", "suncheol"], "v3_mayor": ["chunho", "eunchan"]}
 RIGHT = ["펜을 내려놓는다", "혜숙", "뒷마당"]
 
 
@@ -1050,7 +1050,7 @@ def test_i_stop_myself_from_saying_police():
 
 
 def test_every_kind_of_rumor_makes_someone_move():
-    b = next(b for b in V.days["beats"] if b["id"] == "v3_rumor")
+    b = next(b for b in V.days["beats"] if b["id"] == "v3_watch")
     for o in next(l for l in b["lines"] if l.get("count"))["look"]:
         assert {l["when"]["is"]["rumor_is"] for l in o["then"] if "when" in l} == set(RUMOR["sort"].values()), o["id"]
 

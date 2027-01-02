@@ -345,6 +345,7 @@ export const SEATS = {
   v1_walk: [at('eunchan', 186, 138, 'side', true), at('jeongsik', 158, 94, 'side'), at('malsuk', 119, 171, 'side'), at('suncheol', 148, 171, 'side', true), at('gapsu', 98, 104), at('boksun', 30, 118, 'side', true), at('hyesuk', 54, 95, 'side', true), at('chunho', 76, 168, 'side', true), at('tak', 276, 98, 'side')],
   v2_day: [at('jeongsik', 150, 120), at('gapsu', 84, 92), at('eunchan', 186, 138)],
   v3_day: [at('jeongsik', 141, 119), at('malsuk', 155, 120), at('gapsu', 127, 125), at('suncheol', 168, 127), at('eunchan', 186, 138), at('boksun', 30, 118, 'side', true)],
+  v3_rumor: [at('gapsu', 112, 112), at('malsuk', 76, 96), at('suncheol', 62, 130, 'side')],
   v3_mayor: [at('chunho', 158, 94), at('eunchan', 186, 138)],
   v3_plan: [at('tak', 158, 92, 'side', true)],
   v4_push: [at('tak', 106, 102, 'side'), ...[['gapsu', 34, 134], ['eunchan', 22, 140], ['jeongsik', 34, 144], ['suncheol', 20, 146]].map(([id, x, y], i) => ({ ...at(id, x, y, 'side'), lamp: `hand${i}` }))],      // 넷은 회관 쪽에서 손전등을 들고 온다 (days.json 의 come)

@@ -3987,7 +3987,13 @@
   {
    "id": "v3_rumor",
    "kind": "scene",
-   "pic": "v_hall_day",
+   "place": "village_day3",
+   "seats": "v3_rumor",
+   "me": [
+    176,
+    126,
+    "left"
+   ],
    "lines": [
     {
      "who": "",
@@ -4058,7 +4064,51 @@
     },
     {
      "who": "me",
-     "text": "있잖아요, 이거 비밀인데요. 「{rumor}」"
+     "text": "있잖아요, 이거 비밀인데요. 「{rumor}」",
+     "when": {
+      "is": {
+       "rumor_to": "gapsu"
+      }
+     },
+     "come": {
+      "gapsu": [
+       156,
+       126,
+       "me"
+      ]
+     }
+    },
+    {
+     "who": "me",
+     "text": "있잖아요, 이거 비밀인데요. 「{rumor}」",
+     "when": {
+      "is": {
+       "rumor_to": "malsuk"
+      }
+     },
+     "come": {
+      "malsuk": [
+       156,
+       126,
+       "me"
+      ]
+     }
+    },
+    {
+     "who": "me",
+     "text": "있잖아요, 이거 비밀인데요. 「{rumor}」",
+     "when": {
+      "is": {
+       "rumor_to": "suncheol"
+      }
+     },
+     "come": {
+      "suncheol": [
+       156,
+       126,
+       "me"
+      ]
+     }
     },
     {
      "who": "gapsu",
@@ -4097,7 +4147,14 @@
     {
      "who": "",
      "text": "나는 분명히 「{rumor}」 하고 말했다. 그런데 한 바퀴를 돌고 나니까 딴 얘기가 됐다."
-    },
+    }
+   ]
+  },
+  {
+   "id": "v3_watch",
+   "kind": "scene",
+   "pic": "v_hall_day",
+   "lines": [
     {
      "who": "",
      "text": "이제 마을 사람이 다 들었다. 누가 이상하게 구는지 볼 차례다. 두 사람만 몰래 지켜볼 수 있다",
