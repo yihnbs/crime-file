@@ -12,7 +12,7 @@ from app.content import load_village
 from app.state import GameState, Store, Testimony, new_state
 from tests.test_days import Play as Base
 from app.content import load_content
-from app.lang import read
+from app.lang import fill, read
 from app.main import callers, create_app
 from app.memory import FakeEmbedder, Memory
 from app.npc_agent import GAME_CALLS, contains_secret
@@ -741,7 +741,7 @@ def test_without_an_answer_it_is_the_usual_blank(tmp_path):
 def test_topics_and_english_do_not_call_the_model(tmp_path):
     g = talker(tmp_path, reply("글쎄."))
     label = g.tell("chunho", ODD, lang="en")
-    assert label["lines"] == blanks("chunho")[:1]
+    assert label["lines"] == [fill("village/extras", "en")["chunho"]["blank"][0]]      # 영어로 물으면 정해진 대사를 영어로
     topic = label["topics"][0]["id"]
     r = g.tell("chunho", None, topic=topic)
     assert r["lines"] or r["after"] or r.get("weave")
