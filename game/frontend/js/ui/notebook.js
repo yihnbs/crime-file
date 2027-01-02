@@ -268,7 +268,11 @@ addEventListener('pointerup', (e) => {
   if (h.key) { const c = live.get(h.key); c.li.classList.remove('held'); if (!free(c.at, c.card.size, h.key)) put(c, fit(boxes(h.key), middle(c), c.card.size, 2) ?? note.at[h.key]); note.at[h.key] = c.at; save(); sfx.pin(); jolt(2, 110); draw(); }
 });
 addEventListener('pointercancel', () => { if (hand?.key) live.get(hand.key)?.li.classList.remove('held'); hand = null; });
-function press(key) { lift(key); }
+/** 손가락은 떼는 순간 카드가 커지고, 바로 뒤에 같은 누르기의 click 이 그 위에 또 떨어진다. 그 한 번을 삼켜서 열리자마자 닫히지 않게 한다 */
+function press(key) {
+  if (TOUCH) { const eat = (e) => { e.stopPropagation(); e.preventDefault(); }; addEventListener('click', eat, { capture: true, once: true }); setTimeout(() => removeEventListener('click', eat, true), 350); }
+  lift(key);
+}
 view.addEventListener('mouseover', (e) => { const k = e.target.closest('.card')?.dataset.key; if (!stirred || hand || tie || (k && waiting.has(k))) return; if (k) choose(k, false); });
 // 휠로 멀리, 가까이. 마우스가 있는 자리는 그대로 둔다
 let spun = 0; let spunAt = 0;
