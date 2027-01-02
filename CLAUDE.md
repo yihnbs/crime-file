@@ -17,7 +17,7 @@
 
 ## 공개 게임과 돈
 
-- 주소: https://crimeboard-game.vercel.app (`vercel` 브랜치, 무료 요금제)
+- 주소: https://wholied-game.vercel.app (`vercel` 브랜치, 무료 요금제)
 - 공개 게임은 정해진 대사로만 돌린다. Claude API 를 연결하려면 먼저 Claude Console 의 월 한도(유빈이 직접)와 게임 안의 횟수 제한을 넣는다.
 - 돈이 나가는 일은 먼저 묻는다. 결제 화면이 나오면 멈춘다.
 - `game/.env` 는 열거나 출력하지 않는다. 시험은 `LLM_MODE=mock ANTHROPIC_API_KEY=` 를 붙여서 돌린다.
