@@ -52,7 +52,7 @@ def _written(c: dict, p: dict, names: dict, llm, until: float, lang: str, used: 
         if left < .5:
             raise Bad("slow")
         used.append(who)
-        line = limit_sentences(llm.say(*_turn(c, p, names, said, lang), left), 2)
+        line = limit_sentences(llm.say(*_turn(c, p, names, said, lang), left).strip().removeprefix(names[who]["name"] + ":"), 2)
         if not line or len(line) > MAX or "\n" in line or ORDER.search(line) or any(_has(w, line) for w in c["never"] + c["cast"][who].get("never", [])):
             raise Bad("line")
         said.append({"who": who, "text": line})
