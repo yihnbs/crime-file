@@ -3,204 +3,254 @@
  "people": {
   "hyesuk": {
    "at": {
-    "ko": "민박집"
+    "ko": "민박집",
+    "en": "Guesthouse"
    },
    "about": {
-    "ko": "내가 묵는 민박집을 한다. 추운지 배고픈지부터 묻는다."
+    "ko": "내가 묵는 민박집을 한다. 추운지 배고픈지부터 묻는다.",
+    "en": "Runs the Guesthouse where I'm staying. Always asks if I'm cold or hungry first."
    }
   },
   "chunho": {
    "at": {
-    "ko": "마을회관"
+    "ko": "마을회관",
+    "en": "Village Hall"
    },
    "about": {
-    "ko": "마을 사람들 밥을 하루 세 번 다 한다. 방송도 하고 우편도 나른다."
+    "ko": "마을 사람들 밥을 하루 세 번 다 한다. 방송도 하고 우편도 나른다.",
+    "en": "Cooks all three meals a day for the village. Handles announcements and mail too."
    }
   },
   "eunchan": {
    "at": {
-    "ko": "버스"
+    "ko": "버스",
+    "en": "Bus"
    },
    "about": {
-    "ko": "고개를 넘어 마을로 들어오는 버스를 몬다."
+    "ko": "고개를 넘어 마을로 들어오는 버스를 몬다.",
+    "en": "Drives the bus that crosses the pass into the village."
    }
   },
   "tak": {
    "at": {
-    "ko": "파출소"
+    "ko": "파출소",
+    "en": "Police Substation"
    },
    "about": {
-    "ko": "길 건너 파출소를 지킨다. 요즘은 작년에 없어진 닭을 찾는다."
+    "ko": "길 건너 파출소를 지킨다. 요즘은 작년에 없어진 닭을 찾는다.",
+    "en": "Watches over the Police Substation across the road. Lately looking for a chicken that vanished last year."
    }
   },
   "boksun": {
    "at": {
-    "ko": "할머니 집"
+    "ko": "할머니 집",
+    "en": "Halmeoni's House"
    },
    "about": {
-    "ko": "마을에서 제일 오래 살았다. 저녁마다 밥을 한 그릇 더 뜬다."
+    "ko": "마을에서 제일 오래 살았다. 저녁마다 밥을 한 그릇 더 뜬다.",
+    "en": "Has lived in the village the longest. Always scoops one extra bowl of rice at dinner."
    }
   },
   "jeongsik": {
    "at": {
-    "ko": "정류장"
+    "ko": "정류장",
+    "en": "Bus Stop"
    },
    "about": {
-    "ko": "마을에서 고장 난 것을 다 고친다."
+    "ko": "마을에서 고장 난 것을 다 고친다.",
+    "en": "Fixes anything broken around the village."
    }
   },
   "gapsu": {
    "at": {
-    "ko": "민박집"
+    "ko": "민박집",
+    "en": "Guesthouse"
    },
    "about": {
-    "ko": "감자 농사를 짓는다. 마을에서 목소리가 제일 크다."
+    "ko": "감자 농사를 짓는다. 마을에서 목소리가 제일 크다.",
+    "en": "Grows potatoes. Has the loudest voice in the village."
    }
   },
   "suncheol": {
    "at": {
-    "ko": "마을회관"
+    "ko": "마을회관",
+    "en": "Village Hall"
    },
    "about": {
-    "ko": "혼자 장기를 둔다."
+    "ko": "혼자 장기를 둔다.",
+    "en": "Plays janggi by himself."
    }
   },
   "malsuk": {
    "at": {
-    "ko": "마을회관"
+    "ko": "마을회관",
+    "en": "Village Hall"
    },
    "about": {
-    "ko": "콩을 고르고 뜨개질을 한다. 별명을 잘 지어 준다."
+    "ko": "콩을 고르고 뜨개질을 한다. 별명을 잘 지어 준다.",
+    "en": "Sorts beans and knits. Good at coming up with nicknames."
    }
   }
  },
  "clues": {
   "V_GIFT": {
    "kind": {
-    "ko": "물건"
+    "ko": "물건",
+    "en": "Item"
    },
    "from": {
-    "ko": "민박집 뒷방 이불장"
+    "ko": "민박집 뒷방 이불장",
+    "en": "Back room quilt closet, Guesthouse"
    }
   },
   "V_BOOK": {
    "kind": {
-    "ko": "기록"
+    "ko": "기록",
+    "en": "Record"
    },
    "from": {
-    "ko": "이장의 책상 서랍"
+    "ko": "이장의 책상 서랍",
+    "en": "Ijang's desk drawer"
    }
   },
   "V_STAMP": {
    "kind": {
-    "ko": "물건"
+    "ko": "물건",
+    "en": "Item"
    },
    "from": {
-    "ko": "이장의 우편 가방"
+    "ko": "이장의 우편 가방",
+    "en": "Ijang's mailbag"
    }
   },
   "V_OLD": {
    "kind": {
-    "ko": "사진"
+    "ko": "사진",
+    "en": "Photo"
    },
    "from": {
-    "ko": "마을회관"
+    "ko": "마을회관",
+    "en": "Village Hall"
    }
   },
   "V_LETTER": {
    "kind": {
-    "ko": "편지"
+    "ko": "편지",
+    "en": "Letter"
    },
    "from": {
-    "ko": "민박집 마루"
+    "ko": "민박집 마루",
+    "en": "Guesthouse veranda"
    }
   },
   "V_MOM": {
    "kind": {
-    "ko": "들은 이야기"
+    "ko": "들은 이야기",
+    "en": "Heard"
    },
    "from": {
-    "ko": "지안 엄마와 한 통화"
+    "ko": "지안 엄마와 한 통화",
+    "en": "Phone call with Jian's mom"
    }
   },
   "V_BUS": {
    "kind": {
-    "ko": "기록"
+    "ko": "기록",
+    "en": "Record"
    },
    "from": {
-    "ko": "은찬의 버스"
+    "ko": "은찬의 버스",
+    "en": "Eunchan-ssi's bus"
    }
   },
   "V_REPORT": {
    "kind": {
-    "ko": "서류"
+    "ko": "서류",
+    "en": "Document"
    },
    "from": {
-    "ko": "파출소 서랍"
+    "ko": "파출소 서랍",
+    "en": "Police Substation drawer"
    }
   },
   "V_SEEN": {
    "kind": {
-    "ko": "들은 이야기"
+    "ko": "들은 이야기",
+    "en": "Heard"
    },
    "from": {
-    "ko": "은찬에게 들음"
+    "ko": "은찬에게 들음",
+    "en": "Heard from Eunchan-ssi"
    }
   },
   "V_SCARF": {
    "kind": {
-    "ko": "들은 이야기"
+    "ko": "들은 이야기",
+    "en": "Heard"
    },
    "from": {
-    "ko": "갑수, 말숙, 정식, 순철에게 들음"
+    "ko": "갑수, 말숙, 정식, 순철에게 들음",
+    "en": "Heard from Gapsu, Malsuk, Jeongsik, and Suncheol"
    }
   },
   "V_CALLS": {
    "kind": {
-    "ko": "기록"
+    "ko": "기록",
+    "en": "Record"
    },
    "from": {
-    "ko": "이장의 휴대폰"
+    "ko": "이장의 휴대폰",
+    "en": "Ijang's cell phone"
    }
   },
   "V_PHOTO": {
    "kind": {
-    "ko": "사진"
+    "ko": "사진",
+    "en": "Photo"
    },
    "from": {
-    "ko": "창고의 자주색 가방"
+    "ko": "창고의 자주색 가방",
+    "en": "Purple bag in the shed"
    }
   },
   "V_BUNDLE": {
    "kind": {
-    "ko": "편지"
+    "ko": "편지",
+    "en": "Letter"
    },
    "from": {
-    "ko": "창고의 자주색 가방"
+    "ko": "창고의 자주색 가방",
+    "en": "Purple bag in the shed"
    }
   },
   "V_GRAN": {
    "kind": {
-    "ko": "들은 이야기"
+    "ko": "들은 이야기",
+    "en": "Heard"
    },
    "from": {
-    "ko": "할머니에게 들음"
+    "ko": "할머니에게 들음",
+    "en": "Heard from Halmeoni"
    }
   },
   "V_JIAN": {
    "kind": {
-    "ko": "들은 이야기"
+    "ko": "들은 이야기",
+    "en": "Heard"
    },
    "from": {
-    "ko": "마을 사람들에게 직접 물어서 들음"
+    "ko": "마을 사람들에게 직접 물어서 들음",
+    "en": "Heard directly from the villagers"
    }
   },
   "V_RUMOR": {
    "kind": {
-    "ko": "기록"
+    "ko": "기록",
+    "en": "Record"
    },
    "from": {
-    "ko": "내가 퍼뜨림"
+    "ko": "내가 퍼뜨림",
+    "en": "Rumor I spread"
    }
   }
  }

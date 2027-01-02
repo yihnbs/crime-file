@@ -1,85 +1,85 @@
 {
  "eunchan": {
-  "alone": {"ko": ["혼자 운전하면 안 심심해요?"], "again": {"ko": "노래 하나 불러 주시면 안 돼요?"}},
-  "girl": {"ko": ["앞에 살던 아가씨, 첫차에 탔어요?"], "again": {"ko": "정말 태워 주셨어요?"}},
-  "bag": {"ko": ["뒷자리 가방은 누구 거예요?"], "again": {"ko": "안에 뭐가 들었어요?"}},
-  "noise": {"ko": ["어젯밤에 방 밑에서 소리가 났는데, 들으셨어요?"]},
-  "thu": [{"when": {"clue": "V_SEEN"}, "ko": ["목요일 밤에 어디 계셨어요?"], "again": {"ko": "언제까지 기다리셨어요?"}}, {"ko": ["목요일 밤에 어디 계셨어요?"], "again": {"ko": "정말 일찍 주무셨어요?"}}],
-  "jian": {"ko": ["앞에 살던 아가씨는 어떤 사람이었어요?"], "again": {"ko": "그 아가씨 얘기, 한 번 더 해 주세요."}}
+  "alone": {"ko": ["혼자 운전하면 안 심심해요?"], "en": ["Don't you get bored driving alone?"], "again": {"ko": "노래 하나 불러 주시면 안 돼요?", "en": "Could you sing me a song?"}},
+  "girl": {"ko": ["앞에 살던 아가씨, 첫차에 탔어요?"], "en": ["Did the young woman who stayed here before catch the first bus?"], "again": {"ko": "정말 태워 주셨어요?", "en": "Did you really give her a ride?"}},
+  "bag": {"ko": ["뒷자리 가방은 누구 거예요?"], "en": ["Whose bag is that on the back seat?"], "again": {"ko": "안에 뭐가 들었어요?", "en": "What's inside it?"}},
+  "noise": {"ko": ["어젯밤에 방 밑에서 소리가 났는데, 들으셨어요?"], "en": ["I heard noises under my floor last night—did you hear anything?"]},
+  "thu": [{"when": {"clue": "V_SEEN"}, "ko": ["목요일 밤에 어디 계셨어요?"], "en": ["Where were you on Thursday night?"], "again": {"ko": "언제까지 기다리셨어요?", "en": "How long did you wait?"}}, {"ko": ["목요일 밤에 어디 계셨어요?"], "en": ["Where were you on Thursday night?"], "again": {"ko": "정말 일찍 주무셨어요?", "en": "Did you really go to bed early?"}}],
+  "jian": {"ko": ["앞에 살던 아가씨는 어떤 사람이었어요?"], "en": ["What was the young woman who stayed here before like?"], "again": {"ko": "그 아가씨 얘기, 한 번 더 해 주세요.", "en": "Tell me about that young woman one more time."}}
  },
  "jeongsik": {
-  "nosig": {"ko": ["전화가 왜 안 돼요?"], "again": {"ko": "안테나는 그대로예요?"}},
-  "girl": {"ko": ["앞에 살던 아가씨, 떠나는 날 보셨어요?"], "again": {"ko": "문은 고치셨어요?"}},
-  "native": {"ko": ["여기서 나고 자라셨어요?"], "again": {"ko": "정말 대대로요?"}},
-  "noise": {"ko": ["어젯밤에 방 밑에서 소리가 났어요."]},
-  "thu": [{"when": {"clue": "V_SCARF"}, "ko": ["목요일 밤에 뭐 하고 계셨어요?"], "again": {"ko": "아무도 안 나가 보셨어요?"}}, {"ko": ["목요일 밤에 다들 뭐 하셨어요?"], "again": {"ko": "정말 주무셨어요?"}}],
-  "mail": {"ko": ["집에 편지 쓰셨어요?"]},
-  "jian": {"ko": ["앞에 살던 아가씨는 어떤 사람이었어요?"], "again": {"ko": "그 아가씨 얘기, 한 번 더 해 주세요."}}
+  "nosig": {"ko": ["전화가 왜 안 돼요?"], "en": ["Why isn't there any phone signal?"], "again": {"ko": "안테나는 그대로예요?", "en": "Is the antenna still up there?"}},
+  "girl": {"ko": ["앞에 살던 아가씨, 떠나는 날 보셨어요?"], "en": ["Did you see the young woman on the morning she left?"], "again": {"ko": "문은 고치셨어요?", "en": "Did you fix the door?"}},
+  "native": {"ko": ["여기서 나고 자라셨어요?"], "en": ["Were you born and raised here?"], "again": {"ko": "정말 대대로요?", "en": "Really for generations?"}},
+  "noise": {"ko": ["어젯밤에 방 밑에서 소리가 났어요."], "en": ["I heard noises under my floor last night."]},
+  "thu": [{"when": {"clue": "V_SCARF"}, "ko": ["목요일 밤에 뭐 하고 계셨어요?"], "en": ["What were you doing on Thursday night?"], "again": {"ko": "아무도 안 나가 보셨어요?", "en": "Did nobody go check outside?"}}, {"ko": ["목요일 밤에 다들 뭐 하셨어요?"], "en": ["What was everyone doing on Thursday night?"], "again": {"ko": "정말 주무셨어요?", "en": "Were you really asleep?"}}],
+  "mail": {"ko": ["집에 편지 쓰셨어요?"], "en": ["Did you write a letter home?"]},
+  "jian": {"ko": ["앞에 살던 아가씨는 어떤 사람이었어요?"], "en": ["What was the young woman who stayed here before like?"], "again": {"ko": "그 아가씨 얘기, 한 번 더 해 주세요.", "en": "Tell me about that young woman one more time."}}
  },
  "malsuk": {
-  "whois": {"ko": ["누가 누구예요?"], "again": {"ko": "모자 쓰신 분은 누구예요?"}},
-  "girl": {"ko": ["앞에 살던 아가씨, 갈 때 어땠어요?"], "again": {"ko": "그 아가씨는 어떤 사람이었어요?"}},
-  "name": {"ko": ["그 아가씨 이름이 뭐예요?"], "again": {"ko": "제 이름은 아세요?"}},
-  "noise": {"ko": ["어젯밤에 방 밑에서 소리가 났어요."]},
-  "clock": {"ko": ["그 시간에 순철 할아버지 집에 있었다던데요?"]},
-  "thu": [{"when": {"clue": "V_SCARF"}, "ko": ["목요일 밤에 뭐 하고 계셨어요?"], "again": {"ko": "떡을 몇 개 주셨어요?"}}, {"ko": ["목요일 밤에 뭐 하셨어요?"], "again": {"ko": "정말 주무셨어요?"}}],
-  "mail": {"ko": ["집에 편지 쓰셨어요?"]},
-  "jian": {"ko": ["앞에 살던 아가씨는 어떤 사람이었어요?"], "again": {"ko": "그 아가씨 얘기, 한 번 더 해 주세요."}}
+  "whois": {"ko": ["누가 누구예요?"], "en": ["Who is who around here?"], "again": {"ko": "모자 쓰신 분은 누구예요?", "en": "Who are the ones wearing hats?"}},
+  "girl": {"ko": ["앞에 살던 아가씨, 갈 때 어땠어요?"], "en": ["How was the young woman when she left?"], "again": {"ko": "그 아가씨는 어떤 사람이었어요?", "en": "What was she like?"}},
+  "name": {"ko": ["그 아가씨 이름이 뭐예요?"], "en": ["What was that young woman's name?"], "again": {"ko": "제 이름은 아세요?", "en": "Do you remember my name?"}},
+  "noise": {"ko": ["어젯밤에 방 밑에서 소리가 났어요."], "en": ["I heard noises under my floor last night."]},
+  "clock": {"ko": ["그 시간에 순철 할아버지 집에 있었다던데요?"], "en": ["Suncheol-harabeoji said she was at his house at that exact time."]},
+  "thu": [{"when": {"clue": "V_SCARF"}, "ko": ["목요일 밤에 뭐 하고 계셨어요?"], "en": ["What were you doing on Thursday night?"], "again": {"ko": "떡을 몇 개 주셨어요?", "en": "How many rice cakes did you give her?"}}, {"ko": ["목요일 밤에 뭐 하셨어요?"], "en": ["What did you do on Thursday night?"], "again": {"ko": "정말 주무셨어요?", "en": "Were you really asleep?"}}],
+  "mail": {"ko": ["집에 편지 쓰셨어요?"], "en": ["Did you write a letter home?"]},
+  "jian": {"ko": ["앞에 살던 아가씨는 어떤 사람이었어요?"], "en": ["What was the young woman who stayed here before like?"], "again": {"ko": "그 아가씨 얘기, 한 번 더 해 주세요.", "en": "Tell me about that young woman one more time."}}
  },
  "suncheol": {
-  "janggi": {"ko": ["혼자 두시는 거예요?"], "again": {"ko": "또 지셨어요?"}},
-  "jol": {"ko": ["이거, 할아버지 장기말이에요?"], "again": {"ko": "이제 좀 이기셨어요?"}},
-  "girl": {"ko": ["앞에 살던 아가씨, 여기도 들렀어요?"], "again": {"ko": "물이 그렇게 맛있어요?"}},
-  "noise": {"ko": ["어젯밤에 방 밑에서 소리가 났는데, 들으셨어요?"]},
-  "thu": [{"when": {"clue": "V_SCARF"}, "ko": ["목요일 밤에 뭐 하고 계셨어요?"], "again": {"ko": "그 떡은 어떻게 하셨어요?"}}, {"ko": ["목요일 밤에 뭐 하셨어요?"], "again": {"ko": "말숙 할머니도 똑같이 말씀하시던데요?"}}],
-  "mail": {"ko": ["집에 편지 쓰셨어요?"]},
-  "jian": {"ko": ["앞에 살던 아가씨는 어떤 사람이었어요?"], "again": {"ko": "그 아가씨 얘기, 한 번 더 해 주세요."}}
+  "janggi": {"ko": ["혼자 두시는 거예요?"], "en": ["Are you playing by yourself?"], "again": {"ko": "또 지셨어요?", "en": "Did you lose again?"}},
+  "jol": {"ko": ["이거, 할아버지 장기말이에요?"], "en": ["Is this your janggi piece, Suncheol-harabeoji?"], "again": {"ko": "이제 좀 이기셨어요?", "en": "Are you winning now?"}},
+  "girl": {"ko": ["앞에 살던 아가씨, 여기도 들렀어요?"], "en": ["Did the young woman stop by your place too?"], "again": {"ko": "물이 그렇게 맛있어요?", "en": "Is the water really that good?"}},
+  "noise": {"ko": ["어젯밤에 방 밑에서 소리가 났는데, 들으셨어요?"], "en": ["I heard noises under my floor last night—did you hear anything?"]},
+  "thu": [{"when": {"clue": "V_SCARF"}, "ko": ["목요일 밤에 뭐 하고 계셨어요?"], "en": ["What were you doing on Thursday night?"], "again": {"ko": "그 떡은 어떻게 하셨어요?", "en": "What did you do with the rice cakes?"}}, {"ko": ["목요일 밤에 뭐 하셨어요?"], "en": ["What did you do on Thursday night?"], "again": {"ko": "말숙 할머니도 똑같이 말씀하시던데요?", "en": "Malsuk-halmeoni said the exact same thing."}}],
+  "mail": {"ko": ["집에 편지 쓰셨어요?"], "en": ["Did you write a letter home?"]},
+  "jian": {"ko": ["앞에 살던 아가씨는 어떤 사람이었어요?"], "en": ["What was the young woman who stayed here before like?"], "again": {"ko": "그 아가씨 얘기, 한 번 더 해 주세요.", "en": "Tell me about that young woman one more time."}}
  },
  "gapsu": {
-  "potato": {"ko": ["여기는 뭐가 맛있어요?"], "again": {"ko": "정말 그걸로 화해해요?"}},
-  "girl": {"ko": ["앞에 살던 아가씨, 인사하러 왔었어요?"], "again": {"ko": "정말 여섯 시 반에 왔어요?"}},
-  "noise": {"ko": ["어젯밤에 방 밑에서 소리가 났어요."]},
-  "thu": [{"when": {"clue": "V_SCARF"}, "ko": ["목요일 밤에 뭐 하고 계셨어요?"], "again": {"ko": "정말 떡을 찌셨어요?"}}, {"ko": ["목요일 밤에 뭐 하셨어요?"], "again": {"ko": "정말 일찍 주무셨어요?"}}],
-  "jian": {"ko": ["앞에 살던 아가씨는 어떤 사람이었어요?"], "again": {"ko": "그 아가씨 얘기, 한 번 더 해 주세요."}}
+  "potato": {"ko": ["여기는 뭐가 맛있어요?"], "en": ["What's good to eat around here?"], "again": {"ko": "정말 그걸로 화해해요?", "en": "Do people really make up over potato soup?"}},
+  "girl": {"ko": ["앞에 살던 아가씨, 인사하러 왔었어요?"], "en": ["Did the young woman come by to say goodbye?"], "again": {"ko": "정말 여섯 시 반에 왔어요?", "en": "Did she really come at 6:30?"}},
+  "noise": {"ko": ["어젯밤에 방 밑에서 소리가 났어요."], "en": ["I heard noises under my floor last night."]},
+  "thu": [{"when": {"clue": "V_SCARF"}, "ko": ["목요일 밤에 뭐 하고 계셨어요?"], "en": ["What were you doing on Thursday night?"], "again": {"ko": "정말 떡을 찌셨어요?", "en": "Did you really steam rice cakes?"}}, {"ko": ["목요일 밤에 뭐 하셨어요?"], "en": ["What did you do on Thursday night?"], "again": {"ko": "정말 일찍 주무셨어요?", "en": "Did you really go to bed early?"}}],
+  "jian": {"ko": ["앞에 살던 아가씨는 어떤 사람이었어요?"], "en": ["What was the young woman who stayed here before like?"], "again": {"ko": "그 아가씨 얘기, 한 번 더 해 주세요.", "en": "Tell me about that young woman one more time."}}
  },
  "boksun": {
-  "catname": {"ko": ["고양이 이름이 뭐예요?"], "again": {"ko": "이름이 밥줘라고요?"}},
-  "knew": {"ko": ["다들 딴 데서 온 거 아셨어요?"], "again": {"ko": "어디서 왔는지 안 궁금하셨어요?"}},
-  "bowl": {"ko": ["밥이 한 그릇 남았네요."], "again": {"ko": "이 밥, 제가 먹어도 돼요?"}},
-  "jian": {"ko": ["앞에 살던 아가씨는 어떤 사람이었어요?"], "again": {"ko": "그 아가씨 얘기, 한 번 더 해 주세요."}}
+  "catname": {"ko": ["고양이 이름이 뭐예요?"], "en": ["What's the cat's name?"], "again": {"ko": "이름이 밥줘라고요?", "en": "Its name is really Feedme?"}},
+  "knew": {"ko": ["다들 딴 데서 온 거 아셨어요?"], "en": ["Did you know everyone here came from somewhere else?"], "again": {"ko": "어디서 왔는지 안 궁금하셨어요?", "en": "Weren't you ever curious where they came from?"}},
+  "bowl": {"ko": ["밥이 한 그릇 남았네요."], "en": ["There's one bowl of rice left over."], "again": {"ko": "이 밥, 제가 먹어도 돼요?", "en": "Can I eat this bowl?"}},
+  "jian": {"ko": ["앞에 살던 아가씨는 어떤 사람이었어요?"], "en": ["What was the young woman who stayed here before like?"], "again": {"ko": "그 아가씨 얘기, 한 번 더 해 주세요.", "en": "Tell me about that young woman one more time."}}
  },
  "chunho": {
-  "supper": {"ko": ["오늘 저녁은 뭐예요?"], "again": {"ko": "저녁은 몇 시예요?"}},
-  "girl": {"ko": ["앞에 살던 아가씨, 잘 갔어요?"], "again": {"ko": "많이 섭섭하세요?"}},
-  "since": {"ko": ["언제부터 이장이세요?"], "again": {"ko": "이장은 월급도 받아요?"}},
-  "noise": {"ko": ["방 밑에서 난 소리, 정말 너구리예요?"]},
-  "thu": {"ko": ["목요일 밤에 어디 계셨어요?"], "again": {"ko": "설거지를 그렇게 오래 하셨어요?"}},
-  "stay": {"ko": ["왜 여기 남으셨어요?"], "again": {"ko": "그래서 계속 밥을 하신 거예요?"}},
-  "thu_calls": {"ko": ["목요일 밤에 정류장에 계셨죠?"], "again": {"ko": "왜 끊으셨어요?"}},
-  "ask0": {"ko": ["손님 장부는 누가 쓰신 거예요?"], "again": {"ko": "이장님은 뭘 쓰세요?"}},
-  "ask1": {"ko": ["너구리는 직접 보셨어요?"], "again": {"ko": "너구리가 있기는 해요?"}},
-  "ask2": {"ko": ["저한테 왜 앞방으로 옮기라고 하셨어요?"], "again": {"ko": "뒷방이 그렇게 따뜻해요?"}},
-  "jian": {"ko": ["앞에 살던 아가씨는 어떤 사람이었어요?"], "again": {"ko": "그 아가씨 얘기, 한 번 더 해 주세요."}}
+  "supper": {"ko": ["오늘 저녁은 뭐예요?"], "en": ["What's for dinner tonight?"], "again": {"ko": "저녁은 몇 시예요?", "en": "What time is dinner?"}},
+  "girl": {"ko": ["앞에 살던 아가씨, 잘 갔어요?"], "en": ["Did the young woman get off alright?"], "again": {"ko": "많이 섭섭하세요?", "en": "Do you miss her a lot?"}},
+  "since": {"ko": ["언제부터 이장이세요?"], "en": ["How long have you been Ijang?"], "again": {"ko": "이장은 월급도 받아요?", "en": "Does the village head get paid too?"}},
+  "noise": {"ko": ["방 밑에서 난 소리, 정말 너구리예요?"], "en": ["That noise under my room—was it really a raccoon?"]},
+  "thu": {"ko": ["목요일 밤에 어디 계셨어요?"], "en": ["Where were you on Thursday night?"], "again": {"ko": "설거지를 그렇게 오래 하셨어요?", "en": "Did washing dishes really take that long?"}},
+  "stay": {"ko": ["왜 여기 남으셨어요?"], "en": ["Why did you decide to stay here?"], "again": {"ko": "그래서 계속 밥을 하신 거예요?", "en": "Is that why you kept cooking for everyone?"}},
+  "thu_calls": {"ko": ["목요일 밤에 정류장에 계셨죠?"], "en": ["You were at the bus stop on Thursday night, weren't you?"], "again": {"ko": "왜 끊으셨어요?", "en": "Why did you hang up?"}},
+  "ask0": {"ko": ["손님 장부는 누가 쓰신 거예요?"], "en": ["Who writes in the guestbook?"], "again": {"ko": "이장님은 뭘 쓰세요?", "en": "What do you write in it, Ijang?"}},
+  "ask1": {"ko": ["너구리는 직접 보셨어요?"], "en": ["Have you actually seen the raccoon yourself?"], "again": {"ko": "너구리가 있기는 해요?", "en": "Is there even a raccoon?"}},
+  "ask2": {"ko": ["저한테 왜 앞방으로 옮기라고 하셨어요?"], "en": ["Why did you tell me to move to the front room?"], "again": {"ko": "뒷방이 그렇게 따뜻해요?", "en": "Is the back room really that warm?"}},
+  "jian": {"ko": ["앞에 살던 아가씨는 어떤 사람이었어요?"], "en": ["What was the young woman who stayed here before like?"], "again": {"ko": "그 아가씨 얘기, 한 번 더 해 주세요.", "en": "Tell me about that young woman one more time."}}
  },
  "hyesuk": {
-  "room": {"ko": ["방 있어요?"], "again": {"ko": "방 아직 비어 있어요?"}},
-  "enter": {"ko": ["이제 방에 들어갈게요."]},
-  "quilts": {"ko": ["이불이 많네요."], "again": {"ko": "하나 덮어 봐도 돼요?"}},
-  "girl": {"ko": ["앞에 살던 아가씨는 언제 갔어요?"], "again": {"ko": "인사도 못 하셨어요?"}},
-  "inn": {"ko": ["민박집은 오래하셨어요?"], "again": {"ko": "비 오는 날엔 뭐 하세요?"}},
-  "noise": {"ko": ["어젯밤에 방 밑에서 소리가 났어요."]},
-  "thu": {"ko": ["목요일 밤에 뭐 하셨어요?"], "again": {"ko": "설거지만 하셨어요?"}},
-  "stay": {"ko": ["왜 여기 남으셨어요?"], "again": {"ko": "비 오는 날 오셨어요?"}},
-  "jian": {"ko": ["앞에 살던 아가씨는 어떤 사람이었어요?"], "again": {"ko": "그 아가씨 얘기, 한 번 더 해 주세요."}}
+  "room": {"ko": ["방 있어요?"], "en": ["Do you have a room available?"], "again": {"ko": "방 아직 비어 있어요?", "en": "Is the room still open?"}},
+  "enter": {"ko": ["이제 방에 들어갈게요."], "en": ["I'll head into my room now."]},
+  "quilts": {"ko": ["이불이 많네요."], "en": ["You have so many quilts."], "again": {"ko": "하나 덮어 봐도 돼요?", "en": "May I try one on?"}},
+  "girl": {"ko": ["앞에 살던 아가씨는 언제 갔어요?"], "en": ["When did the young woman leave?"], "again": {"ko": "인사도 못 하셨어요?", "en": "You didn't even get to say goodbye?"}},
+  "inn": {"ko": ["민박집은 오래하셨어요?"], "en": ["Have you run the Guesthouse for a long time?"], "again": {"ko": "비 오는 날엔 뭐 하세요?", "en": "What do you do on rainy days?"}},
+  "noise": {"ko": ["어젯밤에 방 밑에서 소리가 났어요."], "en": ["I heard noises under my floor last night."]},
+  "thu": {"ko": ["목요일 밤에 뭐 하셨어요?"], "en": ["What did you do on Thursday night?"], "again": {"ko": "설거지만 하셨어요?", "en": "All you did was wash dishes?"}},
+  "stay": {"ko": ["왜 여기 남으셨어요?"], "en": ["Why did you stay here?"], "again": {"ko": "비 오는 날 오셨어요?", "en": "Did you arrive on a rainy day?"}},
+  "jian": {"ko": ["앞에 살던 아가씨는 어떤 사람이었어요?"], "en": ["What was the young woman who stayed here before like?"], "again": {"ko": "그 아가씨 얘기, 한 번 더 해 주세요.", "en": "Tell me about that young woman one more time."}}
  },
  "tak": {
-  "case": {"ko": ["여기도 사건이 있어요?"], "again": {"ko": "족제비는 아직 못 잡았어요?"}},
-  "girl": {"ko": ["앞에 살던 아가씨는 어디로 갔어요?"], "again": {"ko": "그건 사건이 아니에요?"}},
-  "call": {"ko": ["어젯밤에 전화드렸잖아요. 그 소리, 뭐였어요?"], "again": {"ko": "관할이 어디까지인데요?"}},
-  "flyer": {"ko": ["화분 밑에 있던 종이, 뭐예요?"], "again": {"ko": "이 종이는 어떻게 할까요?"}},
-  "thu": [{"when": {"flag": "tak_told"}, "ko": ["목요일 밤에 어디 계셨어요?"], "again": {"ko": "할머니 댁에는 왜 가셨어요?"}}, {"ko": ["목요일 밤에 여기 계셨어요?"], "again": {"ko": "정말 아무도 안 왔어요?"}}],
-  "press": {"ko": ["그날 지안 씨가 왔다는 말을 왜 안 하셨어요?"]},
-  "flyer3": {"ko": ["화분 밑의 종이에 있던 사람, 누구예요?"], "again": {"ko": "얼굴은 기억나세요?"}},
-  "jian": {"ko": ["앞에 살던 아가씨는 어떤 사람이었어요?"], "again": {"ko": "그 아가씨 얘기, 한 번 더 해 주세요."}}
+  "case": {"ko": ["여기도 사건이 있어요?"], "en": ["Do you actually get cases out here?"], "again": {"ko": "족제비는 아직 못 잡았어요?", "en": "Still haven't caught that weasel?"}},
+  "girl": {"ko": ["앞에 살던 아가씨는 어디로 갔어요?"], "en": ["Where did the young woman go?"], "again": {"ko": "그건 사건이 아니에요?", "en": "Isn't that a case?"}},
+  "call": {"ko": ["어젯밤에 전화드렸잖아요. 그 소리, 뭐였어요?"], "en": ["I called you last night. What was that noise?"], "again": {"ko": "관할이 어디까지인데요?", "en": "How far does your jurisdiction even go?"}},
+  "flyer": {"ko": ["화분 밑에 있던 종이, 뭐예요?"], "en": ["What's that paper that was under the flowerpot?"], "again": {"ko": "이 종이는 어떻게 할까요?", "en": "What should I do with this flyer?"}},
+  "thu": [{"when": {"flag": "tak_told"}, "ko": ["목요일 밤에 어디 계셨어요?"], "en": ["Where were you on Thursday night?"], "again": {"ko": "할머니 댁에는 왜 가셨어요?", "en": "Why did you go to Halmeoni's house?"}}, {"ko": ["목요일 밤에 여기 계셨어요?"], "en": ["Were you here on Thursday night?"], "again": {"ko": "정말 아무도 안 왔어요?", "en": "Did really nobody come by?"}}],
+  "press": {"ko": ["그날 지안 씨가 왔다는 말을 왜 안 하셨어요?"], "en": ["Why didn't you say Jian came by that night?"]},
+  "flyer3": {"ko": ["화분 밑의 종이에 있던 사람, 누구예요?"], "en": ["Who was the person on the flyer under the flowerpot?"], "again": {"ko": "얼굴은 기억나세요?", "en": "Do you remember their face?"}},
+  "jian": {"ko": ["앞에 살던 아가씨는 어떤 사람이었어요?"], "en": ["What was the young woman who stayed here before like?"], "again": {"ko": "그 아가씨 얘기, 한 번 더 해 주세요.", "en": "Tell me about that young woman one more time."}}
  }
 }

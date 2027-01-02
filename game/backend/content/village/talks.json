@@ -7,7 +7,8 @@
    "lines": [
     {
      "who": "me",
-     "ko": "앞에 살던 아가씨, 첫차에 탔어요?"
+     "ko": "앞에 살던 아가씨, 첫차에 탔어요?",
+     "en": "Did the young woman who stayed here before catch the first bus?"
     },
     {
      "told": true
@@ -17,20 +18,24 @@
       {
        "who": "me",
        "ko": "어디까지 갔어요?",
+       "en": "How far did she go?",
        "then": [
         {
          "who": "eunchan",
-         "ko": "이 버스는 터미널까지만 가요."
+         "ko": "이 버스는 터미널까지만 가요.",
+         "en": "This bus only goes as far as the terminal."
         }
        ]
       },
       {
        "who": "me",
        "ko": "가방은 몇 개였어요?",
+       "en": "How many bags did she have?",
        "then": [
         {
          "who": "eunchan",
-         "ko": "…운전할 때는 앞만 봐서, 가방은 못 봤어요."
+         "ko": "…운전할 때는 앞만 봐서, 가방은 못 봤어요.",
+         "en": "...I keep my eyes on the road when driving, so I didn't notice her bags."
         }
        ]
       }
@@ -38,11 +43,13 @@
     },
     {
      "who": "me",
-     "ko": "친하셨어요?"
+     "ko": "친하셨어요?",
+     "en": "Were you close?"
     },
     {
      "who": "eunchan",
-     "ko": "제 노래 두 곡을 다 아는 손님이었어요."
+     "ko": "제 노래 두 곡을 다 아는 손님이었어요.",
+     "en": "She was a passenger who knew both of my songs."
     }
    ]
   },
@@ -56,7 +63,8 @@
    "lines": [
     {
      "who": "me",
-     "ko": "목요일 밤에는 어디 계셨어요?"
+     "ko": "목요일 밤에는 어디 계셨어요?",
+     "en": "Where were you on Thursday night?"
     },
     {
      "told": true
@@ -66,20 +74,24 @@
       {
        "who": "me",
        "ko": "버스에서 주무세요?",
+       "en": "Do you sleep on the bus?",
        "then": [
         {
          "who": "eunchan",
-         "ko": "네. 시동을 끄면 조용해요."
+         "ko": "네. 시동을 끄면 조용해요.",
+         "en": "Yes. Once the engine's off, it's quiet."
         }
        ]
       },
       {
        "who": "me",
        "ko": "안 추우세요?",
+       "en": "Aren't you cold?",
        "then": [
         {
          "who": "eunchan",
-         "ko": "이불이 있어요. 파란 거요."
+         "ko": "이불이 있어요. 파란 거요.",
+         "en": "I have a quilt. A blue one."
         }
        ]
       }
@@ -87,11 +99,13 @@
     },
     {
      "who": "me",
-     "ko": "불은 몇 시에 꺼요?"
+     "ko": "불은 몇 시에 꺼요?",
+     "en": "What time do you turn off the lights?"
     },
     {
      "who": "eunchan",
-     "ko": "늘 10시 반에 꺼요."
+     "ko": "늘 10시 반에 꺼요.",
+     "en": "Always at 10:30."
     }
    ]
   }
@@ -104,7 +118,8 @@
    "lines": [
     {
      "who": "me",
-     "ko": "순철 할아버지도 여섯 시 반이라고 하셨어요."
+     "ko": "순철 할아버지도 여섯 시 반이라고 하셨어요.",
+     "en": "Suncheol-harabeoji also said it was 6:30."
     },
     {
      "told": true
@@ -114,20 +129,24 @@
       {
        "who": "me",
        "ko": "그럼 순철 할아버지 댁에 먼저 갔네요",
+       "en": "Then she must have stopped by Suncheol-harabeoji's house first",
        "then": [
         {
          "who": "malsuk",
-         "ko": "그런가 보네. 영감네서 물 마시고, 그다음에 우리 집에 왔나 봐."
+         "ko": "그런가 보네. 영감네서 물 마시고, 그다음에 우리 집에 왔나 봐.",
+         "en": "Must've been. Had some water at the old man's place, then came to mine."
         }
        ]
       },
       {
        "who": "me",
        "ko": "두 분이 같이 보신 거 아니에요?",
+       "en": "Didn't the two of you see her together?",
        "then": [
         {
          "who": "malsuk",
-         "ko": "아니야, 나는 우리 집에서 혼자 봤어."
+         "ko": "아니야, 나는 우리 집에서 혼자 봤어.",
+         "en": "No, I saw her alone at my house."
         }
        ]
       }
@@ -136,6 +155,7 @@
     {
      "who": "me",
      "ko": "갑수 아저씨는 여섯 시 반에 자기 집에 왔대요.",
+     "en": "Gapsu-ajeossi says she came to his house at 6:30.",
      "when": {
       "told": {
        "gapsu": "girl"
@@ -145,6 +165,7 @@
     {
      "who": "malsuk",
      "ko": "그 사람도? …갑수가 시간을 잘못 봤나 보지.",
+     "en": "Him too? ...Gapsu-ajeossi must've misread the clock.",
      "when": {
       "told": {
        "gapsu": "girl"
@@ -163,7 +184,8 @@
    "lines": [
     {
      "who": "me",
-     "ko": "어젯밤에 방 밑에서 소리가 났어요."
+     "ko": "어젯밤에 방 밑에서 소리가 났어요.",
+     "en": "I heard noises under my floor last night."
     },
     {
      "told": true
@@ -173,30 +195,36 @@
       {
        "who": "me",
        "ko": "누가 두드리는 것 같았는데요",
+       "en": "It sounded like someone knocking",
        "then": [
         {
          "who": "jeongsik",
-         "ko": "너구리도 앞발로 문을 두드린대요."
+         "ko": "너구리도 앞발로 문을 두드린대요.",
+         "en": "They say raccoons knock on doors with their front paws too."
         }
        ]
       },
       {
        "who": "me",
        "ko": "직접 보셨어요?",
+       "en": "Did you see it yourself?",
        "then": [
         {
          "who": "jeongsik",
-         "ko": "아니요. 다들 그러시길래요."
+         "ko": "아니요. 다들 그러시길래요.",
+         "en": "No. That's just what everyone's saying."
         }
        ]
       },
       {
        "who": "me",
        "ko": "너구리였나 봐요",
+       "en": "Guess it really was a raccoon",
        "then": [
         {
          "who": "jeongsik",
-         "ko": "그렇죠? 밤에는 뭐든 크게 들려요."
+         "ko": "그렇죠? 밤에는 뭐든 크게 들려요.",
+         "en": "Right? Everything sounds louder at night."
         }
        ]
       }
@@ -204,7 +232,8 @@
     },
     {
      "who": "jeongsik",
-     "ko": "무서우시면 문고리를 하나 더 달아 드릴게요."
+     "ko": "무서우시면 문고리를 하나 더 달아 드릴게요.",
+     "en": "If you're scared, I can put an extra latch on your door."
     }
    ]
   }
@@ -220,7 +249,8 @@
    "lines": [
     {
      "who": "me",
-     "ko": "목요일 밤에 어디 계셨어요?"
+     "ko": "목요일 밤에 어디 계셨어요?",
+     "en": "Where were you on Thursday night?"
     },
     {
      "told": true
@@ -230,20 +260,24 @@
       {
        "who": "me",
        "ko": "국솥은 그날 안 닦으셨어요?",
+       "en": "Didn't you scrub the soup pot that night?",
        "then": [
         {
          "who": "chunho",
-         "ko": "눌어붙은 솥은 하룻밤 물에 불려야 돼. 바로 닦으면 솥만 상하거든."
+         "ko": "눌어붙은 솥은 하룻밤 물에 불려야 돼. 바로 닦으면 솥만 상하거든.",
+         "en": "A scorched pot has to soak overnight. Scrub it right away and you'll ruin it."
         }
        ]
       },
       {
        "who": "me",
        "ko": "설거지를 그렇게 오래 해요?",
+       "en": "Does washing dishes really take that long?",
        "then": [
         {
          "who": "chunho",
-         "ko": "마을 사람이 다 같이 먹으니까 그릇이 얼마나 많은데. 갑수 혼자서도 두 사람 몫을 먹어."
+         "ko": "마을 사람이 다 같이 먹으니까 그릇이 얼마나 많은데. 갑수 혼자서도 두 사람 몫을 먹어.",
+         "en": "The whole village eats together, so imagine all those dishes. Gapsu-ajeossi alone eats for two."
         }
        ]
       }
@@ -263,7 +297,8 @@
    "lines": [
     {
      "who": "me",
-     "ko": "목요일 밤에 여기 계셨어요?"
+     "ko": "목요일 밤에 여기 계셨어요?",
+     "en": "Were you here on Thursday night?"
     },
     {
      "told": true
@@ -273,20 +308,24 @@
       {
        "who": "me",
        "ko": "밤새 혼자요?",
+       "en": "Alone all night?",
        "then": [
         {
          "who": "tak",
-         "ko": "혼자 라디오 듣고 있었지."
+         "ko": "혼자 라디오 듣고 있었지.",
+         "en": "Just listening to the radio on my own."
         }
        ]
       },
       {
        "who": "me",
        "ko": "몇 시에 주무셨어요?",
+       "en": "What time did you go to sleep?",
        "then": [
         {
          "who": "tak",
-         "ko": "신고가 없으면 일찍 자. 그날도 일찍 잤어."
+         "ko": "신고가 없으면 일찍 자. 그날도 일찍 잤어.",
+         "en": "If there are no reports, I turn in early. Same that night."
         }
        ]
       }
@@ -294,11 +333,13 @@
     },
     {
      "who": "me",
-     "ko": "그 아가씨도 안 왔고요?"
+     "ko": "그 아가씨도 안 왔고요?",
+     "en": "And that young woman didn't come by either?"
     },
     {
      "who": "tak",
-     "ko": "아무도 안 왔다고 했잖아. 그 아가씨도 안 왔어."
+     "ko": "아무도 안 왔다고 했잖아. 그 아가씨도 안 왔어.",
+     "en": "I told you nobody came. She didn't come by either."
     }
    ]
   }

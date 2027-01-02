@@ -8,7 +8,7 @@ import re
 from functools import lru_cache
 
 from .content import Content
-from .lang import CONTENT_DIR, now
+from .lang import CONTENT_DIR, fill, now
 from .slips import is_slip
 from .state import GameState
 from .weave import words
@@ -39,7 +39,7 @@ def asked(s: GameState, rows: list[dict], typed: str = "") -> None:
 def folk(s: GameState) -> dict:
     """마을 사람들 판: 들은 말만. 거짓말인 걸 내가 알아낸 말에만 알아낸 것(truth)이 붙는다"""
     from .days import holds
-    rows = json.loads((CONTENT_DIR / "village/folk.json").read_text(encoding="utf-8"))
+    rows = fill("village/folk", now.get())
     told = lambda r: {"text": r["text"], "truth": r["truth"] if "cut" in r and holds(r["cut"], s) else None}      # noqa: E731
     return {n: {"role": p["role"], "rows": [told(r) for r in p["rows"] if holds(r["when"], s)]} for n, p in rows.items() if n != "//"}
 
