@@ -95,3 +95,16 @@ html.upright #lookback { overflow-y: auto; scrollbar-width: none; touch-action: 
 html.upright #lookback section:is(.days, .night, .last) { position: relative; flex: none; left: auto; right: auto; top: auto !important; bottom: auto; width: calc(100% - 44px); scroll-margin: 48px; } html.upright #lookback .tip { left: 50%; bottom: 44px; position: fixed; }
 html.upright #rumor { position: fixed; top: 0; overflow-x: auto; scrollbar-width: none; touch-action: pan-x; } html.upright #rumor canvas { width: 640px; height: 360px; inset: 8vh auto auto 0; } html.upright #rumor .who { margin-top: 8vh; } html.upright #rumor :is(h3, .left-out, .go) { position: fixed; } html.upright #rumor h3 { top: calc(8px + var(--st)); right: 16px; } html.upright #rumor .left-out { padding: 0 20px; bottom: 52px; } html.upright #rumor .go { bottom: 14px; }
 html.upright .end { padding: 20px; } html.upright .end :is(.sum, .acts) { flex-wrap: wrap; justify-content: center; } html.upright .leaf { --u: min(1px, calc((100cqw - 20px) / (var(--w) + 3))); top: calc(var(--top) + var(--sh) * .5); }
+
+/* 키가 작은 휴대폰: 그림을 줄여 글 자리를 남긴다 */
+@media (max-height: 620px) {
+  html.upright #records main .pic { width: 132px; } html.upright #records main:not(.folk) { gap: 6px; padding-top: 8px; } html.upright #records .strip-row { height: 168px; }
+}
+
+/* 폭이 좁은 휴대폰이나 글이 긴 말(영어), 큰 글씨 */
+html.upright .rail .lead { height: auto; min-height: 43px; max-height: 64px; } html.upright #stage[data-size=big] .rail .lead { font-size: 12px; line-height: 1.25; }
+html.upright #notebook .head .btn { padding: 0 6px; white-space: nowrap; } html.upright #records header button { padding: 0 6px; } html.upright #records h1 { flex: 1; min-width: 0; overflow: hidden; }
+html.upright :is(.opt, #options .help p) { column-gap: 10px; } html.upright .slot { column-gap: 10px; }
+@media (max-width: 385px) { html.upright .hud-left { gap: 5px; } html.upright .hud-right [data-w=hint] { right: 50px; padding: 0 4px; } html.upright .lives > span { display: none; } }
+html.upright:not(:lang(ko)) :is(#notebook .head .btn, #records header button) { font-size: 13px; }
+html.upright:not(:lang(ko)) #records h1 { font-size: 14px; letter-spacing: 0; overflow: visible; } html.upright:not(:lang(ko)) #records header { padding-left: 10px; } html.upright:not(:lang(ko)) #records header button { padding: 0 4px; }
