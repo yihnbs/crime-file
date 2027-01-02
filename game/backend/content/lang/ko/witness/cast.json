@@ -80,7 +80,7 @@
  "det.topics.three.label": "세 사람이 한 말",
  "det.topics.three.prompt": "병문안 온 세 사람이 경찰에 뭐라고 말했는지",
  "det.topics.three.lines.0.1": "따로따로 들었습니다.",
- "det.topics.three.lines.1.1": "직접 들어 보시죠. 제가 옮기면 제 말이 됩니다.",
+ "det.topics.three.lines.1.1": "직접 들어 보시죠. 제가 전하면 제 말이 됩니다.",
  "det.topics.three.re.0.1": "직접 물어보시는 게 빠릅니다.",
  "det.facts.det_f1.text": "거기서 발견된 사람은 한여름 씨 하나입니다.",
  "det.facts.det_f2.text": "기억나는 게 있으면 낱말 하나라도 말해 주시면 됩니다.",
