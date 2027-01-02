@@ -65,6 +65,8 @@ addEventListener('keydown', (e) => {
   else if (e.code === 'Space' || e.key === 'Enter') { e.preventDefault(); if (!e.repeat) press(); } else if (e.key === 'Escape' && !e.repeat) { e.preventDefault(); if (good) press(); else { sfx.close(); leave(false); } }
 }, true);
 addEventListener('keyup', (e) => keys.delete(e.code), true); addEventListener('blur', () => keys.clear());
-root.addEventListener('pointermove', (e) => { if (!e.buttons || good || e.target.closest('button')) return; const k = W / root.clientWidth; hand.x += e.movementX * k; hand.y += e.movementY * k; bound(); say.textContent = ''; });
+let from = null;                     // 끄는 손가락이 방금 있던 자리. movementX 는 휴대폰마다 재는 법이 달라서 직접 뺀다
+root.addEventListener('pointerdown', (e) => { from = e.target.closest('button') ? null : { id: e.pointerId, x: e.clientX, y: e.clientY }; });
+root.addEventListener('pointermove', (e) => { if (!from || e.pointerId !== from.id || !e.buttons || good) return; const k = W / root.clientWidth; hand.x += (e.clientX - from.x) * k; hand.y += (e.clientY - from.y) * k; from = { id: from.id, x: e.clientX, y: e.clientY }; bound(); say.textContent = ''; });
 root.addEventListener('wheel', (e) => { e.preventDefault(); if (!good) { hand.a += Math.sign(e.deltaY) * 0.06; say.textContent = ''; } }, { passive: false });
 root.addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) { b.blur(); if (b.classList.contains('bye')) { sfx.close(); leave(false); } else press(); } else if (good) press(); });

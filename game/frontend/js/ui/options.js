@@ -4,6 +4,7 @@ import { tr } from '../i18n.js';
 import { sfx } from '../audio.js';
 import { settings } from '../settings.js';
 import { menu } from './kit.js';
+import { TOUCH, canFull, goFull, isPhone } from '../touch.js';
 
 const STEPS = 10;
 // bar: 음량 막대 (0~1 을 열 칸으로) · pick: 고를 값들 [값, 이름] · try: 바꾼 뒤 들려줄 소리
@@ -15,15 +16,19 @@ const ROWS = [
   { k: 'voice', name: tr('opt.voice'), bar: true, try: () => [0, 90, 180].forEach((t, i) => setTimeout(() => sfx.talk(300 + i * 30), t)) },
   { k: 'quiet', name: tr('opt.quiet'), pick: [[true, tr('opt.quiet_on')], [false, tr('opt.quiet_off')]] },
   tr('opt.screen'),
-  { k: 'full', name: tr('opt.full'), pick: [[false, tr('opt.off')], [true, tr('opt.on')]] },
+  canFull && { k: 'full', name: tr('opt.full'), pick: [[false, tr('opt.off')], [true, tr('opt.on')]] },
   { k: 'shake', name: tr('opt.shake'), pick: [[0, tr('opt.off')], [0.5, tr('opt.weak')], [1, tr('opt.normal')]] },
   { k: 'map', name: tr('opt.map'), pick: [['3d', tr('opt.map3d')], ['2d', tr('opt.map2d')]] },
   { k: 'nudge', name: tr('opt.nudge'), pick: [[false, tr('opt.off')], [true, tr('opt.on')]] },
   tr('opt.text'),
   { k: 'textSize', name: tr('opt.size'), pick: [['small', tr('opt.small')], ['mid', tr('opt.mid')], ['big', tr('opt.big')]] },
   { k: 'textSpeed', name: tr('opt.speed'), pick: [[0.6, tr('opt.slow')], [1, tr('opt.normal')], [2, tr('opt.fast')], [99, tr('opt.at_once')]] },
-];
-const KEYS = [
+].filter(Boolean);
+const KEYS = TOUCH ? [
+  [tr('help.all'), ['walk', 'tap', 'act', 'next', 'type'].map((k) => [tr(`touch.${k}`), tr(`touch.${k}_do`)])],
+  [tr('case.ipo'), [[tr('touch.board'), tr('touch.board_do')]]],
+  [tr('case.witness'), [[tr('touch.fit'), tr('touch.fit_do')]]],
+] : [
   [tr('help.all'), [[tr('help.arrows'), tr('help.walk')], [tr('help.mouse'), tr('help.mouse_do')], ['Space · Enter', tr('help.space')], ['N', tr('keys.book')], ['P', tr('pause.ai')], ['⌘S · Ctrl+S', tr('help.save')], ['Esc', tr('help.esc')]]],
   [tr('case.ipo'), [['L', tr('help.laptop')], [tr('help.zoom'), tr('help.zoom_do')], [tr('help.tie'), tr('board.tie')]]],
   [tr('case.witness'), [['R', tr('keys.recall')], [tr('help.beside'), tr('help.beside_do')]]],
@@ -38,7 +43,7 @@ const full = () => !!document.fullscreenElement;
 const get = (o) => (o.k === 'full' ? full() : settings.get(o.k));
 function set(o, v) {
   if (o.k !== 'full') { settings.set(o.k, v); return; }
-  (v ? document.documentElement.requestFullscreen() : document.exitFullscreen()).catch(() => sfx.deny());
+  (v ? goFull() : document.exitFullscreen()).catch(() => sfx.deny());
 }
 
 list.append(put('b', 'ticket', tr('options.title')));
@@ -91,7 +96,7 @@ for (const o of ROWS) if (o.k && o.k !== 'full') settings.on(o.k, draw);
 document.addEventListener('fullscreenchange', draw);
 /** 글자 크기 네 단계 (css/ui.css 의 t-small · t-mid · 그대로 · big). 화면 폭이 1100 보다 좁으면 읽히도록 한 단계씩 올린다 */
 const stage = document.getElementById('stage'); const LEVEL = ['t-small', 't-mid', 't-large', 'big'];
-const fitText = () => { const n = ['small', 'mid', 'big'].indexOf(settings.get('textSize')) + (stage.clientWidth < 1100 ? 1 : 0); LEVEL.forEach((c, i) => stage.classList.toggle(c, i === n)); };
+const fitText = () => { const n = ['small', 'mid', 'big'].indexOf(settings.get('textSize')) + (stage.clientWidth < 1100 ? 1 : 0); LEVEL.forEach((c, i) => stage.classList.toggle(c, isPhone() ? c === 'big' : i === n)); stage.dataset.size = settings.get('textSize'); };      // 휴대폰의 글씨 크기는 css/touch.css 가 따로 정한다
 new ResizeObserver(fitText).observe(stage); settings.on('textSize', fitText);
 
 let done = null; let first = null;

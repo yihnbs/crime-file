@@ -1,0 +1,96 @@
+/* 휴대폰과 태블릿 (js/touch.js 가 <html> 에 touch · phone · upright · typing 을 붙인다). 컴퓨터에서는 이 파일이 아무것도 안 바꾼다.
+   touch = 손가락으로 쓰는 기기 전부 · phone = 그 가운데 작은 화면: 글씨는 읽히는 크기(px)로, 누르는 것은 손가락 크기로, 창은 화면 끝까지 넓힌다.
+   --L = 무대 왼쪽 끝에서 화면 왼쪽 끝까지 (0 이거나 음수). --sl · --sr · --sb = 노치와 아래 막대를 피하는 여백 */
+html.touch { --sl: env(safe-area-inset-left, 0px); --sr: env(safe-area-inset-right, 0px); --sb: env(safe-area-inset-bottom, 0px); --st: env(safe-area-inset-top, 0px); -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+html.touch, html.touch body { overscroll-behavior: none; -webkit-tap-highlight-color: transparent; -webkit-touch-callout: none; }
+html.touch body { position: fixed; inset: 0; width: 100%; height: 100%; height: 100dvh; touch-action: none; }
+html.touch #stage { width: min(var(--vw, 100vw), calc(var(--vh, 100vh) * 16 / 9)); --L: calc((100cqw - var(--vw, 100vw)) / 2); -webkit-user-select: none; }
+html.touch input { -webkit-user-select: text; user-select: text; touch-action: manipulation; }
+html.touch :is(button, .btn, a, li) { touch-action: manipulation; }
+/* 훑어 내리는 곳은 손가락으로 민다 */
+html.touch :is(.scroll, .says, #records .txt, #records .page, #laptop .web, #laptop .tabs ul, #wbook .view, #wbook .things, #notebook .in, #options, #slots .list, #log .rows, #notebook .read, #wbook .strip8, #dialog .text, #dialog .choices, .pick-one, .pick-one .cards) { touch-action: pan-x pan-y; overscroll-behavior: contain; }
+html.touch #stage :is(.scroll, .says, .rows) * { touch-action: inherit; }
+/* 자판 이야기는 안 보인다. 고른 것 앞의 ▶ 는 진짜 자판을 붙여 쓸 때만 */
+html.touch #stage kbd, html.touch:not(.keyed) #hand { display: none !important; }
+html.touch #room .cur .name::before { content: none; }
+html.touch #dialog .offer .keys span, html.touch :is(#roof, #fit) .acts > span, html.touch :is(#hud, #whud) .tools > span { display: none; }
+/* 어둠은 무대 밖까지 덮는다 */
+html.touch :is(#lids, #black, .end, .off-screen, #lookback) { left: var(--L); right: var(--L); }
+html.touch #black { background-size: 100cqw 100%; background-position: center; background-repeat: no-repeat; }
+
+/* ---------------------------------------------------------------- 손가락 단추 (js/ui/pad.js) */
+#hands { position: absolute; z-index: 11; left: calc(var(--L) + var(--sl)); right: calc(var(--L) + var(--sr)); top: 0; bottom: var(--sb); pointer-events: none; }
+#hands[data-mode=roof], #hands[data-mode=fit] { z-index: 33; }
+#hands > * { position: absolute; pointer-events: auto; touch-action: none; }
+.pad { left: 10px; bottom: 12px; width: 138px; height: 138px; }
+.pad::before { content: ''; position: absolute; inset: 0; background: rgba(10, 15, 36, .62); clip-path: polygon(33% 0, 67% 0, 67% 33%, 100% 33%, 100% 67%, 67% 67%, 67% 100%, 33% 100%, 33% 67%, 0 67%, 0 33%, 33% 33%); }
+.pad i { position: absolute; width: 33.4%; height: 33.4%; background: var(--arrow) center / 30px 8px no-repeat; image-rendering: pixelated; opacity: .9; }
+.pad i.on { background-color: rgba(163, 184, 234, .25); background-image: var(--arrow-on); }
+.pad .u { left: 33.3%; top: 0; } .pad .r { right: 0; top: 33.3%; transform: rotate(90deg); } .pad .d { left: 33.3%; bottom: 0; transform: rotate(180deg); } .pad .l { left: 0; top: 33.3%; transform: rotate(-90deg); }
+.act, .turn button { border: 0; border-radius: 0; padding: 0; outline: 0; cursor: pointer; background: rgba(10, 15, 36, .62); color: #a3b8ea; }
+.act { right: 14px; bottom: 20px; width: 84px; height: 84px; display: grid; place-items: center; clip-path: polygon(8px 0, calc(100% - 8px) 0, calc(100% - 8px) 8px, 100% 8px, 100% calc(100% - 8px), calc(100% - 8px) calc(100% - 8px), calc(100% - 8px) 100%, 8px 100%, 8px calc(100% - 8px), 0 calc(100% - 8px), 0 8px, 8px 8px); }
+.act .ico { width: calc(var(--iw) * 4px); height: calc(var(--ih) * 4px); display: block; } .act:not(.on) .ico { opacity: .4; } .act.on { background: #2a3a70e6; } .act:active { background: #4a5ea0; }
+.act .tell, .act.person .lens { display: none; } .act.person .tell { display: block; }
+.turn { right: 14px; bottom: 24px; display: flex; gap: 10px; } .turn button { width: 72px; height: 72px; font: 34px / 1 var(--font); } .turn button.on { background: #4a5ea0; color: #ffdf94; }
+html.touch #prompt { pointer-events: auto; cursor: pointer; }
+
+/* ---------------------------------------------------------------- 세워 들었을 때 */
+#turn { display: none; } html.upright #turn { position: fixed; inset: 0; z-index: 99; background: #04060f; color: #cfd6e8; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px; padding: 24px; text-align: center; word-break: keep-all; font: 18px / 1.5 var(--font); }
+#turn p { margin: 0; } #turn small { font: 12px / 1.6 var(--font-small); color: #7d8cb8; }
+#turn i { width: 56px; height: 92px; margin-bottom: 14px; box-shadow: inset 0 0 0 4px #a3b8ea; background: linear-gradient(#a3b8ea 0 0) 50% calc(100% - 9px) / 12px 4px no-repeat; animation: lay 2.6s steps(6) infinite; }
+@keyframes lay { 0%, 25% { transform: none; } 55%, 100% { transform: rotate(-90deg); } }
+
+/* ================================================================ 휴대폰 */
+/* 글씨: 도트 글씨의 제 크기(갈무리14 = 15px, 갈무리11 = 12px) 그대로라 획이 고르다. 환경설정의 작게 · 크게는 한 단계씩 */
+html.phone #stage { --b: 15px; --s: 12px; --t: 15px; --T: 20px; font-size: 15px; }
+html.phone #stage[data-size=small] { --b: 13px; --s: 11px; --t: 13px; --T: 18px; } html.phone #stage[data-size=big] { --b: 18px; --s: 14px; --t: 18px; --T: 22px; }
+html.phone #stage :is(#dialog, #prompt, #toast, #closeup, #panel, #hud, #whud, #agents, #log, #recall, #film, #roof, #fit, #records, #laptop, #home .ai-note, #notebook .read, #notebook .foot, #wbook .low) { --b: inherit; --s: inherit; --t: inherit; --T: inherit; }
+html.phone #stage :is(#records, #laptop) { --b: 14px; --s: 12px; --T: 18px; } html.phone #stage[data-size=small] :is(#records, #laptop) { --b: 12px; --s: 11px; --T: 16px; } html.phone #stage[data-size=big] :is(#records, #laptop) { --b: 16px; --s: 14px; --T: 20px; }
+/* 창은 화면 끝까지 */
+html.phone :is(#hud, #whud, .modal, #dialog, #film p, #roof p, #fit p) { left: var(--L); right: var(--L); }
+html.phone .modal { padding-left: max(12px, var(--sl)); padding-right: max(12px, var(--sr)); }
+html.phone .btn { min-height: 38px; padding: 0 8px; gap: 6px; }
+
+/* 위아래 띠 */
+html.phone :is(#hud, #whud)::before { height: 32px; } html.phone :is(#hud, #whud)::after { height: 26px; }
+html.phone :is(.hud-left, .hud-right) { height: 32px; gap: 12px; } html.phone .hud-left { padding-left: max(12px, var(--sl)); } html.phone .hud-right { padding-right: max(8px, var(--sr)); gap: 4px; }
+html.phone :is(#hud, #whud) .btn { min-height: 32px; padding-inline: 10px; } html.phone .hud-right .btn { font: var(--b) / 1 var(--font); }
+html.phone .rail { height: 26px; padding: 0; } html.phone .rail .lead { position: absolute; left: 160px; right: 120px; text-align: center; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+html.phone .rail .tools { position: absolute; right: calc(14px + var(--sr)); bottom: 118px; width: 84px; flex-direction: column; align-items: stretch; gap: 8px; } html.phone .rail .tools .btn { min-height: 42px; justify-content: center; background: rgba(10, 15, 36, .72); font: var(--b) / 1 var(--font); }
+html.phone #agents { padding-right: 6px; white-space: nowrap; }
+html.phone #prompt { min-height: 30px; padding: 4px 12px 3px; } html.phone #prompt::before { content: ''; position: absolute; inset: -10px; }
+html.phone #toast { bottom: 32px; }
+html.phone #lives { left: var(--L); padding-left: max(12px, var(--sl)); height: 32px; top: 0; }
+html.phone #stage:has(#whud:not(.hidden)) #lives { left: var(--L); height: 32px; }
+html.phone :is(#keep, #skip) { right: calc(var(--L) + max(8px, var(--sr))); top: 0; height: 36px; padding-inline: 12px; }
+
+/* 대화창 */
+html.phone #dialog { --side: 0; --tall: 134; } html.phone #stage.big #dialog { --side: 0; }
+html.phone #dialog .portrait { left: max(8px, var(--sl)); bottom: 8px; } html.phone #dialog .box { left: max(64px, var(--sl)); right: max(64px, var(--sr)); bottom: 8px; padding: 10px 14px 8px; }
+html.phone #dialog.with-portrait .box { left: calc(max(8px, var(--sl)) + 126 * var(--u)); right: max(8px, var(--sr)); }
+html.phone #dialog .text { line-height: 1.45 !important; max-height: 30vh; overflow-y: auto; scrollbar-width: none; }
+html.phone #dialog .talk { grid-template-columns: 40px 1fr; padding-top: 6px; } html.phone #dialog .choices { gap: 0 6px; max-height: 118px; overflow-y: auto; scrollbar-width: none; }
+html.phone #dialog .choices .btn { font: var(--b) / 1.25 var(--font); } html.phone #dialog.answer .choices .btn { min-height: 38px; text-align: left; } html.phone #dialog.answer .choices { max-height: 180px; }
+html.phone #dialog .free .field { font: 16px / 1.2 var(--font); min-height: 40px; padding: 0 12px; } html.phone #dialog .free .send { min-height: 40px; padding-inline: 18px; font: var(--b) / 1 var(--font); color: var(--lamp); }
+html.phone #dialog .row { column-gap: 4px !important; padding-top: 2px; } html.phone #dialog .row .btn { min-height: 38px; font: var(--b) / 1 var(--font); } html.phone #dialog .ask-open { transform: scale(.95); transform-origin: 0 100%; }
+html.phone #dialog .ai { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; flex: 0 1 auto; }
+html.phone #dialog .offer .keys { gap: 8px; padding-top: 2px; } html.phone #dialog .offer .keys button { min-height: 38px; padding: 0 12px; font: var(--b) / 1 var(--font); color: var(--lamp); } html.phone #dialog .offer .turn { min-width: 48px; min-height: 36px; } html.phone #dialog .offer .head { align-items: center; padding-top: 2px; }
+html.phone #dialog .says { max-height: 46vh; } html.phone #dialog .says .btn { min-height: 38px; }
+
+/* 글을 치는 동안: 상대의 말과 치는 칸만 자판 바로 위에 남는다 */
+html.phone.typing #dialog .portrait, html.phone.typing #dialog .talk :is(.ask-open, .choices, .row), html.phone.typing #rise { display: none !important; }
+html.phone.typing #dialog .box { left: 0 !important; right: 0 !important; top: var(--see-top); bottom: var(--see-low); min-height: 0 !important; display: flex; flex-direction: column; padding: 8px max(12px, var(--sr)) 8px max(12px, var(--sl)); }
+html.phone.typing #dialog .text { flex: 1; min-height: 0; max-height: none; } html.phone.typing #dialog .name { margin-bottom: 3px; } html.phone.typing #dialog .talk { display: block; flex: none; padding-top: 0; background: none; }
+html.touch.typing:not(.phone) #dialog :is(.box, .portrait) { bottom: calc(var(--see-low) + 9px); }
+
+/* 첫 화면과 사건 고르기 */
+html.phone #home .menu { top: auto; bottom: 4%; gap: 0; } html.phone #home .menu .start { min-height: 34px; }
+html.phone :is(#title, #vtitle, #wtitle) .menu .start { min-height: 38px; } html.phone :is(#title, #vtitle, #wtitle) .menu { bottom: 7%; }
+html.phone #title .sub { font-size: var(--b); } html.phone #title :is(.ticker, .engine) { font-size: 11px; }
+html.phone #cases { overflow: visible; } html.phone #cases .about { left: calc(var(--L) + max(16px, var(--sl))); right: calc(var(--L) + max(16px, var(--sr))); top: 62.5%; bottom: 42px; overflow-y: auto; scrollbar-width: none; touch-action: pan-y; font: 14px / 1.45 var(--font); column-gap: 28px; }
+html.phone #stage[data-size=small] #cases .about { font-size: 13px; } html.phone #stage[data-size=big] #cases .about { font-size: 15px; }
+html.phone #cases dt { font-size: inherit; line-height: inherit; } html.phone #cases dl { row-gap: 2px; align-content: start; }
+html.phone #cases .acts { left: calc(var(--L) + max(16px, var(--sl))); bottom: 0; gap: 20px; } html.phone #cases .acts button { min-height: 42px; }
+html.phone #cases .back { left: calc(var(--L) + max(16px, var(--sl))); right: auto; top: 0; min-height: 38px; min-width: 56px; text-align: left; font: var(--b) / 1 var(--font); } html.phone #cases .keys { right: 3.1%; }
+html.phone #cases .case:not(.on, .soon) small { display: none; }
+html.phone.typing #lives { display: none !important; }

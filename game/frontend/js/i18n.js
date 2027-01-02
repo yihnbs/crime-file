@@ -1,6 +1,7 @@
 // 언어. 화면의 글자는 전부 lang/<언어>.json 에 있고, 여기서는 이름표(key)로 찾는다: 고른 언어 → 영어 → 한국어(원본).
 // 언어를 더하려면 lang/<언어>.json 과 아래 표의 한 줄, 서버의 content/lang/<언어>/ 만 있으면 된다. 없는 글자는 영어로 나온다.
 import { settings } from './settings.js';
+import { TOUCH } from './touch.js';
 
 // name: 목록에 보일 이름 · html: <html lang> · stretch: 같은 말이 한국어의 몇 배 길이인가 (글자 찍는 속도와 자르는 길이에 쓴다)
 // 글씨체는 전부 도트. font 읽는 글 · small 작은 글과 굵은 외침. 글꼴 파일은 css/kit.css 의 @font-face 에 적는다
@@ -15,9 +16,11 @@ const books = await Promise.all((LANG.id === 'ko' ? ['ko'] : [...new Set([LANG.i
 
 /** 받침이 있으면 앞의 것, 없으면 뒤의 것: '{0:과/와}' */
 const josa = (word, a, b) => { const c = word.charCodeAt(word.length - 1) - 0xac00; return word + (c >= 0 && c < 11172 && c % 28 ? a : b); };
+/** 손가락으로 쓰는 기기에서는 '이름표@touch' 가 있으면 그것을 먼저 쓴다 (자판 이야기를 손가락 이야기로 바꾼 글) */
+const find = (key) => books.find((b) => b[key] !== undefined)?.[key];
 /** 이름표에 맞는 글. 글 속의 {0} {1} 자리에 args 가 들어간다. {0:과/와} 는 받침에 따라, 숫자면 {0:one/many} 하나냐 여럿이냐에 따라 갈린다 */
 export function tr(key, ...args) {
-  const s = books.find((b) => b[key] !== undefined)?.[key] ?? key;
+  const s = (TOUCH ? find(`${key}@touch`) : undefined) ?? find(key) ?? key;
   return args.length ? s.replace(/\{(\d)(?::([^/}]*)\/([^}]*))?\}/g, (_, i, a, b) => { const v = args[i]; return a === undefined ? v : typeof v === 'number' ? (v === 1 ? a : b) : josa(String(v), a, b); }) : s;
 }
 /** 글에서 낱말을 알아보는 규칙(정규식). 언어마다 다르다 */

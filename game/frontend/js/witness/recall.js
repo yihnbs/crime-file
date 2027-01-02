@@ -6,6 +6,7 @@ import { witness } from './api.js';
 import { book } from './book.js';
 import { film, thumb } from './film.js';
 import { sfx } from '../audio.js';
+import { TOUCH } from '../touch.js';
 import { toast } from '../ui/fx.js';
 import { panel } from '../ui/panel.js';
 import { lapse } from '../ui/lives.js';
@@ -50,6 +51,7 @@ function scatter() {
 }
 /** 새로 쓰기 시작하면 앞의 말은 바로 비킨다 */
 input.addEventListener('input', () => { input.classList.toggle('long', big(input.value) !== BIG); if (word && !asking && input.value) { word = ''; gone = 0; root.classList.remove('spoke', 'deep'); } });
+const focus = () => { if (!TOUCH) input.focus({ preventScroll: true }); };      // 손가락으로 쓰는 기기에서는 칸을 눌러야 자판이 뜬다
 const suggest = () => { say.textContent = ''; root.classList.remove('told'); };
 async function tell(lines, me) {
   root.classList.add('told'); say.textContent = '';
@@ -62,8 +64,8 @@ function lay() {
   lead.textContent = held?.mull ?? hint; lead.classList.toggle('mull', !!held); input.placeholder = tr(held ? 'recall.write' : 'recall.ph'); pieces.classList.toggle('chosen', !!held);
   pieces.replaceChildren(...store.state.pieces.map((p) => { const b = document.createElement('button'); b.type = 'button'; b.className = `btn${p.id === held?.id ? ' held' : ''}`; b.textContent = p.name; b.setAttribute('aria-pressed', p.id === held?.id); b.onclick = () => { if (!asking) hold(p.id === held?.id ? null : p); }; return b; }));
 }
-function hold(p) { held = p; word = ''; gone = 0; lights = []; root.classList.remove('spoke'); sfx[p ? 'lean' : 'close'](); suggest(); lay(); input.focus({ preventScroll: true }); }
-form.addEventListener('submit', (e) => { e.preventDefault(); const t = input.value.trim(); if (t && !asking) think(t, held?.id); });
+function hold(p) { held = p; word = ''; gone = 0; lights = []; root.classList.remove('spoke'); sfx[p ? 'lean' : 'close'](); suggest(); lay(); focus(); }
+form.addEventListener('submit', (e) => { e.preventDefault(); if (TOUCH) input.blur(); const t = input.value.trim(); if (t && !asking) think(t, held?.id); });
 async function think(t, piece) {
   const me = ++turn; input.value = ''; input.classList.remove('long'); word = t; gone = 0; hit = 0; lights = []; root.classList.add('spoke', 'deep'); asking = true; suggest(); sfx.enter();
   let r; try { [r] = await Promise.all([witness.recall(t, undefined, piece), wait(650)]); } catch (err) { asking = false; word = ''; root.classList.remove('spoke', 'deep'); input.value = t; input.classList.toggle('long', big(t) !== BIG); sfx.deny(); toast(err.message, 'warn'); return; }
@@ -88,7 +90,7 @@ async function why(t, r, me) {
     if (c) try { a = await witness.recall(t, c.id); } catch (err) { sfx.deny(); toast(err.message, 'warn'); }
     root.classList.remove('hidden'); asking = false;
     if (a?.kind === 'memory') { asking = true; await tell([a.because], me); await wait(300); asking = false; return a; }
-    input.focus({ preventScroll: true }); if (a) { await tell(a.lines, me); await wait(400); await lapse(); if (a.kind === 'miss') { await wait(700); continue; } } else suggest(); root.classList.remove('deep'); lights = []; return null;
+    focus(); if (a) { await tell(a.lines, me); await wait(400); await lapse(); if (a.kind === 'miss') { await wait(700); continue; } } else suggest(); root.classList.remove('deep'); lights = []; return null;
   }
 }
 function close() { root.classList.add('hidden'); cancelAnimationFrame(raf); input.blur(); turn++; }
@@ -105,6 +107,6 @@ export function recall(line) {
   if (done) return Promise.resolve(null); hint = line; root.classList.remove('deep'); held = null; lay();
   root.querySelector('.roof').classList.toggle('hidden', !store.state.clues.some((c) => c.id === 'M1'));
   root.classList.remove('hidden'); word = ''; gone = 0; hit = 0; lights = []; root.classList.remove('spoke'); suggest(); sfx.open(); since = performance.now(); cancelAnimationFrame(raf); raf = requestAnimationFrame(frame);
-  input.value = ''; input.classList.remove('long'); setTimeout(() => { if (performance.now() - since < 400) input.value = ''; input.focus({ preventScroll: true }); }, 40);   // 연 글쇠(R)가 칸에 찍히지 않게
+  input.value = ''; input.classList.remove('long'); setTimeout(() => { if (performance.now() - since < 400) input.value = ''; focus(); }, 40);   // 연 글쇠(R)가 칸에 찍히지 않게
   return new Promise((r) => { done = r; });
 }

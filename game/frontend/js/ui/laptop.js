@@ -8,6 +8,7 @@
 import { LANG, tr } from '../i18n.js';
 import { api, store } from '../api.js';
 import { sfx } from '../audio.js';
+import { TOUCH } from '../touch.js';
 import { toast, tellClues } from './fx.js';
 import { menu, pick } from './kit.js';
 
@@ -71,7 +72,7 @@ async function go(p, keep = false) {
 }
 function draw() {
   const p = page(); chrome(); body.innerHTML = PAGE[p.kind](p); web.scrollTop = 0;
-  if (p.kind === 'home' || p.kind === 'search') { input.value = p.q ?? ''; input.focus(); input.select(); } else input.blur();
+  if (p.kind === 'home' || p.kind === 'search') { input.value = p.q ?? ''; if (!TOUCH) { input.focus(); input.select(); } } else input.blur();
   const first = body.querySelector(p.kind === 'search' ? '.hits [data-doc]' : p.kind === 'home' ? '.none' : '[data-word], [data-doc], .warrant'); pick(first ?? (p.kind === 'home' ? input : null), true);   // 이어서 Enter 로 열 수 있게
 }
 function step(n) { if (busy || !hist[at + n]) return; at += n; const p = page(); locked(() => go(p, true)); }
@@ -140,7 +141,7 @@ async function warrant(id) {
 }
 
 // ---------------------------------------------------------------- 조작
-form.addEventListener('submit', (e) => { e.preventDefault(); const q = input.value.trim(); if (!q || busy) return; sfx.enter(); locked(() => find(q)); });
+form.addEventListener('submit', (e) => { e.preventDefault(); if (TOUCH) input.blur(); const q = input.value.trim(); if (!q || busy) return; sfx.enter(); locked(() => find(q)); });
 el.addEventListener('click', (e) => {
   const hit = (s) => e.target.closest(s); if (busy) return; let t;
   if (hit('.close')) return laptop.close();

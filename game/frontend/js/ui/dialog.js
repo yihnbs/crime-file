@@ -3,6 +3,7 @@ import { cut, tr } from '../i18n.js';
 import { ai, api, bus, store } from '../api.js';
 import { HOLD, sfx } from '../audio.js';
 import { settings } from '../settings.js';
+import { TOUCH } from '../touch.js';
 import { speakAs, voice } from '../voice.js';
 import * as mood from '../mood.js';
 import { toast, tellClues, clash } from './fx.js';
@@ -344,6 +345,7 @@ function chip(label, cls, onclick) { const b = document.createElement('button');
 
 let penned = null;       // 직접 쓰기를 기다리는 중
 freeForm.addEventListener('submit', (e) => {
+  if (TOUCH) freeInput.blur();                                     // 보냈으면 자판을 내려 대답이 보이게
   if (penned) { e.preventDefault(); penned(freeInput.value); return; }
   e.preventDefault();
   const text = freeInput.value.trim();
@@ -393,7 +395,7 @@ document.addEventListener('keydown', (e) => {
   if (e.code === 'KeyN') peek(() => notebook.open()); else if (e.code === 'KeyL') setTimeout(() => peek(() => laptop.open()));          // 한 박자 뒤에. 바로 열면 누른 글자가 검색창에 찍힌다
 });
 // 대화 중에 연 수첩·노트북을 닫으면 다시 입력창으로
-const refocus = () => { if (current && !talkEl.classList.contains('hidden')) freeInput.focus({ preventScroll: true }); };
+const refocus = () => { if (!TOUCH && current && !talkEl.classList.contains('hidden')) freeInput.focus({ preventScroll: true }); };
 notebook.onClose(refocus);
 laptop.onClose(refocus);
 
@@ -590,7 +592,7 @@ export async function answer({ id, name, face: mood = 0, text, options, stay = f
 const riseEl = document.getElementById('rise');
 /** 쓰다 말고 수첩을 펴 본다 */
 function bookButton(book) {
-  const b = document.createElement('button'); b.type = 'button'; b.textContent = tr('rise.book'); b.onclick = async () => { freeInput.blur(); await book(); freeInput.focus({ preventScroll: true }); };
+  const b = document.createElement('button'); b.type = 'button'; b.textContent = tr('rise.book'); b.onclick = async () => { freeInput.blur(); await book(); if (!TOUCH) freeInput.focus({ preventScroll: true }); };
   return b;
 }
 function risers({ people, left }, book) {
@@ -605,7 +607,7 @@ export const noRisers = () => riseEl.classList.add('hidden');
 export async function write({ id, name, face: mood = 0, text, label, max, wait, rise, book }) {
   if (rise) risers(rise, book); else if (book) { riseEl.replaceChildren(bookButton(book)); riseEl.classList.remove('hidden'); }
   const face = cell(mood); open(); el.classList.add('plain', 'pen'); nameEl.textContent = name; setPortrait(id ? `${id}_f${face}` : null); if (text) { talkEl.classList.add('hidden'); await type(text, id, `f${face}`); }
-  choicesEl.replaceChildren(); cap(false); talkEl.classList.remove('hidden'); freeInput.value = ''; freeInput.placeholder = label; const was = freeInput.maxLength; freeInput.maxLength = max; freeInput.focus({ preventScroll: true });
+  choicesEl.replaceChildren(); cap(false); talkEl.classList.remove('hidden'); freeInput.value = ''; freeInput.placeholder = label; const was = freeInput.maxLength; freeInput.maxLength = max; if (!TOUCH) freeInput.focus({ preventScroll: true });      // 손가락으로 쓰는 기기에서는 칸을 눌러야 자판이 뜬다. 물음부터 읽게
   const got = await new Promise((r) => { penned = r; }); penned = null; freeInput.blur(); freeInput.value = ''; freeInput.maxLength = was; el.classList.remove('plain', 'pen'); talkEl.classList.add('hidden'); sfx.click(); if (wait) { nameEl.textContent = ''; textEl.textContent = wait; } if (rise) { riseEl.querySelector('button').disabled = true; riseEl.querySelector('.left').textContent = tr('rise.left', rise.left - 1); } return [...got].slice(0, max).join('');
 }
 export { close as closeDialog };

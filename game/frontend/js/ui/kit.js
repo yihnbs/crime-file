@@ -5,6 +5,7 @@
 //  · 도트 글씨: 큰 외침 글씨를 진짜 도트로 (letters)
 import { LANG } from '../i18n.js';
 import { sfx } from '../audio.js';
+import { TOUCH } from '../touch.js';
 
 // ------------------------------------------------------------------ 아이콘
 const INK = { G: '#6fe0a0', '#': '#141a33', k: '#04060f', i: '#f1ede2', w: '#fffdf6', s: '#cfc7b4', g: '#a89f8d', b: '#8ea8e2', B: '#cfd6e8', d: '#7d8cb8', n: '#22315f', e: '#2a3a70', y: '#ffe9a8', o: '#d9a45e', r: '#ff4d55', m: '#a8263f', p: '#ffd9d4' };
@@ -145,6 +146,7 @@ addEventListener('keydown', (e) => {
 // 마우스로 고른 것도 같은 표시가. 정말 움직였을 때만 (화면이 바뀌어 저절로 닿은 것은 고른 게 아니다)
 addEventListener('pointermove', (e) => { if (!now || (still && Math.hypot(e.clientX - still[0], e.clientY - still[1]) < 3)) return; still = [e.clientX, e.clientY]; if (drafting()) return; const t = list(now).find((i) => i.contains(e.target)); if (t) pick(t); });
 addEventListener('mousedown', (e) => { if (now?.input && now.on() && e.target.closest('button, a, li, .result')) e.preventDefault(); });   // 단추를 눌러도 글 치는 칸이 초점을 잃지 않게
+if (TOUCH) addEventListener('pointerdown', (e) => { if (!now?.on() || e.target.closest?.('.proofs')) return; const t = list(now).find((i) => i.contains(e.target)); if (t) pick(t, true); }, true);      // 손가락은 스치지 않고 바로 누른다. 누른 것이 고른 것이다
 addEventListener('pointerdown', (e) => { if (e.target.closest?.('.btn:not(:disabled)')) sfx.press(); }, true);
 addEventListener('click', (e) => { if (e.target.closest?.('.btn:not(:disabled)')) sfx.click(); }, true);
 
@@ -152,7 +154,7 @@ addEventListener('click', (e) => { if (e.target.closest?.('.btn:not(:disabled)')
   requestAnimationFrame(tick);
   const m = menus.findLast((k) => k.on()) ?? null;
   if (m !== now) { pick(null, true); now = m; calm = false; if (m) m.since = performance.now(); }
-  if (now) { const all = list(now); if (typing() && !document.activeElement?.matches('input')) now.input.focus({ preventScroll: true }); if (!cur || !all.includes(cur)) { const f = drafting() ? now.input : now.first?.() ?? (typing() ? now.input : null); pick(all.includes(f) ? f : all[0] ?? null, true); } }
+  if (now) { const all = list(now); if (!TOUCH && typing() && !document.activeElement?.matches('input')) now.input.focus({ preventScroll: true }); if (!cur || !all.includes(cur)) { const f = drafting() ? now.input : now.first?.() ?? (typing() ? now.input : null); pick(all.includes(f) ? f : all[0] ?? null, true); } }
   const show = !!cur && cur.isConnected && !cur.matches('.kw, .bare'); hand.classList.toggle('hidden', !show); if (!show) { hand.dataset.at = ''; return; }
   const s = stage.getBoundingClientRect(); const u = s.width / 640; const b = box(cur); const x = Math.round((b.x - s.left + parseFloat(getComputedStyle(cur).paddingLeft)) / u) - 7; const y = Math.round((b.cy - s.top) / u) - 3; const v = now.view?.(); const r = v?.contains(cur) && v.getBoundingClientRect();
   hand.style.visibility = r && (b.cy < r.top || b.cy > r.bottom) ? 'hidden' : ''; const at = `${x} ${y}`; if (hand.dataset.at === at) return;

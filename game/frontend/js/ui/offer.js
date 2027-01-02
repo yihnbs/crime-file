@@ -4,6 +4,7 @@ import { store } from '../api.js';
 import { menu, pick as aim } from './kit.js';
 import { notebook } from './notebook.js';
 import { nameOf } from './board_plan.js';
+import { TOUCH } from '../touch.js';
 
 const el = document.getElementById('dialog'); const $ = (s) => el.querySelector(s);
 const box = $('.offer'); const text = $('.text'); const PAGE = 6;
@@ -26,9 +27,11 @@ function says() {
 function clues(first) {
   now.step = 'clue'; const all = store.state.clues;
   text.textContent = now.kit.ask ?? (now.mode === 'share' ? tr('board.which_tell', nameOf(store.state, now.npc)) : now.mode === 'clue' ? tr('pick.which') : [now.lie && quote(now.lie.text), tr('offer.which')].filter(Boolean).join('\n'));
-  const strip = tag('div', 'proofs'); strip.append(...all.map((c) => { const b = button('bare', '', () => finish({ clue: c.id, ...(now.mode === 'share' ? {} : { lie_id: now.lie?.id ?? null }) })); b.setAttribute('aria-label', c.name); b.append(now.kit.picture(c.id)); return b; }));
+  const give = (c) => finish({ clue: c.id, ...(now.mode === 'share' ? {} : { lie_id: now.lie?.id ?? null }) });
+  const strip = tag('div', 'proofs'); strip.append(...all.map((c) => { const b = button('bare', '', () => { if (TOUCH && !b.classList.contains('cur')) { aim(b); label(); return; } give(c); });      // 손가락은 처음 누르면 이름이 보이고, 한 번 더 누르거나 「내민다」 를 눌러야 내민다
+    b.setAttribute('aria-label', c.name); b.append(now.kit.picture(c.id)); return b; }));
   const head = tag('div', 'head'); head.append(tag('b', ''), tag('span', 'count')); if (all.length > PAGE) head.append(button('turn', '◀', () => turn(-1)), button('turn', '▶', () => turn(1)));
-  box.replaceChildren(strip, head, tag('ul', 'memo hidden'), keys([tr('keys.arrows'), tr('keys.pick')], ['J', tr('offer.look'), look], ['Space', tr('board.hold')], ['Esc', tr(now.says.length ? 'offer.back' : 'keys.quit'), back]));
+  box.replaceChildren(strip, head, tag('ul', 'memo hidden'), keys([tr('keys.arrows'), tr('keys.pick')], ['J', tr('offer.look'), look], ['Space', tr('board.hold'), TOUCH && (() => give(all[now.at]))], ['Esc', tr(now.says.length ? 'offer.back' : 'keys.quit'), back]));
   to(Math.max(0, all.findIndex((c) => c.id === first)));
 }
 /** 그 증거로 옮긴다. 여섯 개씩 한 쪽 */

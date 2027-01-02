@@ -2,6 +2,7 @@
 // 자리가 없는 것(사람, 나가기, 물음의 답)은 맨 아래에 글로 늘어놓는다. 무엇이 무슨 글을 내는지는 서버가 안다.
 import { sfx } from '../audio.js';
 import { tr } from '../i18n.js';
+import { TOUCH } from '../touch.js';
 
 const DIRS = { l: [-1, 0], r: [1, 0], u: [0, -1], d: [0, 1] };
 let last = null;   // 방금 살펴본 것. 보고 돌아오면 거기서 이어서 고른다
@@ -16,8 +17,9 @@ export function pointAt(options, text = '') {
     const all = options.map((o) => {
       const b = document.createElement('button'); b.type = 'button'; b.tabIndex = -1; b.dataset.id = o.id; b.classList.toggle('seen', !!o.seen); const name = document.createElement('span'); name.className = 'name'; name.textContent = o.text; b.append(name);
       if (o.box) { const [x, y, w, h] = o.box; b.className += ' spot'; Object.assign(b.style, { left: `${x}%`, top: `${y}%`, width: `${w}%`, height: `${h}%` }); b.classList.toggle('low', y + h > 78); b.classList.toggle('west', x + w / 2 < 10); b.classList.toggle('east', x + w / 2 > 90); root.append(b); } else foot.append(b);
-      b.onclick = () => { removeEventListener('keydown', key, true); root.remove(); sfx.click(); last = o.id; done(o.id); };
-      b.onpointerenter = () => light(b);
+      let ready = !TOUCH || !o.box; b.onpointerdown = () => { ready = !TOUCH || !o.box || b === cur; };                 // 손가락은 처음 누르면 이름이 보이고, 한 번 더 눌러야 고른다
+      b.onclick = () => { if (!ready) { light(b); sfx.tick(); return; } removeEventListener('keydown', key, true); root.remove(); sfx.click(); last = o.id; done(o.id); };
+      b.onpointerenter = (e) => { if (e.pointerType !== 'touch') light(b); };
       return b;
     });
     /** 그쪽에 있는 것 가운데 제일 가까운 것. 옆으로 비껴난 만큼 멀게 친다 */

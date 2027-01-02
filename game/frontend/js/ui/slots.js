@@ -4,6 +4,7 @@ import { sfx } from '../audio.js';
 import { PLACES } from '../places.js';
 import { CASE, about, clock, erase, slots } from '../save.js';
 import { menu } from './kit.js';
+import { TOUCH } from '../touch.js';
 
 const m = document.createElement('div'); m.id = 'slots'; m.className = 'modal hidden';
 m.innerHTML = `<div class="list"><b class="ticket"></b><div class="rows"></div><button class="btn back">${tr('go.back')}<kbd>Esc</kbd></button><p class="hint">${tr('slots.hint')}</p></div>`;
@@ -41,20 +42,24 @@ async function fill(at = null) {
       if (saving && by[n] && !sure) { b.classList.add('sure'); note.textContent = tr('slots.over'); b.calm = () => { b.classList.remove('sure'); note.textContent = said; }; sfx.deny(); return; }
       if (saving) last = n; end(n);
     };
-    return b;
+    if (!TOUCH || !by[n]) return b;
+    const line = put('div', 'line', ''); const x = put('button', 'btn wipe', tr('slots.wipe')); x.type = 'button'; x.onclick = () => wipe(b); line.append(b, x); return line;      // Delete 키가 없는 기기: 줄 끝의 「지우기」
   }));
-  const all = [...rows.children]; const find = (n) => all.find((b) => +b.dataset.n === n && !b.disabled);
+  const all = [...rows.querySelectorAll('.slot')]; const find = (n) => all.find((b) => +b.dataset.n === n && !b.disabled);
   first = find(at) ?? (saving ? find(last) ?? all.find((b) => b.classList.contains('empty')) ?? all[0] : find(full.toSorted((a, b) => b.time - a.time)[0]?.n) ?? m.querySelector('.back'));
 }
 // Delete: 고른 칸을 지운다. 한 번 더 눌러야 지워진다
 addEventListener('keydown', async (e) => {
   if (!on() || (e.key !== 'Delete' && e.key !== 'Backspace') || e.repeat) return; e.preventDefault();
-  const b = m.querySelector('.slot.cur:not(.empty)'); if (!b) { sfx.deny(); return; }
+  await wipe(m.querySelector('.slot.cur:not(.empty)'));
+}, true);
+async function wipe(b) {
+  if (!b) { sfx.deny(); return; }
   if (!b.classList.contains('del')) { calm(); const note = b.querySelector('small'); const said = note.textContent; b.classList.add('sure', 'del'); note.textContent = tr('slots.erase'); b.calm = () => { b.classList.remove('sure', 'del'); note.textContent = said; }; sfx.deny(); return; }
   try { await erase(+b.dataset.n); sfx.slack(); await fill(+b.dataset.n > 0 ? +b.dataset.n + 1 : null); } catch { sfx.deny(); }
-}, true);
+}
 /** 다른 줄로 옮기면 덮어쓰기는 없던 일 */
-function calm(but = null) { for (const b of rows.children) if (b !== but && b.calm) { b.calm(); b.calm = null; } }
+function calm(but = null) { for (const b of rows.querySelectorAll('.slot')) if (b !== but && b.calm) { b.calm(); b.calm = null; } }
 new MutationObserver(() => calm(m.querySelector('.slot.cur'))).observe(m, { subtree: true, attributes: true, attributeFilter: ['class'] });
 
 export const slotsOpen = on;
