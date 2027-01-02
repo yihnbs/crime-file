@@ -22,16 +22,16 @@ html.touch #black { background-size: 100cqw 100%; background-position: center; b
 #hands { position: absolute; z-index: 11; left: calc(var(--L) + var(--sl)); right: calc(var(--L) + var(--sr)); top: 0; bottom: var(--sb); pointer-events: none; }
 #hands[data-mode=roof], #hands[data-mode=fit] { z-index: 33; }
 #hands > * { position: absolute; pointer-events: auto; touch-action: none; }
-.pad { left: 10px; bottom: 12px; width: 138px; height: 138px; }
-.pad::before { content: ''; position: absolute; inset: 0; background: rgba(10, 15, 36, .62); clip-path: polygon(33% 0, 67% 0, 67% 33%, 100% 33%, 100% 67%, 67% 67%, 67% 100%, 33% 100%, 33% 67%, 0 67%, 0 33%, 33% 33%); }
-.pad i { position: absolute; width: 33.4%; height: 33.4%; background: var(--arrow) center / 30px 8px no-repeat; image-rendering: pixelated; opacity: .9; }
-.pad i.on { background-color: rgba(163, 184, 234, .25); background-image: var(--arrow-on); }
-.pad .u { left: 33.3%; top: 0; } .pad .r { right: 0; top: 33.3%; transform: rotate(90deg); } .pad .d { left: 33.3%; bottom: 0; transform: rotate(180deg); } .pad .l { left: 0; top: 33.3%; transform: rotate(-90deg); }
-.act, .turn button { border: 0; border-radius: 0; padding: 0; outline: 0; cursor: pointer; background: rgba(10, 15, 36, .62); color: #a3b8ea; }
-.act { right: 14px; bottom: 20px; width: 84px; height: 84px; display: grid; place-items: center; clip-path: polygon(8px 0, calc(100% - 8px) 0, calc(100% - 8px) 8px, 100% 8px, 100% calc(100% - 8px), calc(100% - 8px) calc(100% - 8px), calc(100% - 8px) 100%, 8px 100%, 8px calc(100% - 8px), 0 calc(100% - 8px), 0 8px, 8px 8px); }
-.act .ico { width: calc(var(--iw) * 4px); height: calc(var(--ih) * 4px); display: block; } .act:not(.on) .ico { opacity: .4; } .act.on { background: #2a3a70e6; } .act:active { background: #4a5ea0; }
-.act .tell, .act.person .lens { display: none; } .act.person .tell { display: block; }
-.turn { right: 14px; bottom: 24px; display: flex; gap: 10px; } .turn button { width: 72px; height: 72px; font: 34px / 1 var(--font); } .turn button.on { background: #4a5ea0; color: #ffdf94; }
+#hands .pad { left: 10px; bottom: 12px; width: 138px; height: 138px; }
+#hands .pad::before { content: ''; position: absolute; inset: 0; background: rgba(10, 15, 36, .62); clip-path: polygon(33% 0, 67% 0, 67% 33%, 100% 33%, 100% 67%, 67% 67%, 67% 100%, 33% 100%, 33% 67%, 0 67%, 0 33%, 33% 33%); }
+#hands .pad i { position: absolute; width: 33.4%; height: 33.4%; background: var(--arrow) center / 30px 8px no-repeat; image-rendering: pixelated; opacity: .9; }
+#hands .pad i.on { background-color: rgba(163, 184, 234, .25); background-image: var(--arrow-on); }
+#hands .pad .u { left: 33.3%; top: 0; } #hands .pad .r { right: 0; top: 33.3%; transform: rotate(90deg); } #hands .pad .d { left: 33.3%; bottom: 0; transform: rotate(180deg); } #hands .pad .l { left: 0; top: 33.3%; transform: rotate(-90deg); }
+#hands .act, #hands .turn button { border: 0; border-radius: 0; padding: 0; outline: 0; cursor: pointer; background: rgba(10, 15, 36, .62); color: #a3b8ea; }
+#hands .act { right: 14px; bottom: 20px; width: 84px; height: 84px; display: grid; place-items: center; clip-path: polygon(8px 0, calc(100% - 8px) 0, calc(100% - 8px) 8px, 100% 8px, 100% calc(100% - 8px), calc(100% - 8px) calc(100% - 8px), calc(100% - 8px) 100%, 8px 100%, 8px calc(100% - 8px), 0 calc(100% - 8px), 0 8px, 8px 8px); }
+#hands .act .ico { width: calc(var(--iw) * 4px); height: calc(var(--ih) * 4px); display: block; } #hands .act:not(.on) .ico { opacity: .4; } #hands .act.on { background: #2a3a70e6; } #hands .act:active { background: #4a5ea0; }
+#hands .act .tell, #hands .act.person .lens { display: none; } #hands .act.person .tell { display: block; }
+#hands .turn { right: 14px; bottom: 24px; display: flex; gap: 10px; } #hands .turn button { width: 72px; height: 72px; font: 34px / 1 var(--font); } #hands .turn button.on { background: #4a5ea0; color: #ffdf94; }
 html.touch #prompt { pointer-events: auto; cursor: pointer; }
 
 /* ---------------------------------------------------------------- 세워 들었을 때 */
