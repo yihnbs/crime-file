@@ -1,4 +1,5 @@
 // 「수상한 마을」의 화면 두 가지: 까만 화면에 거는 그림 한 장, 종이로 보여 주는 글.
+import { isUpright } from '../touch.js';
 import { paper } from '../ui/board_art.js';
 
 const black = document.getElementById('black'); const stage = document.getElementById('stage');
@@ -14,6 +15,6 @@ export async function hanging(name) { if (!name) return; const im = new Image();
 export function leaf(text) {
   const rows = text.split('\n'); const wide = rows.length > 3 || text.length > 60 ? 380 : 260;
   const box = document.createElement('div'); box.className = 'leaf'; const p = document.createElement('p'); p.textContent = text; box.append(p); box.style.setProperty('--w', wide); stage.append(box);
-  const tall = Math.ceil(p.offsetHeight / (stage.clientWidth / 640)) + 44; box.style.setProperty('--h', tall); box.prepend(paper('file', wide, tall, text));
+  const tall = Math.ceil(p.offsetHeight / (isUpright() ? box.offsetWidth / wide : stage.clientWidth / 640)) + 44; box.style.setProperty('--h', tall); box.prepend(paper('file', wide, tall, text));
   return () => box.remove();
 }

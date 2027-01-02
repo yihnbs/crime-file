@@ -57,3 +57,41 @@ html.upright #news { --u: calc(var(--big) / 360); } html.upright #news .ch { dis
 html.upright #cases { overflow: hidden; } html.upright #cases :is(canvas, .cards) { position: absolute; inset: auto; top: calc(var(--st) + 20px); width: calc(var(--big) * 16 / 9); height: var(--big); max-width: none; left: clamp(calc(var(--vw) - var(--big) * 16 / 9), calc(var(--vw) / 2 - var(--slide, .3) * var(--big) * 16 / 9), 0px); }
 html.upright #cases h2 { left: 16px; top: calc(var(--st) + 12px); } html.upright #cases .back { left: auto; right: 8px; top: calc(var(--st) + 4px); min-height: 40px; padding: 0 8px; font: var(--b) / 1 var(--font); } html.upright #cases .keys { display: none; }
 html.upright #cases .about { left: 16px; right: 16px; top: calc(var(--st) + 32px + var(--big) * .61); bottom: calc(66px + var(--sb)); display: block; } html.upright #cases dl { margin-top: 10px; row-gap: 4px; column-gap: 12px; } html.upright #cases .acts { left: 16px; bottom: calc(14px + var(--sb)); } html.upright #cases .acts button { min-height: 44px; }
+
+/* ---------------------------------------------------------------- 수사 기록: 위에 그림, 밑에 글, 맨 아래에 두 줄로 늘어놓은 것들 */
+html.upright #records header { height: auto; flex-wrap: wrap; padding: var(--st) 8px 0 14px; } html.upright #records h1 { white-space: nowrap; } html.upright #records header button { white-space: nowrap; } html.upright #records .tabs { order: 1; width: 100%; gap: 4px; margin-left: -8px; }
+html.upright #records main:not(.folk) { flex-direction: column; gap: 12px; padding: 12px 16px 6px; } html.upright #records main .pic { width: min(240px, 34vh); height: auto; aspect-ratio: 6 / 5; align-self: center; } html.upright #records .txt { width: 100%; } html.upright #records dl { grid-template-columns: max-content 1fr; column-gap: 14px; }
+html.upright #records .strip-row { height: 186px; } html.upright #records .strip-row ul { grid-template-columns: repeat(4, 1fr); } html.upright #records .flip { width: 32px; }
+html.upright #records .split { padding-top: 0; } html.upright #records .split .says { width: calc(100% + 32px); margin: 0 -16px; max-height: 34vh; } html.upright #records main.folk { grid-template-columns: 1fr; gap: 6px; }
+
+/* 추리 보드: 위는 판, 아래는 고른 카드를 크게 적는 종이 */
+html.upright #notebook .head { top: var(--st); } html.upright #notebook .head .count { display: none; } html.upright #notebook .board { --u: calc(1px * var(--zoom)); } html.upright #notebook .view { right: 0; top: calc(38px + var(--st)); bottom: 34%; }
+html.upright #notebook .read { top: auto; left: 0; right: 0; bottom: 0; width: 100%; height: 34%; padding: 10px 16px calc(8px + var(--sb)) 34px; background: linear-gradient(#c96b6b 0 0) 24px 0 / 1px 100% no-repeat, #f3eedd; }
+html.upright #notebook .pages { flex-direction: column; } html.upright #notebook .in { max-height: 60vh; }
+
+/* 노트북 */
+html.upright #laptop { padding-top: var(--st); } html.upright #laptop[data-page=home] :is(.find, .start) { width: 100%; padding-left: 16px; padding-right: 16px; } html.upright #laptop .start .words { margin: 0; }
+html.upright #laptop[data-page=search] .find { padding: 10px 16px 6px; } html.upright #laptop[data-page=search] .find b { display: none; } html.upright #laptop[data-page=search] .find p { flex: 1; min-width: 0; max-width: none; } html.upright #laptop nav { padding: 0 16px; } html.upright #laptop .busy { padding-inline: 16px; }
+html.upright #laptop .cols { flex-direction: column; padding-inline: 16px; } html.upright #laptop aside { width: 100%; border-left: 0; border-top: 1px solid var(--line); padding: 10px 0 0; } html.upright #laptop .mail .cols { padding: 0 16px; } html.upright #laptop .side { display: none; } html.upright #laptop .past { padding: 12px 16px; } html.upright #laptop .past section { width: 100%; flex: none; } html.upright #laptop .past .cols { padding: 8px 0; }
+html.upright.typing #laptop .find { padding-top: 10px !important; }
+
+/* 환경설정 · 저장 칸 · 지난 대화 · 메뉴 · 한 사람 고르기 · 줄거리 */
+html.upright :is(#options, #slots, #log, #pause) { padding-top: calc(12px + var(--st)); padding-bottom: calc(12px + var(--sb)); } html.upright #options { overflow-y: auto; align-items: start; } html.upright #options :is(.list, .help):not(.hidden) { columns: 1; } html.upright #options h3 { margin-top: 12px; }
+html.upright .opt { grid-template-columns: 42% 1fr; min-height: 38px; } html.upright .opt:has(.bar) { grid-template-columns: 42% 96px 1fr; } html.upright #options .help p { grid-template-columns: 42% 1fr; min-height: 38px; }
+html.upright .pick-one { overflow-y: auto; } html.upright .pick-one .cards { flex-wrap: wrap; justify-content: center; gap: 14px 18px; } html.upright .pick-one .tools { gap: 24px; }
+html.upright #plot { flex-direction: column; gap: 20px; } html.upright #plot .lines { width: auto; min-height: 170px; margin: 0 24px; }
+
+/* 떠올리기 */
+html.upright #recall canvas { inset: auto; top: var(--top); left: calc((var(--vw) - var(--sw)) / 2); width: var(--sw); height: var(--sh); } html.upright #recall .lead, html.upright #recall .lead.mull { top: calc(var(--top) + 14px); left: 20px; right: 20px; }
+html.upright #recall .field { left: 12px; width: calc(100% - 24px); top: calc(var(--top) + var(--sh) * .36); height: 48px; } html.upright #recall .pieces { left: 16px; right: 16px; top: calc(var(--top) + var(--sh) * .36 + 64px); } html.upright #recall .say { left: 20px; right: 20px; bottom: auto; top: calc(var(--top) + var(--sh) + 16px); } html.upright #recall .acts { bottom: calc(24px + var(--sb)); }
+html.upright.typing #recall { --up: 0px; --at: calc(var(--see-top) + (var(--vh) - var(--see-top) - var(--see-low)) * .4); } html.upright.typing #recall .lead { top: calc(var(--see-top) + 10px); } html.upright.typing #recall .acts { bottom: calc(var(--see-low) + 6px); } html.upright.typing #recall .field { top: var(--at); } html.upright.typing #recall canvas { top: calc(var(--at) - var(--sh) * .36); }
+
+/* 기억 수첩 · 되찾은 기억 */
+html.upright #wbook { padding-top: calc(4px + var(--st)); gap: 8px; } html.upright #wbook .top { flex-wrap: wrap; gap: 0 10px; } html.upright :is(#wbook, #reel) .strip8 { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px 6px; padding: 8px 0; } html.upright :is(#wbook, #reel) .frame { overflow: hidden; } html.upright #reel { left: 0; right: 0; top: calc(var(--top) + 40px); }
+html.upright #wbook .low { display: flex; flex-direction: column; gap: 8px; } html.upright #wbook .side { flex: 0 1 38%; } html.upright #wbook .low > .read { flex: 1 1 55%; border-top: 1px solid var(--blue); padding-top: 10px; }
+
+/* 되돌아보기 · 소문 · 결말 · 종이 */
+html.upright #lookback { overflow-y: auto; scrollbar-width: none; touch-action: pan-y; display: flex; flex-direction: column; align-items: center; gap: 14px; padding: calc(6px + var(--st)) 0 44px; } html.upright #lookback h2 { position: static; align-self: flex-start; margin: 0 0 6px 16px; flex: none; } html.upright #lookback .cork { position: fixed; top: calc(36px + var(--st)); bottom: 34px; } html.upright #lookback .next { position: fixed; bottom: 8px; }
+html.upright #lookback section { position: relative; flex: none; left: auto; right: auto; top: auto !important; bottom: auto; width: calc(100% - 44px); scroll-margin: 48px; } html.upright #lookback .tip { left: 50%; bottom: 44px; position: fixed; }
+html.upright #rumor { position: fixed; top: 0; overflow-x: auto; scrollbar-width: none; touch-action: pan-x; } html.upright #rumor canvas { width: 640px; height: 360px; inset: 8vh auto auto 0; } html.upright #rumor .who { margin-top: 8vh; } html.upright #rumor :is(h3, .left-out, .go) { position: fixed; } html.upright #rumor h3 { top: calc(8px + var(--st)); right: 16px; } html.upright #rumor .left-out { padding: 0 20px; bottom: 52px; } html.upright #rumor .go { bottom: 14px; }
+html.upright .end { padding: 20px; } html.upright .end :is(.sum, .acts) { flex-wrap: wrap; justify-content: center; } html.upright .leaf { --u: min(1px, calc((100cqw - 20px) / (var(--w) + 3))); top: calc(var(--top) + var(--sh) * .5); }

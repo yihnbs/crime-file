@@ -34,7 +34,7 @@ export async function rumor(root, map, { wait, skip, again }) {
     const l = { pts, k: 0, col }; lines.push(l); const ms = up ? 650 : 380; const t = performance.now(); while (l.k < 1) { l.k = skip() ? 1 : Math.min(1, (performance.now() - t) / ms); draw(); await new Promise(requestAnimationFrame); }
   };
   const say = async (p) => {
-    p.el.classList.add('on'); const text = p.plain ? p.text : `"${p.text}"`; const at = p.el.querySelector('p');
+    p.el.classList.add('on'); box.scrollTo({ left: p.el.offsetLeft + p.el.offsetWidth / 2 - box.clientWidth / 2, behavior: 'smooth' }); const text = p.plain ? p.text : `"${p.text}"`; const at = p.el.querySelector('p');
     for (let i = 1; i <= text.length && !skip(); i++) { paint(at, text, p.mark, i); if (text[i - 1] !== ' ') sfx.key(); await wait(30); }
     paint(at, text, p.mark); if (!skip()) await wait(260); p.el.querySelector('small').textContent = p.note ?? ''; if (!skip()) await wait(300);
   };

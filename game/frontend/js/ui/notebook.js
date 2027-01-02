@@ -15,7 +15,7 @@ import { toast } from './fx.js';
 import { cork, frame, paper, photo, pin, thread } from './board_art.js';
 import { evidence } from './evidence.js';
 import { records } from './records.js';
-import { TOUCH, isPhone } from '../touch.js';
+import { TOUCH, isPhone, isUpright } from '../touch.js';
 
 const el = document.getElementById('notebook'); const $ = (s) => el.querySelector(s);
 const view = $('.view'); const board = $('.board'); const reader = $('.reader'); const hint = $('.hint'); const foot = $('.foot'); const read = $('.read');
@@ -50,7 +50,7 @@ function grow() { WORLD[1] += 160; pave(); }
 function save() { try { localStorage.setItem(KEY, JSON.stringify(note)); } catch { /* 위와 같다 */ } }
 
 // ------------------------------------------------------------------ 카드
-const unit = () => el.parentNode.clientWidth / 640;                                            // 도트 한 칸이 화면에서 몇 픽셀인가
+const unit = () => (isUpright() ? 1 : el.parentNode.clientWidth / 640);                                            // 도트 한 칸이 화면에서 몇 픽셀인가
 const pinOf = (key) => { const c = live.get(key); return c && [c.at[0] + (c.card.size[0] >> 1), c.at[1] + NOTCH]; };
 const has = (list, a, b) => list.findIndex(([p, q]) => (p === a && q === b) || (p === b && q === a));
 const PHOTO = { face: ([w, h]) => [5, 9, w - 10, h - 35], photo: ([w, h]) => [5, 9, w - 10, h - 38] };   // 종이 위 사진 자리

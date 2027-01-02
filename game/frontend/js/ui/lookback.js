@@ -3,6 +3,7 @@
 import { api } from '../api.js';
 import { sfx } from '../audio.js';
 import { tr } from '../i18n.js';
+import { isUpright } from '../touch.js';
 import { covered } from './kit.js';
 import { strokes } from './night.js';
 import { rumor } from './rumor.js';
@@ -32,8 +33,9 @@ export async function lookBack(ask = api.lookback) {
   const { title, moments, more, night, last } = look;
   const d = document.createElement('div'); d.id = 'lookback'; const style = Object.assign(document.createElement('style'), { textContent: LOOK });
   document.getElementById('stage').append(d); let fast = false; let wake = () => {}; const wait = (ms) => new Promise((r) => { wake = r; if (ms) setTimeout(r, ms); });
-  const press = (e) => { if (covered() || e.repeat || e.metaKey || e.ctrlKey || (e.type === 'keydown' && ![' ', 'Enter'].includes(e.key))) return; e.preventDefault(); e.stopPropagation(); fast = true; wake(); };
-  ['keydown', 'pointerdown'].forEach((k) => addEventListener(k, press, true));
+  // 세워 든 휴대폰에서는 길게 이어진 글을 밀어서 본다. 그래서 대자마자가 아니라 눌렀다 뗐을 때 넘긴다
+  const press = (e) => { if (covered() || e.repeat || (e.type !== 'keydown' && isUpright() !== (e.type === 'click')) || e.metaKey || e.ctrlKey || (e.type === 'keydown' && ![' ', 'Enter'].includes(e.key))) return; e.preventDefault(); e.stopPropagation(); fast = true; wake(); };
+  ['keydown', 'pointerdown', 'click'].forEach((k) => addEventListener(k, press, true));
   const el = (tag, cls, ...kids) => { const n = document.createElement(tag); if (cls) n.className = cls; n.append(...kids); return n; };
   let todo = [];                                                   // 지금 장에서 칠 글 [[자리, 글]]
   const put = (at, done, rest) => at.replaceChildren(done, el('span', 'later', rest));
@@ -49,7 +51,7 @@ export async function lookBack(ask = api.lookback) {
   try {
     for (const card of cards) {
       if (night?.map && card === cards.at(-1)) { d.querySelectorAll('.next, .tip').forEach((n) => n.remove()); await rumor(d, night.map, { wait, skip: () => fast, again: () => { fast = false; } }); }
-      fast = false; todo = []; d.querySelectorAll('.next, .tip').forEach((n) => n.remove()); d.append(card());
+      fast = false; todo = []; d.querySelectorAll('.next, .tip').forEach((n) => n.remove()); const now = card(); d.append(now); if (isUpright()) now.scrollIntoView({ block: 'end', behavior: 'smooth' });
       const old = d.querySelector('.night'); const over = old && card === cards.at(-1) ? old.getBoundingClientRect().bottom - d.querySelector('.last').getBoundingClientRect().top : 0;
       if (over > 0) { const u = d.getBoundingClientRect().height / 360; if (over > 13 * u) old.remove(); else old.style.top = `calc(${38 - Math.ceil(over / u) - 1} * var(--u))`; }      // 글이 길어 마지막 장과 겹치면 조금 올리고, 그래도 겹치면 다 읽은 장을 뗀다
       for (const [at, text] of todo) {
@@ -61,5 +63,5 @@ export async function lookBack(ask = api.lookback) {
       if (card === cards[0]) d.append(el('div', 'tip', tr('lookback.tip')));     // 처음 한 번만. 가만히 있으면 안 넘어간다는 것을 모른다
       await wait(0);                                // 누를 때까지 그대로 둔다
     }
-  } finally { ['keydown', 'pointerdown'].forEach((k) => removeEventListener(k, press, true)); d.remove(); }
+  } finally { ['keydown', 'pointerdown', 'click'].forEach((k) => removeEventListener(k, press, true)); d.remove(); }
 }
